@@ -1,10 +1,4 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kingshot Pro">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090d16'/><text y='.9em' font-size='75' x='12'>👑</text></svg>">
@@ -227,20 +221,7 @@ async function login() {
   }
 }
 
-function unlockApp() {
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('mainApp').classList.remove('hidden');
-  if (isAdmin) document.getElementById('adminNavBtn').classList.remove('hidden');
-  setInterval(fetchConfig, 30000);
-}
 
-async function saveAdminConfig() {
-  const updates = {
-    codes: document.getElementById('admCodes').value,
-    announcement: document.getElementById('admNews').value,
-    player_pass: document.getElementById('admPlayerPass').value,
-    version: document.getElementById('admVer').value
-  };
   const { error } = await sb.from('app_config').update(updates).eq('id', 1);
   if (!error) {
     document.getElementById('admStatus').innerText = "✅ Zaktualizowano dla wszystkich graczy!";
@@ -309,27 +290,3 @@ function calcGear() {
 function calcArmy() {
   const cap = +document.getElementById('marchCap').value || 0;
   const mode = document.getElementById('battleMode').value;
-  let pInf = 0.5, pCav = 0.2, pArc = 0.3;
-  if (mode === 'rally') { pInf = 0.1; pCav = 0.1; pArc = 0.8; }
-  if (mode === 'defense') { pInf = 0.6; pCav = 0.2; pArc = 0.2; }
-  document.getElementById('outInf').innerText = Math.round(cap * pInf).toLocaleString();
-  document.getElementById('outCav').innerText = Math.round(cap * pCav).toLocaleString();
-  document.getElementById('outArc').innerText = Math.round(cap * pArc).toLocaleString();
-  document.getElementById('armyOut').classList.remove('hidden');
-}
-
-function calcBuild() {
-  const b = +document.getElementById('bH').value, s = +document.getElementById('sB').value, a = +document.getElementById('aS').value;
-  const real = b / (1 + s / 100);
-  const left = Math.max(0, real - a);
-  const out = document.getElementById('buildOut');
-  out.classList.remove('hidden');
-  out.innerHTML = '<b>Realny czas:</b> ' + real.toFixed(1) + ' h (' + (real / 24).toFixed(2) + ' d)<br><b>Po przyśpieszaczach:</b> ' + left.toFixed(1) + ' h';
-}
-
-const savedLang = localStorage.getItem('ks_lang') || 'pl';
-document.getElementById('langSelect').value = savedLang;
-setLang(savedLang);
-</script>
-</body>
-</html>
