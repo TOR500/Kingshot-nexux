@@ -110,6 +110,9 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .hero-compare-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
 .hero-compare-table th, .hero-compare-table td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
 .hero-compare-table th { color: var(--info); }
+.legal-disclaimer { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: rgba(16, 24, 41, 0.82); color: var(--muted); font-size: 12px; line-height: 1.6; }
+.legal-disclaimer h2 { margin: 0 0 6px; color: var(--text); font-size: 13px; }
+.legal-disclaimer p { margin: 0; }
 .mobile-nav { display: none; }
 @media (max-width: 480px) {
   .tech-row, .tech-header { grid-template-columns: minmax(110px, 1.2fr) repeat(2, minmax(58px, 0.6fr)); gap: 4px; padding: 5px; font-size: 11px; }
@@ -991,6 +994,11 @@ Player 3, 600</textarea></div>
 
 </div>
 
+<footer class="legal-disclaimer">
+  <h2 data-i18n="legalDisclaimerTitle">Legal Disclaimer</h2>
+  <p data-i18n="legalDisclaimerText">Kingshot Nexus is an independent, non-commercial fan-made utility created for community and alliance purposes. This project is not affiliated with, endorsed, sponsored, or specifically approved by Century Games Pte. Ltd. or the creators of Kingshot. Kingshot, hero names, game mechanics, and all related trademarks and assets belong exclusively to their respective owners and are used strictly for informational and educational purposes. All calculations and settings run locally in your browser without collecting personal data on external servers.</p>
+</footer>
+
 <!--CONFIG_START-->
 <script id="configScript">
 const DEFAULT_CONFIG = {
@@ -1007,6 +1015,8 @@ const DEFAULT_CONFIG = {
 const LANG_PACK = {
   en: {
     languageLabel: "Language",
+    legalDisclaimerTitle: "Legal Disclaimer",
+    legalDisclaimerText: "Kingshot Nexus is an independent, non-commercial fan-made utility created for community and alliance purposes. This project is not affiliated with, endorsed, sponsored, or specifically approved by Century Games Pte. Ltd. or the creators of Kingshot. Kingshot, hero names, game mechanics, and all related trademarks and assets belong exclusively to their respective owners and are used strictly for informational and educational purposes. All calculations and settings run locally in your browser without collecting personal data on external servers.",
     subTitle: "Kingdom 1820 • Alliance Tactical Hub, Account Auditor & Optimizer Engine",
     logout: "Logout", saveProfile: "💾 Save profile", loginTitle: "DOA Alliance Authorization",
     loginDesc: "Enter alliance member password or R3/R4/R5 admin key.",
@@ -1294,6 +1304,8 @@ const LANG_PACK = {
   },
   pl: {
     languageLabel: "Język",
+    legalDisclaimerTitle: "Nota prawna",
+    legalDisclaimerText: "Kingshot Nexus to niezależne, niekomercyjne narzędzie stworzone przez fanów na potrzeby społeczności i sojuszy. Projekt nie jest powiązany z Century Games Pte. Ltd. ani twórcami Kingshot, nie jest przez nich popierany, sponsorowany ani oficjalnie zatwierdzony. Kingshot, nazwy bohaterów, mechaniki gry oraz wszystkie powiązane znaki towarowe i zasoby należą wyłącznie do ich właścicieli i są wykorzystywane wyłącznie w celach informacyjnych i edukacyjnych. Wszystkie obliczenia i ustawienia są przetwarzane lokalnie w przeglądarce; dane osobowe nie są gromadzone na zewnętrznych serwerach.",
     subTitle: "Królestwo 1820 • Centrum Taktyczne Sojuszu, Audyt Konta i Optymalizator",
     logout: "Wyloguj", saveProfile: "💾 Zapisz profil", loginTitle: "Autoryzacja Sojuszu DOA",
     loginDesc: "Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.",
@@ -1590,7 +1602,7 @@ const CORE_KEYS = [
   "pointsEstimatorTitle", "advancedTgTitle", "academyTitle", "healAutoHelpWindow",
   "tabAcademy", "saveProfile", "adminTitle", "adminBannerLabel", "adminScheduleLabel",
   "adminRulesLabel", "adminCodesLabel", "githubTokenLabel", "saveAdminGitHub",
-  "saveAdminLocal"
+  "saveAdminLocal", "legalDisclaimerTitle", "legalDisclaimerText"
 ];
 const CORE_TRANSLATIONS = {
   de: [
@@ -1605,7 +1617,8 @@ const CORE_TRANSLATIONS = {
     "🎓 War-Academy-Rechner — 30 Technologien", "Zielzeit einer Heilungscharge mit Auto-Hilfe (Min.):",
     "🎓 War Academy", "💾 Profil speichern", "⚙️ DOA-Kommandozentrale (R4 / R5)",
     "Ankündigungsbanner:", "Zeitplan (UTC):", "DOA-Allianzregeln:", "Geschenkcodes (durch Kommas getrennt):",
-    "Persönliches GitHub-Zugriffstoken:", "Änderungen auf GitHub speichern", "Lokale Vorschau speichern"
+    "Persönliches GitHub-Zugriffstoken:", "Änderungen auf GitHub speichern", "Lokale Vorschau speichern",
+    "Rechtlicher Hinweis", "Kingshot Nexus ist ein unabhängiges, nichtkommerzielles, von Fans erstelltes Hilfswerkzeug für die Community und Allianzzwecke. Dieses Projekt ist weder mit Century Games Pte. Ltd. noch mit den Entwicklern von Kingshot verbunden und wird von ihnen weder unterstützt noch gesponsert noch ausdrücklich genehmigt. Kingshot, Heldennamen, Spielmechaniken sowie alle zugehörigen Marken und Inhalte gehören ausschließlich ihren jeweiligen Eigentümern und werden ausschließlich zu Informations- und Bildungszwecken verwendet. Alle Berechnungen und Einstellungen laufen lokal in deinem Browser; auf externen Servern werden keine personenbezogenen Daten erhoben."
   ],
   fr: [
     "Langue", "Déconnexion", "Autorisation de l’alliance DOA", "Saisissez le mot de passe d’un membre de l’alliance ou la clé admin R3/R4/R5.",
@@ -1619,7 +1632,8 @@ const CORE_TRANSLATIONS = {
     "🎓 Calculateur War Academy — 30 technologies", "Durée cible d’un lot avec Auto-Help (min) :",
     "🎓 War Academy", "💾 Enregistrer le profil", "⚙️ Centre de commande DOA (R4 / R5)",
     "Bannière d’annonce :", "Planning (UTC) :", "Règles de l’alliance DOA :", "Codes cadeaux (séparés par des virgules) :",
-    "Jeton d’accès personnel GitHub :", "Enregistrer les modifications sur GitHub", "Enregistrer l’aperçu local"
+    "Jeton d’accès personnel GitHub :", "Enregistrer les modifications sur GitHub", "Enregistrer l’aperçu local",
+    "Avertissement juridique", "Kingshot Nexus est un outil indépendant, non commercial et créé par des fans pour la communauté et les alliances. Ce projet n’est ni affilié à Century Games Pte. Ltd. ou aux créateurs de Kingshot, ni approuvé, parrainé ou spécifiquement autorisé par eux. Kingshot, les noms des héros, les mécaniques du jeu ainsi que toutes les marques et ressources associées appartiennent exclusivement à leurs propriétaires respectifs et sont utilisés uniquement à des fins d’information et d’éducation. Tous les calculs et réglages sont effectués localement dans votre navigateur, sans collecte de données personnelles sur des serveurs externes."
   ],
   es: [
     "Idioma", "Cerrar sesión", "Autorización de la alianza DOA", "Introduce la contraseña de un miembro de la alianza o la clave de administrador R3/R4/R5.",
@@ -1633,7 +1647,8 @@ const CORE_TRANSLATIONS = {
     "🎓 Calculadora de War Academy — 30 tecnologías", "Tiempo objetivo por lote con Auto-Help (min):",
     "🎓 War Academy", "💾 Guardar perfil", "⚙️ Centro de mando DOA (R4 / R5)",
     "Banner del anuncio:", "Horario (UTC):", "Reglas de la alianza DOA:", "Códigos de regalo (separados por comas):",
-    "Token de acceso personal de GitHub:", "Guardar cambios en GitHub", "Guardar vista previa local"
+    "Token de acceso personal de GitHub:", "Guardar cambios en GitHub", "Guardar vista previa local",
+    "Aviso legal", "Kingshot Nexus es una herramienta independiente, no comercial y creada por fans para la comunidad y las alianzas. Este proyecto no está afiliado a Century Games Pte. Ltd. ni a los creadores de Kingshot, ni cuenta con su respaldo, patrocinio o aprobación específica. Kingshot, los nombres de los héroes, las mecánicas del juego y todas las marcas y recursos relacionados pertenecen exclusivamente a sus respectivos propietarios y se utilizan únicamente con fines informativos y educativos. Todos los cálculos y ajustes se ejecutan localmente en tu navegador, sin recopilar datos personales en servidores externos."
   ],
   pt: [
     "Idioma", "Sair", "Autorização da aliança DOA", "Digite a senha de um membro da aliança ou a chave de administrador R3/R4/R5.",
@@ -1647,7 +1662,8 @@ const CORE_TRANSLATIONS = {
     "🎓 Calculadora War Academy — 30 tecnologias", "Tempo-alvo por lote com Auto-Help (min):",
     "🎓 War Academy", "💾 Salvar perfil", "⚙️ Centro de comando DOA (R4 / R5)",
     "Banner do aviso:", "Agenda (UTC):", "Regras da aliança DOA:", "Códigos-presente (separados por vírgulas):",
-    "Token de acesso pessoal do GitHub:", "Salvar alterações no GitHub", "Salvar prévia local"
+    "Token de acesso pessoal do GitHub:", "Salvar alterações no GitHub", "Salvar prévia local",
+    "Aviso legal", "Kingshot Nexus é uma ferramenta independente, não comercial e criada por fãs para a comunidade e as alianças. Este projeto não é afiliado à Century Games Pte. Ltd. nem aos criadores de Kingshot, e não é endossado, patrocinado ou especificamente aprovado por eles. Kingshot, os nomes dos heróis, as mecânicas do jogo e todas as marcas e recursos relacionados pertencem exclusivamente aos seus respectivos proprietários e são usados estritamente para fins informativos e educativos. Todos os cálculos e configurações são executados localmente no seu navegador, sem coletar dados pessoais em servidores externos."
   ],
   it: [
     "Lingua", "Esci", "Autorizzazione alleanza DOA", "Inserisci la password di un membro dell’alleanza o la chiave admin R3/R4/R5.",
@@ -1661,7 +1677,8 @@ const CORE_TRANSLATIONS = {
     "🎓 Calcolatore War Academy — 30 tecnologie", "Tempo obiettivo per lotto con Auto-Help (min):",
     "🎓 War Academy", "💾 Salva profilo", "⚙️ Centro di comando DOA (R4 / R5)",
     "Banner dell’annuncio:", "Programma (UTC):", "Regole dell’alleanza DOA:", "Codici regalo (separati da virgole):",
-    "Token di accesso personale GitHub:", "Salva le modifiche su GitHub", "Salva anteprima locale"
+    "Token di accesso personale GitHub:", "Salva le modifiche su GitHub", "Salva anteprima locale",
+    "Nota legale", "Kingshot Nexus è uno strumento indipendente, non commerciale e creato dai fan per la community e le alleanze. Questo progetto non è affiliato a Century Games Pte. Ltd. né ai creatori di Kingshot, e non è da loro approvato, sponsorizzato o specificamente autorizzato. Kingshot, i nomi degli eroi, le meccaniche di gioco e tutti i marchi e contenuti correlati appartengono esclusivamente ai rispettivi proprietari e sono utilizzati esclusivamente a fini informativi ed educativi. Tutti i calcoli e le impostazioni vengono eseguiti localmente nel browser, senza raccogliere dati personali su server esterni."
   ],
   ru: [
     "Язык", "Выйти", "Авторизация альянса DOA", "Введите пароль участника альянса или ключ администратора R3/R4/R5.",
@@ -1675,7 +1692,8 @@ const CORE_TRANSLATIONS = {
     "🎓 Калькулятор War Academy — 30 технологий", "Целевое время одной партии с Auto-Help (мин):",
     "🎓 War Academy", "💾 Сохранить профиль", "⚙️ Командный центр DOA (R4 / R5)",
     "Баннер объявления:", "Расписание (UTC):", "Правила альянса DOA:", "Подарочные коды (через запятую):",
-    "Персональный токен доступа GitHub:", "Сохранить изменения на GitHub", "Сохранить локальный предпросмотр"
+    "Персональный токен доступа GitHub:", "Сохранить изменения на GitHub", "Сохранить локальный предпросмотр",
+    "Правовая оговорка", "Kingshot Nexus — это независимый некоммерческий инструмент, созданный поклонниками для сообщества и альянсов. Проект не связан с Century Games Pte. Ltd. или создателями Kingshot, не одобрен, не спонсируется и специально ими не утверждён. Kingshot, имена героев, игровые механики, а также все связанные товарные знаки и материалы принадлежат исключительно их соответствующим владельцам и используются только в информационных и образовательных целях. Все вычисления и настройки выполняются локально в браузере; персональные данные не собираются на внешних серверах."
   ],
   tr: [
     "Dil", "Çıkış yap", "DOA İttifakı Yetkilendirmesi", "İttifak üyesi parolasını veya R3/R4/R5 yönetici anahtarını girin.",
@@ -1689,7 +1707,8 @@ const CORE_TRANSLATIONS = {
     "🎓 War Academy Hesaplayıcısı — 30 teknoloji", "Auto-Help için hedef tek parti süresi (dk):",
     "🎓 War Academy", "💾 Profili kaydet", "⚙️ DOA Komuta Merkezi (R4 / R5)",
     "Duyuru bandı:", "Program (UTC):", "DOA ittifak kuralları:", "Hediye kodları (virgülle ayırın):",
-    "GitHub Kişisel Erişim Belirteci:", "Değişiklikleri GitHub'a kaydet", "Yerel önizlemeyi kaydet"
+    "GitHub Kişisel Erişim Belirteci:", "Değişiklikleri GitHub'a kaydet", "Yerel önizlemeyi kaydet",
+    "Yasal Uyarı", "Kingshot Nexus, topluluk ve ittifak amaçları için hayranlar tarafından oluşturulmuş bağımsız ve ticari olmayan bir araçtır. Bu proje Century Games Pte. Ltd. veya Kingshot'ın yaratıcılarıyla bağlantılı değildir; onlar tarafından desteklenmemiş, sponsor edilmemiş veya özel olarak onaylanmamıştır. Kingshot, kahraman adları, oyun mekanikleri ve ilgili tüm ticari markalar ile varlıklar yalnızca kendi sahiplerine aittir ve kesinlikle bilgilendirme ve eğitim amacıyla kullanılır. Tüm hesaplamalar ve ayarlar tarayıcınızda yerel olarak çalışır; harici sunucularda kişisel veri toplanmaz."
   ],
   ar: [
     "اللغة", "تسجيل الخروج", "تفويض تحالف DOA", "أدخل كلمة مرور عضو التحالف أو مفتاح مسؤول R3/R4/R5.",
@@ -1703,7 +1722,8 @@ const CORE_TRANSLATIONS = {
     "🎓 حاسبة War Academy — 30 تقنية", "الوقت المستهدف للدفعة الواحدة مع Auto-Help (دقيقة):",
     "🎓 War Academy", "💾 حفظ الملف الشخصي", "⚙️ مركز قيادة DOA (R4 / R5)",
     "لافتة الإعلان:", "الجدول (UTC):", "قواعد تحالف DOA:", "أكواد الهدايا (مفصولة بفواصل):",
-    "رمز الوصول الشخصي إلى GitHub:", "حفظ التغييرات على GitHub", "حفظ المعاينة محليًا"
+    "رمز الوصول الشخصي إلى GitHub:", "حفظ التغييرات على GitHub", "حفظ المعاينة محليًا",
+    "إخلاء المسؤولية القانونية", "Kingshot Nexus أداة مستقلة وغير تجارية أنشأها المعجبون لخدمة المجتمع والتحالفات. هذا المشروع غير تابع لشركة Century Games Pte. Ltd. أو مبتكري Kingshot، ولم يحصل منهم على تأييد أو رعاية أو موافقة خاصة. تعود ملكية Kingshot وأسماء الأبطال وآليات اللعبة وجميع العلامات التجارية والمواد ذات الصلة حصريًا إلى مالكيها، وتُستخدم لأغراض المعلومات والتعليم فقط. تُنفَّذ جميع الحسابات والإعدادات محليًا في متصفحك، من دون جمع بيانات شخصية على خوادم خارجية."
   ],
   id: [
     "Bahasa", "Keluar", "Otorisasi Aliansi DOA", "Masukkan kata sandi anggota aliansi atau kunci admin R3/R4/R5.",
@@ -1717,7 +1737,8 @@ const CORE_TRANSLATIONS = {
     "🎓 Kalkulator War Academy — 30 teknologi", "Target waktu satu batch dengan Auto-Help (mnt):",
     "🎓 War Academy", "💾 Simpan profil", "⚙️ Pusat Komando DOA (R4 / R5)",
     "Banner pengumuman:", "Jadwal (UTC):", "Aturan aliansi DOA:", "Kode hadiah (pisahkan dengan koma):",
-    "Token Akses Pribadi GitHub:", "Simpan perubahan ke GitHub", "Simpan pratinjau lokal"
+    "Token Akses Pribadi GitHub:", "Simpan perubahan ke GitHub", "Simpan pratinjau lokal",
+    "Penafian Hukum", "Kingshot Nexus adalah alat independen, nonkomersial, dan buatan penggemar untuk keperluan komunitas dan aliansi. Proyek ini tidak berafiliasi dengan, didukung, disponsori, atau secara khusus disetujui oleh Century Games Pte. Ltd. maupun para pembuat Kingshot. Kingshot, nama-nama hero, mekanisme permainan, serta semua merek dagang dan aset terkait sepenuhnya dimiliki oleh pemiliknya masing-masing dan hanya digunakan untuk tujuan informasi dan pendidikan. Semua perhitungan dan pengaturan berjalan secara lokal di browser Anda tanpa mengumpulkan data pribadi di server eksternal."
   ],
   ko: [
     "언어", "로그아웃", "DOA 연맹 인증", "연맹원 비밀번호 또는 R3/R4/R5 관리자 키를 입력하세요.",
@@ -1731,7 +1752,8 @@ const CORE_TRANSLATIONS = {
     "🎓 War Academy 계산기 — 기술 30개", "Auto-Help 1회 치료 목표 시간(분):",
     "🎓 War Academy", "💾 프로필 저장", "⚙️ DOA 지휘 센터 (R4 / R5)",
     "공지 배너:", "일정 (UTC):", "DOA 연맹 규칙:", "선물 코드 (쉼표로 구분):",
-    "GitHub 개인 액세스 토큰:", "GitHub에 변경 사항 저장", "로컬 미리보기 저장"
+    "GitHub 개인 액세스 토큰:", "GitHub에 변경 사항 저장", "로컬 미리보기 저장",
+    "법적 고지", "Kingshot Nexus는 커뮤니티와 연맹을 위해 팬이 만든 독립적인 비상업용 도구입니다. 이 프로젝트는 Century Games Pte. Ltd. 또는 Kingshot 제작사와 제휴 관계가 없으며, 이들의 보증·후원·특별 승인을 받지 않았습니다. Kingshot, 영웅 이름, 게임 메커니즘 및 관련 상표와 자산은 각 소유자에게 독점적으로 귀속되며 정보 및 교육 목적으로만 사용됩니다. 모든 계산과 설정은 브라우저에서 로컬로 실행되며 외부 서버에서 개인정보를 수집하지 않습니다."
   ],
   ja: [
     "言語", "ログアウト", "DOA同盟認証", "同盟メンバーのパスワードまたはR3/R4/R5管理者キーを入力してください。",
@@ -1745,7 +1767,8 @@ const CORE_TRANSLATIONS = {
     "🎓 War Academy計算機 — 30技術", "Auto-Helpの1回治療目標時間（分）:",
     "🎓 War Academy", "💾 プロフィールを保存", "⚙️ DOA司令センター（R4 / R5）",
     "お知らせバナー:", "スケジュール（UTC）:", "DOA同盟ルール:", "ギフトコード（カンマ区切り）:",
-    "GitHub個人アクセストークン:", "GitHubに変更を保存", "ローカルプレビューを保存"
+    "GitHub個人アクセストークン:", "GitHubに変更を保存", "ローカルプレビューを保存",
+    "免責事項", "Kingshot Nexus は、コミュニティや同盟のためにファンが作成した独立した非商用ツールです。本プロジェクトは Century Games Pte. Ltd. または Kingshot の制作者とは提携しておらず、推薦、後援、または特別な承認を受けていません。Kingshot、英雄名、ゲームの仕組み、および関連するすべての商標や素材は、それぞれの所有者に独占的に帰属し、情報提供および教育目的に限り使用されます。すべての計算と設定はブラウザー内でローカルに実行され、外部サーバーで個人データを収集することはありません。"
   ],
   zh: [
     "语言", "退出", "DOA 联盟授权", "请输入联盟成员密码或 R3/R4/R5 管理员密钥。",
@@ -1759,7 +1782,8 @@ const CORE_TRANSLATIONS = {
     "🎓 War Academy 计算器 — 30 项科技", "Auto-Help 单批目标时间（分钟）：",
     "🎓 War Academy", "💾 保存资料", "⚙️ DOA 指挥中心（R4 / R5）",
     "公告横幅：", "日程（UTC）：", "DOA 联盟规则：", "礼品码（逗号分隔）：",
-    "GitHub 个人访问令牌：", "将更改保存到 GitHub", "保存本地预览"
+    "GitHub 个人访问令牌：", "将更改保存到 GitHub", "保存本地预览",
+    "法律免责声明", "Kingshot Nexus 是一款由粉丝创建、面向社区和联盟用途的独立非商业工具。本项目与 Century Games Pte. Ltd. 或 Kingshot 的创作者无关联，也未获得其认可、赞助或特别批准。Kingshot、英雄名称、游戏机制以及所有相关商标和资产均完全归其各自所有者所有，仅用于信息和教育目的。所有计算和设置均在您的浏览器本地运行，不会在外部服务器上收集个人数据。"
   ]
 };
 for (const [language, values] of Object.entries(CORE_TRANSLATIONS)) {
