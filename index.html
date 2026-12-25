@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>DOA • Kingshot Nexus Pro v6.0 Ultimate (K1820)</title>
+<script src="https://jsdelivr.net" defer></script>
+<style>
+:root {
+  --bg: #080d1a;
+  --card: #11192c;
+  --card-2: #19243d;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --ok: #10b981;
+  --err: #ef4444;
+  --info: #38bdf8;
+  --red-gear: #f43f5e;
+  --border: #283652;
+}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+.container { max-width: 1100px; margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; background: var(--card); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); }
+.brand h1 { font-size: 18px; margin: 0; color: var(--accent); }
+.brand p { margin: 3px 0 0 0; font-size: 11.5px; color: var(--muted); }
+.top-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+select.lang-sel { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; border-radius: 9px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-sm.danger { border-color: var(--err); color: #fca5a5; }
+.btn-sm.ok { border-color: var(--ok); color: #6ee7b7; }
+.banner { background: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(56,189,248,0.08)); border: 1px solid rgba(245,158,11,0.45); border-radius: 12px; padding: 11px 14px; margin-bottom: 14px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.banner strong { color: var(--accent); }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+.tab { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+.subtabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.subtab { background: var(--card-2); border: 1px solid var(--border); color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.subtab.active { background: var(--info); color: #000; border-color: var(--info); }
+.card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); }
+.card h2 { font-size: 16px; margin: 0 0 12px 0; color: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 13.5px; margin-bottom: 10px; }
+textarea { min-height: 76px; resize: vertical; font-size: 13px; }
+.pass-box { position: relative; display: flex; align-items: center; margin-bottom: 10px; }
+.pass-box input { margin-bottom: 0; padding-right: 44px; }
+.eye-btn { position: absolute; right: 10px; background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #000; font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn:hover { background: var(--accent-hover); }
+.btn.ok { background: var(--ok); color: #000; }
+.btn.info { background: var(--info); color: #000; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+@media (max-width: 640px) {
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+  .grid6 { grid-template-columns: repeat(3, 1fr); }
+}
+.res { background: var(--bg); border-left: 4px solid var(--ok); padding: 13px; border-radius: 10px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+.info-box { background: var(--card-2); padding: 11px 13px; border-radius: 11px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(245,158,11,0.2); color: var(--accent); }
+.badge.ok { background: rgba(16,185,129,0.2); color: var(--ok); }
+.badge.info { background: rgba(56,189,248,0.2); color: var(--info); }
+.code-pill { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 9px 12px; border-radius: 9px; margin-bottom: 6px; font-family: monospace; font-size: 14px; }
+.day-btn { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.day-btn.active { background: var(--info); color: #000; border-color: var(--info); }
+.hidden { display: none !important; }
+.login-wrap { max-width: 440px; margin: 40px auto; }
+.login-err { color: var(--err); font-size: 13px; margin-top: 8px; text-align: center; font-weight: 600; }
+.ver-tag { text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; }
+.drop-zone { border: 2px dashed var(--accent); border-radius: 14px; padding: 22px 16px; text-align: center; background: rgba(245,158,11,0.05); cursor: pointer; margin-bottom: 12px; }
+.drop-zone:hover, .drop-zone.dragover { background: rgba(245,158,11,0.14); border-color: var(--ok); }
+.scan-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.scan-thumb { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 11px; }
+.scan-thumb img { width: 100%; height: 105px; object-fit: cover; border-radius: 7px; margin-bottom: 6px; }
+.progress-bar { width: 100%; height: 10px; background: var(--bg); border-radius: 6px; overflow: hidden; margin: 10px 0; border: 1px solid var(--border); }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); width: 0%; transition: width 0.25s; }
+.step-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--card-2); border-radius: 8px; margin-bottom: 5px; font-size: 12.5px; border-left: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="topbar">
+  <div class="brand">
+    <h1>⚔️ DOA • Kingshot Nexus Pro <span class="badge">v6.0</span></h1>
+    <p data-i18n="subTitle">Kingdom 1820 • Alliance Tactical Hub & Optimizer Suite</p>
+  </div>
+  <div class="top-controls">
+    <button id="saveProfileBtn" class="btn-sm ok hidden" onclick="saveProfileManual(false)">💾 Zapisz dane</button>
+    <select id="langSelect" class="lang-sel" onchange="setLang(this.value)">
+      <option value="pl">🇵🇱 Polski</option>
+      <option value="en">🇬🇧 English</option>
+    </select>
+    <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Wyloguj</button>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="card">
+    <h2 data-i18n="loginTitle">Autoryzacja Sojuszu DOA</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="loginDesc">Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.</p>
+    <label data-i18n="passLabel">Hasło dostępu:</label>
+    <div class="pass-box">
+      <input type="text" id="passInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Wpisz hasło..." onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" class="eye-btn" onclick="togglePass()">👁️</button>
+    </div>
+    <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Zaloguj się</button>
+    <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Nieprawidłowe hasło dostępu.</div>
+    <div class="ver-tag">DOA Nexus v6.0 • Ultimate Kingshot Optimizer & OCR Suite</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+  <div class="banner">
+    <div><strong data-i18n="announcement">Ogłoszenie DOA:</strong> <span id="bannerDisplay"></span></div>
+    <span class="badge info">K1820 • DOA</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab('scanner', this)" data-i18n="tabScanner">📸 Skaner Multi-OCR</button>
+    <button class="tab" onclick="openTab('optimizer', this)" data-i18n="tabOptimizer">🛡️ Gear & Charms PRO</button>
+    <button class="tab" onclick="openTab('tactics', this)" data-i18n="tabTactics">🐻 Taktyka & Bear</button>
+    <button class="tab" onclick="openTab('troops', this)" data-i18n="tabTroops">⚔️ Wojsko & Leczenie</button>
+    <button class="tab" onclick="openTab('events', this)" data-i18n="tabEvents">🏆 KvK & Truegold</button>
+    <button id="adminTabBtn" class="tab hidden" onclick="openTab('admin', this)" data-i18n="tabAdmin">⚙️ Panel Admina</button>
+  </div>
+
+  <!-- TAB 0: MULTI-SCREENSHOT OCR SCANNER -->
+  <div id="tab-scanner" class="sec">
+    <div class="card">
+      <h2>
+        <span data-i18n="scanTitle">📸 Skaner Multi-Screenshot Auto-Fill (OCR)</span>
+        <span class="badge ok">AUTO-SYNC</span>
+      </h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0">
+        Wgraj lub wklej (Ctrl+V) kilka zrzutów ekranu z Kingshot: Ekwipunek Szefa (Charms/Gear), Bohaterowie (Mastery/Mithril) oraz Plecak (Przyspieszenia, Truegold, Odłamki). Skaner odczyta wartości i automatycznie wypełni wszystkie kalkulatory!
+      </p>
+      <div id="dropZone" class="drop-zone" onclick="document.getElementById('multiImgInput').click()">
+        <div style="font-size:26px;margin-bottom:6px">🖼️ ➕ 📄</div>
+        <strong style="color:var(--accent);font-size:14px">Kliknij, przeciągnij pliki lub wklej zrzuty ekranu (Ctrl+V)</strong>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Obsługuje wiele zdjęć naraz</div>
+        <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
+      </div>
+      <div class="grid3">
+        <button class="btn info" onclick="runMultiOCR()">🔍 Analizuj wszystkie zdjęcia (OCR)</button>
+        <button class="btn ok" id="applyScanBtn" onclick="applyDetectedData()" disabled>✅ Zastosuj dane w całej stronie</button>
+        <button class="btn" style="background:var(--card-2);color:var(--text);border:1px solid var(--border)" onclick="clearScanQueue()">🗑️ Wyczyść kolejkę</button>
+      </div>
+      <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--info)">
+          <span id="ocrStatusText">Inicjalizacja OCR...</span>
+          <span id="ocrPctText">0%</span>
+        </div>
+        <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
+      </div>
+      <div id="scanGallery" class="scan-gallery"></div>
+      <div id="scanSummaryBox" class="res hidden">
+        <strong style="color:var(--ok);display:block;margin-bottom:8px">📊 Wykryte parametry (możesz je poprawić przed kliknięciem Zastosuj):</strong>
+        <div id="detectedFieldsGrid" class="grid3"></div>
+        <details style="margin-top:10px;font-size:12px;color:var(--muted)">
+          <summary style="cursor:pointer;color:var(--info)">Pokaż surowy tekst odczytany ze zdjęć</summary>
+          <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 1: GEAR & CHARMS OPTIMIZER PRO -->
+  <div id="tab-optimizer" class="sec hidden">
+    <div class="subtabs">
+      <button class="subtab active" onclick="openSubTab('opt-heroes', this)">⚔️ Expedition Hero Gear PRO</button>
+      <button class="subtab" onclick="openSubTab('opt-widgets', this)">🗡️ Exclusive Weapons (+1..+10)</button>
+      <button class="subtab" onclick="openSubTab('opt-charms', this)">💎 18 Governor Charms</button>
+      <button class="subtab" onclick="openSubTab('opt-govgear', this)">👑 Governor Gear Infusion</button>
+    </div>
+
+    <!-- SUBTAB 1A: TOP 3 HERO GEAR -->
+    <div id="opt-heroes" class="subsec">
+      <div class="card">
+        <h2><span>Optymalizator Top 3 Bohaterów Ekspedycji</span> <span class="badge">ENGINE v6</span></h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:0">Priorytety: Piechota Klatka/Rękawice (PŻ), Łucznicy i Kawaleria Hełm/Buty (Lethality).</p>
+
+        <div class="info-box" style="border-left:3px solid var(--accent)">
+          <strong style="color:var(--accent)">1. Bohater Piechoty (Klatka & Rękawice ★ → PŻ)</strong>
+          <div class="grid6" style="margin-top:6px">
+            <div><label>Klatka ★</label><input type="number" id="infC" value="60" min="0" max="100"></div>
+            <div><label>Rękawice ★</label><input type="number" id="infG" value="58" min="0" max="100"></div>
+            <div><label>Hełm</label><input type="number" id="infH" value="40" min="0" max="100"></div>
+            <div><label>Buty</label><input type="number" id="infB" value="40" min="0" max="100"></div>
+            <div><label>Mastery</label><input type="number" id="infM" value="6" min="0" max="20"></div>
+            <div><label>Mithril</label><input type="number" id="infMi" value="0" min="0" max="100"></div>
+          </div>
+        </div>
+
+        <div class="info-box" style="border-left:3px solid var(--ok)">
+          <strong style="color:var(--ok)">2. Bohater Łuczników (Hełm & Buty ★ → Lethality)</strong>
+          <div class="grid6" style="margin-top:6px">
+            <div><label>Hełm ★</label><input type="number" id="arcH" value="65" min="0" max="100"></div>
+            <div><label>Buty ★</label><input type="number" id="arcB" value="65" min="0" max="100"></div>
+            <div><label>Klatka</label><input type="number" id="arcC" value="45" min="0" max="100"></div>
+            <div><label>Rękawice</label><input type="number" id="arcG" value="45" min="0" max="100"></div>
+            <div><label>Mastery</label><input type="number" id="arcM" value="7" min="0" max="20"></div>
+            <div><label>Mithril</label><input type="number" id="arcMi" value="0" min="0" max="100"></div>
+          </div>
+        </div>
+
+        <div class="info-box" style="border-left:3px solid var(--info)">
+          <strong style="color:var(--info)">3. Bohater Kawalerii (Hełm & Buty ★ → Lethality)</strong>
+          <div class="grid6" style="margin-top:6px">
+            <div><label>Hełm ★</label><input type="number" id="cavH" value="50" min="0" max="100"></div>
+            <div><label>Buty ★</label><input type="number" id="cavB" value="50" min="0" max="100"></div>
+            <div><label>Klatka</label><input type="number" id="cavC" value="35" min="0" max="100"></div>
+            <div><label>Rękawice</label><input type="number" id="cavG" value="35" min="0" max="100"></div>
+            <div><label>Mastery</label><input type="number" id="cavM" value="5" min="0" max="20"></div>
+            <div><label>Mithril</label><input type="number" id="cavMi" value="0" min="0" max="100"></div>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div><label>Dostępne Forgehammers:</label><input type="number" id="budHam" value="120" min="0"></div>
+          <div><label>Dostępny Mithril:</label><input type="number" id="budMit" value="10" min="0"></div>
+          <div>
+            <label>Cel optymalizacji:</label>
+            <select id="heroOptGoal">
+              <option value="balanced">Zbalansowany (Rajdy + Bear Trap)</option>
+              <option value="bear">Maksymalny DMG na Bear Trap</option>
+              <option value="pvp">Obrona Garnizonu / PvP</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" onclick="calcTop3Gear()" data-i18n="calcBtn">Oblicz ścieżkę ulepszeń</button>
+        <div id="top3Out" class="res hidden"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 1B: WIDGETS -->
+    <div id="opt-widgets" class="subsec hidden">
+      <div class="card">
+        <h2>🗡️ Hero Exclusive Weapon / Widget Calculator (+1 do +10)</h2>
+        <div class="grid3">
+          <div>
+            <label>Aktualny poziom:</label>
+            <select id="widCur">
+              <option value="0">0</option><option value="1">+1</option><option value="2">+2</option>
+              <option value="3">+3</option><option value="4">+4</option><option value="5">+5</option>
+              <option value="6">+6</option><option value="7">+7</option><option value="8">+8</option><option value="9">+9</option>
+            </select>
+          </div>
+          <div>
+            <label>Docelowy poziom:</label>
+            <select id="widTar">
+              <option value="2">+2</option><option value="4">+4</option><option value="6" selected>+6</option>
+              <option value="8">+8</option><option value="10">+10 (MAX)</option>
+            </select>
+          </div>
+          <div><label>Posiadane Widgety:</label><input type="number" id="widOwned" value="45" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcWidgets()">Oblicz koszt Widgetów</button>
+        <div id="widgetOut" class="res hidden"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 1C: 18 CHARMS -->
+    <div id="opt-charms" class="subsec hidden">
+      <div class="card">
+        <h2><span>💎 Optymalizator 18 Klejnotów Szefa (Governor Charms)</span> <span class="badge ok">ROI</span></h2>
+        <div class="grid3">
+          <div class="info-box" style="border-left:3px solid var(--accent)">
+            <strong style="color:var(--accent)">🛡️ Piechota (6 slotów)</strong>
+            <div class="grid3" style="margin-top:6px">
+              <div><label>#1</label><input type="number" id="ch_inf_1" value="4" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_inf_2" value="4" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_inf_3" value="4" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_inf_4" value="4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_inf_5" value="3" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_inf_6" value="3" min="1" max="22"></div>
+            </div>
+          </div>
+          <div class="info-box" style="border-left:3px solid var(--ok)">
+            <strong style="color:var(--ok)">🏹 Łucznicy (6 slotów)</strong>
+            <div class="grid3" style="margin-top:6px">
+              <div><label>#1</label><input type="number" id="ch_arc_1" value="5" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_arc_2" value="5" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_arc_3" value="5" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_arc_4" value="4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_arc_5" value="4" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_arc_6" value="4" min="1" max="22"></div>
+            </div>
+          </div>
+          <div class="info-box" style="border-left:3px solid var(--info)">
+            <strong style="color:var(--info)">🐎 Kawaleria (6 slotów)</strong>
+            <div class="grid3" style="margin-top:6px">
+              <div><label>#1</label><input type="number" id="ch_cav_1" value="3" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_cav_2" value="3" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_cav_3" value="3" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_cav_4" value="3" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_cav_5" value="3" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_cav_6" value="3" min="1" max="22"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid3">
+          <div><label>Charm Guides:</label><input type="number" id="cGuides" value="650" min="0"></div>
+          <div><label>Charm Designs:</label><input type="number" id="cDesigns" value="580" min="0"></div>
+          <div><label>Charm Secrets (Lv 12+):</label><input type="number" id="cSecrets" value="0" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcGovCharms()">Oblicz kolejkę ulepszeń</button>
+        <div id="govOut" class="res hidden"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 1D: GOV GEAR -->
+    <div id="opt-govgear" class="subsec hidden">
+      <div class="card">
+        <h2>👑 Governor Gear Infusion Calculator</h2>
+        <div class="grid3">
+          <div>
+            <label>Aktualna ranga:</label>
+            <select id="ggCur">
+              <option value="green">Green</option><option value="blue">Blue</option>
+              <option value="purple" selected>Purple</option><option value="purple1">Purple ★1</option>
+              <option value="purple2">Purple ★2</option><option value="purple3">Purple ★3</option>
+              <option value="gold">Gold</option><option value="gold1">Gold ★1</option>
+              <option value="gold2">Gold ★2</option><option value="gold3">Gold ★3</option>
+              <option value="red">Red</option>
+            </select>
+          </div>
+          <div>
+            <label>Docelowa ranga:</label>
+            <select id="ggTar">
+              <option value="purple1">Purple ★1</option><option value="purple2">Purple ★2</option>
+              <option value="purple3">Purple ★3</option><option value="gold" selected>Gold</option>
+              <option value="gold1">Gold ★1</option><option value="gold2">Gold ★2</option>
+              <option value="gold3">Gold ★3</option><option value="red">Red</option>
+              <option value="red3">Red ★3 (MAX)</option>
+            </select>
+          </div>
+          <div><label>Liczba elementów (1–6):</label><input type="number" id="ggPieces" value="2" min="1" max="6"></div>
+        </div>
+        <div class="grid3">
+          <div><label>Posiadany Satin:</label><input type="number" id="ggSatin" value="25000" min="0"></div>
+          <div><label>Posiadane Threads:</label><input type="number" id="ggThreads" value="350" min="0"></div>
+          <div><label>Posiadane Vision:</label><input type="number" id="ggVision" value="40" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcGovGear()">Oblicz koszt Governor Gear</button>
+        <div id="ggOut" class="res hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TACTICS & MARCHES -->
+  <div id="tab-tactics" class="sec hidden">
+    <div class="card">
+      <h2><span>🐻 Symulator Bear Trap i Rajdów (Gen 1–5)</span> <span class="badge">MAX DMG</span></h2>
+      <div class="grid2">
+        <div>
+          <label>Generacja bohaterów:</label>
+          <select id="bearGen" onchange="calcBear()">
+            <option value="g1">Gen 1 (Jabel, Chenko, Yeonwoo)</option>
+            <option value="g2">Gen 2 (Hilde, Zoe, Marlin)</option>
+            <option value="g3">Gen 3 (Petra, Eric, Jaeger)</option>
+            <option value="g4">Gen 4 (Alcar, Rosa, Margot)</option>
+            <option value="g5" selected>Gen 5 (Vivian, Thrud, Long Fei)</option>
+          </select>
+        </div>
+        <div>
+          <label>Twoja rola:</label>
+          <select id="bearRole" onchange="calcBear()">
+            <option value="both">Lider Rajdu + Dołączający</option>
+            <option value="leader">Tylko Lider Rajdu</option>
+            <option value="joiner">Tylko Dołączający (1. Kapitan)</option>
+          </select>
+        </div>
+      </div>
+      <div id="bearOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2>📐 Kalkulator Podziału Marszu</h2>
+      <div class="grid3">
+        <div><label>Pojemność Marszu:</label><input type="number" id="mCap" value="140000" oninput="calcMarch()"></div>
+        <div>
+          <label>Tryb Walki:</label>
+          <select id="mMode" onchange="calcMarch()">
+            <option value="bear">Bear Trap (10/10/80)</option>
+            <option value="bear_pure">Bear High Archer (5/5/90)</option>
+            <option value="pvp">Atak PvP / Rajdy (50/20/30)</option>
+            <option value="def">Obrona Garnizonu (60/20/20)</option>
+            <option value="cj">Wsparcie Crazy Joe (80/20/0)</option>
+            <option value="custom">Własne proporcje (%)</option>
+          </select>
+        </div>
+        <div><label>Liczba marszów:</label><input type="number" id="mQueues" value="1" min="1" max="6" oninput="calcMarch()"></div>
+      </div>
+      <div id="customRatioBox" class="grid3 hidden">
+        <div><label>Piechota (%):</label><input type="number" id="custInf" value="50" oninput="calcMarch()"></div>
+        <div><label>Kawaleria (%):</label><input type="number" id="custCav" value="20" oninput="calcMarch()"></div>
+        <div><label>Łucznicy (%):</label><input type="number" id="custArc" value="30" oninput="calcMarch()"></div>
+      </div>
+      <div id="marchOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Harmonogram & Zasady Sojuszu DOA</h2>
+      <div class="info-box" id="schedDisplay" style="white-space:pre-line"></div>
+      <div class="info-box" id="rulesDisplay" style="white-space:pre-line;border-left:3px solid var(--accent)"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎁 Aktywne Kody Prezentowe</h2>
+      <div id="codesDisplay"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TROOPS & HEALING -->
+  <div id="tab-troops" class="sec hidden">
+    <div class="card">
+      <h2>⚔️ Kalkulator Szkolenia i Promocji Wojsk (T6–T11)</h2>
+      <div class="grid3">
+        <div>
+          <label>Rodzaj akcji:</label>
+          <select id="trMode" onchange="togglePromoFrom()">
+            <option value="new">Szkolenie nowych jednostek</option>
+            <option value="promo">Promocja niższego tieru (np. T8 → T10)</option>
+          </select>
+        </div>
+        <div id="trFromWrap" class="hidden">
+          <label>Obecny Tier:</label>
+          <select id="trFromTier">
+            <option value="t6">T6</option><option value="t7">T7</option>
+            <option value="t8" selected>T8</option><option value="t9">T9</option><option value="t10">T10</option>
+          </select>
+        </div>
+        <div>
+          <label>Docelowy Tier:</label>
+          <select id="trTier">
+            <option value="t8">Tier 8 (T8)</option><option value="t9">Tier 9 (T9)</option>
+            <option value="t10" selected>Tier 10 (T10)</option><option value="t11">Tier 11 (Helios T11)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3">
+        <div><label>Liczba jednostek:</label><input type="number" id="trCount" value="15000" min="1"></div>
+        <div><label>Bonus szybkości (%):</label><input type="number" id="trSpeed" value="110" min="0"></div>
+        <div>
+          <label>Buff Ministra:</label>
+          <select id="trBuff">
+            <option value="0">Brak (+0%)</option>
+            <option value="50">Minister (+50%)</option>
+            <option value="80">Minister + Pet (+80%)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="calcTroops()">Oblicz czas i punkty KvK</button>
+      <div id="troopOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏥 Batch Healing & KvK Field Triage (90%) Calculator</h2>
+      <div class="grid4">
+        <div><label>Liczba rannych:</label><input type="number" id="wTotal" value="120000" min="1"></div>
+        <div><label>Rozmiar 1 paczki:</label><input type="number" id="wBatch" value="2800" min="100"></div>
+        <div><label>Bonus leczenia (%):</label><input type="number" id="hSpeed" value="95" min="0"></div>
+        <div><label>Pomoc sojuszu (Help):</label><input type="number" id="hHelps" value="28" min="1" max="40"></div>
+      </div>
+      <div class="grid2">
+        <div><label>Polegli w KvK (Dead Troops):</label><input type="number" id="kvkDead" value="100000" min="0"></div>
+        <div>
+          <label>Wykup za gemy (+10%):</label>
+          <select id="triageGems">
+            <option value="10" selected>Tak — 90% odzysku (30% + 10% + 50%)</option>
+            <option value="0">Nie — 80% odzysku (30% + 50%)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="calcHeal()">Oblicz paczki i odzysk wojsk</button>
+      <div id="healOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>⏱️ Kalkulator Budowy / Badań</h2>
+      <div class="grid4">
+        <div><label>Czas bazowy (h):</label><input type="number" id="bH" value="120" min="0"></div>
+        <div><label>Bonus szybkości (%):</label><input type="number" id="sB" value="85" min="0"></div>
+        <div><label>Pomoc sojuszu (Help):</label><input type="number" id="bHelps" value="28" min="0" max="40"></div>
+        <div><label>Przyspieszenia (h):</label><input type="number" id="aS" value="36" min="0"></div>
+      </div>
+      <button class="btn" onclick="calcBuild()">Oblicz czas rzeczywisty</button>
+      <div id="buildOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: KVK & TRUEGOLD -->
+  <div id="tab-events" class="sec hidden">
+    <div class="subtabs">
+      <button class="subtab active" onclick="openEventSub('ev-kvk', this)">🏆 KvK Prep & Punkty</button>
+      <button class="subtab" onclick="openEventSub('ev-tg', this)">🔥 Truegold (TG1–TG8)</button>
+      <button class="subtab" onclick="openEventSub('ev-bag', this)">🎒 Plecak & Odłamki</button>
+    </div>
+
+    <div id="ev-kvk" class="evsub">
+      <div class="card">
+        <h2>📅 Nawigator Tygodnia KvK (Dni 1–5)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="day-btn active" onclick="showKvkDay(1, this)">Dzień 1: Miasto</button>
+          <button class="day-btn" onclick="showKvkDay(2, this)">Dzień 2: Bohaterowie</button>
+          <button class="day-btn" onclick="showKvkDay(3, this)">Dzień 3: Bestie</button>
+          <button class="day-btn" onclick="showKvkDay(4, this)">Dzień 4: Wojsko</button>
+          <button class="day-btn" onclick="showKvkDay(5, this)">Dzień 5: Moc</button>
+        </div>
+        <div id="kvkDayOut" class="info-box" style="border-left:3px solid var(--info)"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Estymator Punktów KvK / Hall of Governors</h2>
+        <div class="grid3">
+          <div><label>Przyspieszenia (min — 30 pkt):</label><input type="number" id="kSpeed" value="4500" min="0"></div>
+          <div><label>Truegold (2,000 pkt):</label><input type="number" id="kTg" value="150" min="0"></div>
+          <div><label>Tempered TG (30,000 pkt):</label><input type="number" id="kTtg" value="5" min="0"></div>
+          <div><label>Truegold Dust (1,000 pkt):</label><input type="number" id="kDust" value="120" min="0"></div>
+          <div><label>Mythic Shards (3,040 pkt):</label><input type="number" id="kMythic" value="80" min="0"></div>
+          <div><label>Epic Shards (1,220 pkt):</label><input type="number" id="kEpic" value="120" min="0"></div>
+          <div><label>Essence Stones (4,000 pkt):</label><input type="number" id="kEssence" value="45" min="0"></div>
+          <div><label>Forgehammers (4,000 pkt):</label><input type="number" id="kHammer" value="40" min="0"></div>
+          <div><label>Mithril (144,000 pkt):</label><input type="number" id="kMithril" value="2" min="0"></div>
+          <div><label>Widgets (8,000 pkt):</label><input type="number" id="kWidget" value="15" min="0"></div>
+          <div><label>Charm Score (70 pkt):</label><input type="number" id="kCharmPts" value="400" min="0"></div>
+          <div><label>Gov Gear Score (36 pkt):</label><input type="number" id="kGearPts" value="600" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcKvk()">Oblicz sumę punktów KvK</button>
+        <div id="kvkOut" class="res hidden"></div>
+      </div>
+    </div>
+
+    <div id="ev-tg" class="evsub hidden">
+      <div class="card">
+        <h2>🔥 Kalkulator Truegold (TG1–TG8)</h2>
+        <div class="grid3">
+          <div>
+            <label>Aktualny poziom:</label>
+            <select id="tgCur">
+              <option value="0">TC 30</option><option value="1">TG1</option><option value="2">TG2</option>
+              <option value="3" selected>TG3</option><option value="4">TG4</option><option value="5">TG5</option>
+              <option value="6">TG6</option><option value="7">TG7</option>
+            </select>
+          </div>
+          <div>
+            <label>Docelowy poziom:</label>
+            <select id="tgTar">
+              <option value="1">TG1</option><option value="2">TG2</option><option value="3">TG3</option>
+              <option value="4">TG4</option><option value="5" selected>TG5</option><option value="6">TG6</option>
+              <option value="7">TG7</option><option value="8">TG8 (MAX)</option>
+            </select>
+          </div>
+          <div>
+            <label>Zakres:</label>
+            <select id="tgScope">
+              <option value="tc_only">Tylko Town Center</option>
+              <option value="core" selected>TC + Ambasada + 3x Koszary</option>
+              <option value="full">Pełny zestaw (+ Centrum Dowodzenia)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div><label>Posiadany Truegold:</label><input type="number" id="tgOwned" value="850" min="0"></div>
+          <div><label>Posiadany Tempered TG:</label><input type="number" id="ttgOwned" value="15" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcTruegold()">Oblicz zapotrzebowanie Truegold</button>
+        <div id="tgOut" class="res hidden"></div>
+      </div>
+    </div>
+
+    <div id="ev-bag" class="evsub hidden">
+      <div class="card">
+        <h2>🎒 Kalkulator Plecaka Przyspieszeń</h2>
+        <div class="grid6">
+          <div><label>1m:</label><input type="number" id="sp1m" value="120" min="0"></div>
+          <div><label>5m:</label><input type="number" id="sp5m" value="340" min="0"></div>
+          <div><label>1h:</label><input type="number" id="sp1h" value="85" min="0"></div>
+          <div><label>3h:</label><input type="number" id="sp3h" value="24" min="0"></div>
+          <div><label>8h:</label><input type="number" id="sp8h" value="12" min="0"></div>
+          <div><label>24h:</label><input type="number" id="sp24h" value="3" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcBag()">Sumuj przyspieszenia</button>
+        <div id="bagOut" class="res hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>⭐ Mythic Hero Shards (1★ → 5★)</h2>
+        <div class="grid3">
+          <div>
+            <label>Aktualna gwiazdka:</label>
+            <select id="shCur">
+              <option value="0">0★</option><option value="1">1★</option><option value="2">2★</option>
+              <option value="3" selected>3★</option><option value="4">4★</option>
+            </select>
+          </div>
+          <div>
+            <label>Docelowa gwiazdka:</label>
+            <select id="shTar">
+              <option value="2">2★</option><option value="3">3★</option>
+              <option value="4" selected>4★</option><option value="5">5★ (MAX)</option>
+            </select>
+          </div>
+          <div><label>Posiadane Shards:</label><input type="number" id="shOwned" value="280" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcShards()">Oblicz brakujące odłamki</button>
+        <div id="shardOut" class="res hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: ADMIN PANEL -->
+  <div id="tab-admin" class="sec hidden">
+    <div class="card">
+      <h2>⚙️ DOA Command Center (R3 / R4 / R5)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0">Po zmianach kliknij 'Pobierz index.html' i wgraj plik na GitHub.</p>
+      <label>Hasło członka sojuszu:</label><input type="text" id="admMember">
+      <label>Hasła adminów (oddzielone przecinkiem):</label><input type="text" id="admAdmins">
+      <label>Baner ogłoszeń:</label><input type="text" id="admBanner">
+      <label>Harmonogram (UTC):</label><textarea id="admSched"></textarea>
+      <label>Zasady sojuszu DOA:</label><textarea id="admRules"></textarea>
+      <label>Kody prezentowe (oddzielone przecinkiem):</label><input type="text" id="admCodes">
+      <div class="grid2">
+        <button class="btn" onclick="saveAdminLocal()">Zapisz podgląd</button>
+        <button class="btn ok" onclick="exportHtmlFile()">Pobierz index.html</button>
+      </div>
+      <div id="adminMsg" class="res hidden"></div>
+    </div>
+  </div>
+
+</div>
+
+<!--CONFIG_START-->
+<script id="configScript">
+const DEFAULT_CONFIG = {
+  "memberPass": "doa2026",
+  "adminPasses": ["500bnbxt", "r4bnbxt", "r3bnbxt"],
+  "banner": "Bear Trap: 19:00 UTC | Save shards, Truegold & hammers for KvK! K1820 DOA.",
+  "schedule": "🐻 Bear Trap: Tuesday & Friday 19:00 UTC\n⚔️ Crazy Joe: Thursday 18:30 UTC\n🏰 Foundry / Canyon: Saturday 19:00 UTC\n👑 Sunfire Castle / KvK: Saturday 12:00 UTC",
+  "rules": "1. When joining Bear Trap rallies, use ONLY Chenko, Yeonwoo, Amane, Margot, or Vivian as 1st captain.\n2. Do not attack allies or NAP-protected farms.\n3. Send gathering marches before logging off.\n4. Use Batch Healing (2,500–3,000 troops) during SvS/Castle battles.",
+  "codes": ["VIP777", "KS27TGS", "FORTHEKINGDOM"]
+};
+</script>
+<!--CONFIG_END-->
+<script>
+const LANG_PACK = {
+  en: {
+    subTitle: "Kingdom 1820 • Alliance Tactical Hub & Optimizer Suite",
+    logout: "Logout", loginTitle: "DOA Alliance Authorization",
+    loginDesc: "Enter alliance member password or R3/R4/R5 admin key.",
+    passLabel: "Access Password:", loginBtn: "Sign In",
+    loginErr: "Invalid access password.", announcement: "DOA Notice:",
+    tabScanner: "📸 AI Multi-Scanner", tabOptimizer: "🛡️ Gear & Charms PRO",
+    tabTactics: "🐻 Tactics & Bear", tabTroops: "⚔️ Troops & Healing",
+    tabEvents: "🏆 KvK & Truegold", tabAdmin: "⚙️ Admin Panel",
+    scanTitle: "📸 Multi-Screenshot Auto-Fill Scanner (OCR)",
+    calcBtn: "Calculate", copyBtn: "Copy", copied: "Copied!",
+    savedMsg: "Preview updated! Download index.html for GitHub."
+  },
+  pl: {
+    subTitle: "Królestwo 1820 • Centrum Taktyczne Sojuszu i Optymalizator",
+    logout: "Wyloguj", loginTitle: "Autoryzacja Sojuszu DOA",
+    loginDesc: "Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.",
+    passLabel: "Hasło dostępu:", loginBtn: "Zaloguj się",
+    loginErr: "Nieprawidłowe hasło dostępu.", announcement: "Ogłoszenie DOA:",
+    tabScanner: "📸 Skaner Multi-OCR", tabOptimizer: "🛡️ Gear & Charms PRO",
+    tabTactics: "🐻 Taktyka & Bear", tabTroops: "⚔️ Wojsko & Leczenie",
+    tabEvents: "🏆 KvK & Truegold", tabAdmin: "⚙️ Panel Admina",
+    scanTitle: "📸 Skaner Multi-Screenshot Auto-Fill (OCR)",
+    calcBtn: "Oblicz", copyBtn: "Kopiuj", copied: "Skopiowano!",
+    savedMsg: "Podgląd zaktualizowany! Pobierz index.html na GitHub."
+  }
+};
+
+let currentLang = localStorage.getItem("doa_lang") || "pl";
+let appConfig = JSON.parse(localStorage.getItem("doa_config") || "null") || DEFAULT_CONFIG;
+let isAdmin = false;
+let currentKvkDay = 1;
+
+function t(key) {
+  const pack = LANG_PACK[currentLang] || LANG_PACK.en;
+  return pack[key] || LANG_PACK.en[key] || key;
+}
+
+function setLang(lang) {
+  currentLang = (lang === "pl" || lang === "en") ? lang : "pl";
+  localStorage.setItem("doa_lang", currentLang);
+  const sel = document.getElementById("langSelect");
+  if (sel) sel.value = currentLang;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
+      el.textContent = LANG_PACK[currentLang][key];
+    }
+  });
+
+  if (typeof renderCodes === "function") renderCodes();
+  if (typeof calcBear === "function") calcBear();
+  if (typeof calcMarch === "function") calcMarch();
+  if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
+}
+
+function togglePass() {
+  const inp = document.getElementById("passInput");
+  inp.type = (inp.type === "password") ? "text" : "password";
+}
+
+function doLogin() {
+  const val = document.getElementById("passInput").value.trim();
+  const err = document.getElementById("loginErr");
+  if (appConfig.adminPasses.includes(val)) {
+    isAdmin = true;
+    err.classList.add("hidden");
+    showApp();
+  } else if (val === appConfig.memberPass) {
+    isAdmin = false;
+    err.classList.add("hidden");
+    showApp();
+  } else {
+    err.classList.remove("hidden");
+  }
+}
+
+function logout() {
+  isAdmin = false;
+  document.getElementById("passInput").value = "";
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  document.getElementById("saveProfileBtn").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function showApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  document.getElementById("saveProfileBtn").classList.remove("hidden");
+  if (isAdmin) {
+    document.getElementById("adminTabBtn").classList.remove("hidden");
+    loadAdminFields();
+  } else {
+    document.getElementById("adminTabBtn").classList.add("hidden");
+  }
+  loadSavedProfile();
+  applyConfigToUI();
+  setLang(currentLang);
+}
+
+function openTab(tabId, btn) {
+  document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabId).classList.remove("hidden");
+  if (btn) btn.classList.add("active");
+}
+
+function openSubTab(subId, btn) {
+  document.querySelectorAll(".subsec").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll("#tab-optimizer .subtab").forEach(b => b.classList.remove("active"));
+  document.getElementById(subId).classList.remove("hidden");
+  if (btn) btn.classList.add("active");
+}
+
+function openEventSub(subId, btn) {
+  document.querySelectorAll(".evsub").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll("#tab-events .subtab").forEach(b => b.classList.remove("active"));
+  document.getElementById(subId).classList.remove("hidden");
+  if (btn) btn.classList.add("active");
+}
+
+/* ==========================================================================
+   MULTI-SCREENSHOT OCR ENGINE & AUTO-FILL SYSTEM
+   ========================================================================== */
+let scanQueue = [];
+let detectedData = {};
+
+const dropZone = document.getElementById("dropZone");
+if (dropZone) {
+  dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleMultiFiles(e.dataTransfer.files);
+    }
+  });
+}
+
+document.addEventListener("paste", e => {
+  const clip = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
+  if (!clip || !clip.items) return;
+  const files = [];
+  for (let i = 0; i < clip.items.length; i++) {
+    if (clip.items[i].type.indexOf("image") !== -1) {
+      files.push(clip.items[i].getAsFile());
+    }
+  }
+  if (files.length > 0) {
+    handleMultiFiles(files);
+    const scannerTab = document.querySelector(".tab");
+    if (scannerTab && !document.getElementById("appScreen").classList.contains("hidden")) {
+      openTab("scanner", scannerTab);
+    }
+  }
+});
+
+function handleMultiFiles(fileList) {
+  Array.from(fileList).forEach(file => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    scanQueue.push({
+      file: file,
+      url: url,
+      name: file.name || ("Screenshot_" + (scanQueue.length + 1) + ".png"),
+      type: "Oczekuje na analizę..."
+    });
+  });
+  renderScanGallery();
+}
+
+function renderScanGallery() {
+  const gal = document.getElementById("scanGallery");
+  gal.innerHTML = "";
+  scanQueue.forEach((item, idx) => {
+    const div = document.createElement("div");
+    div.className = "scan-thumb";
+
+    const img = document.createElement("img");
+    img.src = item.url;
+    img.alt = "scan";
+
+    const title = document.createElement("div");
+    title.style.cssText = "font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+    title.textContent = (idx + 1) + ". " + item.name;
+
+    const status = document.createElement("div");
+    status.style.cssText = "color:var(--info);margin-top:2px";
+    status.textContent = item.type;
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn-sm danger";
+    delBtn.style.cssText = "width:100%;margin-top:5px;padding:3px";
+    delBtn.textContent = "Usuń";
+    delBtn.addEventListener("click", () => {
+      scanQueue.splice(idx, 1);
+      renderScanGallery();
+    });
+
+    div.appendChild(img);
+    div.appendChild(title);
+    div.appendChild(status);
+    div.appendChild(delBtn);
+    gal.appendChild(div);
+  });
+}
+
+function clearScanQueue() {
+  scanQueue = [];
+  detectedData = {};
+  document.getElementById("scanGallery").innerHTML = "";
+  document.getElementById("scanSummaryBox").classList.add("hidden");
+  document.getElementById("ocrProgressWrap").classList.add("hidden");
+  document.getElementById("applyScanBtn").disabled = true;
+}
+
+async function runMultiOCR() {
+  if (scanQueue.length === 0) {
+    alert("Najpierw dodaj lub wklej (Ctrl+V) przynajmniej jeden zrzut ekranu z gry Kingshot!");
+    return;
+  }
+  if (typeof Tesseract === "undefined") {
+    alert("Silnik OCR ładuje się z internetu — upewnij się, że masz połączenie z siecią i spróbuj ponownie za 3 sekundy.");
+    return;
+  }
+  const progWrap = document.getElementById("ocrProgressWrap");
+  const progFill = document.getElementById("ocrProgressFill");
+  const statusTxt = document.getElementById("ocrStatusText");
+  const pctTxt = document.getElementById("ocrPctText");
+  progWrap.classList.remove("hidden");
+
+  detectedData = {};
+  let fullRawText = "";
+
+  for (let i = 0; i < scanQueue.length; i++) {
+    const item = scanQueue[i];
+    statusTxt.textContent = "Analiza zdjęcia " + (i + 1) + " z " + scanQueue.length + ": " + item.name;
+    try {
+      const result = await Tesseract.recognize(item.file, "eng", {
+        logger: m => {
+          if (m.status === "recognizing text") {
+            const overall = Math.round(((i + m.progress) / scanQueue.length) * 100);
+            progFill.style.width = overall + "%";
+            pctTxt.textContent = overall + "%";
+          }
+        }
+      });
+      const txt = (result && result.data && result.data.text) ? result.data.text : "";
+      fullRawText += "=== ZRZUT #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
+      parseKingshotScreenshot(txt, item);
+    } catch (err) {
+      item.type = "Błąd odczytu OCR";
+      fullRawText += "=== BŁĄD #" + (i + 1) + ": " + err.message + " ===\n";
+    }
+  }
+
+  progFill.style.width = "100%";
+  pctTxt.textContent = "100%";
+  statusTxt.textContent = "Skanowanie zakończone! Sprawdź wykryte wartości poniżej.";
+  renderScanGallery();
+  document.getElementById("rawOcrOutput").textContent = fullRawText;
+  renderDetectedFields();
+  document.getElementById("scanSummaryBox").classList.remove("hidden");
+  document.getElementById("applyScanBtn").disabled = false;
+}
+
+function extractNumPattern(text, patterns) {
+  for (let i = 0; i < patterns.length; i++) {
+    const rx = new RegExp(patterns[i], "i");
+    const m = text.match(rx);
+    if (m && m[1]) {
+      const clean = parseInt(m[1].replace(/[^0-9]/g, ""), 10);
+      if (!isNaN(clean)) return clean;
+    }
+  }
+  return null;
+}
+
+function extractAllLevels(text, minVal, maxVal) {
+  const rx = new RegExp("(?:lv\\.?|lvl|level|\\+)\\s*(\\d{1,3})", "gi");
+  const out = [];
+  let m;
+  while ((m = rx.exec(text)) !== null) {
+    const n = parseInt(m[1], 10);
+    if (n >= minVal && n <= maxVal) out.push(n);
+  }
+  return out;
+}
+
+function parseKingshotScreenshot(raw, item) {
+  const txt = raw.split("\n").join(" ");
+  const low = txt.toLowerCase();
+
+  // 1. Governor Charms / Governor Gear
+  if (low.includes("charm") || low.includes("governor") || low.includes("guide") || low.includes("design") || low.includes("satin")) {
+    item.type = "👑 Governor Gear / Charms";
+    const lvls = extractAllLevels(txt, 1, 22);
+    if (lvls.length > 0) {
+      const slots = [
+        "ch_inf_1","ch_inf_2","ch_inf_3","ch_inf_4","ch_inf_5","ch_inf_6",
+        "ch_arc_1","ch_arc_2","ch_arc_3","ch_arc_4","ch_arc_5","ch_arc_6",
+        "ch_cav_1","ch_cav_2","ch_cav_3","ch_cav_4","ch_cav_5","ch_cav_6"
+      ];
+      slots.forEach((id, idx) => {
+        detectedData[id] = lvls[idx % lvls.length];
+      });
+    }
+    const guides = extractNumPattern(txt, ["charm\\s*guide[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "guide[s]?[^0-9]{0,10}(\\d[\\d,.]*)"]);
+    const designs = extractNumPattern(txt, ["charm\\s*design[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "design[s]?[^0-9]{0,10}(\\d[\\d,.]*)"]);
+    const satin = extractNumPattern(txt, ["satin[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const threads = extractNumPattern(txt, ["thread[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "gilded[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const vision = extractNumPattern(txt, ["vision[^0-9]{0,15}(\\d[\\d,.]*)", "artisan[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    if (guides !== null) detectedData.cGuides = guides;
+    if (designs !== null) detectedData.cDesigns = designs;
+    if (satin !== null) detectedData.ggSatin = satin;
+    if (threads !== null) detectedData.ggThreads = threads;
+    if (vision !== null) detectedData.ggVision = vision;
+  }
+
+  // 2. Hero Gear & Mastery
+  if (low.includes("mastery") || low.includes("forge") || low.includes("mithril") || low.includes("lethality") || low.includes("expedition") || low.includes("hero")) {
+    item.type = "⚔️ Hero Gear & Mastery";
+    const gearLvls = extractAllLevels(txt, 10, 100);
+    const mastVal = extractNumPattern(txt, ["mastery[^0-9]{0,10}(\\d{1,2})"]);
+    const hammers = extractNumPattern(txt, ["hammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "forge[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const mithril = extractNumPattern(txt, ["mithril[^0-9]{0,15}(\\d[\\d,.]*)"]);
+
+    if (low.includes("infantry") || low.includes("jabel") || low.includes("zoe") || low.includes("eric") || low.includes("alcar") || low.includes("long fei")) {
+      if (gearLvls[0]) detectedData.infC = gearLvls[0];
+      if (gearLvls[1]) detectedData.infG = gearLvls[1];
+      if (mastVal) detectedData.infM = mastVal;
+    } else if (low.includes("archer") || low.includes("marlin") || low.includes("jaeger") || low.includes("rosa") || low.includes("vivian")) {
+      if (gearLvls[0]) detectedData.arcH = gearLvls[0];
+      if (gearLvls[1]) detectedData.arcB = gearLvls[1];
+      if (mastVal) detectedData.arcM = mastVal;
+    } else if (low.includes("cavalry") || low.includes("hilde") || low.includes("petra") || low.includes("margot") || low.includes("thrud")) {
+      if (gearLvls[0]) detectedData.cavH = gearLvls[0];
+      if (gearLvls[1]) detectedData.cavB = gearLvls[1];
+      if (mastVal) detectedData.cavM = mastVal;
+    } else if (gearLvls.length >= 2) {
+      if (!detectedData.infC) { detectedData.infC = gearLvls[0]; detectedData.infG = gearLvls[1]; }
+      else if (!detectedData.arcH) { detectedData.arcH = gearLvls[0]; detectedData.arcB = gearLvls[1]; }
+      else if (!detectedData.cavH) { detectedData.cavH = gearLvls[0]; detectedData.cavB = gearLvls[1]; }
+    }
+    if (hammers !== null) detectedData.budHam = hammers;
+    if (mithril !== null) detectedData.budMit = mithril;
+  }
+
+  // 3. Backpack Speedups & Materials
+  const sp1m = extractNumPattern(txt, ["1\\s*m(?:in)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp5m = extractNumPattern(txt, ["5\\s*m(?:in)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp1h = extractNumPattern(txt, ["1\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp3h = extractNumPattern(txt, ["3\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp8h = extractNumPattern(txt, ["8\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp24h = extractNumPattern(txt, ["24\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const tg = extractNumPattern(txt, ["truegold[^0-9]{0,15}(\\d[\\d,.]*)", "fire\\s*crystal[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const essence = extractNumPattern(txt, ["essence[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const shards = extractNumPattern(txt, ["mythic[^0-9]{0,15}(\\d[\\d,.]*)", "shard[s]?[^0-9]{0,15}(\\d[\\d,.]*)"]);
+
+  if (sp1m !== null || sp5m !== null || sp1h !== null || sp3h !== null || sp8h !== null || sp24h !== null) {
+    item.type = "🎒 Plecak / Przyspieszenia";
+    if (sp1m !== null) detectedData.sp1m = sp1m;
+    if (sp5m !== null) detectedData.sp5m = sp5m;
+    if (sp1h !== null) detectedData.sp1h = sp1h;
+    if (sp3h !== null) detectedData.sp3h = sp3h;
+    if (sp8h !== null) detectedData.sp8h = sp8h;
+    if (sp24h !== null) detectedData.sp24h = sp24h;
+  }
+  if (tg !== null) { detectedData.tgOwned = tg; detectedData.kTg = tg; }
+  if (essence !== null) detectedData.kEssence = essence;
+  if (shards !== null) { detectedData.shOwned = shards; detectedData.kMythic = shards; }
+}
+
+const FIELD_LABELS = {
+  infC: "Infantry Chest Lvl", infG: "Infantry Gloves Lvl", infM: "Infantry Mastery",
+  arcH: "Archer Helm Lvl", arcB: "Archer Boots Lvl", arcM: "Archer Mastery",
+  cavH: "Cavalry Helm Lvl", cavB: "Cavalry Boots Lvl", cavM: "Cavalry Mastery",
+  budHam: "Forgehammers", budMit: "Mithril",
+  ch_inf_1: "Infantry Charm Lvl", ch_arc_1: "Archer Charm Lvl", ch_cav_1: "Cavalry Charm Lvl",
+  cGuides: "Charm Guides", cDesigns: "Charm Designs",
+  ggSatin: "Satin", ggThreads: "Gilded Threads", ggVision: "Artisan Vision",
+  sp1m: "Speedup 1m", sp5m: "Speedup 5m", sp1h: "Speedup 1h", sp3h: "Speedup 3h", sp8h: "Speedup 8h", sp24h: "Speedup 24h",
+  tgOwned: "Truegold", kEssence: "Essence Stones", shOwned: "Mythic Shards"
+};
+
+function renderDetectedFields() {
+  const grid = document.getElementById("detectedFieldsGrid");
+  grid.innerHTML = "";
+  const keys = Object.keys(detectedData).filter(k => FIELD_LABELS[k]);
+  if (keys.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--accent)">Nie wykryto automatycznych etykiet tekstowych — wpisz wartości ręcznie lub wgraj wyraźniejszy zrzut ekranu.</div>';
+    return;
+  }
+  keys.forEach(k => {
+    const box = document.createElement("div");
+    const lbl = document.createElement("label");
+    lbl.textContent = FIELD_LABELS[k] + ":";
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.value = detectedData[k];
+    inp.addEventListener("input", () => {
+      detectedData[k] = parseInt(inp.value, 10) || 0;
+    });
+    box.appendChild(lbl);
+    box.appendChild(inp);
+    grid.appendChild(box);
+  });
+}
+
+function applyDetectedData() {
+  let count = 0;
+  for (const [k, v] of Object.entries(detectedData)) {
+    const el = document.getElementById(k);
+    if (el) {
+      el.value = v;
+      count++;
+    }
+  }
+  calcTop3Gear();
+  calcGovCharms();
+  calcBag();
+  calcKvk();
+  calcTruegold();
+  saveProfileManual(true);
+  alert("✅ Zastosowano " + count + " parametrów we wszystkich kalkulatorach i zapisano profil!");
+}
+
+const PERSIST_IDS = [
+  "mCap","mMode","infC","infG","infH","infB","infM","infMi",
+  "arcH","arcB","arcC","arcG","arcM","arcMi",
+  "cavH","cavB","cavC","cavG","cavM","cavMi","budHam","budMit",
+  "ch_inf_1","ch_inf_2","ch_inf_3","ch_inf_4","ch_inf_5","ch_inf_6",
+  "ch_arc_1","ch_arc_2","ch_arc_3","ch_arc_4","ch_arc_5","ch_arc_6",
+  "ch_cav_1","ch_cav_2","ch_cav_3","ch_cav_4","ch_cav_5","ch_cav_6",
+  "cGuides","cDesigns","cSecrets","ggSatin","ggThreads","ggVision",
+  "trCount","trSpeed","wTotal","wBatch","hSpeed","hHelps",
+  "sp1m","sp5m","sp1h","sp3h","sp8h","sp24h","tgOwned","ttgOwned","shOwned"
+];
+
+function saveProfileManual(silent) {
+  const data = {};
+  PERSIST_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data[id] = el.value;
+  });
+  localStorage.setItem("doa_player_profile_v6", JSON.stringify(data));
+  if (!silent) {
+    const btn = document.getElementById("saveProfileBtn");
+    const orig = btn.textContent;
+    btn.textContent = "✅ Zapisano!";
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  }
+}
+
+function loadSavedProfile() {
+  const raw = localStorage.getItem("doa_player_profile_v6");
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    for (const [id, val] of Object.entries(data)) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
+  } catch (e) {}
+}
+/* ==========================================================================
+   TACTICS, BEAR TRAP & MARCH SPLIT ENGINES
+   ========================================================================== */
+function calcBear() {
+  const gen = document.getElementById("bearGen").value;
+  const role = document.getElementById("bearRole").value;
+  const setups = {
+    g1: { leader: "Jabel + Chenko + Yeonwoo", joiners: "Chenko (1st) / Yeonwoo (1st) / Amane (1st) / Jabel (1st)", note: "Gen 1 Meta: Maksymalizuj Łuczników (80%), aby zmaksymalizować obrażenia w 5-minutowym oknie Bear Trap." },
+    g2: { leader: "Zoe + Hilde + Marlin", joiners: "Chenko (1st) / Yeonwoo (1st) / Amane (1st) / Marlin (1st)", note: "Gen 2 Meta: Marlin drastycznie podnosi Lethality Łuczników w głównym rajdzie." },
+    g3: { leader: "Petra + Jaeger + Zoe (lub Marlin)", joiners: "Chenko (1st) / Yeonwoo (1st) / Amane (1st) / Jaeger (1st)", note: "Gen 3 Meta: Petra i Jaeger wzmacniają obrażenia rajdu; dołączający trzymają wyłącznie 1. kapitana z buffem ataku/obrażeń." },
+    g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko (1st) / Yeonwoo (1st) / Margot (1st) / Rosa (1st)", note: "Gen 4 Meta: Rosa i Margot to topowe wsparcie DPS pod wysoką proporcję Łuczników." },
+    g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian (1st) / Margot (1st) / Chenko (1st) / Yeonwoo (1st)", note: "Gen 5 Meta: Vivian daje potężny mnożnik obrażeń zarówno jako lider, i jako 1. kapitan dołączający." }
+  };
+  const s = setups[gen] || setups.g5;
+  let html = "";
+  if (role === "both" || role === "leader") {
+    html += '<div class="step-item"><span><strong>👑 Lider Rajdu (Twój Marsz):</strong> ' + s.leader + '</span><span class="badge">MAIN RALLY</span></div>';
+  }
+  if (role === "both" || role === "joiner") {
+    html += '<div class="step-item"><span><strong>⚔️ Dołączający (TYLKO 1. Kapitan):</strong> ' + s.joiners + '</span><span class="badge ok">1ST SLOT ONLY</span></div>';
+  }
+  html += '<div style="margin-top:6px"><strong>📊 Proporcje Wojsk:</strong> 10% Piechota / 10% Kawaleria / 80% Łucznicy (lub 5/5/90 przy dużym zapasie T10/T11 Łuczników)</div>';
+  html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + s.note + ' Nigdy nie wysyłaj bohaterów defensywnych jako 1. kapitana!</div>';
+  const out = document.getElementById("bearOut");
+  if (out) out.innerHTML = html;
+}
+
+function calcMarch() {
+  const cap = Math.max(0, parseInt(document.getElementById("mCap").value, 10) || 0);
+  const mode = document.getElementById("mMode").value;
+  const queues = Math.max(1, Math.min(6, parseInt(document.getElementById("mQueues").value, 10) || 1));
+  const custBox = document.getElementById("customRatioBox");
+
+  const ratios = {
+    bear: [0.10, 0.10, 0.80],
+    bear_pure: [0.05, 0.05, 0.90],
+    pvp: [0.50, 0.20, 0.30],
+    def: [0.60, 0.20, 0.20],
+    cj: [0.80, 0.20, 0.00]
+  };
+
+  let ri, rc, ra;
+  if (mode === "custom") {
+    custBox.classList.remove("hidden");
+    const pi = Math.max(0, parseFloat(document.getElementById("custInf").value) || 0);
+    const pc = Math.max(0, parseFloat(document.getElementById("custCav").value) || 0);
+    const pa = Math.max(0, parseFloat(document.getElementById("custArc").value) || 0);
+    const sum = (pi + pc + pa) || 100;
+    ri = pi / sum; rc = pc / sum; ra = pa / sum;
+  } else {
+    custBox.classList.add("hidden");
+    [ri, rc, ra] = ratios[mode] || ratios.bear;
+  }
+
+  const i = Math.floor(cap * ri);
+  const c = Math.floor(cap * rc);
+  const a = cap - i - c;
+
+  let html = '<div><strong>1 Marsz (' + cap.toLocaleString() + '):</strong> Piechota: ' + i.toLocaleString() + ' | Kawaleria: ' + c.toLocaleString() + ' | Łucznicy: ' + a.toLocaleString() + '</div>';
+  if (queues > 1) {
+    html += '<div style="margin-top:6px;color:var(--info)"><strong>Suma dla ' + queues + ' marszów (' + (cap * queues).toLocaleString() + ' jednostek):</strong> Piechota: ' + (i * queues).toLocaleString() + ' | Kawaleria: ' + (c * queues).toLocaleString() + ' | Łucznicy: ' + (a * queues).toLocaleString() + '</div>';
+  }
+  const out = document.getElementById("marchOut");
+  if (out) out.innerHTML = html;
+}
+
+/* ==========================================================================
+   TOP 3 EXPEDITION HERO GEAR OPTIMIZER ENGINE
+   ========================================================================== */
+function getMasteryHammerCost(curM) {
+  if (curM < 5) return 10 + curM * 5;
+  if (curM < 10) return 35 + (curM - 5) * 15;
+  if (curM < 15) return 120 + (curM - 10) * 30;
+  return 280 + (curM - 15) * 60;
+}
+
+function calcTop3Gear() {
+  const goal = document.getElementById("heroOptGoal").value;
+  const budHam = Math.max(0, parseInt(document.getElementById("budHam").value, 10) || 0);
+  const budMit = Math.max(0, parseInt(document.getElementById("budMit").value, 10) || 0);
+
+  const wMap = {
+    balanced: { infPrio: 1.00, arcPrio: 1.00, cavPrio: 1.25, sec: 1.65 },
+    bear:     { infPrio: 1.20, arcPrio: 0.90, cavPrio: 1.05, sec: 1.70 },
+    pvp:      { infPrio: 0.90, arcPrio: 1.05, cavPrio: 1.30, sec: 1.60 }
+  };
+  const w = wMap[goal] || wMap.balanced;
+
+  const items = [
+    { hero: "Piechota", piece: "Klatka (HP ★)", lvl: parseInt(document.getElementById("infC").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.infPrio, prio: true },
+    { hero: "Piechota", piece: "Rękawice (HP ★)", lvl: parseInt(document.getElementById("infG").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.infPrio, prio: true },
+    { hero: "Piechota", piece: "Hełm", lvl: parseInt(document.getElementById("infH").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.sec, prio: false },
+    { hero: "Piechota", piece: "Buty", lvl: parseInt(document.getElementById("infB").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.sec, prio: false },
+
+    { hero: "Łucznicy", piece: "Hełm (Lethality ★)", lvl: parseInt(document.getElementById("arcH").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.arcPrio, prio: true },
+    { hero: "Łucznicy", piece: "Buty (Lethality ★)", lvl: parseInt(document.getElementById("arcB").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.arcPrio, prio: true },
+    { hero: "Łucznicy", piece: "Klatka", lvl: parseInt(document.getElementById("arcC").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.sec, prio: false },
+    { hero: "Łucznicy", piece: "Rękawice", lvl: parseInt(document.getElementById("arcG").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.sec, prio: false },
+
+    { hero: "Kawaleria", piece: "Hełm (Lethality ★)", lvl: parseInt(document.getElementById("cavH").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.cavPrio, prio: true },
+    { hero: "Kawaleria", piece: "Buty (Lethality ★)", lvl: parseInt(document.getElementById("cavB").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.cavPrio, prio: true },
+    { hero: "Kawaleria", piece: "Klatka", lvl: parseInt(document.getElementById("cavC").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.sec + 0.15, prio: false },
+    { hero: "Kawaleria", piece: "Rękawice", lvl: parseInt(document.getElementById("cavG").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.sec + 0.15, prio: false }
+  ];
+
+  items.sort((a, b) => (a.lvl * a.weight) - (b.lvl * b.weight));
+  const best = items[0];
+  const second = items[1];
+
+  const mastQueue = [
+    { hero: "Piechota (Klatka/Rękawice)", m: parseInt(document.getElementById("infM").value, 10)||0, w: w.infPrio },
+    { hero: "Łucznicy (Hełm/Buty)", m: parseInt(document.getElementById("arcM").value, 10)||0, w: w.arcPrio },
+    { hero: "Kawaleria (Hełm/Buty)", m: parseInt(document.getElementById("cavM").value, 10)||0, w: w.cavPrio }
+  ];
+  let remHam = budHam;
+  const mastSteps = [];
+  let guard = 0;
+  while (remHam > 0 && guard < 15) {
+    guard++;
+    mastQueue.sort((a, b) => (a.m * a.w) - (b.m * b.w));
+    const target = mastQueue[0];
+    if (target.m >= 20) break;
+    const cost = getMasteryHammerCost(target.m);
+    if (remHam >= cost) {
+      remHam -= cost;
+      target.m++;
+      mastSteps.push(target.hero + " → Mastery Lv " + target.m + " (koszt: " + cost + " 🔨)");
+    } else {
+      break;
+    }
+  }
+
+  const redReady = items.filter(it => it.prio && it.lvl >= 100 && it.mast >= 10);
+  const nearRed = items.filter(it => it.prio && (it.lvl >= 85 || it.mast >= 8) && !(it.lvl >= 100 && it.mast >= 10));
+
+  let html = '<div><strong>🎯 Najwyższy priorytet ulepszeń XP:</strong> Ulepsz najpierw <strong>' + best.hero + ' (' + best.piece + ' Lvl ' + best.lvl + ')</strong>!</div>';
+  html += '<div style="margin-top:4px;color:var(--info)"><strong>2. Kolejny cel:</strong> ' + second.hero + ' — ' + second.piece + ' (obecnie Lvl ' + second.lvl + ')</div>';
+
+  if (mastSteps.length > 0) {
+    html += '<div style="margin-top:8px"><strong>🔨 Plan wydania ' + budHam + ' Forgehammers (pozostanie ' + remHam + '):</strong></div>';
+    mastSteps.slice(0, 6).forEach((st, idx) => {
+      html += '<div class="step-item"><span>' + (idx + 1) + '. ' + st + '</span><span class="badge">MASTERY</span></div>';
+    });
+  } else {
+    mastQueue.sort((a, b) => a.m - b.m);
+    const nextCost = getMasteryHammerCost(mastQueue[0].m);
+    html += '<div style="margin-top:6px;color:var(--muted)">🔨 Masz ' + budHam + ' Forgehammers. Kolejny poziom Mastery wymaga ok. <strong>' + nextCost + ' młotków</strong>.</div>';
+  }
+
+  if (redReady.length > 0) {
+    html += '<div style="margin-top:6px;color:var(--red-gear)"><strong>🔥 Gotowe do awansu na RED GEAR (10 Mithril/szt.):</strong> ' + redReady.map(r => r.hero + " " + r.piece).join(", ") + ' (Twój Mithril: ' + budMit + ')</div>';
+  } else if (nearRed.length > 0) {
+    html += '<div style="margin-top:6px;color:var(--accent)"><strong>⚡ Blisko progu Red Gear (Lvl 100 + Mastery 10):</strong> ' + nearRed.map(r => r.hero + " " + r.piece + " [Lvl " + r.lvl + ", M" + r.mast + "]").join(", ") + '</div>';
+  }
+
+  html += '<div style="color:var(--muted);font-size:12px;margin-top:6px">⚠️ <strong>Próg Red Gear:</strong> Wymaga Lvl 100 + Mastery 10 + 10 Mithrilu. Reset Mastery zwraca tylko 50% młotków!</div>';
+  const out = document.getElementById("top3Out");
+  out.classList.remove("hidden");
+  out.innerHTML = html;
+}
+
+/* ==========================================================================
+   EXCLUSIVE WEAPONS / WIDGETS (+1 to +10)
+   ========================================================================== */
+function calcWidgets() {
+  const cur = parseInt(document.getElementById("widCur").value, 10) || 0;
+  const tar = parseInt(document.getElementById("widTar").value, 10) || 0;
+  const owned = Math.max(0, parseInt(document.getElementById("widOwned").value, 10) || 0);
+  const out = document.getElementById("widgetOut");
+  out.classList.remove("hidden");
+
+  if (tar <= cur) {
+    out.innerHTML = '<span style="color:var(--accent)">Wybierz poziom docelowy wyższy niż aktualny!</span>';
+    return;
+  }
+  const costs = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+  let needed = 0;
+  for (let i = cur; i < tar; i++) needed += costs[i];
+  const missing = Math.max(0, needed - owned);
+  const kvkPts = needed * 8000;
+
+  out.innerHTML =
+    '<div><strong>🗡️ Wymagane Exclusive Widgets (+' + cur + ' → +' + tar + '):</strong> <span style="color:var(--accent);font-size:15px">' + needed + ' szt.</span></div>' +
+    '<div><strong>🎒 Posiadane / Brakujące:</strong> Masz ' + owned + ' szt. → ' + (missing === 0 ? '<span style="color:var(--ok)">Masz komplet! (Zapas: ' + (owned - needed) + ')</span>' : '<span style="color:var(--err)">Brakuje ' + missing + ' Widgetów</span>') + '</div>' +
+    '<div><strong>🏆 Punkty KvK / HoG za użycie ' + needed + ' Widgetów:</strong> ' + kvkPts.toLocaleString() + ' pkt (8,000 pkt / szt.)</div>';
+}
+
+/* ==========================================================================
+   18 GOVERNOR CHARMS OPTIMIZER (LV 1 TO LV 22)
+   ========================================================================== */
+const CHARM_COSTS = {
+  1:  { g: 5,    d: 5,    s: 0,  stat: 1.5, score: 150 },
+  2:  { g: 15,   d: 15,   s: 0,  stat: 2.0, score: 300 },
+  3:  { g: 40,   d: 40,   s: 0,  stat: 2.5, score: 600 },
+  4:  { g: 100,  d: 100,  s: 0,  stat: 3.0, score: 1200 },
+  5:  { g: 180,  d: 180,  s: 0,  stat: 3.5, score: 2000 },
+  6:  { g: 280,  d: 280,  s: 0,  stat: 4.0, score: 3000 },
+  7:  { g: 400,  d: 400,  s: 0,  stat: 4.5, score: 4200 },
+  8:  { g: 550,  d: 550,  s: 0,  stat: 5.0, score: 5600 },
+  9:  { g: 720,  d: 720,  s: 0,  stat: 5.5, score: 7200 },
+  10: { g: 920,  d: 920,  s: 0,  stat: 6.0, score: 9000 },
+  11: { g: 1150, d: 1150, s: 10, stat: 6.5, score: 11000 },
+  12: { g: 1400, d: 1400, s: 20, stat: 7.0, score: 13500 },
+  13: { g: 1700, d: 1700, s: 35, stat: 7.5, score: 16500 },
+  14: { g: 2050, d: 2050, s: 55, stat: 8.0, score: 20000 },
+  15: { g: 2450, d: 2450, s: 80, stat: 8.5, score: 24000 }
+};
+
+function getCharmStepCost(lvl) {
+  if (CHARM_COSTS[lvl]) return CHARM_COSTS[lvl];
+  return { g: 2500 + (lvl - 15) * 450, d: 2500 + (lvl - 15) * 450, s: 80 + (lvl - 15) * 30, stat: 9.0, score: 25000 + (lvl - 15) * 4000 };
+}
+
+function calcGovCharms() {
+  let remG = Math.max(0, parseInt(document.getElementById("cGuides").value, 10) || 0);
+  let remD = Math.max(0, parseInt(document.getElementById("cDesigns").value, 10) || 0);
+  let remS = Math.max(0, parseInt(document.getElementById("cSecrets").value, 10) || 0);
+
+  const slots = [];
+  const names = { inf: "Piechota (Coat/Pants)", arc: "Łucznicy (Ring/Cane)", cav: "Kawaleria (Hat/Watch)" };
+  const weights = { inf: 1.00, arc: 0.98, cav: 1.22 };
+
+  ["inf", "arc", "cav"].forEach(type => {
+    for (let i = 1; i <= 6; i++) {
+      const el = document.getElementById("ch_" + type + "_" + i);
+      const lvl = Math.max(1, Math.min(22, parseInt(el.value, 10) || 1));
+      slots.push({ label: names[type] + " #" + i, lvl: lvl, w: weights[type] });
+    }
+  });
+
+  const queue = [];
+  let totalStatGain = 0;
+  let totalCharmScore = 0;
+  let guard = 0;
+
+  while (guard < 40) {
+    guard++;
+    slots.sort((a, b) => (a.lvl * a.w) - (b.lvl * b.w));
+    const best = slots[0];
+    if (best.lvl >= 22) break;
+    const cost = getCharmStepCost(best.lvl);
+    if (remG >= cost.g && remD >= cost.d && remS >= cost.s) {
+      remG -= cost.g;
+      remD -= cost.d;
+      remS -= cost.s;
+      const fromLvl = best.lvl;
+      best.lvl++;
+      totalStatGain += cost.stat;
+      totalCharmScore += cost.score;
+      queue.push({ label: best.label, from: fromLvl, to: best.lvl, cost: cost });
+    } else {
+      break;
+    }
+  }
+
+  const out = document.getElementById("govOut");
+  out.classList.remove("hidden");
+
+  slots.sort((a, b) => (a.lvl * a.w) - (b.lvl * b.w));
+  const nextUp = slots[0];
+  const nextCost = getCharmStepCost(nextUp.lvl);
+
+  let html = '<div><strong>💎 Priorytet klejnotów:</strong> Skup się na <strong>' + nextUp.label + '</strong> (obecnie najniższy Lvl ' + nextUp.lvl + ').</div>';
+
+  if (queue.length > 0) {
+    html += '<div style="margin-top:8px"><strong>✅ Optymalna kolejka ulepszeń (' + queue.length + ' ulepszeń w budżecie):</strong></div>';
+    queue.slice(0, 10).forEach((q, idx) => {
+      html += '<div class="step-item"><span>' + (idx + 1) + '. <strong>' + q.label + '</strong>: Lv ' + q.from + ' → Lv ' + q.to + ' (' + q.cost.g + ' Guides, ' + q.cost.d + ' Designs)</span><span class="badge ok">+' + q.cost.stat + '%</span></div>';
+    });
+    html += '<div style="margin-top:8px;color:var(--ok)"><strong>📈 Łączny zysk:</strong> +' + totalStatGain.toFixed(1) + '% Statystyk | +' + totalCharmScore.toLocaleString() + ' Charm Score (<strong>' + (totalCharmScore * 70).toLocaleString() + ' pkt KvK Day 1!</strong>)</div>';
+    html += '<div style="font-size:12px;color:var(--muted)">Pozostałe materiały: ' + remG + ' Guides, ' + remD + ' Designs, ' + remS + ' Secrets.</div>';
+  } else {
+    html += '<div style="margin-top:6px;color:var(--accent)">Brakuje materiałów na kolejny krok (<strong>' + nextUp.label + ' Lv ' + nextUp.lvl + ' → ' + (nextUp.lvl + 1) + '</strong> wymaga: ' + nextCost.g + ' Guides, ' + nextCost.d + ' Designs).</div>';
+  }
+  out.innerHTML = html;
+}
+
+/* ==========================================================================
+   GOVERNOR GEAR INFUSION CALCULATOR
+   ========================================================================== */
+function calcGovGear() {
+  const tiers = ["green","blue","purple","purple1","purple2","purple3","gold","gold1","gold2","gold3","red","red3"];
+  const stepCosts = [
+    { s: 1500,   t: 15,   v: 0,   score: 1200 },
+    { s: 4500,   t: 45,   v: 0,   score: 2500 },
+    { s: 8000,   t: 80,   v: 0,   score: 3800 },
+    { s: 12000,  t: 120,  v: 0,   score: 5000 },
+    { s: 16000,  t: 160,  v: 0,   score: 6500 },
+    { s: 22000,  t: 220,  v: 15,  score: 9000 },
+    { s: 28000,  t: 280,  v: 30,  score: 12000 },
+    { s: 35000,  t: 350,  v: 50,  score: 15500 },
+    { s: 42000,  t: 420,  v: 75,  score: 19500 },
+    { s: 55000,  t: 550,  v: 110, score: 26000 },
+    { s: 180000, t: 1800, v: 360, score: 85000 }
+  ];
+
+  const cIdx = tiers.indexOf(document.getElementById("ggCur").value);
+  const tIdx = tiers.indexOf(document.getElementById("ggTar").value);
+  const pieces = Math.max(1, Math.min(6, parseInt(document.getElementById("ggPieces").value, 10) || 1));
+  const ownS = parseInt(document.getElementById("ggSatin").value, 10) || 0;
+  const ownT = parseInt(document.getElementById("ggThreads").value, 10) || 0;
+  const ownV = parseInt(document.getElementById("ggVision").value, 10) || 0;
+
+  const out = document.getElementById("ggOut");
+  out.classList.remove("hidden");
+
+  if (tIdx <= cIdx) {
+    out.innerHTML = '<span style="color:var(--accent)">Wybierz rangę docelową wyższą niż obecna!</span>';
+    return;
+  }
+
+  let reqS = 0, reqT = 0, reqV = 0, gainScore = 0;
+  for (let i = cIdx; i < tIdx; i++) {
+    reqS += stepCosts[i].s * pieces;
+    reqT += stepCosts[i].t * pieces;
+    reqV += stepCosts[i].v * pieces;
+    gainScore += stepCosts[i].score * pieces;
+  }
+
+  out.innerHTML =
+    '<div><strong>👑 Koszt dla ' + pieces + ' szt. Governor Gear:</strong></div>' +
+    '<div>• Satin: <strong>' + reqS.toLocaleString() + '</strong> (Brakuje: ' + Math.max(0, reqS - ownS).toLocaleString() + ')</div>' +
+    '<div>• Gilded Threads: <strong>' + reqT.toLocaleString() + '</strong> (Brakuje: ' + Math.max(0, reqT - ownT).toLocaleString() + ')</div>' +
+    '<div>• Artisan Vision: <strong>' + reqV.toLocaleString() + '</strong> (Brakuje: ' + Math.max(0, reqV - ownV).toLocaleString() + ')</div>' +
+    '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 Szacowane punkty KvK Day 5 / HoG:</strong> ' + (gainScore * 36).toLocaleString() + ' pkt (36 pkt / Gear Score)</div>';
+}
+
+/* ==========================================================================
+   TROOPS, BATCH HEALING, KVK TRIAGE (90%) & TIMERS
+   ========================================================================== */
+function formatSeconds(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const parts = [];
+  if (d > 0) parts.push(d + "d");
+  if (h > 0 || d > 0) parts.push(h + "h");
+  parts.push(m + "m");
+  if (d === 0 && h === 0) parts.push(s + "s");
+  return parts.join(" ");
+}
+
+function togglePromoFrom() {
+  const mode = document.getElementById("trMode").value;
+  const wrap = document.getElementById("trFromWrap");
+  if (mode === "promo") wrap.classList.remove("hidden");
+  else wrap.classList.add("hidden");
+}
+
+function calcTroops() {
+  const mode = document.getElementById("trMode").value;
+  const fromTier = document.getElementById("trFromTier").value;
+  const tier = document.getElementById("trTier").value;
+  const count = Math.max(1, parseInt(document.getElementById("trCount").value, 10) || 0);
+  const baseSpeed = Math.max(0, parseFloat(document.getElementById("trSpeed").value) || 0);
+  const buffSpeed = Math.max(0, parseFloat(document.getElementById("trBuff").value) || 0);
+  const totalSpeed = baseSpeed + buffSpeed;
+
+  const tierData = {
+    t6:  { sec: 28,  kvkPts: 150,  bread: 180,  wood: 140, stone: 40,  iron: 15 },
+    t7:  { sec: 38,  kvkPts: 240,  bread: 260,  wood: 200, stone: 60,  iron: 22 },
+    t8:  { sec: 50,  kvkPts: 360,  bread: 380,  wood: 290, stone: 85,  iron: 32 },
+    t9:  { sec: 66,  kvkPts: 540,  bread: 560,  wood: 430, stone: 130, iron: 48 },
+    t10: { sec: 88,  kvkPts: 800,  bread: 850,  wood: 650, stone: 200, iron: 75 },
+    t11: { sec: 118, kvkPts: 1200, bread: 1350, wood: 1050,stone: 340, iron: 125 }
+  };
+
+  const tTarget = tierData[tier];
+  let unitSec = tTarget.sec;
+  let unitPts = tTarget.kvkPts;
+  let unitBread = tTarget.bread, unitWood = tTarget.wood, unitStone = tTarget.stone, unitIron = tTarget.iron;
+
+  if (mode === "promo") {
+    const tFrom = tierData[fromTier];
+    unitSec = Math.max(4, tTarget.sec - tFrom.sec);
+    unitPts = Math.max(50, tTarget.kvkPts - tFrom.kvkPts);
+    unitBread = Math.max(20, tTarget.bread - tFrom.bread);
+    unitWood  = Math.max(15, tTarget.wood - tFrom.wood);
+    unitStone = Math.max(5,  tTarget.stone - tFrom.stone);
+    unitIron  = Math.max(2,  tTarget.iron - tFrom.iron);
+  }
+
+  const realSec = (count * unitSec) / (1 + totalSpeed / 100);
+  const speedMins = Math.ceil(realSec / 60);
+  const troopPts = count * unitPts;
+  const speedupPts = speedMins * 30;
+
+  const out = document.getElementById("troopOut");
+  out.classList.remove("hidden");
+  out.innerHTML =
+    '<div><strong>⏱️ Szacowany czas szkolenia:</strong> <span style="color:var(--accent);font-size:15px">' + formatSeconds(realSec) + '</span> (' + speedMins.toLocaleString() + ' min przyspieszeń)</div>' +
+    '<div><strong>🏆 Szac. punkty KvK Day 4 / HoG:</strong> <strong>' + (troopPts + speedupPts).toLocaleString() + ' pkt</strong> (' + troopPts.toLocaleString() + ' za wojsko + ' + speedupPts.toLocaleString() + ' za użyte przyspieszenia)</div>' +
+    '<div style="font-size:12px;color:var(--info);margin-top:4px">📦 Szac. surowce: 🍞 ' + (count * unitBread).toLocaleString() + ' | 🪵 ' + (count * unitWood).toLocaleString() + ' | 🪨 ' + (count * unitStone).toLocaleString() + ' | ⛓️ ' + (count * unitIron).toLocaleString() + '</div>';
+}
+
+function calcHeal() {
+  const wounded = Math.max(1, parseInt(document.getElementById("wTotal").value, 10) || 0);
+  const batch = Math.max(100, parseInt(document.getElementById("wBatch").value, 10) || 2500);
+  const hSpeed = Math.max(0, parseFloat(document.getElementById("hSpeed").value) || 0);
+  const helps = Math.max(1, Math.min(40, parseInt(document.getElementById("hHelps").value, 10) || 25));
+  const dead = Math.max(0, parseInt(document.getElementById("kvkDead").value, 10) || 0);
+  const gemBonus = parseInt(document.getElementById("triageGems").value, 10) || 0;
+
+  const batches = Math.ceil(wounded / batch);
+  const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
+  const helpReduction = Math.max(rawBatchSec * (helps * 0.015), helps * 180);
+  const finalBatchSec = Math.max(0, rawBatchSec - helpReduction);
+
+  const kvkPct = 30 + gemBonus + 50;
+  const kvkSaved = Math.floor(dead * (kvkPct / 100));
+  const enlistSaved = Math.floor(dead * 0.70);
+
+  const out = document.getElementById("healOut");
+  out.classList.remove("hidden");
+  let html =
+    '<div><strong>🏥 Liczba paczek:</strong> <span style="color:var(--accent);font-size:15px">' + batches + ' paczek</span> (po ' + batch.toLocaleString() + ' jednostek)</div>' +
+    '<div><strong>⏱️ Czas 1 paczki (z ' + helps + 'x Alliance Help):</strong> ' + (finalBatchSec === 0 ? '<span style="color:var(--ok)">0s — Natychmiastowe leczenie samą pomocą sojuszu!</span>' : '<strong>' + formatSeconds(finalBatchSec) + '</strong> (przed pomocą: ' + formatSeconds(rawBatchSec) + ')') + '</div>';
+
+  if (dead > 0) {
+    html += '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">' +
+      '<strong>🚑 Odzysk poległych wojsk (' + dead.toLocaleString() + ' Dead):</strong><br>' +
+      '• <strong>KvK Field Triage (' + kvkPct + '%):</strong> Odzyskasz <span style="color:var(--ok)">' + kvkSaved.toLocaleString() + ' jednostek</span>.<br>' +
+      '• <strong>Enlistment Office (70%):</strong> Odzyskasz <span style="color:var(--info)">' + enlistSaved.toLocaleString() + ' jednostek</span>.</div>';
+  }
+  out.innerHTML = html;
+}
+
+function calcBuild() {
+  const baseH = Math.max(0, parseFloat(document.getElementById("bH").value) || 0);
+  const bonus = Math.max(0, parseFloat(document.getElementById("sB").value) || 0);
+  const helps = Math.max(0, parseInt(document.getElementById("bHelps").value, 10) || 0);
+  const speedupsH = Math.max(0, parseFloat(document.getElementById("aS").value) || 0);
+
+  const realSecAfterBonus = (baseH * 3600) / (1 + bonus / 100);
+  const helpRedSec = Math.max(realSecAfterBonus * (helps * 0.015), helps * 180);
+  const afterHelpSec = Math.max(0, realSecAfterBonus - helpRedSec);
+  const remSec = Math.max(0, afterHelpSec - speedupsH * 3600);
+
+  const out = document.getElementById("buildOut");
+  out.classList.remove("hidden");
+  out.innerHTML =
+    '<div><strong>⏱️ Czas rzeczywisty (z bonusem ' + bonus + '% i ' + helps + 'x Help):</strong> ' + formatSeconds(afterHelpSec) + '</div>' +
+    '<div><strong>⚡ Pozostało po przyspieszeniach:</strong> ' + (remSec === 0 ? '<span style="color:var(--ok)">Natychmiastowe ukończenie!</span>' : '<span style="color:var(--accent)">' + formatSeconds(remSec) + '</span> (brakuje ' + (remSec / 3600).toFixed(1) + 'h)') + '</div>';
+}
+
+/* ==========================================================================
+   KVK PREP WEEK, TRUEGOLD (TG1-TG8), BACKPACK & SHARDS
+   ========================================================================== */
+function showKvkDay(day, btn) {
+  currentKvkDay = day;
+  if (btn) {
+    document.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  const descs = {
+    1: "<strong>Dzień 1 (Budowa Miasta):</strong> 2,000 pkt/Truegold, 30,000 pkt/Tempered TG, 70 pkt/Charm Score, 30 pkt/min przyspieszeń budowy.",
+    2: "<strong>Dzień 2 (Bohaterowie i Badania):</strong> 3,040 pkt/Mythic Shard, 4,000 pkt/Essence Stone, 30 pkt/min przyspieszeń badań, Koło Fortuny.",
+    3: "<strong>Dzień 3 (Polowanie na Bestie):</strong> 30,000 pkt/Polar Terror, 6,000 pkt/Misja Wywiadu + punkty za rozwój zwierzaków (Pets).",
+    4: "<strong>Dzień 4 (Szkolenie Wojsk):</strong> 30 pkt/min przyspieszeń treningu + punkty za szkolenie i promocję wojsk do T10/T11.",
+    5: "<strong>Dzień 5 (Skok Mocy i Finał):</strong> 36 pkt/Gov Gear Score, 4,000 pkt/Forgehammer, 144,000 pkt/Mithril, 8,000 pkt/Widget + reszta przyspieszeń."
+  };
+  const el = document.getElementById("kvkDayOut");
+  if (el) el.innerHTML = descs[day] || descs[1];
+}
+
+function calcBag() {
+  const m1  = Math.max(0, parseInt(document.getElementById("sp1m").value, 10) || 0);
+  const m5  = Math.max(0, parseInt(document.getElementById("sp5m").value, 10) || 0);
+  const h1  = Math.max(0, parseInt(document.getElementById("sp1h").value, 10) || 0);
+  const h3  = Math.max(0, parseInt(document.getElementById("sp3h").value, 10) || 0);
+  const h8  = Math.max(0, parseInt(document.getElementById("sp8h").value, 10) || 0);
+  const h24 = Math.max(0, parseInt(document.getElementById("sp24h").value, 10) || 0);
+
+  const totalMins = m1 * 1 + m5 * 5 + h1 * 60 + h3 * 180 + h8 * 480 + h24 * 1440;
+  const totalHours = (totalMins / 60).toFixed(1);
+  const totalDays = (totalMins / 1440).toFixed(2);
+  const kvkPts = totalMins * 30;
+
+  const kSpeedEl = document.getElementById("kSpeed");
+  if (kSpeedEl) kSpeedEl.value = totalMins;
+
+  const out = document.getElementById("bagOut");
+  out.classList.remove("hidden");
+  out.innerHTML =
+    '<div><strong>🎒 Suma przyspieszeń:</strong> <span style="color:var(--accent);font-size:15px">' + totalHours + 'h (' + totalDays + ' dni)</span> (' + totalMins.toLocaleString() + ' minut)</div>' +
+    '<div><strong>🏆 Wartość w evencie KvK / HoG (30 pkt/min):</strong> <span style="color:var(--ok)">' + kvkPts.toLocaleString() + ' pkt</span></div>';
+}
+
+function calcKvk() {
+  const mins    = Math.max(0, parseInt(document.getElementById("kSpeed").value, 10) || 0);
+  const tg      = Math.max(0, parseInt(document.getElementById("kTg").value, 10) || 0);
+  const ttg     = Math.max(0, parseInt(document.getElementById("kTtg").value, 10) || 0);
+  const dust    = Math.max(0, parseInt(document.getElementById("kDust").value, 10) || 0);
+  const mythic  = Math.max(0, parseInt(document.getElementById("kMythic").value, 10) || 0);
+  const epic    = Math.max(0, parseInt(document.getElementById("kEpic").value, 10) || 0);
+  const essence = Math.max(0, parseInt(document.getElementById("kEssence").value, 10) || 0);
+  const hammer  = Math.max(0, parseInt(document.getElementById("kHammer").value, 10) || 0);
+  const mithril = Math.max(0, parseInt(document.getElementById("kMithril").value, 10) || 0);
+  const widget  = Math.max(0, parseInt(document.getElementById("kWidget").value, 10) || 0);
+  const charmSc = Math.max(0, parseInt(document.getElementById("kCharmPts").value, 10) || 0);
+  const gearSc  = Math.max(0, parseInt(document.getElementById("kGearPts").value, 10) || 0);
+
+  const total =
+    mins * 30 +
+    tg * 2000 +
+    ttg * 30000 +
+    dust * 1000 +
+    mythic * 3040 +
+    epic * 1220 +
+    essence * 4000 +
+    hammer * 4000 +
+    mithril * 144000 +
+    widget * 8000 +
+    charmSc * 70 +
+    gearSc * 36;
+
+  const out = document.getElementById("kvkOut");
+  out.classList.remove("hidden");
+  out.innerHTML =
+    '<div><strong>🎯 Szacowana suma punktów KvK / HoG:</strong> <span style="color:var(--ok);font-size:18px;font-weight:800">' + total.toLocaleString() + ' pkt</span></div>';
+}
+
+function calcTruegold() {
+  const cur = parseInt(document.getElementById("tgCur").value, 10) || 0;
+  const tar = parseInt(document.getElementById("tgTar").value, 10) || 0;
+  const scope = document.getElementById("tgScope").value;
+  const ownTg = Math.max(0, parseInt(document.getElementById("tgOwned").value, 10) || 0);
+  const ownTtg = Math.max(0, parseInt(document.getElementById("ttgOwned").value, 10) || 0);
+
+  const out = document.getElementById("tgOut");
+  out.classList.remove("hidden");
+
+  if (tar <= cur) {
+    out.innerHTML = '<span style="color:var(--accent)">Wybierz docelowy poziom Truegold wyższy niż obecny!</span>';
+    return;
+  }
+
+  const tcLevels = [
+    { tg: 660,  ttg: 0 },
+    { tg: 790,  ttg: 0 },
+    { tg: 1190, ttg: 0 },
+    { tg: 1400, ttg: 0 },
+    { tg: 1675, ttg: 0 },
+    { tg: 1850, ttg: 45 },
+    { tg: 2100, ttg: 75 },
+    { tg: 2450, ttg: 120 }
+  ];
+
+  const mult = (scope === "tc_only") ? 1.0 : (scope === "core" ? 2.45 : 2.85);
+  let reqTg = 0, reqTtg = 0;
+  for (let i = cur; i < tar; i++) {
+    reqTg += Math.round(tcLevels[i].tg * mult);
+    reqTtg += Math.round(tcLevels[i].ttg * mult);
+  }
+
+  const kvkPts = reqTg * 2000 + reqTtg * 30000;
+  out.innerHTML =
+    '<div><strong>🔥 Zapotrzebowanie Truegold (TG' + cur + ' → TG' + tar + '):</strong></div>' +
+    '<div>• Truegold: <strong>' + reqTg.toLocaleString() + '</strong> (Brakuje: <span style="color:' + (reqTg > ownTg ? 'var(--err)' : 'var(--ok)') + '">' + Math.max(0, reqTg - ownTg).toLocaleString() + '</span>)</div>' +
+    (reqTtg > 0 ? '<div>• Tempered Truegold: <strong>' + reqTtg.toLocaleString() + '</strong> (Brakuje: <span style="color:' + (reqTtg > ownTtg ? 'var(--err)' : 'var(--ok)') + '">' + Math.max(0, reqTtg - ownTtg).toLocaleString() + '</span>)</div>' : '') +
+    '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 Punkty KvK Day 1 / Day 5:</strong> ' + kvkPts.toLocaleString() + ' pkt</div>';
+}
+
+function calcShards() {
+  const cur = parseInt(document.getElementById("shCur").value, 10) || 0;
+  const tar = parseInt(document.getElementById("shTar").value, 10) || 0;
+  const owned = Math.max(0, parseInt(document.getElementById("shOwned").value, 10) || 0);
+  const out = document.getElementById("shardOut");
+  out.classList.remove("hidden");
+
+  if (tar <= cur) {
+    out.innerHTML = '<span style="color:var(--accent)">Wybierz docelową gwiazdkę wyższą niż obecna!</span>';
+    return;
+  }
+
+  const starCosts = [10, 40, 115, 300, 600];
+  let needed = 0;
+  for (let i = cur; i < tar; i++) needed += starCosts[i];
+  const missing = Math.max(0, needed - owned);
+  const kvkPts = needed * 3040;
+
+  out.innerHTML =
+    '<div><strong>⭐ Wymagane Mythic Hero Shards (' + cur + '★ → ' + tar + '★):</strong> <span style="color:var(--accent);font-size:15px">' + needed + ' odłamków</span></div>' +
+    '<div><strong>🎒 Status plecaka:</strong> Masz ' + owned + ' → ' + (missing === 0 ? '<span style="color:var(--ok)">Wystarczy na awans!</span>' : '<span style="color:var(--err)">Brakuje ' + missing + ' odłamków</span>') + '</div>' +
+    '<div><strong>🏆 Punkty KvK Day 2 / HoG:</strong> ' + kvkPts.toLocaleString() + ' pkt (3,040 pkt / odłamek)</div>';
+}
+
+/* ==========================================================================
+   CODES, ADMIN PANEL & HTML EXPORT FOR GITHUB
+   ========================================================================== */
+function applyConfigToUI() {
+  document.getElementById("bannerDisplay").textContent = appConfig.banner;
+  document.getElementById("schedDisplay").textContent = appConfig.schedule;
+  document.getElementById("rulesDisplay").textContent = appConfig.rules;
+  renderCodes();
+}
+
+function renderCodes() {
+  const box = document.getElementById("codesDisplay");
+  if (!box) return;
+  box.innerHTML = "";
+  appConfig.codes.forEach(code => {
+    const clean = code.trim();
+    if (!clean) return;
+    const div = document.createElement("div");
+    div.className = "code-pill";
+    const span = document.createElement("span");
+    span.textContent = clean;
+    const btn = document.createElement("button");
+    btn.className = "btn-sm";
+    btn.textContent = t("copyBtn");
+    btn.addEventListener("click", () => {
+      navigator.clipboard.writeText(clean);
+      btn.textContent = t("copied");
+      setTimeout(() => { btn.textContent = t("copyBtn"); }, 1500);
+    });
+    div.appendChild(span);
+    div.appendChild(btn);
+    box.appendChild(div);
+  });
+}
+
+function loadAdminFields() {
+  document.getElementById("admMember").value = appConfig.memberPass;
+  document.getElementById("admAdmins").value = appConfig.adminPasses.join(", ");
+  document.getElementById("admBanner").value = appConfig.banner;
+  document.getElementById("admSched").value = appConfig.schedule;
+  document.getElementById("admRules").value = appConfig.rules;
+  document.getElementById("admCodes").value = appConfig.codes.join(", ");
+}
+
+function readAdminFields() {
+  return {
+    memberPass: document.getElementById("admMember").value.trim() || "doa2026",
+    adminPasses: document.getElementById("admAdmins").value.split(",").map(s => s.trim()).filter(Boolean),
+    banner: document.getElementById("admBanner").value.trim(),
+    schedule: document.getElementById("admSched").value.trim(),
+    rules: document.getElementById("admRules").value.trim(),
+    codes: document.getElementById("admCodes").value.split(",").map(s => s.trim()).filter(Boolean)
+  };
+}
+
+function saveAdminLocal() {
+  appConfig = readAdminFields();
+  localStorage.setItem("doa_config", JSON.stringify(appConfig));
+  applyConfigToUI();
+  const msg = document.getElementById("adminMsg");
+  msg.classList.remove("hidden");
+  msg.textContent = t("savedMsg");
+}
+
+function exportHtmlFile() {
+  saveAdminLocal();
+  const newConfigBlock = "<!--CONFIG_START-->\n<script id=\"configScript\">\nconst DEFAULT_CONFIG = " + JSON.stringify(appConfig, null, 2) + ";\n<\/script>\n<!--CONFIG_END-->";
+  let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const rx = new RegExp("<!--CONFIG_START-->[\\s\\S]*?<!--CONFIG_END-->");
+  fullHtml = fullHtml.replace(rx, newConfigBlock);
+
+  const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+setLang(currentLang);
+</script>
+</body>
+</html>
