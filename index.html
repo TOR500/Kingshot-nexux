@@ -134,6 +134,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
     </div>
     <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Zaloguj się</button>
     <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Nieprawidłowe hasło dostępu.</div>
+    <div id="configLoadStatus" class="login-err hidden"></div>
     <div class="ver-tag">DOA Nexus v7.0 Titan • Multi-OCR + Account Audit + Battle Sim</div>
   </div>
 </div>
@@ -786,18 +787,15 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   <!-- TAB 6: ADMIN PANEL -->
   <div id="tab-admin" class="sec hidden">
     <div class="card">
-      <h2>⚙️ DOA Command Center (R3 / R4 / R5)</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:0">Po zmianach kliknij 'Pobierz index.html' i wgraj plik na GitHub.</p>
-      <label>Hasło członka sojuszu:</label><input type="text" id="admMember">
-      <label>Hasła adminów (oddzielone przecinkiem):</label><input type="text" id="admAdmins">
+      <h2>⚙️ DOA Command Center (R4 / R5)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0">Zapis aktualizuje publiczne ogłoszenia w data.json na gałęzi main. Wklej token GitHub z uprawnieniem Contents: Read and write; token jest przechowywany lokalnie w tej przeglądarce.</p>
       <label>Baner ogłoszeń:</label><input type="text" id="admBanner">
       <label>Harmonogram (UTC):</label><textarea id="admSched"></textarea>
       <label>Zasady sojuszu DOA:</label><textarea id="admRules"></textarea>
       <label>Kody prezentowe (oddzielone przecinkiem):</label><input type="text" id="admCodes">
-      <div class="grid2">
-        <button class="btn" onclick="saveAdminLocal()">Zapisz podgląd</button>
-        <button class="btn ok" onclick="exportHtmlFile()">Pobierz index.html</button>
-      </div>
+      <label>GitHub Personal Access Token:</label><input type="password" id="githubToken" autocomplete="off" placeholder="github_pat_...">
+      <button class="btn ok" onclick="saveAdminToGitHub()">Zapisz zmiany na GitHubie</button>
+      <button class="btn" onclick="saveAdminLocal()">Zapisz podgląd lokalnie</button>
       <div id="adminMsg" class="res hidden"></div>
     </div>
   </div>
@@ -847,9 +845,10 @@ const LANG_PACK = {
 };
 
 let currentLang = localStorage.getItem("doa_lang") || "pl";
-let appConfig = JSON.parse(localStorage.getItem("doa_config") || "null") || DEFAULT_CONFIG;
+let appConfig = DEFAULT_CONFIG;
 let isAdmin = false;
 let currentKvkDay = 1;
+const configReady = loadRemoteConfig();
 
 function t(key) {
   const pack = LANG_PACK[currentLang] || LANG_PACK.en;
@@ -899,7 +898,8 @@ function togglePass() {
   inp.type = (inp.type === "password") ? "text" : "password";
 }
 
-function doLogin() {
+async function doLogin() {
+  if (!(await configReady)) return;
   const val = document.getElementById("passInput").value.trim();
   const err = document.getElementById("loginErr");
   if (appConfig.adminPasses.includes(val)) {
@@ -2131,8 +2131,29 @@ function calcVip() {
 }
 
 /* ==========================================================================
-   CODES, ADMIN PANEL & HTML EXPORT FOR GITHUB
+   CODES & GITHUB-BACKED ADMIN PANEL
    ========================================================================== */
+async function loadRemoteConfig() {
+  try {
+    const response = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!data || typeof data !== "object" || Array.isArray(data) ||
+        !Array.isArray(data.codes) || typeof data.banner !== "string" ||
+        typeof data.schedule !== "string" || typeof data.rules !== "string") {
+      throw new Error("Nieprawidłowy format data.json");
+    }
+    appConfig = { ...DEFAULT_CONFIG, ...data };
+    return true;
+  } catch (error) {
+    const status = document.getElementById("configLoadStatus");
+    status.textContent = "Nie udało się wczytać data.json. Odśwież stronę lub sprawdź dostępność pliku.";
+    status.classList.remove("hidden");
+    console.error("Nie udało się wczytać data.json:", error);
+    return false;
+  }
+}
+
 function applyConfigToUI() {
   document.getElementById("bannerDisplay").textContent = appConfig.banner;
   document.getElementById("schedDisplay").textContent = appConfig.schedule;
@@ -2166,18 +2187,15 @@ function renderCodes() {
 }
 
 function loadAdminFields() {
-  document.getElementById("admMember").value = appConfig.memberPass;
-  document.getElementById("admAdmins").value = appConfig.adminPasses.join(", ");
   document.getElementById("admBanner").value = appConfig.banner;
   document.getElementById("admSched").value = appConfig.schedule;
   document.getElementById("admRules").value = appConfig.rules;
   document.getElementById("admCodes").value = appConfig.codes.join(", ");
+  document.getElementById("githubToken").value = localStorage.getItem("doa_github_token") || "";
 }
 
 function readAdminFields() {
   return {
-    memberPass: document.getElementById("admMember").value.trim() || "doa2026",
-    adminPasses: document.getElementById("admAdmins").value.split(",").map(s => s.trim()).filter(Boolean),
     banner: document.getElementById("admBanner").value.trim(),
     schedule: document.getElementById("admSched").value.trim(),
     rules: document.getElementById("admRules").value.trim(),
@@ -2186,28 +2204,59 @@ function readAdminFields() {
 }
 
 function saveAdminLocal() {
-  appConfig = readAdminFields();
-  localStorage.setItem("doa_config", JSON.stringify(appConfig));
+  appConfig = { ...appConfig, ...readAdminFields() };
   applyConfigToUI();
   const msg = document.getElementById("adminMsg");
   msg.classList.remove("hidden");
-  msg.textContent = t("savedMsg");
+  msg.textContent = "Podgląd zaktualizowany lokalnie. Zapis na GitHubie wymaga przycisku poniżej.";
 }
 
-function exportHtmlFile() {
-  saveAdminLocal();
-  const newConfigBlock = "<!--CONFIG_START-->\n<script id=\"configScript\">\nconst DEFAULT_CONFIG = " + JSON.stringify(appConfig, null, 2) + ";\n<\/script>\n<!--CONFIG_END-->";
-  let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-  const rx = new RegExp("<!--CONFIG_START-->[\\s\\S]*?<!--CONFIG_END-->");
-  fullHtml = fullHtml.replace(rx, newConfigBlock);
+async function saveAdminToGitHub() {
+  const msg = document.getElementById("adminMsg");
+  msg.classList.remove("hidden");
+  try {
+    if (!isAdmin) throw new Error("Zapis jest dostępny tylko dla administratora.");
+    const token = document.getElementById("githubToken").value.trim();
+    if (!token) throw new Error("Wprowadź GitHub Personal Access Token.");
 
-  const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "index.html";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+    localStorage.setItem("doa_github_token", token);
+    const apiUrl = "https://api.github.com/repos/TOR500/Kingshot-nexux/contents/data.json";
+    const headers = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    const currentResponse = await fetch(apiUrl + "?ref=main", { headers });
+    const current = await currentResponse.json();
+    if (!currentResponse.ok) {
+      throw new Error(current.message || "Nie udało się pobrać aktualnego pliku (HTTP " + currentResponse.status + ").");
+    }
+
+    const config = readAdminFields();
+    const bytes = new TextEncoder().encode(JSON.stringify(config, null, 2) + "\n");
+    const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+    const updateResponse = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "Update alliance announcements and rules",
+        content,
+        sha: current.sha,
+        branch: "main"
+      })
+    });
+    const result = await updateResponse.json();
+    if (!updateResponse.ok) {
+      throw new Error(result.message || "Nie udało się zapisać data.json (HTTP " + updateResponse.status + ").");
+    }
+
+    appConfig = { ...appConfig, ...config };
+    applyConfigToUI();
+    msg.textContent = "Zapisano data.json na GitHubie.";
+  } catch (error) {
+    msg.textContent = "Błąd zapisu: " + error.message;
+    console.error("Nie udało się zapisać data.json:", error);
+  }
 }
 
 setLang(currentLang);
