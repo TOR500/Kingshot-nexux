@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DOA • Kingshot Nexus Pro</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-light: #1e293b;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --ok: #10b981;
+    --err: #ef4444;
+    --border: #283548;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 85px;
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .badge-doa {
+    background: var(--accent);
+    color: #000;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .utc-clock {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .lang-select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    width: auto;
+    margin: 0;
+  }
+
+  /* Announcement Banner */
+  .banner {
+    background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(245,158,11,0.05));
+    border-bottom: 1px solid rgba(245,158,11,0.35);
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #fde68a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Login Card */
+  .login-wrapper {
+    padding: 28px 16px;
+    max-width: 440px;
+    margin: 20px auto;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 22px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+  }
+  .crown-icon {
+    font-size: 46px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .login-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--accent);
+    margin: 0;
+    letter-spacing: 1px;
+  }
+  .login-sub {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    opacity: 0.9;
+    margin: 4px 0 22px 0;
+    text-transform: uppercase;
+  }
+  .login-label {
+    display: block;
+    text-align: left;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* Container & Cards */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 14px 0 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px 0;
+    font-size: 17px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 14px 0 6px 0;
+    font-size: 15px;
+    color: #f1f5f9;
+  }
+  p.desc {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Inputs & Buttons */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 11px;
+    border: none;
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:active {
+    background: var(--accent-hover);
+  }
+  .btn-secondary {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Sub-navigation pills */
+  .sub-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  /* Grids & Results */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-box .lbl { font-size: 11px; color: var(--muted); display: block; }
+  .stat-box .val { font-size: 16px; font-weight: 800; color: var(--accent); margin-top: 2px; display: block; }
+
+  .result-box {
+    background: var(--bg);
+    border-left: 4px solid var(--ok);
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .result-box.warn {
+    border-left-color: var(--err);
+  }
+  .tip-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .tip-block strong { color: var(--accent); }
+  .code-chip {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin: 4px 6px 4px 0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Bottom Navigation */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px;
+    z-index: 100;
+  }
+  .nav-item {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .nav-item.active {
+    color: var(--accent);
+  }
+  .nav-item span.ico {
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="badge-doa">DOA</span>
+    <span>Kingshot Nexus</span>
+  </div>
+  <div class="header-right">
+    <div class="utc-clock" id="utcClock">UTC 00:00</div>
+    <select class="lang-select" id="langSelect" onchange="changeLang(this.value)">
+      <option value="pl">🇵🇱 PL</option>
+      <option value="en">🇬🇧 EN</option>
+    </select>
+  </div>
+</header>
+
+<!-- EKRAN LOGOWANIA -->
+<div id="loginScreen" class="login-wrapper">
+  <div class="login-card">
+    <span class="crown-icon">👑</span>
+    <h1 class="login-title">DOA</h1>
+    <div class="login-sub">ALLIANCE COMMAND CENTER</div>
+    <label class="login-label" for="passInput" id="lblPass">Wpisz hasło członka lub administratora:</label>
+    <input type="password" id="passInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleLogin()">
+    <button class="btn" onclick="handleLogin()" id="btnLogin">Zaloguj się</button>
+    <p id="loginError" style="color: var(--err); font-size: 13px; margin-top: 10px; display: none;">Nieprawidłowe hasło dostępu.</p>
+    <p style="color: var(--muted); font-size: 11px; margin-top: 16px;">
+      Domyślne hasła startowe:<br>Członek: <b>doa2026</b> | Admin: <b>admin2026</b>
+    </p>
+  </div>
+</div>
+
+<!-- GŁÓWNA APLIKACJA -->
+<div id="appScreen" class="hidden">
+  <div class="banner" id="topBanner">
+    <span>📢</span>
+    <span id="bannerText">Witamy w Centrum Dowodzenia DOA! Pamiętajcie o codziennym Bear Trap o 19:00 UTC.</span>
+  </div>
+
+  <div class="container">
+
+    <!-- SEKCJA 1: TAKTYKA -->
+    <div id="view-tactics" class="main-view">
+      <div class="sub-tabs">
+        <button class="pill active" onclick="switchSub('tactics', 'bear', this)">🐻 Bear Trap</button>
+        <button class="pill" onclick="switchSub('tactics', 'pvp', this)">⚔ Formacje PvP</button>
+        <button class="pill" onclick="switchSub('tactics', 'tips', this)">🧠 Sekrety z Forów</button>
+        <button class="pill" onclick="switchSub('tactics', 'rules', this)">📜 Zasady DOA</button>
+      </div>
+
+      <!-- Bear Trap -->
+      <div id="sub-tactics-bear" class="sub-view">
+        <div class="card">
+          <h2>🐻 Kalkulator Rajdu na Niedźwiedzia</h2>
+          <label class="field-label">Generacja Bohaterów na Serwerze:</label>
+          <select id="bearGen" onchange="calcBear()">
+            <option value="gen1">Gen 1 (10% Inf / 30% Cav / 60% Arc)</option>
+            <option value="gen2">Gen 2 (10% Inf / 20% Cav / 70% Arc)</option>
+            <option value="gen3">Gen 3 (10% Inf / 10% Cav / 80% Arc)</option>
+            <option value="gen4" selected>Gen 4+ (Min. 5000 Inf / 10% Cav / ~89% Arc)</option>
+          </select>
+          <label class="field-label">Pojemność Twojego Marszu:</label>
+          <input type="number" id="marchCap" value="120000" oninput="calcBear()">
+
+          <div class="grid3">
+            <div class="stat-box">
+              <span class="lbl">🛡 Infantry</span>
+              <span class="val" id="resInf">12,000</span>
+            </div>
+            <div class="stat-box">
+              <span class="lbl">🐎 Cavalry</span>
+              <span class="val" id="resCav">12,000</span>
+            </div>
+            <div class="stat-box">
+              <span class="lbl">🏹 Archers</span>
+              <span class="val" id="resArc">96,000</span>
+            </div>
+          </div>
+
+          <div class="result-box" style="margin-top: 14px;">
+            <strong>Złota zasada Bear Trap (Meta):</strong><br>
+            • <strong>Lider Rajdu (Rally Starter):</strong> Wystawia 3 najsilniejszych bohaterów pod atak/śmiertelność.<br>
+            • <strong>Dołączający (Joiners - max 4 skille):</strong> Jako <strong>1. bohatera (kapitana)</strong> ustaw WYŁĄCZNIE postać dającą <em>Lethality</em> lub <em>Attack</em>: <strong>Chenko, Amadeus, Amane, Margot</strong>.<br>
+            • <span style="color:var(--err);font-weight:700;">ZAKAZ:</span> Howard, Gordon, Fahd, Quinn (blokują sloty na obrażenia!).
+          </div>
+        </div>
+      </div>
+
+      <!-- Formacje PvP -->
+      <div id="sub-tactics-pvp" class="sub-view hidden">
+        <div class="card">
+          <h2>⚔ Formacje Bojowe & Kontry</h2>
+          <div class="tip-block">
+            <strong>1. Atak na Miasta & Rallies (50% Inf / 20% Cav / 30% Arc)</strong><br>
+            Piechota (50%) tworzy ścianę chroniącą łuczników przed szarżą kawalerii wroga. Najlepszy uniwersalny skład do przełamywania garnizonów.
+          </div>
+          <div class="tip-block">
+            <strong>2. Obrona Garnizonu / Castle Battle (60% Inf / 20% Cav / 20% Arc)</strong><br>
+            W obronie liczy się przetrwanie. 60% Piechoty maksymalizuje PŻ (HP) pierwszej linii. Jako Joinerzy w garnizonie wysyłajcie <strong>Howarda</strong> lub <strong>Gordona</strong> (redukcja obrażeń).
+          </div>
+          <div class="tip-block" style="margin-bottom:0;">
+            <strong>3. System Kontr (Kamień-Papier-Nożyce)</strong><br>
+            🛡 <strong>Piechota</strong> kontruje 🏹 <strong>Łuczników</strong><br>
+            🏹 <strong>Łucznicy</strong> kontrują 🐎 <strong>Kawalerię</strong><br>
+            🐎 <strong>Kawaleria</strong> kontruje 🛡 <strong>Piechotę</strong> (omija front i uderza w tyły).
+          </div>
+        </div>
+      </div>
+
+      <!-- Sekrety z Forów -->
+      <div id="sub-tactics-tips" class="sub-view hidden">
+        <div class="card">
+          <h2>🧠 Wyselekcjonowane Triki z Forów Kingshot</h2>
+          <div class="tip-block">
+            <strong>💎 Trik z Governor Charms (Oszczędność 60 Guides!)</strong><br>
+            Ulepszenie Charmów z poziomu <strong>3 na 4</strong> daje tylko +2% statystyk, ale z <strong>4 na 5</strong> daje aż +7%. Zbieraj materiały, aby przeskoczyć od razu <strong>3 → 5</strong>. Kolejność: <strong>Piechota → Łucznicy → Kawaleria</strong>.
+          </div>
+          <div class="tip-block">
+            <strong>🎒 Plecak Surowców = Bezpieczny Bank</strong><br>
+            Nigdy nie otwieraj skrzyń z surowcami z plecaka na zapas! Surowce w plecaku nie mogą zostać zrabowane podczas ataku na Twoje miasto.
+          </div>
+          <div class="tip-block">
+            <strong>🏆 Podwójne Punkty w Eventach (KvK / Strongest Governor)</strong><br>
+            Rozpocznij długą budowę lub badanie <strong>dzień przed</strong> startem fazy eventu, a użyj przyśpieszaczy dopiero po resecie (00:00 UTC) w dniu punktowanym.
+          </div>
+          <div class="tip-block" style="margin-bottom:0;">
+            <strong>⚖ Proporcja Wydobycia Surowców (4 : 4 : 2 : 1)</strong><br>
+            Na wyższych poziomach Town Center zapotrzebowanie wynosi dokładnie <strong>4 Jedzenie : 4 Drewno : 2 Kamień : 1 Żelazo</strong>. Wysyłaj zbieraczy w tych proporcjach.
+          </div>
+        </div>
+      </div>
+
+      <!-- Zasady DOA & Kody -->
+      <div id="sub-tactics-rules" class="sub-view hidden">
+        <div class="card">
+          <h2>📅 Harmonogram Wydarzeń Sojuszu</h2>
+          <p id="scheduleDisplay" style="font-size:13.5px; white-space: pre-line; margin:0;"></p>
+        </div>
+        <div class="card">
+          <h2>📜 Regulamin & Wytyczne Sojuszu DOA</h2>
+          <p id="rulesDisplay" style="font-size:13.5px; white-space: pre-line; margin:0;"></p>
+        </div>
+        <div class="card">
+          <h2>🎁 Aktywne Kody Prezentowe (Kliknij, aby skopiować)</h2>
+          <div id="codesDisplay"></div>
+          <p id="copyToast" style="color:var(--ok); font-size:12px; margin:6px 0 0 0; display:none;">Skopiowano kod do schowka!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKCJA 2: KALKULATORY -->
+    <div id="view-calcs" class="main-view hidden">
+      <div class="sub-tabs">
+        <button class="pill active" onclick="switchSub('calcs', 'gear', this)">⚔ Gear & Charms</button>
+        <button class="pill" onclick="switchSub('calcs', 'heal', this)">🏥 Leczenie (Batch)</button>
+        <button class="pill" onclick="switchSub('calcs', 'build', this)">🏰 Budowa & Badania</button>
+        <button class="pill" onclick="switchSub('calcs', 'train', this)">🪖 Szkolenie & KvK</button>
+      </div>
+
+      <!-- Gear -->
+      <div id="sub-calcs-gear" class="sub-view">
+        <div class="card">
+          <h2>⚔ Optymalizator Hero Gear & Charms</h2>
+          <label class="field-label">Typ jednostki bohatera:</label>
+          <select id="gearType">
+            <option value="inf">🛡 Piechota / Infantry (Priorytet 1)</option>
+            <option value="arc">🏹 Łucznicy / Archers (Priorytet 2)</option>
+            <option value="cav">🐎 Kawaleria / Cavalry (Priorytet 3)</option>
+          </select>
+          <div class="grid2">
+            <div><label class="field-label">Hełm / Helm</label><input type="number" id="gHelm" value="40"></div>
+            <div><label class="field-label">Klatka / Chest</label><input type="number" id="gChest" value="40"></div>
+            <div><label class="field-label">Rękawice / Gloves</label><input type="number" id="gGloves" value="40"></div>
+            <div><label class="field-label">Buty / Boots</label><input type="number" id="gBoots" value="40"></div>
+          </div>
+          <button class="btn" onclick="calcGear()">Analizuj opłacalność (ROI)</button>
+          <div id="gearOut" class="result-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- Leczenie Batch -->
+      <div id="sub-calcs-heal" class="sub-view hidden">
+        <div class="card">
+          <h2>🏥 Kalkulator Leczenia Paczkami (Alliance Help)</h2>
+          <p class="desc">Leczenie małymi partiami pozwala kliknąć „Pomoc Sojuszu” i leczyć wojsko za darmo bez zużywania przyśpieszaczy.</p>
+          <div class="grid2">
+            <div><label class="field-label">Liczba rannych żołnierzy:</label><input type="number" id="hTotal" value="50000"></div>
+            <div><label class="field-label">Czas 1 żołnierza (sek.):</label><input type="number" id="hSec" value="18"></div>
+            <div><label class="field-label">Max kliknięć pomocy (Help):</label><input type="number" id="hHelps" value="25"></div>
+            <div><label class="field-label">Redukcja z 1 pomocy (sek.):</label><input type="number" id="hRed" value="120"></div>
+          </div>
+          <button class="btn" onclick="calcHeal()">Wylicz idealną paczkę (Batch)</button>
+          <div id="healOut" class="result-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- Budowa i Badania -->
+      <div id="sub-calcs-build" class="sub-view hidden">
+        <div class="card">
+          <h2>🏰 Kalkulator Czasu Budowy & Badań</h2>
+          <label class="field-label">Bazowy czas (godz.):</label>
+          <input type="number" id="bHours" value="72">
+          <div class="grid2">
+            <div><label class="field-label">Twój bonus prędkości (%):</label><input type="number" id="bSpeed" value="60"></div>
+            <div><label class="field-label">Posiadane przyśpieszacze (godz.):</label><input type="number" id="bBoosts" value="24"></div>
+          </div>
+          <button class="btn" onclick="calcBuild()">Przelicz</button>
+          <div id="buildOut" class="result-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- Szkolenie & KvK -->
+      <div id="sub-calcs-train" class="sub-view hidden">
+        <div class="card">
+          <h2>🪖 Kalkulator Szkolenia & Punktów Eventowych</h2>
+          <label class="field-label">Poziom szkolonych jednostek (Tier):</label>
+          <select id="tTier">
+            <option value="830">T10 (830 pkt / szt. w KvK/HoG)</option>
+            <option value="600">T9 (600 pkt / szt. w KvK/HoG)</option>
+            <option value="440">T8 (440 pkt / szt. w KvK/HoG)</option>
+            <option value="320">T7 (320 pkt / szt. w KvK/HoG)</option>
+          </select>
+          <div class="grid2">
+            <div><label class="field-label">Liczba jednostek w 1 partii:</label><input type="number" id="tBatch" value="850"></div>
+            <div><label class="field-label">Czas 1 partii (minuty):</label><input type="number" id="tMin" value="680"></div>
+          </div>
+          <label class="field-label">Posiadane przyśpieszacze treningu (godziny):</label>
+          <input type="number" id="tBoosts" value="48">
+          <button class="btn" onclick="calcTrain()">Oblicz jednostki i punkty</button>
+          <div id="trainOut" class="result-box hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKCJA 3: SKANER -->
+    <div id="view-scanner" class="main-view hidden">
+      <div class="card">
+        <h2>📸 Skaner Raportów & Ekwipunku</h2>
+        <p class="desc">Wgraj zrzut ekranu z raportu bitwy, ekwipunku lub miasta, albo wklej skopiowany tekst raportu, aby uzyskać analizę taktyczną.</p>
+        <input type="file" accept="image/*" id="scanFile" onchange="previewScanImage(event)">
+        <img id="scanImgPreview" style="max-width:100%; border-radius:10px; margin-bottom:10px; display:none;">
+        <textarea id="scanText" rows="4" placeholder="Wklej tutaj tekst z raportu lub opisz liczby ze zrzutu ekranu (np. Infantry 45, Town Center 28, Archers 120k)..."></textarea>
+        <div class="grid2">
+          <button class="btn btn-secondary" onclick="pasteFromClipboard()">📋 Wklej ze schowka</button>
+          <button class="btn" onclick="analyzeReport()">🔍 Analizuj dane</button>
+        </div>
+        <div id="scanOut" class="result-box hidden"></div>
+      </div>
+    </div>
+
+    <!-- SEKCJA 4: ADMIN DOA -->
+    <div id="view-admin" class="main-view hidden">
+      <div class="card">
+        <h2>🛠 Centrum Dowodzenia DOA (Admin)</h2>
+        <p class="desc">Zmiany zapisują się w pamięci przeglądarki (LocalStorage). Możesz też wygenerować gotowy kod konfiguracyjny do wklejenia na GitHub, aby zaktualizować dane dla całego sojuszu.</p>
+
+        <label class="field-label">📢 Ogłoszenie główne (górny baner):</label>
+        <input type="text" id="admBanner">
+
+        <label class="field-label">📅 Harmonogram wydarzeń sojuszu (Bear Trap, KvK, Castle):</label>
+        <textarea id="admSchedule" rows="3"></textarea>
+
+        <label class="field-label">🎁 Aktywne kody prezentowe (oddziel przecinkami):</label>
+        <input type="text" id="admCodes">
+
+        <label class="field-label">📜 Zasady i wytyczne sojuszu DOA:</label>
+        <textarea id="admRules" rows="4"></textarea>
+
+        <div class="grid2">
+          <div>
+            <label class="field-label">🔑 Hasło dla członków (Graczy):</label>
+            <input type="text" id="admMemberPass">
+          </div>
+          <div>
+            <label class="field-label">🔐 Nowe hasło Administratora:</label>
+            <input type="text" id="admAdminPass">
+          </div>
+        </div>
+
+        <label class="field-label">🏷 Numer wersji aplikacji:</label>
+        <input type="text" id="admVersion">
+
+        <button class="btn" onclick="saveAdminSettings()">🚀 Zapisz i zastosuj zmiany</button>
+        <div id="adminSavedMsg" class="result-box hidden"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DOLNA NAWIGACJA -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchMain('tactics', this)">
+      <span class="ico">🐻</span>
+      <span>Taktyka</span>
+    </button>
+    <button class="nav-item" onclick="switchMain('calcs', this)">
+      <span class="ico">🧮</span>
+      <span>Kalkulatory</span>
+    </button>
+    <button class="nav-item" onclick="switchMain('scanner', this)">
+      <span class="ico">📸</span>
+      <span>Skaner</span>
+    </button>
+    <button class="nav-item hidden" id="navAdminBtn" onclick="switchMain('admin', this)">
+      <span class="ico">🛠</span>
+      <span>Admin DOA</span>
+    </button>
+    <button class="nav-item" onclick="logout()">
+      <span class="ico">🚪</span>
+      <span>Wyloguj</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// === DOMYŚLNA KONFIGURACJA SOJUSZU DOA ===
+const DEFAULT_CONFIG = {
+  banner: "Bear Trap dziś o 19:00 UTC! Joinerzy: tylko Chenko, Amadeus, Amane lub Margot na 1. slocie!",
+  schedule: "• Bear Trap: Wtorek i Piątek — 19:00 UTC\n• Castle Battle: Sobota — 14:00 UTC\n• KvK Prep Phase: Poniedziałek – Piątek",
+  codes: "VIP777, KS27TGS, FORTHEKINGDOM, DOA2026",
+  rules: "1. Zero ataków na sojuszników oraz sojusze z listy NAP.\n2. Przed wylogowaniem chowaj wojsko lub włącz tarczę podczas Kill Eventu.\n3. W Bear Trap bezwzględny zakaz wysyłania Howarda i Gordona jako kapitanów rajdu.",
+  memberPass: "doa2026",
+  adminPass: "admin2026",
+  version: "v2.4 Pro"
+};
+
+let appConfig = JSON.parse(localStorage.getItem("doa_nexus_config")) || { ...DEFAULT_CONFIG };
+let userRole = sessionStorage.getItem("doa_nexus_role") || null;
+
+// === ZEGAR UTC ===
+function updateUtcClock() {
+  const now = new Date();
+  const h = String(now.getUTCHours()).padStart(2, "0");
+  const m = String(now.getUTCMinutes()).padStart(2, "0");
+  document.getElementById("utcClock").textContent = `UTC ${h}:${m}`;
+}
+setInterval(updateUtcClock, 1000);
+updateUtcClock();
+
+// === SYSTEM LOGOWANIA ===
+function handleLogin() {
+  const entered = document.getElementById("passInput").value.trim();
+  const errEl = document.getElementById("loginError");
+
+  if (entered === appConfig.adminPass) {
+    userRole = "admin";
+    sessionStorage.setItem("doa_nexus_role", "admin");
+    errEl.style.display = "none";
+    initApp();
+  } else if (entered === appConfig.memberPass) {
+    userRole = "member";
+    sessionStorage.setItem("doa_nexus_role", "member");
+    errEl.style.display = "none";
+    initApp();
+  } else {
+    errEl.style.display = "block";
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem("doa_nexus_role");
+  userRole = null;
+  document.getElementById("passInput").value = "";
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function initApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+
+  if (userRole === "admin") {
+    document.getElementById("navAdminBtn").classList.remove("hidden");
+  } else {
+    document.getElementById("navAdminBtn").classList.add("hidden");
+  }
+
+  renderDynamicContent();
+  calcBear();
+}
+
+function renderDynamicContent() {
+  document.getElementById("bannerText").textContent = `${appConfig.banner} [${appConfig.version}]`;
+  document.getElementById("scheduleDisplay").textContent = appConfig.schedule;
+  document.getElementById("rulesDisplay").textContent = appConfig.rules;
+
+  // Kody prezentowe
+  const codesContainer = document.getElementById("codesDisplay");
+  codesContainer.innerHTML = "";
+  appConfig.codes.split(",").map(c => c.trim()).filter(Boolean).forEach(code => {
+    const span = document.createElement("span");
+    span.className = "code-chip";
+    span.textContent = code;
+    span.onclick = () => {
+      navigator.clipboard?.writeText(code);
+      const toast = document.getElementById("copyToast");
+      toast.style.display = "block";
+      setTimeout(() => toast.style.display = "none", 2000);
+    };
+    codesContainer.appendChild(span);
+  });
+
+  // Wypełnienie pól w panelu admina
+  document.getElementById("admBanner").value = appConfig.banner;
+  document.getElementById("admSchedule").value = appConfig.schedule;
+  document.getElementById("admCodes").value = appConfig.codes;
+  document.getElementById("admRules").value = appConfig.rules;
+  document.getElementById("admMemberPass").value = appConfig.memberPass;
+  document.getElementById("admAdminPass").value = appConfig.adminPass;
+  document.getElementById("admVersion").value = appConfig.version;
+}
+
+// === NAWIGACJA ===
+function switchMain(viewName, btn) {
+  document.querySelectorAll(".main-view").forEach(v => v.classList.add("hidden"));
+  document.getElementById("view-" + viewName).classList.remove("hidden");
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function switchSub(group, subName, btn) {
+  const parent = document.getElementById("view-" + group);
+  parent.querySelectorAll(".sub-view").forEach(v => v.classList.add("hidden"));
+  document.getElementById(`sub-${group}-${subName}`).classList.remove("hidden");
+  parent.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+// === KALKULATOR 1: BEAR TRAP ===
+function calcBear() {
+  const gen = document.getElementById("bearGen").value;
+  const cap = Math.max(0, Number(document.getElementById("marchCap").value) || 0);
+  let inf = 0, cav = 0, arc = 0;
+
+  if (gen === "gen1") {
+    inf = Math.round(cap * 0.10);
+    cav = Math.round(cap * 0.30);
+    arc = cap - inf - cav;
+  } else if (gen === "gen2") {
+    inf = Math.round(cap * 0.10);
+    cav = Math.round(cap * 0.20);
+    arc = cap - inf - cav;
+  } else if (gen === "gen3") {
+    inf = Math.round(cap * 0.10);
+    cav = Math.round(cap * 0.10);
+    arc = cap - inf - cav;
+  } else {
+    inf = cap >= 5000 ? 5000 : cap;
+    const rem = Math.max(0, cap - inf);
+    cav = Math.round(cap * 0.10);
+    if (cav > rem) cav = rem;
+    arc = Math.max(0, cap - inf - cav);
+  }
+
+  document.getElementById("resInf").textContent = inf.toLocaleString("en-US");
+  document.getElementById("resCav").textContent = cav.toLocaleString("en-US");
+  document.getElementById("resArc").textContent = arc.toLocaleString("en-US");
+}
+
+// === KALKULATOR 2: HERO GEAR ===
+function calcGear() {
+  const type = document.getElementById("gearType").value;
+  const h = Number(document.getElementById("gHelm").value) || 0;
+  const c = Number(document.getElementById("gChest").value) || 0;
+  const g = Number(document.getElementById("gGloves").value) || 0;
+  const b = Number(document.getElementById("gBoots").value) || 0;
+  const out = document.getElementById("gearOut");
+  out.classList.remove("hidden", "warn");
+
+  if (type === "inf") {
+    const target = c <= g ? `Klatkę / Chest (${c})` : `Rękawice / Gloves (${g})`;
+    let warn = "";
+    if (h > c + 10 || b > g + 10) {
+      out.classList.add("warn");
+      warn = "<br><br>⚠️ <strong>Uwaga (Reforge):</strong> Masz zbyt wysoko rozwinięty Hełm lub Buty na Piechocie. Użyj <strong>Reforge</strong> i przenieś XP w Klatkę i Rękawice (PŻ/Obrona)!";
+    }
+    out.innerHTML = `<strong>Rekomendowany ruch:</strong> Ulepsz teraz <strong>${target}</strong>, aby zmaksymalizować przeżywalność pierwszej linii.${warn}`;
+  } else {
+    const target = h <= b ? `Hełm / Helm (${h})` : `Buty / Boots (${b})`;
+    let warn = "";
+    if (c > h + 10 || g > b + 10) {
+      out.classList.add("warn");
+      warn = "<br><br>⚠️ <strong>Uwaga (Reforge):</strong> Klatka i Rękawice mają niski priorytet dla jednostek ofensywnych. Użyj <strong>Reforge</strong> i przenieś XP w Hełm i Buty (Atak/Śmiertelność)!";
+    }
+    out.innerHTML = `<strong>Rekomendowany ruch:</strong> Ulepsz teraz <strong>${target}</strong>, aby zmaksymalizować obrażenia zadawane wrogowi.${warn}`;
+  }
+}
+
+// === KALKULATOR 3: LECZENIE BATCH ===
+function calcHeal() {
+  const total = Math.max(0, Number(document.getElementById("hTotal").value) || 0);
+  const secPerUnit = Math.max(1, Number(document.getElementById("hSec").value) || 1);
+  const helps = Math.max(1, Number(document.getElementById("hHelps").value) || 1);
+  const redSec = Math.max(1, Number(document.getElementById("hRed").value) || 1);
+
+  const freeSecPerBatch = helps * redSec;
+  const batchSize = Math.floor(freeSecPerBatch / secPerUnit);
+  const batchesNeeded = batchSize > 0 ? Math.ceil(total / batchSize) : 0;
+
+  const out = document.getElementById("healOut");
+  out.classList.remove("hidden");
+  out.innerHTML = `
+    <strong>Idealna wielkość paczki (Batch):</strong> <span style="color:var(--accent);font-size:16px;font-weight:800;">${batchSize.toLocaleString("en-US")} żołnierzy</span><br>
+    • Łączny darmowy czas z pomocy sojuszu: <strong>${Math.round(freeSecPerBatch / 60)} min</strong><br>
+    • Liczba darmowych serii do wyleczenia wszystkich (${total.toLocaleString("en-US")}): <strong>${batchesNeeded}</strong>
+  `;
+}
+
+// === KALKULATOR 4: BUDOWA & BADANIA ===
+function calcBuild() {
+  const baseH = Math.max(0, Number(document.getElementById("bHours").value) || 0);
+  const speedPct = Math.max(0, Number(document.getElementById("bSpeed").value) || 0);
+  const boostsH = Math.max(0, Number(document.getElementById("bBoosts").value) || 0);
+
+  const realHours = baseH / (1 + speedPct / 100);
+  const afterBoosts = Math.max(0, realHours - boostsH);
+
+  const formatH = (h) => {
+    const days = Math.floor(h / 24);
+    const hrs = Math.floor(h % 24);
+    const mins = Math.round((h - Math.floor(h)) * 60);
+    return `${days > 0 ? days + "d " : ""}${hrs}h ${mins}m`;
+  };
+
+  const out = document.getElementById("buildOut");
+  out.classList.remove("hidden");
+  out.innerHTML = `
+    <strong>Rzeczywisty czas po bonusie (+${speedPct}%):</strong> ${formatH(realHours)}<br>
+    <strong>Pozostały czas po użyciu przyśpieszaczy (${boostsH}h):</strong> <span style="color:var(--accent);font-weight:800;">${formatH(afterBoosts)}</span>
+  `;
+}
+
+// === KALKULATOR 5: SZKOLENIE & KVK ===
+function calcTrain() {
+  const ptsPerUnit = Number(document.getElementById("tTier").value) || 830;
+  const batchUnits = Math.max(1, Number(document.getElementById("tBatch").value) || 1);
+  const batchMin = Math.max(1, Number(document.getElementById("tMin").value) || 1);
+  const boostHours = Math.max(0, Number(document.getElementById("tBoosts").value) || 0);
+
+  const totalBoostMin = boostHours * 60;
+  const batches = Math.floor(totalBoostMin / batchMin);
+  const totalUnits = batches * batchUnits;
+  const totalPoints = totalUnits * ptsPerUnit;
+
+  const out = document.getElementById("trainOut");
+  out.classList.remove("hidden");
+  out.innerHTML = `
+    <strong>Liczba pełnych partii z przyśpieszaczy:</strong> ${batches}<br>
+    <strong>Wyszkolone jednostki:</strong> <span style="color:var(--accent);font-weight:800;">${totalUnits.toLocaleString("en-US")}</span><br>
+    <strong>Zdobyte punkty KvK / Strongest Governor:</strong> <span style="color:var(--ok);font-weight:800;">${totalPoints.toLocaleString("en-US")} pkt</span>
+  `;
+}
+
+// === SKANER RAPORTÓW ===
+function previewScanImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = document.getElementById("scanImgPreview");
+  img.src = URL.createObjectURL(file);
+  img.style.display = "block";
+}
+
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById("scanText").value = text;
+  } catch (err) {
+    alert("Przeglądarka zablokowała automatyczny dostęp do schowka — wklej tekst ręcznie w pole powyżej.");
+  }
+}
+
+function analyzeReport() {
+  const txt = document.getElementById("scanText").value.trim();
+  const out = document.getElementById("scanOut");
+  out.classList.remove("hidden");
+
+  if (!txt) {
+    out.innerHTML = "Wklej tekst z raportu lub wpisz kluczowe wartości (np. poziomy ekwipunku, straty jednostek), aby otrzymać analizę.";
+    return;
+  }
+
+  const nums = txt.match(/\d+([.,]\d+)?[KMB]?/gi) || [];
+  const low = txt.toLowerCase();
+  let advice = "Zadbaj o zachowanie odpowiednich proporcji wojsk (50/20/30 w ataku lub 60/20/20 w obronie) oraz nie otwieraj surowców z plecaka przed czasem.";
+
+  if (low.includes("bear") || low.includes("niedźwied") || low.includes("trap")) {
+    advice = "Wykryto raport Bear Trap: upewnij się, że w każdym rajdzie masz max 10% Piechoty i przynajmniej 80% Łuczników, a kapitanem dołączającym jest Chenko, Amadeus, Amane lub Margot.";
+  } else if (low.includes("infantry") || low.includes("piechot") || low.includes("gear") || low.includes("helm")) {
+    advice = "Wykryto dane ekwipunku: na Piechocie priorytetem są Klatka i Rękawice (HP/Obrona), a na Łucznikach i Kawalerii — Hełm i Buty (Atak/Śmiertelność).";
+  } else if (low.includes("town") || low.includes("academy") || low.includes("budow")) {
+    advice = "Wykryto rozbudowę: pamiętaj o włączeniu premii szybkości budowy sojuszu i zachowaniu przyśpieszaczy na dzień punktowany w KvK.";
+  }
+
+  out.innerHTML = `
+    <strong>Wykryte liczby:</strong> <span style="color:var(--accent);">${nums.slice(0, 12).join(" | ") || "Brak"}</span><br><br>
+    <strong>Wskazówka taktyczna:</strong> ${advice}
+  `;
+}
+
+// === ZAPIS USTAWIEŃ ADMINA ===
+function saveAdminSettings() {
+  appConfig = {
+    banner: document.getElementById("admBanner").value.trim(),
+    schedule: document.getElementById("admSchedule").value.trim(),
+    codes: document.getElementById("admCodes").value.trim(),
+    rules: document.getElementById("admRules").value.trim(),
+    memberPass: document.getElementById("admMemberPass").value.trim() || "doa2026",
+    adminPass: document.getElementById("admAdminPass").value.trim() || "admin2026",
+    version: document.getElementById("admVersion").value.trim() || "v2.4 Pro"
+  };
+
+  localStorage.setItem("doa_nexus_config", JSON.stringify(appConfig));
+  renderDynamicContent();
+
+  const msg = document.getElementById("adminSavedMsg");
+  msg.classList.remove("hidden");
+  msg.innerHTML = "✅ Zapisano zmiany! Jeśli chcesz, aby nowe hasła i ogłoszenia były domyślne dla wszystkich po wejściu na GitHub Pages, zaktualizuj obiekt <code>DEFAULT_CONFIG</code> w pliku <code>index.html</code>.";
+}
+
+// === PROSTE TŁUMACZENIE INTERFEJSU (PL/EN) ===
+function changeLang(lang) {
+  if (lang === "en") {
+    document.getElementById("lblPass").textContent = "Enter member or administrator password:";
+    document.getElementById("btnLogin").textContent = "Log In";
+    document.getElementById("loginError").textContent = "Invalid access password.";
+  } else {
+    document.getElementById("lblPass").textContent = "Wpisz hasło członka lub administratora:";
+    document.getElementById("btnLogin").textContent = "Zaloguj się";
+    document.getElementById("loginError").textContent = "Nieprawidłowe hasło dostępu.";
+  }
+}
+
+// Automatyczne przywrócenie sesji po odświeżeniu
+if (userRole === "admin" || userRole === "member") {
+  initApp();
+}
+</script>
+</body>
+</html>
