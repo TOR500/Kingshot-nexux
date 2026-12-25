@@ -106,8 +106,22 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .tech-row input { margin: 0; padding: 7px 8px; }
 .tech-group { color: var(--info); font-size: 12px; font-weight: 700; margin: 10px 0 6px; }
 .schedule-output { min-height: 150px; font-family: monospace; white-space: pre; }
+.hero-compare-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+.hero-compare-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+.hero-compare-table th, .hero-compare-table td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+.hero-compare-table th { color: var(--info); }
+.mobile-nav { display: none; }
 @media (max-width: 480px) {
   .tech-row, .tech-header { grid-template-columns: minmax(110px, 1.2fr) repeat(2, minmax(58px, 0.6fr)); gap: 4px; padding: 5px; font-size: 11px; }
+}
+@media (max-width: 700px) {
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .mobile-nav { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 7px 5px calc(7px + env(safe-area-inset-bottom)); background: rgba(16, 24, 41, 0.97); border-top: 1px solid var(--border); backdrop-filter: blur(12px); }
+  .mobile-nav.has-admin { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .mobile-nav-btn { min-width: 0; padding: 6px 2px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; }
+  .mobile-nav-btn span { display: block; font-size: 18px; line-height: 1.2; margin-bottom: 2px; }
+  .mobile-nav-btn.active { background: var(--card-3); border-color: var(--accent); color: var(--accent); }
+  .mobile-nav-btn span:last-child { font-size: 10px; margin-bottom: 0; }
 }
 </style>
 </head>
@@ -142,6 +156,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
     </div>
     <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Zaloguj się</button>
     <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Nieprawidłowe hasło dostępu.</div>
+    <div id="sharedProfileStatus" class="login-err hidden" role="status" aria-live="polite"></div>
     <div id="configLoadStatus" class="login-err hidden"></div>
     <div class="ver-tag">DOA Nexus v7.0 Titan • Multi-OCR + Account Audit + Battle Sim</div>
   </div>
@@ -155,14 +170,23 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="openTab('scanner', this)" data-i18n="tabScanner">📸 AI Multi-Scanner</button>
-    <button class="tab" onclick="openTab('audit', this)">📊 Audyt Konta & Błędy</button>
-    <button class="tab" onclick="openTab('optimizer', this)" data-i18n="tabOptimizer">🛡️ Gear & Charms PRO</button>
-    <button class="tab" onclick="openTab('tactics', this)" data-i18n="tabTactics">🐻 Taktyka & Symulator</button>
-    <button class="tab" onclick="openTab('troops', this)" data-i18n="tabTroops">⚔️ Wojsko & Leczenie</button>
-    <button class="tab" onclick="openTab('events', this)" data-i18n="tabEvents">🏆 KvK, Truegold & Pets</button>
-    <button id="adminTabBtn" class="tab hidden" onclick="openTab('admin', this)" data-i18n="tabAdmin">⚙️ Panel Admina</button>
+    <button class="tab active" data-section="scanner" onclick="openTab('scanner', this)" data-i18n="tabScanner">📸 AI Multi-Scanner</button>
+    <button class="tab" data-section="audit" onclick="openTab('audit', this)" data-i18n="auditTab">📊 Audyt Konta & Błędy</button>
+    <button class="tab" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n="tabOptimizer">🛡️ Gear & Charms PRO</button>
+    <button class="tab" data-section="tactics" onclick="openTab('tactics', this)" data-i18n="tabTactics">🐻 Taktyka & Symulator</button>
+    <button class="tab" data-section="troops" onclick="openTab('troops', this)" data-i18n="tabTroops">⚔️ Wojsko & Leczenie</button>
+    <button class="tab" data-section="events" onclick="openTab('events', this)" data-i18n="tabEvents">🏆 KvK, Truegold & Pets</button>
+    <button id="adminTabBtn" class="tab hidden" data-section="admin" onclick="openTab('admin', this)" data-i18n="tabAdmin">⚙️ Panel Admina</button>
   </div>
+  <nav class="mobile-nav" data-i18n-aria-label="mobileNavLabel" aria-label="Nawigacja główna">
+    <button class="mobile-nav-btn active" data-section="scanner" onclick="openTab('scanner', this)" data-i18n-aria-label="mobileScanner"><span>📸</span><span data-i18n="mobileScanner">Skaner</span></button>
+    <button class="mobile-nav-btn" data-section="audit" onclick="openTab('audit', this)" data-i18n-aria-label="mobileAudit"><span>📊</span><span data-i18n="mobileAudit">Audyt</span></button>
+    <button class="mobile-nav-btn" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n-aria-label="mobileOptimizer"><span>🛡️</span><span data-i18n="mobileOptimizer">Gear</span></button>
+    <button class="mobile-nav-btn" data-section="tactics" onclick="openTab('tactics', this)" data-i18n-aria-label="mobileTactics"><span>🐻</span><span data-i18n="mobileTactics">Taktyka</span></button>
+    <button class="mobile-nav-btn" data-section="troops" onclick="openTab('troops', this)" data-i18n-aria-label="mobileTroops"><span>⚔️</span><span data-i18n="mobileTroops">Wojsko</span></button>
+    <button class="mobile-nav-btn" data-section="events" onclick="openTab('events', this)" data-i18n-aria-label="mobileEvents"><span>🏆</span><span data-i18n="mobileEvents">Eventy</span></button>
+    <button id="adminMobileNavBtn" class="mobile-nav-btn hidden" data-section="admin" onclick="openTab('admin', this)" data-i18n-aria-label="mobileAdmin"><span>⚙️</span><span data-i18n="mobileAdmin">Admin</span></button>
+  </nav>
   <!-- TAB 0: MULTI-SCREENSHOT OCR SCANNER -->
   <div id="tab-scanner" class="sec">
     <div class="card">
@@ -231,6 +255,13 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
       <div class="grid2">
         <button class="btn" onclick="runFullAudit()">🩺 Wykonaj Pełny Audyt Konta i Statystyki</button>
         <button class="btn ok" onclick="copyAuditReport()">📋 Kopiuj Kartę Statystyk na Czat / Discord</button>
+        <button class="btn info" onclick="sharePlayerProfile()" data-i18n="profileShare">🔗 Udostępnij profil linkiem</button>
+      </div>
+      <p class="info-box" data-i18n="profileSharePrivacy">Link zawiera zakodowane dane profilu i może być widoczny w historii przeglądarki. Base64 nie szyfruje danych.</p>
+      <div id="profileShareResult" class="hidden">
+        <label for="profileShareUrl" data-i18n="profileShareLinkLabel">Link do udostępnienia:</label>
+        <input type="url" id="profileShareUrl" readonly>
+        <div id="profileShareStatus" class="res hidden" role="status" aria-live="polite"></div>
       </div>
 
       <div id="auditDashboard" class="hidden" style="margin-top:14px">
@@ -479,6 +510,40 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
     </div>
 
     <div class="card">
+      <h2 data-i18n="heroCompareTitle">⚔️ Porównywarka Bohaterów — Gen 1–7</h2>
+      <p class="info-box" data-i18n="heroCompareHint">Porównaj dowolnych dwóch bohaterów. Wpisz nazwy i wartości bonusów ze swoich umiejętności w grze; efekty zależne od sytuacji nie są normalizowane.</p>
+      <div class="grid2">
+        <div class="hero-compare-card">
+          <h3 data-i18n="heroCompareA">Bohater A</h3>
+          <label data-i18n="heroNameLabel">Nazwa bohatera:</label><input id="heroAName" type="text" data-i18n-placeholder="heroNamePlaceholder" placeholder="Wpisz nazwę bohatera" oninput="compareHeroes()">
+          <div class="grid2">
+            <div><label data-i18n="heroGeneration">Generacja:</label><select id="heroAGen" onchange="compareHeroes()"><option value="1">Gen 1</option><option value="2">Gen 2</option><option value="3">Gen 3</option><option value="4">Gen 4</option><option value="5">Gen 5</option><option value="6">Gen 6</option><option value="7">Gen 7</option></select></div>
+            <div><label data-i18n="heroClass">Typ wojsk:</label><select id="heroAClass" onchange="compareHeroes()"><option value="" selected data-i18n="heroChooseClass">Wybierz typ</option><option value="infantry" data-i18n="heroInfantry">Piechota</option><option value="cavalry" data-i18n="heroCavalry">Kawaleria</option><option value="archer" data-i18n="heroArcher">Łucznicy</option></select></div>
+          </div>
+          <div class="grid3">
+            <div><label data-i18n="heroAttackBonus">Bonus ataku (%):</label><input id="heroAAttack" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroLethalityBonus">Bonus śmiertelności (%):</label><input id="heroALethality" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroDamageBonus">Bonus obrażeń (%):</label><input id="heroADamage" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+          </div>
+        </div>
+        <div class="hero-compare-card">
+          <h3 data-i18n="heroCompareB">Bohater B</h3>
+          <label data-i18n="heroNameLabel">Nazwa bohatera:</label><input id="heroBName" type="text" data-i18n-placeholder="heroNamePlaceholder" placeholder="Wpisz nazwę bohatera" oninput="compareHeroes()">
+          <div class="grid2">
+            <div><label data-i18n="heroGeneration">Generacja:</label><select id="heroBGen" onchange="compareHeroes()"><option value="1">Gen 1</option><option value="2" selected>Gen 2</option><option value="3">Gen 3</option><option value="4">Gen 4</option><option value="5">Gen 5</option><option value="6">Gen 6</option><option value="7">Gen 7</option></select></div>
+            <div><label data-i18n="heroClass">Typ wojsk:</label><select id="heroBClass" onchange="compareHeroes()"><option value="" selected data-i18n="heroChooseClass">Wybierz typ</option><option value="infantry" data-i18n="heroInfantry">Piechota</option><option value="cavalry" data-i18n="heroCavalry">Kawaleria</option><option value="archer" data-i18n="heroArcher">Łucznicy</option></select></div>
+          </div>
+          <div class="grid3">
+            <div><label data-i18n="heroAttackBonus">Bonus ataku (%):</label><input id="heroBAttack" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroLethalityBonus">Bonus śmiertelności (%):</label><input id="heroBLethality" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroDamageBonus">Bonus obrażeń (%):</label><input id="heroBDamage" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+          </div>
+        </div>
+      </div>
+      <div id="heroCompareOut" class="res" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
       <h2><span>⚔️ Symulator Starcia PvP / Obrony Zamku (Battle & Counter Sim)</span> <span class="badge purple">NEW</span></h2>
       <p style="font-size:12.5px;color:var(--muted);margin-top:0">
         Porównaj dwa składy armii (Piechota kontruje Kawalerię, Kawaleria kontruje Łuczników, Łucznicy kontrują Piechotę) oraz wpływ tierów T8–T11 i statystyk Lethality/Health.
@@ -623,6 +688,7 @@ Player 3, 600</textarea></div>
         <div><label>Rozmiar 1 paczki:</label><input type="number" id="wBatch" value="2800" min="100"></div>
         <div><label>Bonus leczenia (%):</label><input type="number" id="hSpeed" value="95" min="0"></div>
         <div><label>Pomoc sojuszu (Help):</label><input type="number" id="hHelps" value="28" min="1" max="40"></div>
+        <div><label data-i18n="healAutoHelpWindow">Docelowy czas 1 paczki pod Auto-Help (min):</label><input type="number" id="healAutoWindow" value="30" min="1" max="1440" step="1"></div>
       </div>
       <div class="grid2">
         <div><label>Polegli w KvK (Dead Troops):</label><input type="number" id="kvkDead" value="100000" min="0"></div>
@@ -889,6 +955,13 @@ Player 3, 600</textarea></div>
     <div class="card">
       <h2>⚙️ DOA Command Center (R4 / R5)</h2>
       <p style="font-size:12.5px;color:var(--muted);margin-top:0">Zapis aktualizuje publiczne ogłoszenia w data.json na gałęzi main. Wklej token GitHub z uprawnieniem Contents: Read and write; token jest przechowywany lokalnie w tej przeglądarce.</p>
+      <div class="info-box" data-i18n="webhookPrivacy">Adres webhooka jest przechowywany wyłącznie w localStorage tej przeglądarki i wysyła dane dopiero po ręcznym kliknięciu przycisku Discord.</div>
+      <label data-i18n="discordWebhookLabel">Discord Webhook URL:</label>
+      <input type="password" id="discordWebhookUrl" autocomplete="off" onchange="saveDiscordWebhook()" data-i18n-placeholder="discordWebhookPlaceholder" placeholder="https://discord.com/api/webhooks/...">
+      <div class="grid2">
+        <button class="btn" onclick="saveDiscordWebhook()" data-i18n="saveWebhook">Zapisz webhook lokalnie</button>
+        <button class="btn info" id="sendDiscordBtn" onclick="sendDiscordAnnouncement()" data-i18n="sendDiscord">Wyślij na Discorda</button>
+      </div>
       <label>Baner ogłoszeń:</label><input type="text" id="admBanner">
       <label>Harmonogram (UTC):</label><textarea id="admSched"></textarea>
       <label>Zasady sojuszu DOA:</label><textarea id="admRules"></textarea>
@@ -928,6 +1001,78 @@ const LANG_PACK = {
     scanTitle: "📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)",
     calcBtn: "Calculate", copyBtn: "Copy", copied: "Copied!",
     savedMsg: "Preview updated! Download index.html for GitHub.",
+    auditTab: "📊 Account Audit",
+    profileShare: "🔗 Share profile link",
+    profileSharePrivacy: "The link contains encoded profile data and may be visible in browser history. Base64 is not encryption.",
+    profileShareLinkLabel: "Shareable profile link:",
+    profileShareCopied: "Profile link copied. Anyone with the link can view the included profile data.",
+    profileShareCopyFailed: "Clipboard unavailable. Copy the link above manually.",
+    profileShareInvalid: "This profile link is invalid or its data is too large.",
+    profileLoaded: "Shared player profile loaded. Sign in to view the audit.",
+    discordWebhookLabel: "Discord Webhook URL:",
+    discordWebhookPlaceholder: "https://discord.com/api/webhooks/...",
+    webhookPrivacy: "The webhook URL is stored only in this browser's localStorage. Nothing is sent until you click the Discord button.",
+    saveWebhook: "Save webhook locally",
+    webhookSaved: "Webhook URL saved in this browser.",
+    webhookSaveFailed: "Could not save the webhook URL in this browser.",
+    webhookInvalid: "Enter a valid HTTPS Discord webhook URL.",
+    adminOnly: "This action is available to alliance administrators only.",
+    sendDiscord: "Send to Discord",
+    discordWebhookMissing: "Enter and save a Discord webhook URL first.",
+    discordSendSuccess: "Announcement, active gift codes, and schedule sent to Discord.",
+    discordSendFailed: "Could not send the Discord message. Check the webhook and network, then try again.",
+    discordEmbedTitle: "Alliance Announcement",
+    discordAnnouncementField: "Announcement",
+    discordCodesField: "Active Gift Codes",
+    discordScheduleField: "Alliance Schedule (UTC)",
+    discordRulesField: "Alliance Rules",
+    discordNoCodes: "No active gift codes.",
+    heroCompareTitle: "⚔️ Hero Comparison — Gen 1–7",
+    heroCompareHint: "Compare any two heroes. Enter the names and skill bonus values shown in-game; situational effects are not normalized.",
+    heroCompareA: "Hero A",
+    heroCompareB: "Hero B",
+    heroNameLabel: "Hero name:",
+    heroNamePlaceholder: "Enter hero name",
+    heroGeneration: "Generation:",
+    heroClass: "Troop type:",
+    heroChooseClass: "Choose type",
+    heroInfantry: "Infantry",
+    heroCavalry: "Cavalry",
+    heroArcher: "Archers",
+    heroAttackBonus: "Attack bonus (%):",
+    heroLethalityBonus: "Lethality bonus (%):",
+    heroDamageBonus: "Damage bonus (%):",
+    heroCompareStat: "Skill bonus comparison",
+    heroCompareAttack: "Attack",
+    heroCompareLethality: "Lethality",
+    heroCompareDamage: "Damage",
+    heroCompareDifference: "Difference (A − B)",
+    heroComparePrompt: "Enter both heroes and their skill bonuses above to compare them.",
+    heroCompareInvalid: "Enter both hero names, troop types, and valid non-negative skill bonuses.",
+    healAutoHelpWindow: "Target single-batch time under Auto-Help (min):",
+    healAutoHelpEstimate: "Auto-Help batch-size estimate (using all selected alliance helps):",
+    healAutoHelpMax: "Maximum troops per batch within target:",
+    healMinutes: "min",
+    healBatchCount: "Healing batches",
+    healBatchUnit: "batches",
+    healBatchSize: "troops per batch",
+    healTimeOneBatch: "Time for one batch after",
+    healAllianceHelp: "Alliance Help",
+    healTimeBeforeHelp: "before help",
+    healInstant: "Instant healing with alliance help.",
+    healCasualties: "KvK dead troops",
+    healRecover: "Recover",
+    healFieldTriage: "KvK Field Triage",
+    healEnlistment: "Enlistment Office",
+    healTroops: "troops",
+    mobileNavLabel: "Main navigation",
+    mobileScanner: "Scanner",
+    mobileAudit: "Audit",
+    mobileOptimizer: "Gear",
+    mobileTactics: "Tactics",
+    mobileTroops: "Troops",
+    mobileEvents: "Events",
+    mobileAdmin: "Admin",
     tabAcademy: "🎓 War Academy",
     bearSimTitle: "🐻 Bear Trap & Rally Simulator (Gen 1–7)",
     bearGenerationLabel: "Hero generation:",
@@ -1068,6 +1213,78 @@ const LANG_PACK = {
     scanTitle: "📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)",
     calcBtn: "Oblicz", copyBtn: "Kopiuj", copied: "Skopiowano!",
     savedMsg: "Podgląd zaktualizowany! Pobierz index.html na GitHub.",
+    auditTab: "📊 Audyt konta",
+    profileShare: "🔗 Udostępnij profil linkiem",
+    profileSharePrivacy: "Link zawiera zakodowane dane profilu i może być widoczny w historii przeglądarki. Base64 nie szyfruje danych.",
+    profileShareLinkLabel: "Link do udostępnienia:",
+    profileShareCopied: "Link do profilu skopiowany. Każda osoba z linkiem może odczytać zawarte w nim dane.",
+    profileShareCopyFailed: "Schowek jest niedostępny. Skopiuj link powyżej ręcznie.",
+    profileShareInvalid: "Link do profilu jest nieprawidłowy lub zawiera zbyt dużo danych.",
+    profileLoaded: "Wczytano udostępniony profil gracza. Zaloguj się, aby zobaczyć audyt.",
+    discordWebhookLabel: "Adres Discord Webhook:",
+    discordWebhookPlaceholder: "https://discord.com/api/webhooks/...",
+    webhookPrivacy: "Adres webhooka jest przechowywany wyłącznie w localStorage tej przeglądarki. Dane są wysyłane dopiero po kliknięciu przycisku Discord.",
+    saveWebhook: "Zapisz webhook lokalnie",
+    webhookSaved: "Adres webhooka zapisany w tej przeglądarce.",
+    webhookSaveFailed: "Nie udało się zapisać adresu webhooka w tej przeglądarce.",
+    webhookInvalid: "Wprowadź prawidłowy adres webhooka Discord HTTPS.",
+    adminOnly: "Ta czynność jest dostępna wyłącznie dla administratorów sojuszu.",
+    sendDiscord: "Wyślij na Discorda",
+    discordWebhookMissing: "Najpierw wprowadź i zapisz adres Discord Webhook.",
+    discordSendSuccess: "Wysłano ogłoszenie, aktywne kody prezentowe i harmonogram na Discorda.",
+    discordSendFailed: "Nie udało się wysłać wiadomości na Discorda. Sprawdź webhook i połączenie, a następnie spróbuj ponownie.",
+    discordEmbedTitle: "Ogłoszenie sojuszu",
+    discordAnnouncementField: "Ogłoszenie",
+    discordCodesField: "Aktywne kody prezentowe",
+    discordScheduleField: "Harmonogram sojuszu (UTC)",
+    discordRulesField: "Zasady sojuszu",
+    discordNoCodes: "Brak aktywnych kodów prezentowych.",
+    heroCompareTitle: "⚔️ Porównywarka Bohaterów — Gen 1–7",
+    heroCompareHint: "Porównaj dowolnych dwóch bohaterów. Wpisz nazwy i wartości bonusów umiejętności z gry; efekty zależne od sytuacji nie są normalizowane.",
+    heroCompareA: "Bohater A",
+    heroCompareB: "Bohater B",
+    heroNameLabel: "Nazwa bohatera:",
+    heroNamePlaceholder: "Wpisz nazwę bohatera",
+    heroGeneration: "Generacja:",
+    heroClass: "Typ wojsk:",
+    heroChooseClass: "Wybierz typ",
+    heroInfantry: "Piechota",
+    heroCavalry: "Kawaleria",
+    heroArcher: "Łucznicy",
+    heroAttackBonus: "Bonus ataku (%):",
+    heroLethalityBonus: "Bonus śmiertelności (%):",
+    heroDamageBonus: "Bonus obrażeń (%):",
+    heroCompareStat: "Porównanie bonusów umiejętności",
+    heroCompareAttack: "Atak",
+    heroCompareLethality: "Śmiertelność",
+    heroCompareDamage: "Obrażenia",
+    heroCompareDifference: "Różnica (A − B)",
+    heroComparePrompt: "Wpisz powyżej obu bohaterów i bonusy ich umiejętności, aby ich porównać.",
+    heroCompareInvalid: "Wpisz nazwy obu bohaterów, typ wojsk i prawidłowe, nieujemne wartości bonusów.",
+    healAutoHelpWindow: "Docelowy czas jednej paczki pod Auto-Help (min):",
+    healAutoHelpEstimate: "Szacowany rozmiar paczki pod Auto-Help (z wykorzystaniem wybranej liczby pomocy sojuszu):",
+    healAutoHelpMax: "Maksymalna liczba wojsk w paczce dla celu:",
+    healMinutes: "min",
+    healBatchCount: "Liczba paczek leczenia",
+    healBatchUnit: "paczek",
+    healBatchSize: "wojsk w paczce",
+    healTimeOneBatch: "Czas jednej paczki po",
+    healAllianceHelp: "pomocy sojuszu",
+    healTimeBeforeHelp: "przed pomocą",
+    healInstant: "Natychmiastowe leczenie dzięki pomocy sojuszu.",
+    healCasualties: "Polegli w KvK",
+    healRecover: "Odzysk",
+    healFieldTriage: "KvK Field Triage",
+    healEnlistment: "Enlistment Office",
+    healTroops: "wojsk",
+    mobileNavLabel: "Nawigacja główna",
+    mobileScanner: "Skaner",
+    mobileAudit: "Audyt",
+    mobileOptimizer: "Gear",
+    mobileTactics: "Taktyka",
+    mobileTroops: "Wojsko",
+    mobileEvents: "Eventy",
+    mobileAdmin: "Admin",
     tabAcademy: "🎓 War Academy",
     bearSimTitle: "🐻 Symulator Bear Trap i Rajdów (Gen 1–7)",
     bearGenerationLabel: "Generacja bohaterów:",
@@ -1202,6 +1419,7 @@ let currentLang = localStorage.getItem("doa_lang") || "pl";
 let appConfig = DEFAULT_CONFIG;
 let isAdmin = false;
 let currentKvkDay = 1;
+let sharedProfileLoaded = false;
 const configReady = loadRemoteConfig();
 
 function t(key) {
@@ -1231,6 +1449,7 @@ updateUtcClock();
 function setLang(lang) {
   currentLang = (lang === "pl" || lang === "en") ? lang : "pl";
   localStorage.setItem("doa_lang", currentLang);
+  document.documentElement.lang = currentLang;
   const sel = document.getElementById("langSelect");
   if (sel) sel.value = currentLang;
 
@@ -1244,6 +1463,12 @@ function setLang(lang) {
     const key = el.getAttribute("data-i18n-placeholder");
     if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
       el.placeholder = LANG_PACK[currentLang][key];
+    }
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+    const key = el.getAttribute("data-i18n-aria-label");
+    if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
+      el.setAttribute("aria-label", LANG_PACK[currentLang][key]);
     }
   });
 
@@ -1261,6 +1486,7 @@ function setLang(lang) {
   if (typeof generateMinistrySchedule === "function" &&
       !document.getElementById("ministryOut").classList.contains("hidden")) generateMinistrySchedule();
   if (typeof calcKvk === "function" && !document.getElementById("kvkOut").classList.contains("hidden")) calcKvk();
+  if (typeof compareHeroes === "function") compareHeroes();
 }
 
 function togglePass() {
@@ -1301,20 +1527,25 @@ function showApp() {
   document.getElementById("saveProfileBtn").classList.remove("hidden");
   if (isAdmin) {
     document.getElementById("adminTabBtn").classList.remove("hidden");
+    document.getElementById("adminMobileNavBtn").classList.remove("hidden");
+    document.querySelector(".mobile-nav").classList.add("has-admin");
     loadAdminFields();
   } else {
     document.getElementById("adminTabBtn").classList.add("hidden");
+    document.getElementById("adminMobileNavBtn").classList.add("hidden");
+    document.querySelector(".mobile-nav").classList.remove("has-admin");
   }
-  loadSavedProfile();
+  if (!sharedProfileLoaded) loadSavedProfile();
   applyConfigToUI();
   setLang(currentLang);
 }
 
 function openTab(tabId, btn) {
   document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
-  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab, .mobile-nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.section === tabId);
+  });
   document.getElementById("tab-" + tabId).classList.remove("hidden");
-  if (btn) btn.classList.add("active");
   if (tabId === "audit" && typeof runFullAudit === "function") runFullAudit();
 }
 
@@ -1845,7 +2076,9 @@ const PERSIST_IDS = [
   "ch_arc_1","ch_arc_2","ch_arc_3","ch_arc_4","ch_arc_5","ch_arc_6",
   "ch_cav_1","ch_cav_2","ch_cav_3","ch_cav_4","ch_cav_5","ch_cav_6",
   "cGuides","cDesigns","cSecrets","ggSatin","ggThreads","ggVision",
-  "trCount","trSpeed","wTotal","wBatch","hSpeed","hHelps",
+  "trCount","trSpeed","wTotal","wBatch","hSpeed","hHelps","healAutoWindow",
+  "heroAName","heroAGen","heroAClass","heroAAttack","heroALethality","heroADamage",
+  "heroBName","heroBGen","heroBClass","heroBAttack","heroBLethality","heroBDamage",
   "sp1m","sp5m","sp1h","sp3h","sp8h","sp24h","tgOwned","ttgOwned","shOwned",
   "petFood","petMarks","petMedals","vipCur","vipTar","vipOwned"
 ];
@@ -1875,6 +2108,136 @@ function loadSavedProfile() {
       if (el) el.value = val;
     }
   } catch (e) {}
+}
+
+function applySharedProfileFields(fields) {
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) return 0;
+  let applied = 0;
+  PERSIST_IDS.forEach(id => {
+    if (!Object.prototype.hasOwnProperty.call(fields, id)) return;
+    const el = document.getElementById(id);
+    const value = fields[id];
+    if (!el || (typeof value !== "string" && typeof value !== "number")) return;
+    const stringValue = String(value);
+    if (stringValue.length > 512) return;
+    if (el.tagName === "SELECT") {
+      if (!Array.from(el.options).some(option => option.value === stringValue)) return;
+    } else if (el.type === "number") {
+      const numberValue = Number(stringValue);
+      if (!Number.isFinite(numberValue)) return;
+      const min = el.min === "" ? -Infinity : Number(el.min);
+      const max = el.max === "" ? Infinity : Number(el.max);
+      if (numberValue < min || numberValue > max) return;
+    }
+    el.value = stringValue;
+    applied++;
+  });
+  return applied;
+}
+
+function clearSharedProfileHash() {
+  history.replaceState(history.state, "", window.location.pathname + window.location.search);
+}
+
+function loadSharedProfileFromHash() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const encoded = params.get("profile");
+  if (!params.has("profile")) return;
+  const status = document.getElementById("sharedProfileStatus");
+  try {
+    if (encoded.length > 16000 || !/^[A-Za-z0-9_-]+$/.test(encoded)) throw new Error("Invalid profile encoding");
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    if (!payload || payload.version !== 1) throw new Error("Unsupported profile version");
+    const count = applySharedProfileFields(payload.fields);
+    if (count === 0) throw new Error("No valid profile fields");
+    sharedProfileLoaded = true;
+    status.textContent = t("profileLoaded");
+    status.classList.remove("hidden");
+  } catch (error) {
+    console.warn("Could not load the shared player profile:", error);
+    status.textContent = t("profileShareInvalid");
+    status.classList.remove("hidden");
+  } finally {
+    clearSharedProfileHash();
+  }
+}
+
+async function sharePlayerProfile() {
+  saveProfileManual(true);
+  const fields = {};
+  PERSIST_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) fields[id] = el.value;
+  });
+  const bytes = new TextEncoder().encode(JSON.stringify({ version: 1, fields }));
+  const base64 = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+  const encoded = base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const result = document.getElementById("profileShareResult");
+  const input = document.getElementById("profileShareUrl");
+  const status = document.getElementById("profileShareStatus");
+  result.classList.remove("hidden");
+  status.classList.remove("hidden", "danger");
+  if (encoded.length > 16000) {
+    input.value = "";
+    status.textContent = t("profileShareInvalid");
+    status.classList.add("danger");
+    return;
+  }
+  const url = new URL(window.location.href);
+  url.hash = "profile=" + encoded;
+  input.value = url.href;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    status.textContent = t("profileShareCopied");
+  } catch (error) {
+    status.textContent = t("profileShareCopyFailed");
+    status.classList.add("danger");
+  }
+}
+
+function compareHeroes() {
+  const output = document.getElementById("heroCompareOut");
+  if (!output) return;
+  const heroes = ["A", "B"].map(side => ({
+    name: document.getElementById("hero" + side + "Name").value.trim(),
+    generation: document.getElementById("hero" + side + "Gen").value,
+    troopValue: document.getElementById("hero" + side + "Class").value,
+    troop: document.getElementById("hero" + side + "Class").selectedOptions[0].textContent,
+    attack: Number(document.getElementById("hero" + side + "Attack").value),
+    lethality: Number(document.getElementById("hero" + side + "Lethality").value),
+    damage: Number(document.getElementById("hero" + side + "Damage").value)
+  }));
+  if (heroes.every(hero => !hero.name)) {
+    output.textContent = t("heroComparePrompt");
+    output.classList.remove("danger");
+    return;
+  }
+  if (heroes.some(hero => !hero.name || ![hero.attack, hero.lethality, hero.damage].every(value =>
+    Number.isFinite(value) && value >= 0 && value <= 10000) || !hero.troopValue)) {
+    output.textContent = t("heroCompareInvalid");
+    output.classList.add("danger");
+    return;
+  }
+  output.classList.remove("danger");
+  const [heroA, heroB] = heroes;
+  const metrics = [
+    ["heroCompareAttack", "attack"],
+    ["heroCompareLethality", "lethality"],
+    ["heroCompareDamage", "damage"]
+  ];
+  output.innerHTML = '<strong>' + t("heroCompareStat") + '</strong><table class="hero-compare-table"><thead><tr><th></th>' +
+    '<th>' + escapeHtml(heroA.name) + ' <span class="badge info">Gen ' + heroA.generation + ' · ' + escapeHtml(heroA.troop) + '</span></th>' +
+    '<th>' + escapeHtml(heroB.name) + ' <span class="badge info">Gen ' + heroB.generation + ' · ' + escapeHtml(heroB.troop) + '</span></th>' +
+    '<th>' + t("heroCompareDifference") + '</th></tr></thead><tbody>' +
+    metrics.map(([label, key]) => {
+      const difference = heroA[key] - heroB[key];
+      const delta = (difference > 0 ? "+" : "") + difference.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%";
+      return '<tr><th>' + t(label) + '</th><td>' + heroA[key].toLocaleString() + '%</td><td>' +
+        heroB[key].toLocaleString() + '%</td><td>' + delta + '</td></tr>';
+    }).join("") + '</tbody></table>';
 }
 
 /* ==========================================================================
@@ -2513,6 +2876,7 @@ function calcHeal() {
   const batch = Math.max(100, parseInt(document.getElementById("wBatch").value, 10) || 2500);
   const hSpeed = Math.max(0, parseFloat(document.getElementById("hSpeed").value) || 0);
   const helps = Math.max(1, Math.min(40, parseInt(document.getElementById("hHelps").value, 10) || 25));
+  const autoHelpWindow = Math.max(1, Math.min(1440, parseInt(document.getElementById("healAutoWindow").value, 10) || 30));
   const dead = Math.max(0, parseInt(document.getElementById("kvkDead").value, 10) || 0);
   const gemBonus = parseInt(document.getElementById("triageGems").value, 10) || 0;
 
@@ -2520,6 +2884,17 @@ function calcHeal() {
   const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
   const helpReduction = Math.max(rawBatchSec * (helps * 0.015), helps * 180);
   const finalBatchSec = Math.max(0, rawBatchSec - helpReduction);
+  const targetSec = autoHelpWindow * 60;
+  let low = 0;
+  let high = Math.max(1, wounded);
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const rawSec = (mid * 3.2) / (1 + hSpeed / 100);
+    const reductionSec = Math.max(rawSec * (helps * 0.015), helps * 180);
+    if (Math.max(0, rawSec - reductionSec) <= targetSec) low = mid;
+    else high = mid - 1;
+  }
+  const recommendedBatch = low;
 
   const kvkPct = 30 + gemBonus + 50;
   const kvkSaved = Math.floor(dead * (kvkPct / 100));
@@ -2528,14 +2903,18 @@ function calcHeal() {
   const out = document.getElementById("healOut");
   out.classList.remove("hidden");
   let html =
-    '<div><strong>🏥 Liczba paczek:</strong> <span style="color:var(--accent);font-size:15px">' + batches + ' paczek</span> (po ' + batch.toLocaleString() + ' jednostek)</div>' +
-    '<div><strong>⏱️ Czas 1 paczki (z ' + helps + 'x Alliance Help):</strong> ' + (finalBatchSec === 0 ? '<span style="color:var(--ok)">0s — Natychmiastowe leczenie samą pomocą sojuszu!</span>' : '<strong>' + formatSeconds(finalBatchSec) + '</strong> (przed pomocą: ' + formatSeconds(rawBatchSec) + ')') + '</div>';
+    '<div><strong>🏥 ' + t("healBatchCount") + ':</strong> <span style="color:var(--accent);font-size:15px">' + batches + ' ' + t("healBatchUnit") + '</span> (' + batch.toLocaleString() + ' ' + t("healBatchSize") + ')</div>' +
+    '<div><strong>⏱️ ' + t("healTimeOneBatch") + ' ' + helps + 'x ' + t("healAllianceHelp") + ':</strong> ' +
+    (finalBatchSec === 0 ? '<span style="color:var(--ok)">' + t("healInstant") + '</span>' :
+      '<strong>' + formatSeconds(finalBatchSec) + ' (' + (finalBatchSec / 60).toFixed(1) + ' ' + t("healMinutes") + ')</strong> (' + t("healTimeBeforeHelp") + ': ' + formatSeconds(rawBatchSec) + ')') + '</div>' +
+    '<div class="info-box" style="margin-top:8px"><strong>⚙️ ' + t("healAutoHelpEstimate") + '</strong><br>' +
+    t("healAutoHelpMax") + ' ' + autoHelpWindow + ' ' + t("healMinutes") + ': <strong>' + recommendedBatch.toLocaleString() + ' ' + t("healTroops") + '</strong></div>';
 
   if (dead > 0) {
     html += '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">' +
-      '<strong>🚑 Odzysk poległych wojsk (' + dead.toLocaleString() + ' Dead):</strong><br>' +
-      '• <strong>KvK Field Triage (' + kvkPct + '%):</strong> Odzyskasz <span style="color:var(--ok)">' + kvkSaved.toLocaleString() + ' jednostek</span>.<br>' +
-      '• <strong>Enlistment Office (70%):</strong> Odzyskasz <span style="color:var(--info)">' + enlistSaved.toLocaleString() + ' jednostek</span>.</div>';
+      '<strong>🚑 ' + t("healRecover") + ' (' + t("healCasualties") + ': ' + dead.toLocaleString() + '):</strong><br>' +
+      '• <strong>' + t("healFieldTriage") + ' (' + kvkPct + '%):</strong> ' + t("healRecover") + ' <span style="color:var(--ok)">' + kvkSaved.toLocaleString() + ' ' + t("healTroops") + '</span>.<br>' +
+      '• <strong>' + t("healEnlistment") + ' (70%):</strong> ' + t("healRecover") + ' <span style="color:var(--info)">' + enlistSaved.toLocaleString() + ' ' + t("healTroops") + '</span>.</div>';
   }
   out.innerHTML = html;
 }
@@ -2871,6 +3250,7 @@ function loadAdminFields() {
   document.getElementById("admRules").value = appConfig.rules;
   document.getElementById("admCodes").value = appConfig.codes.join(", ");
   document.getElementById("githubToken").value = localStorage.getItem("doa_github_token") || "";
+  document.getElementById("discordWebhookUrl").value = localStorage.getItem("doa_discord_webhook") || "";
 }
 
 function readAdminFields() {
@@ -2888,6 +3268,105 @@ function saveAdminLocal() {
   const msg = document.getElementById("adminMsg");
   msg.classList.remove("hidden");
   msg.textContent = "Podgląd zaktualizowany lokalnie. Zapis na GitHubie wymaga przycisku poniżej.";
+}
+
+function isValidDiscordWebhook(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      ["discord.com", "discordapp.com"].includes(url.hostname) &&
+      !url.username && !url.password && !url.port &&
+      /^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname) &&
+      !url.search && !url.hash;
+  } catch (error) {
+    return false;
+  }
+}
+
+function saveDiscordWebhook() {
+  const message = document.getElementById("adminMsg");
+  message.classList.remove("hidden", "danger");
+  if (!isAdmin) {
+    message.textContent = t("adminOnly");
+    message.classList.add("danger");
+    return;
+  }
+  const value = document.getElementById("discordWebhookUrl").value.trim();
+  if (!isValidDiscordWebhook(value)) {
+    message.textContent = t("webhookInvalid");
+    message.classList.add("danger");
+    return;
+  }
+  if (persistDiscordWebhook(value, message)) message.textContent = t("webhookSaved");
+}
+
+function limitDiscordText(value, maxLength) {
+  const text = String(value || "").trim();
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength - 1) + "…";
+}
+
+function persistDiscordWebhook(value, message) {
+  try {
+    localStorage.setItem("doa_discord_webhook", value);
+    return true;
+  } catch (error) {
+    message.textContent = t("webhookSaveFailed");
+    message.classList.add("danger");
+    console.error("Could not store the Discord webhook URL:", error);
+    return false;
+  }
+}
+
+function createDiscordAnnouncementEmbed(config) {
+  return {
+    title: limitDiscordText(t("discordEmbedTitle"), 256),
+    description: limitDiscordText(config.banner || "—", 2048),
+    color: 0xf59e0b,
+    fields: [
+      { name: limitDiscordText(t("discordCodesField"), 128), value: limitDiscordText(config.codes.join("\n") || t("discordNoCodes"), 900), inline: false },
+      { name: limitDiscordText(t("discordScheduleField"), 128), value: limitDiscordText(config.schedule || "—", 900), inline: false },
+      { name: limitDiscordText(t("discordRulesField"), 128), value: limitDiscordText(config.rules || "—", 900), inline: false }
+    ],
+    timestamp: new Date().toISOString()
+  };
+}
+
+async function sendDiscordAnnouncement() {
+  const message = document.getElementById("adminMsg");
+  const button = document.getElementById("sendDiscordBtn");
+  message.classList.remove("hidden", "danger");
+  if (!isAdmin) {
+    message.textContent = t("adminOnly");
+    message.classList.add("danger");
+    return;
+  }
+  const webhook = document.getElementById("discordWebhookUrl").value.trim();
+  if (!isValidDiscordWebhook(webhook)) {
+    message.textContent = webhook ? t("webhookInvalid") : t("discordWebhookMissing");
+    message.classList.add("danger");
+    return;
+  }
+  if (!persistDiscordWebhook(webhook, message)) return;
+  const embed = createDiscordAnnouncementEmbed(readAdminFields());
+  button.disabled = true;
+  try {
+    const response = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      body: JSON.stringify({ embeds: [embed] })
+    });
+    if (!response.ok) throw new Error("Discord HTTP " + response.status);
+    message.textContent = t("discordSendSuccess");
+  } catch (error) {
+    message.textContent = t("discordSendFailed");
+    message.classList.add("danger");
+    console.error("Discord webhook delivery failed:", error.message);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function saveAdminToGitHub() {
@@ -2940,6 +3419,8 @@ async function saveAdminToGitHub() {
 
 initializeTacticalTools();
 setLang(currentLang);
+loadSharedProfileFromHash();
+compareHeroes();
 </script>
 </body>
 </html>
