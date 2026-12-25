@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>DOA • Kingshot Nexus Pro (K1820)</title>
+<style>
+:root {
+  --bg: #0b1120;
+  --card: #151e32;
+  --card-2: #1e293b;
+  --accent: #f59e0b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --ok: #10b981;
+  --err: #ef4444;
+  --border: #2e3b52;
+}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 70px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+.brand h1 { font-size: 19px; margin: 0; color: var(--accent); letter-spacing: 0.3px; }
+.brand p { margin: 2px 0 0 0; font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; gap: 6px; align-items: center; }
+select.lang-sel { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; border-radius: 8px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-sm.danger { border-color: var(--err); color: #fca5a5; }
+.banner { background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(245,158,11,0.05)); border: 1px solid rgba(245,158,11,0.4); border-radius: 12px; padding: 11px 13px; margin-bottom: 14px; font-size: 13px; line-height: 1.4; }
+.banner strong { color: var(--accent); }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+.tab { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+.card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid var(--border); }
+.card h2 { font-size: 16px; margin: 0 0 10px 0; color: var(--accent); display: flex; align-items: center; justify-content: space-between; }
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 15px; margin-bottom: 10px; }
+textarea { min-height: 76px; resize: vertical; font-size: 13px; }
+.pass-box { position: relative; display: flex; align-items: center; margin-bottom: 10px; }
+.pass-box input { margin-bottom: 0; padding-right: 44px; }
+.eye-btn { position: absolute; right: 10px; background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px; }
+.btn { width: 100%; padding: 13px; border-radius: 12px; border: none; background: var(--accent); color: #000; font-weight: 700; font-size: 15px; cursor: pointer; }
+.btn:active { opacity: 0.9; }
+.btn.ok { background: var(--ok); color: #000; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.res { background: var(--bg); border-left: 4px solid var(--ok); padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13.5px; line-height: 1.5; }
+.warn { border-left-color: var(--err); }
+.info-box { background: var(--card-2); padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(245,158,11,0.2); color: var(--accent); }
+.code-pill { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 9px 12px; border-radius: 9px; margin-bottom: 6px; font-family: monospace; font-size: 14px; }
+.hidden { display: none !important; }
+.login-wrap { max-width: 420px; margin: 35px auto; }
+.login-err { color: var(--err); font-size: 13px; margin-top: 8px; text-align: center; font-weight: 600; }
+.ver-tag { text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; opacity: 0.75; }
+#imgPrev { max-width: 100%; border-radius: 10px; margin-top: 10px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>DOA • Kingshot Nexus Pro</h1>
+    <p id="subTitle">Kingdom 1820 • Alliance Tactical Hub</p>
+  </div>
+  <div class="top-controls">
+    <select id="langSelect" class="lang-sel" onchange="setLang(this.value)">
+      <option value="en">🇬🇧 English</option>
+      <option value="pl">🇵🇱 Polski</option>
+      <option value="ms">🇲🇾 Melayu</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ar">🇸🇦 العربية</option>
+    </select>
+    <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Logout</button>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="card">
+    <h2 data-i18n="loginTitle">DOA Alliance Authorization</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="loginDesc">Enter alliance member password or R3/R4/R5 admin key.</p>
+    <label data-i18n="passLabel">Access Password:</label>
+    <div class="pass-box">
+      <input type="text" id="passInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" inputmode="text" placeholder="Enter password..." onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" class="eye-btn" onclick="togglePass()" title="Mask/Show">👁️</button>
+    </div>
+    <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Sign In</button>
+    <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Invalid access password.</div>
+    <div class="ver-tag">DOA Nexus v3.3 • 3 Admin Keys Active</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+  <div class="banner">
+    <strong data-i18n="announcement">DOA Notice:</strong> <span id="bannerDisplay"></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab('tactics', this)" data-i18n="tabTactics">Tactics & Bear</button>
+    <button class="tab" onclick="openTab('calcs', this)" data-i18n="tabCalcs">Calculators</button>
+    <button class="tab" onclick="openTab('scanner', this)" data-i18n="tabScanner">Scanner</button>
+    <button id="adminTabBtn" class="tab hidden" onclick="openTab('admin', this)" data-i18n="tabAdmin">Admin Panel</button>
+  </div>
+
+  <!-- TAB 1: TACTICS -->
+  <div id="tab-tactics" class="sec">
+    <div class="card">
+      <h2><span data-i18n="bearTitle">Bear Trap Setup</span> <span class="badge">MAX DMG</span></h2>
+      <label data-i18n="genLabel">Server Hero Generation:</label>
+      <select id="bearGen" onchange="calcBear()">
+        <option value="g1">Gen 1 (Jabel, Chenko, Yeonwoo)</option>
+        <option value="g2">Gen 2 (Hilde, Zoe, Marlin)</option>
+        <option value="g3" selected>Gen 3 (Petra, Eric, Jaeger)</option>
+        <option value="g4">Gen 4+ (Alcar, Rosa, Margot)</option>
+      </select>
+      <div id="bearOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="pvpTitle">Troop Formations (Infantry / Cavalry / Archers)</h2>
+      <div class="info-box">
+        <strong style="color:var(--accent)">Bear Trap (Max Damage):</strong> 10% Infantry / 10% Cavalry / 80% Archers<br>
+        <strong style="color:var(--ok)">PvP Attack / Rallies:</strong> 50% Infantry / 20% Cavalry / 30% Archers<br>
+        <strong style="color:#60a5fa">Garrison Defense:</strong> 60% Infantry / 20% Cavalry / 20% Archers
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="schedTitle">DOA Schedule & Rules</h2>
+      <div class="info-box" id="schedDisplay" style="white-space:pre-line"></div>
+      <div class="info-box" id="rulesDisplay" style="white-space:pre-line;border-left:3px solid var(--accent)"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="codesTitle">Active Gift Codes</h2>
+      <div id="codesDisplay"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CALCULATORS -->
+  <div id="tab-calcs" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="gearTitle">Hero Gear Optimizer</h2>
+      <label data-i18n="unitType">Hero Unit Type:</label>
+      <select id="tType">
+        <option value="inf" data-i18n="optInf">Infantry (Priority: Chest & Gloves - HP)</option>
+        <option value="arc" data-i18n="optArc">Archers (Priority: Helm & Boots - Lethality)</option>
+        <option value="cav" data-i18n="optCav">Cavalry (Priority: Helm & Boots - Lethality)</option>
+      </select>
+      <div class="grid2">
+        <div><label data-i18n="helm">Helm (Lvl)</label><input type="number" id="lH" value="40"></div>
+        <div><label data-i18n="chest">Chest (Lvl)</label><input type="number" id="lC" value="40"></div>
+        <div><label data-i18n="gloves">Gloves (Lvl)</label><input type="number" id="lG" value="40"></div>
+        <div><label data-i18n="boots">Boots (Lvl)</label><input type="number" id="lB" value="40"></div>
+      </div>
+      <button class="btn" onclick="calcGear()" data-i18n="calcBtn">Calculate</button>
+      <div id="gearOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="healTitle">Batch Healing Calculator (Alliance Help)</h2>
+      <div class="grid2">
+        <div><label data-i18n="wounded">Total Wounded:</label><input type="number" id="wTotal" value="80000"></div>
+        <div><label data-i18n="batchSize">Single Batch Size:</label><input type="number" id="wBatch" value="2500"></div>
+      </div>
+      <button class="btn" onclick="calcHeal()" data-i18n="calcBtn">Calculate</button>
+      <div id="healOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="buildTitle">Construction / Research Timer</h2>
+      <div class="grid3">
+        <div><label data-i18n="baseHrs">Base (h):</label><input type="number" id="bH" value="72"></div>
+        <div><label data-i18n="speedPct">Speed Bonus (%):</label><input type="number" id="sB" value="65"></div>
+        <div><label data-i18n="speedupsHrs">Speedups (h):</label><input type="number" id="aS" value="24"></div>
+      </div>
+      <button class="btn" onclick="calcBuild()" data-i18n="calcBtn">Calculate</button>
+      <div id="buildOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SCANNER -->
+  <div id="tab-scanner" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="scanTitle">Screenshot Analyzer</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDesc">Upload a battle report or gear screenshot to review tactical tips.</p>
+      <input type="file" accept="image/*" onchange="previewImg(event)">
+      <img id="imgPrev">
+      <div id="scanOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ADMIN PANEL -->
+  <div id="tab-admin" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="adminPanelTitle">DOA Command Center (R3 / R4 / R5)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0" data-i18n="adminHint">After editing, click 'Download index.html' and upload it to GitHub to update the site for all members.</p>
+
+      <label data-i18n="admMemberPass">Alliance Member Password:</label>
+      <input type="text" id="admMember">
+
+      <label data-i18n="admAdminPasses">Admin Passwords (comma separated - for multiple R3/R4/R5):</label>
+      <input type="text" id="admAdmins">
+
+      <label data-i18n="admBanner">Top Announcement Banner:</label>
+      <input type="text" id="admBanner">
+
+      <label data-i18n="admSched">Event Schedule (UTC):</label>
+      <textarea id="admSched"></textarea>
+
+      <label data-i18n="admRules">DOA Alliance Rules:</label>
+      <textarea id="admRules"></textarea>
+
+      <label data-i18n="admCodes">Gift Codes (comma separated):</label>
+      <input type="text" id="admCodes">
+
+      <div class="grid2">
+        <button class="btn" onclick="saveAdminLocal()" data-i18n="saveLocalBtn">Save Preview</button>
+        <button class="btn ok" onclick="exportHtmlFile()" data-i18n="exportBtn">Download index.html</button>
+      </div>
+      <div id="adminMsg" class="res hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!--CONFIG_START-->
+<script id="configScript">
+const DEFAULT_CONFIG = {
+  "memberPass": "doa2026",
+  "adminPasses": ["500bnbxt", "r4bnbxt", "r3bnbxt"],
+  "banner": "Bear Trap: 19:00 UTC | Save shards & hammers for KvK! K1820 DOA.",
+  "schedule": "🐻 Bear Trap: Tuesday & Friday 19:00 UTC\n⚔️ Crazy Joe: Thursday 18:30 UTC\n🏰 Foundry / Canyon: Saturday 19:00 UTC",
+  "rules": "1. When joining Bear Trap rallies, use ONLY Chenko, Yeonwoo, or Amane as 1st captain.\n2. Do not attack allies or NAP-protected farms.\n3. Send gathering marches before logging off.",
+  "codes": ["VIP777", "KS27TGS", "FORTHEKINGDOM"]
+};
+</script>
+<!--CONFIG_END-->
+
+<script>
+const I18N = {
+  en: {
+    logout: "Logout",
+    loginTitle: "DOA Alliance Authorization",
+    loginDesc: "Enter alliance member password or R3/R4/R5 admin key.",
+    passLabel: "Access Password:",
+    loginBtn: "Sign In",
+    loginErr: "Invalid access password.",
+    announcement: "DOA Notice:",
+    tabTactics: "Tactics & Bear",
+    tabCalcs: "Calculators",
+    tabScanner: "Scanner",
+    tabAdmin: "Admin Panel",
+    bearTitle: "Bear Trap Setup",
+    genLabel: "Server Hero Generation:",
+    pvpTitle: "Troop Formations (Infantry / Cavalry / Archers)",
+    schedTitle: "DOA Schedule & Rules",
+    codesTitle: "Active Gift Codes",
+    gearTitle: "Hero Gear Optimizer",
+    unitType: "Hero Unit Type:",
+    optInf: "Infantry (Priority: Chest & Gloves - HP)",
+    optArc: "Archers (Priority: Helm & Boots - Lethality)",
+    optCav: "Cavalry (Priority: Helm & Boots - Lethality)",
+    helm: "Helm (Lvl)",
+    chest: "Chest (Lvl)",
+    gloves: "Gloves (Lvl)",
+    boots: "Boots (Lvl)",
+    calcBtn: "Calculate",
+    healTitle: "Batch Healing Calculator (Alliance Help)",
+    wounded: "Total Wounded:",
+    batchSize: "Single Batch Size:",
+    buildTitle: "Construction / Research Timer",
+    baseHrs: "Base (h):",
+    speedPct: "Speed Bonus (%):",
+    speedupsHrs: "Speedups (h):",
+    scanTitle: "Screenshot Analyzer",
+    scanDesc: "Upload a battle report or gear screenshot to review tactical tips.",
+    adminPanelTitle: "DOA Command Center (R3 / R4 / R5)",
+    adminHint: "After editing, click 'Download index.html' and upload it to GitHub to update the site for all members.",
+    admMemberPass: "Alliance Member Password:",
+    admAdminPasses: "Admin Passwords (comma separated - for multiple R3/R4/R5):",
+    admBanner: "Top Announcement Banner:",
+    admSched: "Event Schedule (UTC):",
+    admRules: "DOA Alliance Rules:",
+    admCodes: "Gift Codes (comma separated):",
+    saveLocalBtn: "Save Preview",
+    exportBtn: "Download index.html",
+    copyBtn: "Copy",
+    copied: "Copied!"
+  },
+  pl: {
+    logout: "Wyloguj",
+    loginTitle: "Autoryzacja Sojuszu DOA",
+    loginDesc: "Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.",
+    passLabel: "Hasło dostępu:",
+    loginBtn: "Zaloguj się",
+    loginErr: "Nieprawidłowe hasło dostępu.",
+    announcement: "Ogłoszenie DOA:",
+    tabTactics: "Taktyka & Bear",
+    tabCalcs: "Kalkulatory",
+    tabScanner: "Skaner OCR",
+    tabAdmin: "Panel Admina",
+    bearTitle: "Kalkulator Bear Trap",
+    genLabel: "Generacja bohaterów na serwerze:",
+    pvpTitle: "Formacje Wojsk (Piechota / Kawaleria / Łucznicy)",
+    schedTitle: "Harmonogram & Zasady DOA",
+    codesTitle: "Aktywne Kody Prezentowe",
+    gearTitle: "Optymalizator Hero Gear",
+    unitType: "Typ jednostki bohatera:",
+    optInf: "Piechota (Priorytet: Klatka & Rękawice - PŻ)",
+    optArc: "Łucznicy (Priorytet: Hełm & Buty - Atak)",
+    optCav: "Kawaleria (Priorytet: Hełm & Buty - Atak)",
+    helm: "Hełm (Lvl)",
+    chest: "Klatka (Lvl)",
+    gloves: "Rękawice (Lvl)",
+    boots: "Buty (Lvl)",
+    calcBtn: "Oblicz",
+    healTitle: "Kalkulator Leczenia Paczkami (Alliance Help)",
+    wounded: "Liczba rannych:",
+    batchSize: "Rozmiar 1 paczki:",
+    buildTitle: "Kalkulator Czasu Budowy / Badań",
+    baseHrs: "Baza (h):",
+    speedPct: "Bonus (%):",
+    speedupsHrs: "Przyśp. (h):",
+    scanTitle: "Analizator Zrzutu Ekranu",
+    scanDesc: "Wgraj zrzut ekranu z raportu lub ekwipunku, aby sprawdzić wskazówki taktyczne.",
+    adminPanelTitle: "Centrum Dowodzenia DOA (R3 / R4 / R5)",
+    adminHint: "Po wprowadzeniu zmian kliknij 'Pobierz index.html' i wgraj plik na GitHub, aby zaktualizować stronę dla wszystkich graczy.",
+    admMemberPass: "Hasło członka sojuszu:",
+    admAdminPasses: "Hasła administratorów (oddzielone przecinkiem - dla wielu R3/R4/R5):",
+    admBanner: "Baner ogłoszeń (na górze strony):",
+    admSched: "Harmonogram wydarzeń (UTC):",
+    admRules: "Zasady sojuszu DOA:",
+    admCodes: "Kody prezentowe (oddzielone przecinkiem):",
+    saveLocalBtn: "Zapisz podgląd",
+    exportBtn: "Pobierz index.html",
+    copyBtn: "Kopiuj",
+    copied: "Skopiowano!"
+  },
+  ms: {
+    logout: "Log Keluar",
+    loginTitle: "Pengesahan Perikatan DOA",
+    loginDesc: "Masukkan kata laluan ahli perikatan atau kunci pentadbir R3/R4/R5.",
+    passLabel: "Kata Laluan Akses:",
+    loginBtn: "Log Masuk",
+    loginErr: "Kata laluan tidak sah.",
+    announcement: "Notis DOA:",
+    tabTactics: "Taktik & Bear",
+    tabCalcs: "Kalkulator",
+    tabScanner: "Pengimbas",
+    tabAdmin: "Panel Admin",
+    bearTitle: "Susunan Bear Trap",
+    genLabel: "Generasi Hero Pelayan:",
+    pvpTitle: "Formasi Tentera (Infantri / Kavalri / Pemanah)",
+    schedTitle: "Jadual & Peraturan DOA",
+    codesTitle: "Kod Hadiah Aktif",
+    gearTitle: "Pengoptimum Peralatan Hero",
+    unitType: "Jenis Unit Hero:",
+    optInf: "Infantri (Keutamaan: Baju & Sarung Tangan - HP)",
+    optArc: "Pemanah (Keutamaan: Topi & Kasut - Serangan)",
+    optCav: "Kavalri (Keutamaan: Topi & Kasut - Serangan)",
+    helm: "Topi (Lvl)",
+    chest: "Baju (Lvl)",
+    gloves: "Sarung Tangan (Lvl)",
+    boots: "Kasut (Lvl)",
+    calcBtn: "Kira",
+    healTitle: "Kalkulator Rawatan Kelompok (Bantuan Perikatan)",
+    wounded: "Jumlah Cedera:",
+    batchSize: "Saiz Satu Kelompok:",
+    buildTitle: "Pemasa Pembinaan / Penyelidikan",
+    baseHrs: "Asas (jam):",
+    speedPct: "Bonus Kelajuan (%):",
+    speedupsHrs: "Pecutan (jam):",
+    scanTitle: "Penganalisis Tangkapan Skrin",
+    scanDesc: "Muat naik tangkapan skrin laporan pertempuran atau peralatan.",
+    adminPanelTitle: "Pusat Kawalan DOA (R3 / R4 / R5)",
+    adminHint: "Selepas mengedit, klik 'Muat turun index.html' dan muat naik ke GitHub untuk semua ahli.",
+    admMemberPass: "Kata Laluan Ahli:",
+    admAdminPasses: "Kata Laluan Admin (dipisahkan dengan koma):",
+    admBanner: "Sepanduk Pengumuman:",
+    admSched: "Jadual Acara (UTC):",
+    admRules: "Peraturan Perikatan DOA:",
+    admCodes: "Kod Hadiah (dipisahkan dengan koma):",
+    saveLocalBtn: "Simpan Pratonton",
+    exportBtn: "Muat turun index.html",
+    copyBtn: "Salin",
+    copied: "Disalin!"
+  },
+  zh: {
+    logout: "退出登录",
+    loginTitle: "DOA 联盟身份验证",
+    loginDesc: "请输入联盟成员密码或 R3/R4/R5 管理员密钥。",
+    passLabel: "访问密码：",
+    loginBtn: "登录",
+    loginErr: "密码错误。",
+    announcement: "DOA 公告：",
+    tabTactics: "战术与猎熊",
+    tabCalcs: "计算器",
+    tabScanner: "截图分析",
+    tabAdmin: "管理面板",
+    bearTitle: "猎熊行动 (Bear Trap) 阵容",
+    genLabel: "服务器英雄代数：",
+    pvpTitle: "兵种比例 (步兵 / 骑兵 / 弓兵)",
+    schedTitle: "DOA 活动时间表与规则",
+    codesTitle: "有效礼包码",
+    gearTitle: "英雄装备优化器",
+    unitType: "英雄兵种：",
+    optInf: "步兵 (优先：胸甲和手套 - 生命值)",
+    optArc: "弓兵 (优先：头盔和靴子 - 穿透/攻击)",
+    optCav: "骑兵 (优先：头盔和靴子 - 穿透/攻击)",
+    helm: "头盔 (等级)",
+    chest: "胸甲 (等级)",
+    gloves: "手套 (等级)",
+    boots: "靴子 (等级)",
+    calcBtn: "计算",
+    healTitle: "联盟帮助分批治疗计算器",
+    wounded: "总伤兵数：",
+    batchSize: "单批治疗量：",
+    buildTitle: "建筑 / 科研时间计算器",
+    baseHrs: "基础时间 (小时)：",
+    speedPct: "速度加成 (%)：",
+    speedupsHrs: "加速道具 (小时)：",
+    scanTitle: "战报与装备截图分析",
+    scanDesc: "上传战报或装备截图查看战术建议。",
+    adminPanelTitle: "DOA 指挥中心 (R3 / R4 / R5)",
+    adminHint: "修改后点击“下载 index.html”并上传至 GitHub 即可同步给所有成员。",
+    admMemberPass: "联盟成员密码：",
+    admAdminPasses: "管理员密码 (用英文逗号分隔)：",
+    admBanner: "顶部公告栏：",
+    admSched: "活动时间表 (UTC)：",
+    admRules: "DOA 联盟规则：",
+    admCodes: "礼包码 (用英文逗号分隔)：",
+    saveLocalBtn: "保存预览",
+    exportBtn: "下载 index.html",
+    copyBtn: "复制",
+    copied: "已复制！"
+  },
+  de: {
+    logout: "Abmelden",
+    loginTitle: "DOA Allianz-Anmeldung",
+    loginDesc: "Allianz-Passwort oder R3/R4/R5 Admin-Schlüssel eingeben.",
+    passLabel: "Zugangspasswort:",
+    loginBtn: "Anmelden",
+    loginErr: "Ungültiges Passwort.",
+    announcement: "DOA Info:",
+    tabTactics: "Taktik & Bär",
+    tabCalcs: "Rechner",
+    tabScanner: "Scanner",
+    tabAdmin: "Admin-Panel",
+    bearTitle: "Bear Trap Aufstellung",
+    genLabel: "Server Helden-Generation:",
+    pvpTitle: "Truppenformationen (Infanterie / Kavallerie / Schützen)",
+    schedTitle: "DOA Zeitplan & Regeln",
+    codesTitle: "Aktive Geschenkcodes",
+    gearTitle: "Helden-Ausrüstung Optimierer",
+    unitType: "Einheitentyp:",
+    optInf: "Infanterie (Priorität: Brust & Handschuhe)",
+    optArc: "Schützen (Priorität: Helm & Stiefel)",
+    optCav: "Kavallerie (Priorität: Helm & Stiefel)",
+    helm: "Helm (Lvl)",
+    chest: "Brust (Lvl)",
+    gloves: "Handschuhe (Lvl)",
+    boots: "Stiefel (Lvl)",
+    calcBtn: "Berechnen",
+    healTitle: "Batch-Heilung Rechner",
+    wounded: "Verwundete gesamt:",
+    batchSize: "Batch-Größe:",
+    buildTitle: "Bau- & Forschungszeit Rechner",
+    baseHrs: "Basis (h):",
+    speedPct: "Tempo-Bonus (%):",
+    speedupsHrs: "Beschleuniger (h):",
+    scanTitle: "Screenshot-Analyse",
+    scanDesc: "Lade einen Kampfbericht oder Ausrüstungs-Screenshot hoch.",
+    adminPanelTitle: "DOA Kommandozentrale (R3 / R4 / R5)",
+    adminHint: "Klicke nach Änderungen auf 'index.html herunterladen' und lade die Datei auf GitHub hoch.",
+    admMemberPass: "Mitglieder-Passwort:",
+    admAdminPasses: "Admin-Passwörter (kommagetrennt):",
+    admBanner: "Ankündigungsbanner:",
+    admSched: "Event-Zeitplan (UTC):",
+    admRules: "DOA Allianzregeln:",
+    admCodes: "Geschenkcodes (kommagetrennt):",
+    saveLocalBtn: "Vorschau speichern",
+    exportBtn: "index.html herunterladen",
+    copyBtn: "Kopieren",
+    copied: "Kopiert!"
+  },
+  fr: {
+    logout: "Déconnexion",
+    loginTitle: "Autorisation Alliance DOA",
+    loginDesc: "Entrez le mot de passe membre ou la clé admin R3/R4/R5.",
+    passLabel: "Mot de passe :",
+    loginBtn: "Se connecter",
+    loginErr: "Mot de passe incorrect.",
+    announcement: "Annonce DOA :",
+    tabTactics: "Tactique & Ours",
+    tabCalcs: "Calculateurs",
+    tabScanner: "Scanner",
+    tabAdmin: "Panel Admin",
+    bearTitle: "Configuration Bear Trap",
+    genLabel: "Génération de héros :",
+    pvpTitle: "Formations (Infanterie / Cavalerie / Archers)",
+    schedTitle: "Horaires & Règles DOA",
+    codesTitle: "Codes Cadeaux Actifs",
+    gearTitle: "Optimiseur d'Équipement",
+    unitType: "Type d'unité :",
+    optInf: "Infanterie (Priorité : Torse & Gants)",
+    optArc: "Archers (Priorité : Casque & Bottes)",
+    optCav: "Cavalerie (Priorité : Casque & Bottes)",
+    helm: "Casque (Niv)",
+    chest: "Torse (Niv)",
+    gloves: "Gants (Niv)",
+    boots: "Bottes (Niv)",
+    calcBtn: "Calculer",
+    healTitle: "Calculateur de Soins par Lots",
+    wounded: "Total blessés :",
+    batchSize: "Taille d'un lot :",
+    buildTitle: "Calculateur Construction / Recherche",
+    baseHrs: "Base (h) :",
+    speedPct: "Bonus vitesse (%) :",
+    speedupsHrs: "Accélérateurs (h) :",
+    scanTitle: "Analyseur de Capture",
+    scanDesc: "Importez une capture d'écran de rapport ou d'équipement.",
+    adminPanelTitle: "Centre de Commandement DOA (R3 / R4 / R5)",
+    adminHint: "Cliquez sur 'Télécharger index.html' et mettez-le sur GitHub pour tout l'alliance.",
+    admMemberPass: "Mot de passe membre :",
+    admAdminPasses: "Mots de passe admin (séparés par des virgules) :",
+    admBanner: "Bannière d'annonce :",
+    admSched: "Calendrier (UTC) :",
+    admRules: "Règles DOA :",
+    admCodes: "Codes cadeaux (séparés par des virgules) :",
+    saveLocalBtn: "Enregistrer aperçu",
+    exportBtn: "Télécharger index.html",
+    copyBtn: "Copier",
+    copied: "Copié !"
+  },
+  es: {
+    logout: "Salir",
+    loginTitle: "Autorización Alianza DOA",
+    loginDesc: "Introduce la contraseña de miembro o clave de admin R3/R4/R5.",
+    passLabel: "Contraseña:",
+    loginBtn: "Entrar",
+    loginErr: "Contraseña incorrecta.",
+    announcement: "Aviso DOA:",
+    tabTactics: "Táctica y Oso",
+    tabCalcs: "Calculadoras",
+    tabScanner: "Escáner",
+    tabAdmin: "Panel Admin",
+    bearTitle: "Configuración Bear Trap",
+    genLabel: "Generación de héroes:",
+    pvpTitle: "Formaciones (Infantería / Caballería / Arqueros)",
+    schedTitle: "Horario y Reglas DOA",
+    codesTitle: "Códigos de Regalo Activos",
+    gearTitle: "Optimizador de Equipo",
+    unitType: "Tipo de unidad:",
+    optInf: "Infantería (Prioridad: Pecho y Guantes)",
+    optArc: "Arqueros (Prioridad: Casco y Botas)",
+    optCav: "Caballería (Prioridad: Casco y Botas)",
+    helm: "Casco (Nvl)",
+    chest: "Pecho (Nvl)",
+    gloves: "Guantes (Nvl)",
+    boots: "Botas (Nvl)",
+    calcBtn: "Calcular",
+    healTitle: "Calculadora de Curación por Lotes",
+    wounded: "Total heridos:",
+    batchSize: "Tamaño de lote:",
+    buildTitle: "Calculadora de Construcción",
+    baseHrs: "Base (h):",
+    speedPct: "Bono velocidad (%):",
+    speedupsHrs: "Aceleradores (h):",
+    scanTitle: "Analizador de Capturas",
+    scanDesc: "Sube una captura de informe o equipo para ver consejos.",
+    adminPanelTitle: "Centro de Mando DOA (R3 / R4 / R5)",
+    adminHint: "Haz clic en 'Descargar index.html' y súbelo a GitHub para actualizar toda la alianza.",
+    admMemberPass: "Contraseña de miembro:",
+    admAdminPasses: "Contraseñas de admin (separadas por coma):",
+    admBanner: "Banner de anuncios:",
+    admSched: "Horario de eventos (UTC):",
+    admRules: "Reglas de DOA:",
+    admCodes: "Códigos de regalo (separados por coma):",
+    saveLocalBtn: "Guardar vista",
+    exportBtn: "Descargar index.html",
+    copyBtn: "Copiar",
+    copied: "¡Copiado!"
+  },
+  ru: {
+    logout: "Выйти",
+    loginTitle: "Авторизация Альянса DOA",
+    loginDesc: "Введите пароль участника или ключ администратора R3/R4/R5.",
+    passLabel: "Пароль доступа:",
+    loginBtn: "Войти",
+    loginErr: "Неверный пароль.",
+    announcement: "Объявление DOA:",
+    tabTactics: "Тактика и Медведь",
+    tabCalcs: "Калькуляторы",
+    tabScanner: "Сканер",
+    tabAdmin: "Админ-панель",
+    bearTitle: "Состав на Медведя (Bear Trap)",
+    genLabel: "Поколение героев:",
+    pvpTitle: "Формации войск (Пехота / Кавалерия / Лучники)",
+    schedTitle: "Расписание и Правила DOA",
+    codesTitle: "Активные промокоды",
+    gearTitle: "Оптимизатор снаряжения",
+    unitType: "Тип войск героя:",
+    optInf: "Пехота (Приоритет: Броня и Перчатки)",
+    optArc: "Лучники (Приоритет: Шлем и Сапоги)",
+    optCav: "Кавалерия (Приоритет: Шлем и Сапоги)",
+    helm: "Шлем (Ур.)",
+    chest: "Броня (Ур.)",
+    gloves: "Перчатки (Ур.)",
+    boots: "Сапоги (Ур.)",
+    calcBtn: "Рассчитать",
+    healTitle: "Калькулятор лечения партиями",
+    wounded: "Всего раненых:",
+    batchSize: "Размер 1 партии:",
+    buildTitle: "Калькулятор стройки / науки",
+    baseHrs: "База (ч):",
+    speedPct: "Бонус скорости (%):",
+    speedupsHrs: "Ускорения (ч):",
+    scanTitle: "Анализатор скриншотов",
+    scanDesc: "Загрузите скриншот отчета или снаряжения для подсказок.",
+    adminPanelTitle: "Командный центр DOA (R3 / R4 / R5)",
+    adminHint: "Нажмите 'Скачать index.html' и загрузите файл на GitHub для обновления у всех игроков.",
+    admMemberPass: "Пароль участника:",
+    admAdminPasses: "Пароли админов (через запятую):",
+    admBanner: "Баннер объявлений:",
+    admSched: "Расписание событий (UTC):",
+    admRules: "Правила альянса DOA:",
+    admCodes: "Промокоды (через запятую):",
+    saveLocalBtn: "Сохранить предпросмотр",
+    exportBtn: "Скачать index.html",
+    copyBtn: "Копировать",
+    copied: "Скопировано!"
+  },
+  tr: {
+    logout: "Çıkış",
+    loginTitle: "DOA İttifak Girişi",
+    loginDesc: "Üye şifresini veya R3/R4/R5 yönetici anahtarını girin.",
+    passLabel: "Erişim Şifresi:",
+    loginBtn: "Giriş Yap",
+    loginErr: "Geçersiz şifre.",
+    announcement: "DOA Duyuru:",
+    tabTactics: "Taktik & Ayı",
+    tabCalcs: "Hesaplayıcılar",
+    tabScanner: "Tarayıcı",
+    tabAdmin: "Yönetici Paneli",
+    bearTitle: "Bear Trap Dizilimi",
+    genLabel: "Sunucu Kahraman Nesli:",
+    pvpTitle: "Birlik Formasyonları (Piyade / Süvari / Okçu)",
+    schedTitle: "DOA Takvim & Kurallar",
+    codesTitle: "Aktif Hediye Kodları",
+    gearTitle: "Kahraman Ekipman Optimizasyonu",
+    unitType: "Birim Türü:",
+    optInf: "Piyade (Öncelik: Göğüs & Eldiven)",
+    optArc: "Okçu (Öncelik: Miğfer & Çizme)",
+    optCav: "Süvari (Öncelik: Miğfer & Çizme)",
+    helm: "Miğfer (Svy)",
+    chest: "Göğüs (Svy)",
+    gloves: "Eldiven (Svy)",
+    boots: "Çizme (Svy)",
+    calcBtn: "Hesapla",
+    healTitle: "Toplu İyileştirme Hesaplayıcı",
+    wounded: "Toplam Yaralı:",
+    batchSize: "Paket Boyutu:",
+    buildTitle: "İnşaat / Araştırma Süresi",
+    baseHrs: "Temel (sa):",
+    speedPct: "Hız Bonusu (%):",
+    speedupsHrs: "Hızlandırıcı (sa):",
+    scanTitle: "Ekran Görüntüsü Analizi",
+    scanDesc: "Taktik ipuçları için savaş raporu veya ekipman görüntüsü yükleyin.",
+    adminPanelTitle: "DOA Komuta Merkezi (R3 / R4 / R5)",
+    adminHint: "Değişikliklerden sonra 'index.html İndir' butonuna basın ve GitHub'a yükleyin.",
+    admMemberPass: "Üye Şifresi:",
+    admAdminPasses: "Yönetici Şifreleri (virgülle ayırın):",
+    admBanner: "Üst Duyuru Bandı:",
+    admSched: "Etkinlik Takvimi (UTC):",
+    admRules: "DOA Kuralları:",
+    admCodes: "Hediye Kodları (virgülle ayırın):",
+    saveLocalBtn: "Önizlemeyi Kaydet",
+    exportBtn: "index.html İndir",
+    copyBtn: "Kopyala",
+    copied: "Kopyalandı!"
+  },
+  ko: {
+    logout: "로그아웃",
+    loginTitle: "DOA 연맹 인증",
+    loginDesc: "연맹원 비밀번호 또는 R3/R4/R5 관리자 키를 입력하세요.",
+    passLabel: "접속 비밀번호:",
+    loginBtn: "로그인",
+    loginErr: "비밀번호가 올바르지 않습니다.",
+    announcement: "DOA 공지:",
+    tabTactics: "전술 & 곰사냥",
+    tabCalcs: "계산기",
+    tabScanner: "스캐너",
+    tabAdmin: "관리자 패널",
+    bearTitle: "곰 사냥 (Bear Trap) 편성",
+    genLabel: "서버 영웅 세대:",
+    pvpTitle: "병력 비율 (보병 / 기병 / 궁병)",
+    schedTitle: "DOA 일정 및 규칙",
+    codesTitle: "활성 쿠폰 코드",
+    gearTitle: "영웅 장비 최적화",
+    unitType: "병종 선택:",
+    optInf: "보병 (우선순위: 갑옷 & 장갑)",
+    optArc: "궁병 (우선순위: 투구 & 신발)",
+    optCav: "기병 (우선순위: 투구 & 신발)",
+    helm: "투구 (Lv)",
+    chest: "갑옷 (Lv)",
+    gloves: "장갑 (Lv)",
+    boots: "신발 (Lv)",
+    calcBtn: "계산하기",
+    healTitle: "연맹 지원 분할 치료 계산기",
+    wounded: "총 부상병:",
+    batchSize: "1회 치료량:",
+    buildTitle: "건설 / 연구 시간 계산기",
+    baseHrs: "기본 시간(h):",
+    speedPct: "속도 보너스(%):",
+    speedupsHrs: "가속 아이템(h):",
+    scanTitle: "스크린샷 분석기",
+    scanDesc: "전투 보고서나 장비 스크린샷을 업로드하세요.",
+    adminPanelTitle: "DOA 지휘 본부 (R3 / R4 / R5)",
+    adminHint: "수정 후 'index.html 다운로드'를 눌러 GitHub에 업로드하면 전체 연맹에 적용됩니다.",
+    admMemberPass: "연맹원 비밀번호:",
+    admAdminPasses: "관리자 비밀번호 (쉼표로 구분):",
+    admBanner: "상단 공지 배너:",
+    admSched: "이벤트 일정 (UTC):",
+    admRules: "DOA 연맹 규칙:",
+    admCodes: "쿠폰 코드 (쉼표로 구분):",
+    saveLocalBtn: "미리보기 저장",
+    exportBtn: "index.html 다운로드",
+    copyBtn: "복사",
+    copied: "복사됨!"
+  },
+  ar: {
+    logout: "تسجيل خروج",
+    loginTitle: "تسجيل دخول تحالف DOA",
+    loginDesc: "أدخل كلمة مرور الأعضاء أو مفتاح المسؤول R3/R4/R5.",
+    passLabel: "كلمة المرور:",
+    loginBtn: "دخول",
+    loginErr: "كلمة المرور غير صحيحة.",
+    announcement: "إعلان DOA:",
+    tabTactics: "التكتيك والدب",
+    tabCalcs: "الحاسبات",
+    tabScanner: "الماسح",
+    tabAdmin: "لوحة الإدارة",
+    bearTitle: "تشكيلة صيد الدب (Bear Trap)",
+    genLabel: "جيل الأبطال في السيرفر:",
+    pvpTitle: "تشكيلات القوات (مشاة / فرسان / رماة)",
+    schedTitle: "جدول وقوانين DOA",
+    codesTitle: "أكواد الهدايا النشطة",
+    gearTitle: "محسن معدات الأبطال",
+    unitType: "نوع الوحدة:",
+    optInf: "مشاة (الأولوية: الدرع والقفازات)",
+    optArc: "رماة (الأولوية: الخوذة والأحذية)",
+    optCav: "فرسان (الأولوية: الخوذة والأحذية)",
+    helm: "خوذة",
+    chest: "درع",
+    gloves: "قفازات",
+    boots: "أحذية",
+    calcBtn: "احسب",
+    healTitle: "حاسبة العلاج بالدفعات",
+    wounded: "إجمالي الجرحى:",
+    batchSize: "حجم الدفعة:",
+    buildTitle: "حاسبة وقت البناء والأبحاث",
+    baseHrs: "الوقت الأساسي (ساعة):",
+    speedPct: "نسبة السرعة (%):",
+    speedupsHrs: "التسريعات (ساعة):",
+    scanTitle: "محلل لقطات الشاشة",
+    scanDesc: "ارفع لقطة شاشة لتقرير المعركة أو المعدات.",
+    adminPanelTitle: "مركز قيادة DOA (R3 / R4 / R5)",
+    adminHint: "بعد التعديل اضغط على تحميل index.html وارفعه على GitHub لتحديث الموقع للجميع.",
+    admMemberPass: "كلمة مرور الأعضاء:",
+    admAdminPasses: "كلمات مرور المسؤولين (مفصولة بفاصلة):",
+    admBanner: "شريط الإعلانات العلوي:",
+    admSched: "جدول الفعاليات (UTC):",
+    admRules: "قوانين تحالف DOA:",
+    admCodes: "أكواد الهدايا (مفصولة بفاصلة):",
+    saveLocalBtn: "حفظ المعاينة",
+    exportBtn: "تحميل index.html",
+    copyBtn: "نسخ",
+    copied: "تم النسخ!"
+  }
+};
+
+let cfg = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+let currentRole = null;
+
+function detectBrowserLang() {
+  const saved = localStorage.getItem("doa_lang");
+  if (saved && I18N[saved]) return saved;
+  const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+  return I18N[nav] ? nav : "en";
+}
+
+let currentLang = detectBrowserLang();
+
+function normalizeInput(str) {
+  return String(str || "")
+    .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/　/g, " ")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+}
+
+function togglePass() {
+  const inp = document.getElementById("passInput");
+  inp.type = (inp.type === "text") ? "password" : "text";
+}
+
+function init() {
+  try {
+    const savedLocal = localStorage.getItem("doa_preview_cfg_v33");
+    if (savedLocal) {
+      const parsed = JSON.parse(savedLocal);
+      if (parsed && Array.isArray(parsed.adminPasses) && parsed.adminPasses.length > 0) {
+        cfg = parsed;
+      }
+    }
+  } catch(e) {}
+
+  document.getElementById("langSelect").value = currentLang;
+  document.documentElement.dir = (currentLang === "ar") ? "rtl" : "ltr";
+  applyTranslations();
+  renderAll();
+  calcBear();
+
+  const savedRole = sessionStorage.getItem("doa_role");
+  if (savedRole) {
+    enterApp(savedRole);
+  }
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem("doa_lang", lang);
+  document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+  applyTranslations();
+  renderAll();
+  calcBear();
+}
+
+function applyTranslations() {
+  const dict = I18N[currentLang] || I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.innerText = dict[key];
+  });
+}
+
+function doLogin() {
+  const cleanInput = normalizeInput(document.getElementById("passInput").value);
+  const errEl = document.getElementById("loginErr");
+  const adminList = cfg.adminPasses.map(p => normalizeInput(p));
+  const memberPass = normalizeInput(cfg.memberPass);
+
+  if (cleanInput && adminList.includes(cleanInput)) {
+    errEl.classList.add("hidden");
+    enterApp("admin");
+  } else if (cleanInput && cleanInput === memberPass) {
+    errEl.classList.add("hidden");
+    enterApp("member");
+  } else {
+    errEl.classList.remove("hidden");
+  }
+}
+
+function enterApp(role) {
+  currentRole = role;
+  sessionStorage.setItem("doa_role", role);
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+
+  if (role === "admin") {
+    document.getElementById("adminTabBtn").classList.remove("hidden");
+    fillAdminForm();
+  } else {
+    document.getElementById("adminTabBtn").classList.add("hidden");
+  }
+  renderAll();
+}
+
+function logout() {
+  currentRole = null;
+  sessionStorage.removeItem("doa_role");
+  document.getElementById("passInput").value = "";
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function openTab(name, btn) {
+  document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.remove("hidden");
+  btn.classList.add("active");
+}
+
+function renderAll() {
+  document.getElementById("bannerDisplay").innerText = cfg.banner;
+  document.getElementById("schedDisplay").innerText = cfg.schedule;
+  document.getElementById("rulesDisplay").innerText = cfg.rules;
+
+  const dict = I18N[currentLang] || I18N.en;
+  const codesBox = document.getElementById("codesDisplay");
+  codesBox.innerHTML = "";
+  cfg.codes.forEach(code => {
+    const c = code.trim();
+    if (!c) return;
+    const div = document.createElement("div");
+    div.className = "code-pill";
+    div.innerHTML = `<span>${c}</span><button class="btn-sm" onclick="copyCode('${c}', this)">${dict.copyBtn}</button>`;
+    codesBox.appendChild(div);
+  });
+}
+
+function copyCode(txt, btn) {
+  navigator.clipboard.writeText(txt);
+  const dict = I18N[currentLang] || I18N.en;
+  btn.innerText = dict.copied;
+  setTimeout(() => btn.innerText = dict.copyBtn, 1500);
+}
+
+function calcBear() {
+  const gen = document.getElementById("bearGen").value;
+  const out = document.getElementById("bearOut");
+  const setups = {
+    g1: "<b>Rally Leader:</b> Amadeus / Helga / Jabel<br><b>Joiners (1st Captain Slot!):</b> Chenko, Yeonwoo, Amane (attack/damage skills only!)",
+    g2: "<b>Rally Leader:</b> Hilde / Zoe / Marlin<br><b>Joiners (1st Captain Slot!):</b> Chenko, Yeonwoo, Amane, Marlin",
+    g3: "<b>Rally Leader:</b> Petra / Eric / Jaeger (or Marlin)<br><b>Joiners (1st Captain Slot!):</b> Chenko, Yeonwoo, Amane, Petra",
+    g4: "<b>Rally Leader:</b> Alcar / Rosa / Margot<br><b>Joiners (1st Captain Slot!):</b> Chenko, Yeonwoo, Amane, Rosa"
+  };
+  out.innerHTML = setups[gen] + "<br><br><span style='color:var(--accent)'>⚠️ Never send Jabel, Howard, or Gina as 1st captain when joining rallies!</span>";
+}
+
+function calcGear() {
+  const t = document.getElementById("tType").value;
+  const h = +document.getElementById("lH").value;
+  const c = +document.getElementById("lC").value;
+  const g = +document.getElementById("lG").value;
+  const b = +document.getElementById("lB").value;
+  const out = document.getElementById("gearOut");
+  out.classList.remove("hidden", "warn");
+
+  if (t === "inf") {
+    const target = c <= g ? `Chest (${c})` : `Gloves (${g})`;
+    const warn = (h > c + 10 || b > g + 10) ? "<br><br>⚠️ <b>Reforge Alert:</b> Helm/Boots are too high for Infantry. Reset XP and move into Chest & Gloves!" : "";
+    if (warn) out.classList.add("warn");
+    out.innerHTML = `✅ <b>Best Upgrade:</b> ${target} (+HP / Defense)` + warn;
+  } else {
+    const target = h <= b ? `Helm (${h})` : `Boots (${b})`;
+    const warn = (c > h + 10 || g > b + 10) ? "<br><br>⚠️ <b>Reforge Alert:</b> Chest/Gloves are too high for Damage dealers. Reset XP and move into Helm & Boots!" : "";
+    if (warn) out.classList.add("warn");
+    out.innerHTML = `✅ <b>Best Upgrade:</b> ${target} (+Lethality / Attack)` + warn;
+  }
+}
+
+function calcHeal() {
+  const total = +document.getElementById("wTotal").value;
+  const batch = Math.max(1, +document.getElementById("wBatch").value);
+  const batches = Math.ceil(total / batch);
+  const out = document.getElementById("healOut");
+  out.classList.remove("hidden");
+  out.innerHTML = `🏥 <b>Total Batches:</b> ${batches}<br>Click <b>Alliance Help</b> immediately after starting each batch of <b>${batch.toLocaleString()}</b> troops!`;
+}
+
+function calcBuild() {
+  const base = +document.getElementById("bH").value;
+  const bonus = +document.getElementById("sB").value;
+  const speedups = +document.getElementById("aS").value;
+  const realHours = base / (1 + bonus / 100);
+  const afterSpeedups = Math.max(0, realHours - speedups);
+  const out = document.getElementById("buildOut");
+  out.classList.remove("hidden");
+  out.innerHTML = `⏱️ <b>After Speed Bonus:</b> ${realHours.toFixed(1)}h<br>🚀 <b>Remaining after Speedups:</b> ${afterSpeedups.toFixed(1)}h`;
+}
+
+function previewImg(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = document.getElementById("imgPrev");
+  img.src = URL.createObjectURL(f);
+  img.style.display = "block";
+  const out = document.getElementById("scanOut");
+  out.classList.remove("hidden");
+  out.innerHTML = "✅ <b>Screenshot loaded!</b><br>• Check troop ratio: 50/20/30 for PvP Attack, 10/10/80 for Bear Trap.<br>• Open backpack resource chests only right before upgrading.";
+}
+
+function fillAdminForm() {
+  document.getElementById("admMember").value = cfg.memberPass;
+  document.getElementById("admAdmins").value = cfg.adminPasses.join(", ");
+  document.getElementById("admBanner").value = cfg.banner;
+  document.getElementById("admSched").value = cfg.schedule;
+  document.getElementById("admRules").value = cfg.rules;
+  document.getElementById("admCodes").value = cfg.codes.join(", ");
+}
+
+function readAdminForm() {
+  cfg.memberPass = document.getElementById("admMember").value.trim() || "doa2026";
+  cfg.adminPasses = document.getElementById("admAdmins").value.split(",").map(s => s.trim()).filter(Boolean);
+  if (!cfg.adminPasses.length) cfg.adminPasses = ["500bnbxt", "r4bnbxt", "r3bnbxt"];
+  cfg.banner = document.getElementById("admBanner").value.trim();
+  cfg.schedule = document.getElementById("admSched").value.trim();
+  cfg.rules = document.getElementById("admRules").value.trim();
+  cfg.codes = document.getElementById("admCodes").value.split(",").map(s => s.trim()).filter(Boolean);
+}
+
+function saveAdminLocal() {
+  readAdminForm();
+  localStorage.setItem("doa_preview_cfg_v33", JSON.stringify(cfg));
+  renderAll();
+  const msg = document.getElementById("adminMsg");
+  msg.classList.remove("hidden");
+  msg.innerHTML = "✅ Saved locally! Click <b>Download index.html</b> to publish changes to GitHub.";
+}
+
+function exportHtmlFile() {
+  saveAdminLocal();
+  const rawDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const cleanedDoc = rawDoc
+    .replace('id="loginScreen" class="login-wrap hidden"', 'id="loginScreen" class="login-wrap"')
+    .replace('id="appScreen" class=""', 'id="appScreen" class="hidden"')
+    .replace('id="logoutBtn" class="btn-sm danger"', 'id="logoutBtn" class="btn-sm danger hidden"');
+  const replacement = `<!--CONFIG_START-->\n<script id="configScript">\nconst DEFAULT_CONFIG = ${JSON.stringify(cfg, null, 2)};\n</scr` + `ipt>\n<!--CONFIG_END-->`;
+  const finalHtml = cleanedDoc.replace(/<!--CONFIG_START-->[\s\S]*?<!--CONFIG_END-->/, replacement);
+  const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+init();
+</script>
+</body>
+</html>
