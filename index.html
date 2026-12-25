@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>DOA • Kingshot Nexus Pro v5.0 (K1820)</title>
+<style>
+:root {
+  --bg: #0b1120;
+  --card: #151e32;
+  --card-2: #1e293b;
+  --accent: #f59e0b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --ok: #10b981;
+  --err: #ef4444;
+  --info: #38bdf8;
+  --border: #2e3b52;
+}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 70px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+.brand h1 { font-size: 18px; margin: 0; color: var(--accent); letter-spacing: 0.3px; }
+.brand p { margin: 2px 0 0 0; font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; gap: 6px; align-items: center; }
+select.lang-sel { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; border-radius: 8px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-sm.danger { border-color: var(--err); color: #fca5a5; }
+.banner { background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(245,158,11,0.05)); border: 1px solid rgba(245,158,11,0.4); border-radius: 12px; padding: 11px 13px; margin-bottom: 14px; font-size: 13px; line-height: 1.4; }
+.banner strong { color: var(--accent); }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+.tab { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+.card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid var(--border); }
+.card h2 { font-size: 15.5px; margin: 0 0 10px 0; color: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 14px; margin-bottom: 10px; }
+textarea { min-height: 76px; resize: vertical; font-size: 13px; }
+.pass-box { position: relative; display: flex; align-items: center; margin-bottom: 10px; }
+.pass-box input { margin-bottom: 0; padding-right: 44px; }
+.eye-btn { position: absolute; right: 10px; background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px; }
+.btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #000; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+.btn:active { opacity: 0.9; }
+.btn.ok { background: var(--ok); color: #000; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+.res { background: var(--bg); border-left: 4px solid var(--ok); padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; line-height: 1.55; }
+.info-box { background: var(--card-2); padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(245,158,11,0.2); color: var(--accent); }
+.code-pill { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 9px 12px; border-radius: 9px; margin-bottom: 6px; font-family: monospace; font-size: 14px; }
+.day-btn { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+.day-btn.active { background: var(--info); color: #000; border-color: var(--info); }
+.hidden { display: none !important; }
+.login-wrap { max-width: 420px; margin: 35px auto; }
+.login-err { color: var(--err); font-size: 13px; margin-top: 8px; text-align: center; font-weight: 600; }
+.ver-tag { text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; opacity: 0.75; }
+#imgPrev { max-width: 100%; border-radius: 10px; margin-top: 10px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>DOA • Kingshot Nexus Pro</h1>
+    <p id="subTitle" data-i18n="subTitle">Kingdom 1820 • Alliance Tactical Hub</p>
+  </div>
+  <div class="top-controls">
+    <select id="langSelect" class="lang-sel" onchange="setLang(this.value)">
+      <option value="en">🇬🇧 English</option>
+      <option value="pl">🇵🇱 Polski</option>
+      <option value="ms">🇲🇾 Melayu</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ar">🇸🇦 العربية</option>
+    </select>
+    <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Logout</button>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="card">
+    <h2 data-i18n="loginTitle">DOA Alliance Authorization</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="loginDesc">Enter alliance member password or R3/R4/R5 admin key.</p>
+    <label data-i18n="passLabel">Access Password:</label>
+    <div class="pass-box">
+      <input type="text" id="passInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" data-i18n-placeholder="passPlaceholder" placeholder="Enter password..." onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" class="eye-btn" onclick="togglePass()">👁️</button>
+    </div>
+    <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Sign In</button>
+    <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Invalid access password.</div>
+    <div class="ver-tag">DOA Nexus v5.0 • Ultimate Optimizer Suite</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+  <div class="banner">
+    <strong data-i18n="announcement">DOA Notice:</strong> <span id="bannerDisplay"></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab('tactics', this)" data-i18n="tabTactics">Tactics & Bear</button>
+    <button class="tab" onclick="openTab('optimizer', this)" data-i18n="tabOptimizer">Gear & Charms</button>
+    <button class="tab" onclick="openTab('troops', this)" data-i18n="tabTroops">Troops & Timers</button>
+    <button class="tab" onclick="openTab('events', this)" data-i18n="tabEvents">KvK Planner</button>
+    <button class="tab" onclick="openTab('scanner', this)" data-i18n="tabScanner">Scanner</button>
+    <button id="adminTabBtn" class="tab hidden" onclick="openTab('admin', this)" data-i18n="tabAdmin">Admin Panel</button>
+  </div>
+
+  <!-- TAB 1: TACTICS & MARCHES -->
+  <div id="tab-tactics" class="sec">
+    <div class="card">
+      <h2><span data-i18n="bearTitle">Bear Trap Setup (Gen 1–5)</span> <span class="badge">MAX DMG</span></h2>
+      <label data-i18n="genLabel">Server Hero Generation:</label>
+      <select id="bearGen" onchange="calcBear()">
+        <option value="g1" data-i18n="gen1">Gen 1 (Jabel, Chenko, Yeonwoo)</option>
+        <option value="g2" data-i18n="gen2">Gen 2 (Hilde, Zoe, Marlin)</option>
+        <option value="g3" data-i18n="gen3">Gen 3 (Petra, Eric, Jaeger)</option>
+        <option value="g4" data-i18n="gen4">Gen 4 (Alcar, Rosa, Margot)</option>
+        <option value="g5" selected data-i18n="gen5">Gen 5 (Vivian, Thrud, Long Fei)</option>
+      </select>
+      <div id="bearOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="marchCalcTitle">March Troop Split Calculator</h2>
+      <div class="grid2">
+        <div>
+          <label data-i18n="marchCapLabel">March Capacity:</label>
+          <input type="number" id="mCap" value="140000" oninput="calcMarch()">
+        </div>
+        <div>
+          <label data-i18n="marchModeLabel">Battle Preset:</label>
+          <select id="mMode" onchange="calcMarch()">
+            <option value="bear" data-i18n="modeBear">Bear Trap (10/10/80)</option>
+            <option value="pvp" data-i18n="modePvp">PvP Attack / Rally (50/20/30)</option>
+            <option value="def" data-i18n="modeDef">Garrison Defense (60/20/20)</option>
+            <option value="cj" data-i18n="modeCj">Crazy Joe Reinforce (80/20/0)</option>
+          </select>
+        </div>
+      </div>
+      <div id="marchOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="schedTitle">DOA Schedule & Rules</h2>
+      <div class="info-box" id="schedDisplay" style="white-space:pre-line"></div>
+      <div class="info-box" id="rulesDisplay" style="white-space:pre-line;border-left:3px solid var(--accent)"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="codesTitle">Active Gift Codes</h2>
+      <div id="codesDisplay"></div>
+    </div>
+  </div>
+  <!-- TAB 2: GEAR & CHARMS OPTIMIZER -->
+  <div id="tab-optimizer" class="sec hidden">
+    <div class="card">
+      <h2><span data-i18n="top3Title">Top 3 Expedition Hero Gear Optimizer</span> <span class="badge">PRO</span></h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:0" data-i18n="top3Desc">Enter priority piece levels & Mastery for your main squad (Infantry HP, Archer/Cavalry Lethality).</p>
+
+      <div class="info-box">
+        <strong style="color:var(--accent)" data-i18n="heroInfLabel">1. Infantry Hero (Chest & Gloves):</strong>
+        <div class="grid4" style="margin-top:6px">
+          <div><label data-i18n="chestShort">Chest Lvl</label><input type="number" id="infC" value="60"></div>
+          <div><label data-i18n="glovesShort">Gloves Lvl</label><input type="number" id="infG" value="58"></div>
+          <div><label data-i18n="mastShort">Mastery</label><input type="number" id="infM" value="6"></div>
+          <div><label data-i18n="mithShort">Mithril</label><input type="number" id="infMi" value="0"></div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong style="color:var(--ok)" data-i18n="heroArcLabel">2. Archer Hero (Helm & Boots):</strong>
+        <div class="grid4" style="margin-top:6px">
+          <div><label data-i18n="helmShort">Helm Lvl</label><input type="number" id="arcH" value="65"></div>
+          <div><label data-i18n="bootsShort">Boots Lvl</label><input type="number" id="arcB" value="65"></div>
+          <div><label data-i18n="mastShort">Mastery</label><input type="number" id="arcM" value="7"></div>
+          <div><label data-i18n="mithShort">Mithril</label><input type="number" id="arcMi" value="0"></div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong style="color:var(--info)" data-i18n="heroCavLabel">3. Cavalry Hero (Helm & Boots):</strong>
+        <div class="grid4" style="margin-top:6px">
+          <div><label data-i18n="helmShort">Helm Lvl</label><input type="number" id="cavH" value="50"></div>
+          <div><label data-i18n="bootsShort">Boots Lvl</label><input type="number" id="cavB" value="50"></div>
+          <div><label data-i18n="mastShort">Mastery</label><input type="number" id="cavM" value="5"></div>
+          <div><label data-i18n="mithShort">Mithril</label><input type="number" id="cavMi" value="0"></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div><label data-i18n="budHammers">Available Forgehammers:</label><input type="number" id="budHam" value="120"></div>
+        <div><label data-i18n="budMithril">Available Mithril:</label><input type="number" id="budMit" value="10"></div>
+      </div>
+      <button class="btn" onclick="calcTop3Gear()" data-i18n="calcBtn">Calculate</button>
+      <div id="top3Out" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="govTitle">Governor Gear & Charms Optimizer</h2>
+      <div class="grid3">
+        <div><label data-i18n="govInf">Infantry Charm Lvl:</label><input type="number" id="chInf" value="4"></div>
+        <div><label data-i18n="govArc">Archer Charm Lvl:</label><input type="number" id="chArc" value="5"></div>
+        <div><label data-i18n="govCav">Cavalry Charm Lvl:</label><input type="number" id="chCav" value="3"></div>
+      </div>
+      <div class="grid2">
+        <div><label data-i18n="charmGuides">Charm Guides:</label><input type="number" id="cGuides" value="450"></div>
+        <div><label data-i18n="charmDesigns">Charm Designs:</label><input type="number" id="cDesigns" value="380"></div>
+      </div>
+      <button class="btn" onclick="calcGovCharms()" data-i18n="calcBtn">Calculate</button>
+      <div id="govOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TROOPS & TIMERS -->
+  <div id="tab-troops" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="trainTitle">Troop Training & Promotion Calculator</h2>
+      <div class="grid2">
+        <div>
+          <label data-i18n="trainMode">Action Type:</label>
+          <select id="trMode" onchange="calcTroops()">
+            <option value="new" data-i18n="trNew">Train New Troops</option>
+            <option value="promo" data-i18n="trPromo">Promote Lower Tier (e.g. T8 -> T10)</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="trainTier">Target Troop Tier:</label>
+          <select id="trTier" onchange="calcTroops()">
+            <option value="t8">Tier 8 (T8)</option>
+            <option value="t9">Tier 9 (T9)</option>
+            <option value="t10" selected>Tier 10 (T10)</option>
+            <option value="t11">Tier 11 (Helios / T11)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label data-i18n="trCount">Troop Count:</label><input type="number" id="trCount" value="10000"></div>
+        <div><label data-i18n="trSpeed">Training Speed Bonus (%):</label><input type="number" id="trSpeed" value="85"></div>
+      </div>
+      <button class="btn" onclick="calcTroops()" data-i18n="calcBtn">Calculate</button>
+      <div id="troopOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="healTitle">Batch Healing Calculator (Alliance Help)</h2>
+      <div class="grid2">
+        <div><label data-i18n="wounded">Total Wounded:</label><input type="number" id="wTotal" value="80000"></div>
+        <div><label data-i18n="batchSize">Single Batch Size:</label><input type="number" id="wBatch" value="2500"></div>
+      </div>
+      <button class="btn" onclick="calcHeal()" data-i18n="calcBtn">Calculate</button>
+      <div id="healOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="buildTitle">Construction / Research Timer</h2>
+      <div class="grid3">
+        <div><label data-i18n="baseHrs">Base (h):</label><input type="number" id="bH" value="72"></div>
+        <div><label data-i18n="speedPct">Speed Bonus (%):</label><input type="number" id="sB" value="65"></div>
+        <div><label data-i18n="speedupsHrs">Speedups (h):</label><input type="number" id="aS" value="24"></div>
+      </div>
+      <button class="btn" onclick="calcBuild()" data-i18n="calcBtn">Calculate</button>
+      <div id="buildOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: KVK PLANNER & RESOURCES -->
+  <div id="tab-events" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="kvkNavTitle">KvK Prep Week Navigator (Days 1–5)</h2>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="day-btn active" onclick="showKvkDay(1, this)" data-i18n="day1Btn">Day 1</button>
+        <button class="day-btn" onclick="showKvkDay(2, this)" data-i18n="day2Btn">Day 2</button>
+        <button class="day-btn" onclick="showKvkDay(3, this)" data-i18n="day3Btn">Day 3</button>
+        <button class="day-btn" onclick="showKvkDay(4, this)" data-i18n="day4Btn">Day 4</button>
+        <button class="day-btn" onclick="showKvkDay(5, this)" data-i18n="day5Btn">Day 5</button>
+      </div>
+      <div id="kvkDayOut" class="info-box" style="border-left:3px solid var(--info)"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="bagTitle">Speedup Backpack Calculator</h2>
+      <div class="grid3">
+        <div><label>1m:</label><input type="number" id="sp1m" value="0"></div>
+        <div><label>5m:</label><input type="number" id="sp5m" value="120"></div>
+        <div><label>1h:</label><input type="number" id="sp1h" value="45"></div>
+        <div><label>3h:</label><input type="number" id="sp3h" value="15"></div>
+        <div><label>8h:</label><input type="number" id="sp8h" value="6"></div>
+        <div><label>24h:</label><input type="number" id="sp24h" value="1"></div>
+      </div>
+      <button class="btn" onclick="calcBag()" data-i18n="calcBtn">Calculate</button>
+      <div id="bagOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="kvkTitle">KvK / HoG Points Estimator</h2>
+      <div class="grid2">
+        <div><label data-i18n="kvkSpeed">Speedups Used (mins):</label><input type="number" id="kSpeed" value="3000"></div>
+        <div><label data-i18n="kvkMythic">Mythic Hero Shards:</label><input type="number" id="kMythic" value="50"></div>
+        <div><label data-i18n="kvkEssence">Essence Stones:</label><input type="number" id="kEssence" value="40"></div>
+        <div><label data-i18n="kvkMithril">Mithril / Forge Hammers:</label><input type="number" id="kHammer" value="25"></div>
+      </div>
+      <button class="btn" onclick="calcKvk()" data-i18n="calcBtn">Calculate</button>
+      <div id="kvkOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SCANNER -->
+  <div id="tab-scanner" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="scanTitle">Screenshot Analyzer</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDesc">Upload a battle report or gear screenshot to review tactical tips.</p>
+      <input type="file" accept="image/*" onchange="previewImg(event)">
+      <img id="imgPrev">
+      <div id="scanOut" class="res hidden"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: ADMIN PANEL -->
+  <div id="tab-admin" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="adminPanelTitle">DOA Command Center (R3 / R4 / R5)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0" data-i18n="adminHint">After editing, click 'Download index.html' and upload it to GitHub to update the site for all members.</p>
+
+      <label data-i18n="admMemberPass">Alliance Member Password:</label>
+      <input type="text" id="admMember">
+
+      <label data-i18n="admAdminPasses">Admin Passwords (comma separated - for multiple R3/R4/R5):</label>
+      <input type="text" id="admAdmins">
+
+      <label data-i18n="admBanner">Top Announcement Banner:</label>
+      <input type="text" id="admBanner">
+
+      <label data-i18n="admSched">Event Schedule (UTC):</label>
+      <textarea id="admSched"></textarea>
+
+      <label data-i18n="admRules">DOA Alliance Rules:</label>
+      <textarea id="admRules"></textarea>
+
+      <label data-i18n="admCodes">Gift Codes (comma separated):</label>
+      <input type="text" id="admCodes">
+
+      <div class="grid2">
+        <button class="btn" onclick="saveAdminLocal()" data-i18n="saveLocalBtn">Save Preview</button>
+        <button class="btn ok" onclick="exportHtmlFile()" data-i18n="exportBtn">Download index.html</button>
+      </div>
+      <div id="adminMsg" class="res hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!--CONFIG_START-->
+<script id="configScript">
+const DEFAULT_CONFIG = {
+  "memberPass": "doa2026",
+  "adminPasses": ["500bnbxt", "r4bnbxt", "r3bnbxt"],
+  "banner": "Bear Trap: 19:00 UTC | Save shards & hammers for KvK! K1820 DOA.",
+  "schedule": "🐻 Bear Trap: Tuesday & Friday 19:00 UTC\n⚔️ Crazy Joe: Thursday 18:30 UTC\n🏰 Foundry / Canyon: Saturday 19:00 UTC",
+  "rules": "1. When joining Bear Trap rallies, use ONLY Chenko, Yeonwoo, or Amane as 1st captain.\n2. Do not attack allies or NAP-protected farms.\n3. Send gathering marches before logging off.",
+  "codes": ["VIP777", "KS27TGS", "FORTHEKINGDOM"]
+};
+</script>
+<!--CONFIG_END-->
+<script>
+const LANG_PACK = {
+  en: [
+    "Kingdom 1820 • Alliance Tactical Hub","Logout","DOA Alliance Authorization",
+    "Enter alliance member password or R3/R4/R5 admin key.","Access Password:","Enter password...",
+    "Sign In","Invalid access password.","DOA Notice:","Tactics & Bear","Gear & Charms",
+    "Troops & Timers","KvK Planner","Scanner","Admin Panel","Bear Trap Setup (Gen 1–5)",
+    "Server Hero Generation:","Gen 1 (Jabel, Chenko, Yeonwoo)","Gen 2 (Hilde, Zoe, Marlin)",
+    "Gen 3 (Petra, Eric, Jaeger)","Gen 4 (Alcar, Rosa, Margot)","Gen 5 (Vivian, Thrud, Long Fei)",
+    "Rally Leader (Your March):","Rally Joiners (1st Captain ONLY):","Troop Ratio:",
+    "Tip: Never send defensive heroes as 1st joiner captain!","March Troop Split Calculator",
+    "March Capacity:","Battle Preset:","Bear Trap (10/10/80)","PvP Attack / Rally (50/20/30)",
+    "Garrison Defense (60/20/20)","Crazy Joe Reinforce (80/20/0)",
+    "Infantry: {i} | Cavalry: {c} | Archers: {a}","DOA Schedule & Rules","Active Gift Codes",
+    "Top 3 Expedition Hero Gear Optimizer","Enter priority piece levels & Mastery for your main squad (Infantry HP, Archer/Cavalry Lethality).",
+    "1. Infantry Hero (Chest & Gloves):","2. Archer Hero (Helm & Boots):","3. Cavalry Hero (Helm & Boots):",
+    "Chest Lvl","Gloves Lvl","Helm Lvl","Boots Lvl","Mastery","Mithril",
+    "Available Forgehammers:","Available Mithril:","Calculate",
+    "Top Upgrade Priority:","Budget & Threshold Note:",
+    "Upgrade {hero} ({piece} Lvl {lvl}) first! Keep Infantry HP & Archer Lethality ahead of Cavalry.",
+    "Red Gear Threshold: Requires Gear Lvl 100 + Mastery Lvl 10 + 10 Mithril. Note: Resetting Mastery refunds only 50% Forgehammers!",
+    "Governor Gear & Charms Optimizer","Infantry Charm Lvl:","Archer Charm Lvl:","Cavalry Charm Lvl:",
+    "Charm Guides:","Charm Designs:","Priority Charm Focus:",
+    "Focus on {stat} Charms (currently lowest at Lvl {lvl}). Infantry & Archer Charms give highest rally impact.",
+    "Troop Training & Promotion Calculator","Action Type:","Train New Troops","Promote Lower Tier (e.g. T8 -> T10)",
+    "Target Troop Tier:","Troop Count:","Training Speed Bonus (%):","Estimated Training Time:",
+    "Est. KvK / HoG Points:","Tip: Train during KvK Day 4 or HoG Troop phase with Minister buff active!",
+    "Batch Healing Calculator (Alliance Help)","Total Wounded:","Single Batch Size:",
+    "Total Batches:","Est. Time per Batch (full help):","Tap Alliance Help immediately after each batch!",
+    "Construction / Research Timer","Base (h):","Speed Bonus (%):","Speedups (h):",
+    "Actual Time (with bonus):","Remaining After Speedups:","Instant completion! Enough speedups.",
+    "KvK Prep Week Navigator (Days 1–5)","Day 1","Day 2","Day 3","Day 4","Day 5",
+    "Day 1 (City Construction): Use Construction Speedups, Fire Crystals & Governor Charm upgrades.",
+    "Day 2 (Hero & Research): Use Hero Shards, Lucky Wheel spins, Research Speedups & Essence Stones.",
+    "Day 3 (Beast Slay): Spend saved Stamina on Polar Terrors & Beasts + Pet advancement.",
+    "Day 4 (Troop Training): Use Training Speedups & promote lower tier troops to max tier.",
+    "Day 5 (Power Boost & Cleanup): Upgrade Governor Gear (Satin/Threads) + remaining Speedups.",
+    "Speedup Backpack Calculator","Total Hours / Days:","{h}h ({d} days)",
+    "KvK / HoG Points Estimator","Speedups Used (mins):","Mythic Hero Shards:",
+    "Essence Stones:","Mithril / Forge Hammers:","Estimated Total Points:",
+    "Screenshot Analyzer","Upload a battle report or gear screenshot to review tactical tips.",
+    "Image loaded! Check: 1. Infantry frontline HP. 2. 1st joiner captain skill. 3. Priority Mastery Forging.",
+    "DOA Command Center (R3 / R4 / R5)","After editing, click 'Download index.html' and upload to GitHub.",
+    "Alliance Member Password:","Admin Passwords (comma separated):","Top Announcement Banner:",
+    "Event Schedule (UTC):","DOA Alliance Rules:","Gift Codes (comma separated):",
+    "Save Preview","Download index.html","Preview updated! Download index.html for GitHub.","Copy","Copied!"
+  ],
+  pl: [
+    "Królestwo 1820 • Centrum Taktyczne Sojuszu","Wyloguj","Autoryzacja Sojuszu DOA",
+    "Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.","Hasło dostępu:","Wpisz hasło...",
+    "Zaloguj się","Nieprawidłowe hasło dostępu.","Ogłoszenie DOA:","Taktyka & Bear","Gear & Charms",
+    "Wojsko & Czasy","Planer KvK","Skaner OCR","Panel Admina","Kalkulator Bear Trap (Gen 1–5)",
+    "Generacja bohaterów na serwerze:","Gen 1 (Jabel, Chenko, Yeonwoo)","Gen 2 (Hilde, Zoe, Marlin)",
+    "Gen 3 (Petra, Eric, Jaeger)","Gen 4 (Alcar, Rosa, Margot)","Gen 5 (Vivian, Thrud, Long Fei)",
+    "Lider Rajdu (Twój Marsz):","Dołączający (TYLKO 1. Kapitan):","Proporcje Wojsk:",
+    "Wskazówka: Nigdy nie wysyłaj bohaterów defensywnych jako 1. kapitana!","Kalkulator Składu Marszu",
+    "Pojemność Marszu:","Tryb Walki:","Bear Trap (10/10/80)","Atak PvP / Rajdy (50/20/30)",
+    "Obrona Garnizonu (60/20/20)","Wsparcie Crazy Joe (80/20/0)",
+    "Piechota: {i} | Kawaleria: {c} | Łucznicy: {a}","Harmonogram & Zasady DOA","Aktywne Kody Prezentowe",
+    "Optymalizator Top 3 Bohaterów Ekspedycji","Wpisz poziomy priorytetowego ekwipunku i Mastery dla głównego składu (Piechota PŻ, Łucznicy/Kawaleria Atak).",
+    "1. Bohater Piechoty (Klatka & Rękawice):","2. Bohater Łuczników (Hełm & Buty):","3. Bohater Kawalerii (Hełm & Buty):",
+    "Klatka Lvl","Rękawice Lvl","Hełm Lvl","Buty Lvl","Mastery","Mithril",
+    "Dostępne Forgehammers:","Dostępny Mithril:","Oblicz",
+    "Najwyższy priorytet ulepszeń:","Budżet i progi Red Gear:",
+    "Ulepsz najpierw: {hero} ({piece} Lvl {lvl})! Trzymaj PŻ Piechoty i Atak Łuczników przed Kawalerią.",
+    "Próg Red Gear: Wymaga Lvl 100 + Mastery 10 + 10 Mithrilu. Uwaga: Reset Mastery zwraca tylko 50% młotków!",
+    "Optymalizator Governor Gear & Charms","Klejnoty Piechoty (Lvl):","Klejnoty Łuczników (Lvl):","Klejnoty Kawalerii (Lvl):",
+    "Charm Guides:","Charm Designs:","Priorytet klejnotów:",
+    "Skup się na klejnotach: {stat} (obecnie najniższy Lvl {lvl}). Piechota i Łucznicy dają największy wpływ w rajdach.",
+    "Kalkulator Szkolenia i Promocji Wojsk","Rodzaj akcji:","Szkolenie nowych jednostek","Promocja niższego tieru (np. T8 -> T10)",
+    "Docelowy Tier wojska:","Liczba jednostek:","Bonus szybkości szkolenia (%):","Szacowany czas szkolenia:",
+    "Szac. punkty KvK / HoG:","Wskazówka: Szkol podczas 4. dnia KvK z aktywnym bonusem Ministra!",
+    "Kalkulator Leczenia Paczkami (Alliance Help)","Liczba rannych:","Rozmiar 1 paczki:",
+    "Liczba paczek:","Szac. czas 1 paczki (z pomocą):","Klikaj pomoc sojuszu natychmiast po każdej paczce!",
+    "Kalkulator Czasu Budowy / Badań","Baza (h):","Bonus (%):","Przyśp. (h):",
+    "Rzeczywisty czas (z bonusem):","Pozostały czas po przyśpieszeniach:","Natychmiastowe ukończenie! Wystarczy przyśpieszeń.",
+    "Nawigator Tygodnia KvK (Dni 1–5)","Dzień 1","Dzień 2","Dzień 3","Dzień 4","Dzień 5",
+    "Dzień 1 (Rozbudowa Miasta): Zużyj przyśpieszenia budowy, Fire Crystals oraz ulepszenia Governor Charms.",
+    "Dzień 2 (Bohaterowie & Badania): Zużyj odłamki bohaterów, Lucky Wheel, przyśpieszenia badań i Essence Stones.",
+    "Dzień 3 (Polowanie na Bestie): Wydaj zapisaną staminę na Polar Terrors i Bestie + rozwój Bestii (Pets).",
+    "Dzień 4 (Szkolenie Wojsk): Zużyj przyśpieszenia treningu oraz awansuj niższe tiery wojsk na maksymalny.",
+    "Dzień 5 (Wzrost Mocy & Finał): Ulepsz Governor Gear (Satin/Threads) + pozostałe przyśpieszenia.",
+    "Kalkulator Plecaka Przyśpieszeń","Łącznie godzin / dni:","{h}h ({d} dni)",
+    "Estymator Punktów KvK / HoG","Użyte przyśpieszenia (min):","Mityczne Odłamki Bohaterów:",
+    "Kamienie Esencji (Essence):","Mithril / Młotki Kowalskie:","Szacowana suma punktów:",
+    "Analizator Zrzutu Ekranu","Wgraj zrzut ekranu z raportu lub ekwipunku, aby sprawdzić wskazówki.",
+    "Zdjęcie wczytane! Sprawdź: 1. PŻ piechoty. 2. 1. kapitana w rajdzie. 3. Priorytetowe elementy Mastery Forging.",
+    "Centrum Dowodzenia DOA (R3 / R4 / R5)","Po zmianach kliknij 'Pobierz index.html' i wgraj plik na GitHub.",
+    "Hasło członka sojuszu:","Hasła administratorów (oddzielone przecinkiem):","Baner ogłoszeń (na górze):",
+    "Harmonogram wydarzeń (UTC):","Zasady sojuszu DOA:","Kody prezentowe (oddzielone przecinkiem):",
+    "Zapisz podgląd","Pobierz index.html","Podgląd zaktualizowany! Pobierz index.html na GitHub.","Kopiuj","Skopiowano!"
+  ],
+  ms: [
+    "Kerajaan 1820 • Hab Taktikal Perikatan","Log Keluar","Pengesahan Perikatan DOA",
+    "Masukkan kata laluan ahli perikatan atau kunci pentadbir R3/R4/R5.","Kata Laluan Akses:","Masukkan kata laluan...",
+    "Log Masuk","Kata laluan tidak sah.","Notis DOA:","Taktik & Bear","Gear & Charms",
+    "Tentera & Masa","Perancang KvK","Pengimbas","Panel Admin","Susunan Bear Trap (Gen 1–5)",
+    "Generasi Hero Pelayan:","Gen 1 (Jabel, Chenko, Yeonwoo)","Gen 2 (Hilde, Zoe, Marlin)",
+    "Gen 3 (Petra, Eric, Jaeger)","Gen 4 (Alcar, Rosa, Margot)","Gen 5 (Vivian, Thrud, Long Fei)",
+    "Ketua Rali (Perarakan Anda):","Penyerta Rali (Kapten Pertama SAHAJA):","Nisbah Tentera:",
+    "Petua: Jangan hantar hero pertahanan sebagai kapten pertama!","Kalkulator Pembahagian Tentera",
+    "Kapasiti Perarakan:","Mod Pertempuran:","Bear Trap (10/10/80)","Serangan PvP / Rali (50/20/30)",
+    "Pertahanan Garison (60/20/20)","Bantuan Crazy Joe (80/20/0)",
+    "Infantri: {i} | Kavalri: {c} | Pemanah: {a}","Jadual & Peraturan DOA","Kod Hadiah Aktif",
+    "Pengoptimum Gear 3 Hero Utama","Masukkan tahap gear keutamaan & Mastery untuk skuad utama anda.",
+    "1. Hero Infantri (Baju & Sarung Tangan):","2. Hero Pemanah (Topi & Kasut):","3. Hero Kavalri (Topi & Kasut):",
+    "Baju Lvl","Sarung Tangan","Topi Lvl","Kasut Lvl","Mastery","Mithril",
+    "Forgehammers Tersedia:","Mithril Tersedia:","Kira",
+    "Keutamaan Naik Taraf Tertinggi:","Nota Bajet & Had:",
+    "Naik taraf {hero} ({piece} Lvl {lvl}) dahulu! Utamakan HP Infantri & Serangan Pemanah.",
+    "Had Red Gear: Perlukan Gear Lvl 100 + Mastery 10 + 10 Mithril. Reset Mastery hanya pulangkan 50% tukul!",
+    "Pengoptimum Governor Gear & Charms","Charm Infantri (Lvl):","Charm Pemanah (Lvl):","Charm Kavalri (Lvl):",
+    "Charm Guides:","Charm Designs:","Fokus Keutamaan Charm:",
+    "Fokus pada Charm {stat} (terendah pada Lvl {lvl}). Infantri & Pemanah memberi kesan rali tertinggi.",
+    "Kalkulator Latihan & Promosi Tentera","Jenis Tindakan:","Latih Tentera Baharu","Naik Taraf Tier Rendah (cth. T8 -> T10)",
+    "Tier Tentera Sasaran:","Jumlah Tentera:","Bonus Kelajuan Latihan (%):","Anggaran Masa Latihan:",
+    "Anggaran Mata KvK / HoG:","Petua: Latih semasa KvK Hari ke-4 dengan buf Menteri aktif!",
+    "Kalkulator Rawatan Kelompok","Jumlah Cedera:","Saiz Satu Kelompok:",
+    "Jumlah Kelompok:","Anggaran Masa Sekelompok:","Tekan Bantuan Perikatan serta-merta selepas setiap kelompok!",
+    "Pemasa Pembinaan / Penyelidikan","Asas (jam):","Bonus Kelajuan (%):","Pecutan (jam):",
+    "Masa Sebenar (dengan bonus):","Baki Selepas Pecutan:","Siap serta-merta! Pecutan mencukupi.",
+    "Navigasi Minggu KvK (Hari 1–5)","Hari 1","Hari 2","Hari 3","Hari 4","Hari 5",
+    "Hari 1 (Pembinaan): Guna Pecutan Pembinaan, Fire Crystals & naik taraf Governor Charms.",
+    "Hari 2 (Hero & Penyelidikan): Guna Serpihan Hero, Lucky Wheel, Pecutan Penyelidikan & Essence Stones.",
+    "Hari 3 (Memburu Raksasa): Habiskan Stamina pada Polar Terrors & Raksasa + naik taraf Haiwan.",
+    "Hari 4 (Latihan Tentera): Guna Pecutan Latihan & naik taraf tentera tier rendah ke tier tertinggi.",
+    "Hari 5 (Kuasa & Akhir): Naik taraf Governor Gear (Satin/Threads) + baki Pecutan.",
+    "Kalkulator Beg Pecutan","Jumlah Jam / Hari:","{h}j ({d} hari)",
+    "Penganggar Mata KvK / HoG","Pecutan Digunakan (min):","Serpihan Hero Mitos:",
+    "Batu Esens:","Mithril / Tukul Tempa:","Anggaran Jumlah Mata:",
+    "Penganalisis Tangkapan Skrin","Muat naik tangkapan skrin laporan pertempuran atau peralatan.",
+    "Imej dimuatkan! Semak HP barisan hadapan infantri dan kemahiran kapten pertama.",
+    "Pusat Kawalan DOA (R3 / R4 / R5)","Selepas mengedit, klik 'Muat turun index.html' dan muat naik ke GitHub.",
+    "Kata Laluan Ahli:","Kata Laluan Admin (dipisahkan koma):","Sepanduk Pengumuman:",
+    "Jadual Acara (UTC):","Peraturan Perikatan DOA:","Kod Hadiah (dipisahkan koma):",
+    "Simpan Pratonton","Muat turun index.html","Pratonton dikemas kini! Muat turun index.html untuk GitHub.","Salin","Disalin!"
+  ],
+  zh: [
+    "1820 王国 • 联盟战术中心","退出登录","DOA 联盟身份验证",
+    "请输入联盟成员密码或 R3/R4/R5 管理员密钥。","访问密码：","输入密码...",
+    "登录","密码错误。","DOA 公告：","战术与猎熊","装备与宝石",
+    "练兵与计时","KvK 规划器","截图分析","管理面板","猎熊行动 (Bear Trap) 阵容 (1–5代)",
+    "服务器英雄代数：","第1代 (Jabel, Chenko, Yeonwoo)","第2代 (Hilde, Zoe, Marlin)",
+    "第3代 (Petra, Eric, Jaeger)","第4代 (Alcar, Rosa, Margot)","第5代 (Vivian, Thrud, Long Fei)",
+    "集结发起者（你的出征）：","加入集结（仅限第一队长）：","兵种比例：",
+    "提示：切勿将防御型英雄作为第一队长加入集结！","出征兵力分配计算器",
+    "出征容量：","战斗模式：","猎熊行动 (10/10/80)","PvP 进攻 / 集结 (50/20/30)",
+    "驻防防守 (60/20/20)","疯狂的乔增援 (80/20/0)",
+    "步兵: {i} | 骑兵: {c} | 弓兵: {a}","DOA 活动时间表与规则","有效礼包码",
+    "主力3英雄远征装备优化器","输入主力队伍核心装备等级与专精（步兵生命，弓骑穿透）。",
+    "1. 步兵英雄（胸甲 & 手套）：","2. 弓兵英雄（头盔 & 靴子）：","3. 骑兵英雄（头盔 & 靴子）：",
+    "胸甲等级","手套等级","头盔等级","靴子等级","专精等级","秘银数量",
+    "拥有锻造锤：","拥有秘银：","计算",
+    "最高升级优先级：","预算与红装门槛提示：",
+    "优先升级 {hero}（{piece} {lvl}级）！保持步兵生命和弓兵攻击高于骑兵。",
+    "红装门槛：需装备100级 + 专精10级 + 10秘银。注意：重置专精仅返还50%锻造锤！",
+    "领主装备与宝石 (Charms) 优化器","步兵宝石等级：","弓兵宝石等级：","骑兵宝石等级：",
+    "宝石手册：","宝石图纸：","宝石优先强化：",
+    "优先升级 {stat} 宝石（当前最低 {lvl} 级）。步兵和弓兵宝石对集结加成最大。",
+    "士兵训练与晋升计算器","操作类型：","训练新士兵","晋升低级兵 (如 T8 -> T10)",
+    "目标士兵等级：","士兵数量：","训练速度加成 (%)：","预计训练时间：",
+    "预计 KvK / 领主积分：","提示：建议在 KvK 第4天并开启内政官增益时进行练兵！",
+    "联盟帮助分批治疗计算器","总伤兵数：","单批治疗量：",
+    "总批次：","单批预计时间（满帮助）：","每次开始小批量治疗后，立即点击联盟帮助！",
+    "建筑 / 科研时间计算器","基础时间 (小时)：","速度加成 (%)：","加速道具 (小时)：",
+    "实际时间（含加成）：","使用加速后剩余：","立即完成！加速道具充足。",
+    "KvK 备战周导航 (第1–5天)","第1天","第2天","第3天","第4天","第5天",
+    "第1天（城市建设）：使用建筑加速、火晶以及升级领主宝石 (Charms)。",
+    "第2天（英雄与科研）：使用英雄碎片、幸运转盘、科研加速和精华石。",
+    "第3天（猎杀巨兽）：消耗体力刷冰原巨兽和野怪，以及升级宠物。",
+    "第4天（士兵训练）：使用训练加速并将低级兵晋升为最高级士兵。",
+    "第5天（战力冲刺）：升级领主装备（丝绸/金线）并使用剩余加速道具。",
+    "加速背包统计计算器","总小时 / 天数：","{h}小时 ({d} 天)",
+    "KvK / 领主之路积分估算器","消耗加速 (分钟)：","传说英雄碎片：",
+    "精华石 (Essence)：","秘银 / 锻造锤：","预计总积分：",
+    "战报与装备截图分析","上传战报或装备截图查看战术建议。",
+    "图片已加载！请检查：1. 步兵前排生命值 2. 集结第一队长技能 3. 专精锻造优先核心装备。",
+    "DOA 指挥中心 (R3 / R4 / R5)","修改后点击“下载 index.html”并上传至 GitHub。",
+    "联盟成员密码：","管理员密码 (用英文逗号分隔)：","顶部公告栏：",
+    "活动时间表 (UTC)：","DOA 联盟规则：","礼包码 (用英文逗号分隔)：",
+    "保存预览","下载 index.html","预览已更新！请下载 index.html 上传至 GitHub。","复制","已复制！"
+  ],
+  de: [
+    "Königreich 1820 • Allianz-Taktikzentrum","Abmelden","DOA Allianz-Anmeldung",
+    "Allianz-Passwort oder R3/R4/R5 Admin-Schlüssel eingeben.","Zugangspasswort:","Passwort eingeben...",
+    "Anmelden","Ungültiges Passwort.","DOA Info:","Taktik & Bär","Ausrüstung & Charms",
+    "Truppen & Zeit","KvK Planer","Scanner","Admin-Panel","Bear Trap Aufstellung (Gen 1–5)",
+    "Server Helden-Generation:","Gen 1 (Jabel, Chenko, Yeonwoo)","Gen 2 (Hilde, Zoe, Marlin)",
+    "Gen 3 (Petra, Eric, Jaeger)","Gen 4 (Alcar, Rosa, Margot)","Gen 5 (Vivian, Thrud, Long Fei)",
+    "Rally-Anführer (Dein Marsch):","Beitretende (NUR 1. Kapitän):","Truppenverhältnis:",
+    "Tipp: Sende niemals Verteidigungshelden als 1. Kapitän!","Marsch-Truppenaufteilung",
+    "Marschkapazität:","Kampfmodus:","Bear Trap (10/10/80)","PvP-Angriff / Rallies (50/20/30)",
+    "Garnisonsverteidigung (60/20/20)","Crazy Joe Verstärkung (80/20/0)",
+    "Infanterie: {i} | Kavallerie: {c} | Schützen: {a}","DOA Zeitplan & Regeln","Aktive Geschenkcodes",
+    "Top 3 Expeditions-Helden Optimierer","Gib Prioritäts-Level & Mastery für dein Hauptteam ein (Infanterie LP, Schützen/Kavallerie Tödlichkeit).",
+    "1. Infanterie-Held (Brust & Handschuhe):","2. Schützen-Held (Helm & Stiefel):","3. Kavallerie-Held (Helm & Stiefel):",
+    "Brust Lvl","Handschuhe","Helm Lvl","Stiefel Lvl","Mastery","Mithril",
+    "Verfügbare Forgehammers:","Verfügbares Mithril:","Berechnen",
+    "Höchste Upgrade-Priorität:","Budget & Schwellenwert-Hinweis:",
+    "Verbessere zuerst {hero} ({piece} Lvl {lvl})! Halte Infanterie-LP & Schützen-Angriff vor Kavallerie.",
+    "Red Gear Schwelle: Benötigt Lvl 100 + Mastery 10 + 10 Mithril. Hinweis: Mastery-Reset gibt nur 50% Hämmer zurück!",
+    "Gouverneur-Ausrüstung & Charms Optimierer","Infanterie Charm Lvl:","Schützen Charm Lvl:","Kavallerie Charm Lvl:",
+    "Charm Guides:","Charm Designs:","Prioritäts-Charm Fokus:",
+    "Fokussiere {stat} Charms (aktuell am niedrigsten auf Lvl {lvl}). Infanterie & Schützen haben den größten Effekt.",
+    "Truppen-Training & Beförderung Rechner","Aktionstyp:","Neue Truppen ausbilden","Niedrigeres Tier befördern (z.B. T8 -> T10)",
+    "Ziel-Truppentier:","Truppenanzahl:","Trainings-Tempo Bonus (%):","Geschätzte Trainingszeit:",
+    "Geschätzte KvK / HoG Punkte:","Tipp: Trainiere an KvK Tag 4 mit aktivem Minister-Buff!",
+    "Batch-Heilung Rechner","Verwundete gesamt:","Batch-Größe:",
+    "Gesamte Batches:","Geschätzte Zeit pro Batch:","Klicke sofort nach jedem Batch auf Allianzhilfe!",
+    "Bau- & Forschungszeit Rechner","Basis (h):","Tempo-Bonus (%):","Beschleuniger (h):",
+    "Tatsächliche Zeit (mit Bonus):","Verbleibend nach Beschleunigern:","Sofort fertig! Genug Beschleuniger vorhanden.",
+    "KvK Vorbereitungswoche Navigator (Tage 1–5)","Tag 1","Tag 2","Tag 3","Tag 4","Tag 5",
+    "Tag 1 (Stadtbau): Nutze Baubeschleuniger, Feuerkristalle & Gouverneur-Charm Upgrades.",
+    "Tag 2 (Helden & Forschung): Nutze Heldensplitter, Glücksrad, Forschungsbeschleuniger & Essenzsteine.",
+    "Tag 3 (Bestienjagd): Gib gesparte Ausdauer für Polar-Terror & Bestien + Haustiere aus.",
+    "Tag 4 (Truppentraining): Nutze Trainingsbeschleuniger & befördere niedrige Truppen auf Max-Tier.",
+    "Tag 5 (Machtschub & Finale): Verbessere Gouverneur-Ausrüstung (Satin/Fäden) + restliche Beschleuniger.",
+    "Beschleuniger-Rucksack Rechner","Stunden / Tage gesamt:","{h}h ({d} Tage)",
+    "KvK / HoG Punkte-Schätzer","Genutzte Beschleuniger (Min):","Mythische Heldensplitter:",
+    "Essenzsteine:","Mithril / Schmiedehämmer:","Geschätzte Gesamtpunkte:",
+    "Screenshot-Analyse","Lade einen Kampfbericht oder Ausrüstungs-Screenshot hoch.",
+    "Bild geladen! Prüfe Infanterie-HP, 1. Kapitän-Skill und Prioritäts-Ausrüstung.",
+    "DOA Kommandozentrale (R3 / R4 / R5)","Klicke nach Änderungen auf 'index.html herunterladen' für GitHub.",
+    "Mitglieder-Passwort:","Admin-Passwörter (kommagetrennt):","Ankündigungsbanner:",
+    "Event-Zeitplan (UTC):","DOA Allianzregeln:","Geschenkcodes (kommagetrennt):",
+    "Vorschau speichern","index.html herunterladen","Vorschau gespeichert! Lade index.html für GitHub herunter.","Kopieren","Kopiert!"
+  ],
+  fr: [
+    "Royaume 1820 • Centre Tactique de l'Alliance","Déconnexion","Autorisation Alliance DOA",
+    "Entrez le mot de passe membre ou la clé admin R3/R4/R5.","Mot de passe :","Entrez le mot de passe...",
+    "Se connecter","Mot de passe incorrect.","Annonce DOA :","Tactique & Ours","Équipement & Charmes",
+    "Troupes & Temps","Planificateur KvK","Scanner","Panel Admin","Configuration Bear Trap (Gén 1–5)",
+    "Génération de héros :","Gén 1 (Jabel, Chenko, Yeonwoo)","Gén 2 (Hilde, Zoe, Marlin)",
+    "Gén 3 (Petra, Eric, Jaeger)","Gén 4 (Alcar, Rosa, Margot)","Gén 5 (Vivian, Thrud, Long Fei)",
+    "Chef de Ralliement (Votre Marche) :","Participants (1er Capitaine UNIQUEMENT) :","Ratio de Troupes :",
+    "Astuce : N'envoyez jamais de héros défensifs en 1er capitaine !","Répartition des Troupes",
+    "Capacité de Marche :","Mode de Combat :","Bear Trap (10/10/80)","Attaque PvP / Ralliements (50/20/30)",
+    "Défense de Garnison (60/20/20)","Renfort Crazy Joe (80/20/0)",
+    "Infanterie : {i} | Cavalerie : {c} | Archers : {a}","Horaires & Règles DOA","Codes Cadeaux Actifs",
+    "Optimiseur d'Équipement Top 3 Héros","Entrez les niveaux prioritaires et la Maîtrise de votre escouade principale.",
+    "1. Héros Infanterie (Torse & Gants) :","2. Héros Archers (Casque & Bottes) :","3. Héros Cavalerie (Casque & Bottes) :",
+    "Torse Niv","Gants Niv","Casque Niv","Bottes Niv","Maîtrise","Mithril",
+    "Marteaux disponibles :","Mithril disponible :","Calculer",
+    "Priorité d'amélioration :","Note Budget & Seuils :",
+    "Améliorez d'abord {hero} ({piece} Niv {lvl}) ! Gardez PV Infanterie et Létalité Archers en tête.",
+    "Seuil Équipement Rouge : Requiert Niv 100 + Maîtrise 10 + 10 Mithril. Note : Réinitialiser rend seulement 50% des marteaux !",
+    "Optimiseur Équipement & Charmes Gouverneur","Charme Infanterie (Niv) :","Charme Archers (Niv) :","Charme Cavalerie (Niv) :",
+    "Guides de Charme :","Plans de Charme :","Focus Charme Prioritaire :",
+    "Concentrez-vous sur les Charmes {stat} (plus bas au Niv {lvl}). Infanterie et Archers ont le plus d'impact.",
+    "Calculateur Entraînement & Promotion","Type d'action :","Entraîner nouvelles troupes","Promouvoir rang inférieur (ex: T8 -> T10)",
+    "Rang cible :","Nombre de troupes :","Bonus vitesse entraînement (%) :","Temps estimé :",
+    "Points KvK / HoG estimés :","Astuce : Entraînez le Jour 4 du KvK avec le bonus Ministre actif !",
+    "Calculateur de Soins par Lots","Total blessés :","Taille d'un lot :",
+    "Nombre de lots :","Temps estimé par lot :","Demandez l'aide de l'alliance dès chaque petit lot !",
+    "Calculateur Construction / Recherche","Base (h) :","Bonus vitesse (%) :","Accélérateurs (h) :",
+    "Temps réel (avec bonus) :","Restant après accélérateurs :","Achèvement instantané ! Assez d'accélérateurs.",
+    "Navigateur Semaine KvK (Jours 1–5)","Jour 1","Jour 2","Jour 3","Jour 4","Jour 5",
+    "Jour 1 (Construction) : Utilisez accélérateurs de construction, Cristaux de Feu et Charmes Gouverneur.",
+    "Jour 2 (Héros & Recherche) : Utilisez fragments de héros, Roue, accélérateurs de recherche et Pierres d'Essence.",
+    "Jour 3 (Chasse aux Bêtes) : Dépensez l'endurance sur Terreurs Polaires & Bêtes + Familiers.",
+    "Jour 4 (Entraînement) : Utilisez accélérateurs d'entraînement et promouvez les troupes inférieures.",
+    "Jour 5 (Puissance & Final) : Améliorez l'équipement Gouverneur (Satin/Fils) + accélérateurs restants.",
+    "Calculateur Sac d'Accélérateurs","Total Heures / Jours :","{h}h ({d} jours)",
+    "Estimateur de Points KvK / HoG","Accélérateurs utilisés (min) :","Fragments Mythiques :",
+    "Pierres d'Essence :","Mithril / Marteaux de Forge :","Points Totaux Estimés :",
+    "Analyseur de Capture","Importez une capture d'écran de rapport ou d'équipement.",
+    "Image chargée ! Vérifiez les PV de l'infanterie et le 1er capitaine.",
+    "Centre de Commandement DOA (R3 / R4 / R5)","Cliquez sur 'Télécharger index.html' et mettez-le sur GitHub.",
+    "Mot de passe membre :","Mots de passe admin (virgules) :","Bannière d'annonce :",
+    "Calendrier (UTC) :","Règles DOA :","Codes cadeaux (virgules) :",
+    "Enregistrer aperçu","Télécharger index.html","Aperçu mis à jour ! Téléchargez index.html pour GitHub.","Copier","Copié !"
+  ],
+  es: [
+    "Reino 1820 • Centro Táctico de la Alianza","Salir","Autorización Alianza DOA",
+    "Introduce la contraseña de miembro o clave de admin R3/R4/R5.","Contraseña:","Introduce contraseña...",
+    "Entrar","Contraseña incorrecta.","Aviso DOA:","Táctica y Oso","Equipo y Encantos",
+    "Tropas y Tiempos","Planificador KvK","Escáner","Panel Admin","Configuración Bear Trap (Gen 1–5)",
+    "Generación de héroes:","Gen 1 (Jabel, Chenko, Yeonwoo)","Gen 2 (Hilde, Zoe, Marlin)",
+    "Gen 3 (Petra, Eric, Jaeger)","Gen 4 (Alcar, Rosa, Margot)","Gen 5 (Vivian, Thrud, Long Fei)",
+    "Líder de Rally (Tu Marcha):","Participantes (SOLO 1er Capitán):","Proporción de Tropas:",
+    "Consejo: ¡Nunca envíes héroes defensivos como 1er capitán!","División de Tropas de Marcha",
+    "Capacidad de Marcha:","Modo de Batalla:","Bear Trap (10/10/80)","Ataque PvP / Rallies (50/20/30)",
+    "Defensa de Guarnición (60/20/20)","Refuerzo Crazy Joe (80/20/0)",
+    "Infantería: {i} | Caballería: {c} | Arqueros: {a}","Horario y Reglas DOA","Códigos de Regalo Activos",
+    "Optimizador Equipo Top 3 Héroes","Introduce niveles prioritarios y Maestría de tu escuadrón principal.",
+    "1. Héroe Infantería (Pecho y Guantes):","2. Héroe Arqueros (Casco y Botas):","3. Héroe Caballería (Casco y Botas):",
+    "Pecho Nvl","Guantes Nvl","Casco Nvl","Botas Nvl","Maestría","Mithril",
+    "Martillos disponibles:","Mithril disponible:","Calcular",
+    "Prioridad Máxima de Mejora:","Nota de Presupuesto y Umbral:",
+    "¡Mejora primero {hero} ({piece} Nvl {lvl})! Mantén PS de Infantería y Letalidad de Arqueros arriba.",
+    "Umbral Equipo Rojo: Requiere Nvl 100 + Maestría 10 + 10 Mithril. Nota: ¡Reiniciar devuelve solo 50% de martillos!",
+    "Optimizador Equipo y Encantos de Gobernador","Encanto Infantería (Nvl):","Encanto Arqueros (Nvl):","Encanto Caballería (Nvl):",
+    "Guías de Encanto:","Diseños de Encanto:","Enfoque Prioritario:",
+    "Enfócate en Encantos de {stat} (más bajo en Nvl {lvl}). Infantería y Arqueros dan mayor impacto.",
+    "Calculadora Entrenamiento y Promoción","Tipo de acción:","Entrenar tropas nuevas","Promover rango inferior (ej. T8 -> T10)",
+    "Rango objetivo:","Cantidad de tropas:","Bono velocidad entrenamiento (%):","Tiempo estimado:",
+    "Puntos KvK / HoG estimados:","Consejo: ¡Entrena en el Día 4 de KvK con el bono de Ministro activo!",
+    "Calculadora de Curación por Lotes","Total heridos:","Tamaño de lote:",
+    "Total de lotes:","Tiempo est. por lote:","¡Pide ayuda de alianza inmediatamente al iniciar cada lote!",
+    "Calculadora Construcción / Investigación","Base (h):","Bono velocidad (%):","Aceleradores (h):",
+    "Tiempo real (con bono):","Restante tras aceleradores:","¡Finalización instantánea! Aceleradores suficientes.",
+    "Navegador Semana KvK (Días 1–5)","Día 1","Día 2","Día 3","Día 4","Día 5",
+    "Día 1 (Construcción): Usa aceleradores de construcción, Cristales de Fuego y Encantos de Gobernador.",
+    "Día 2 (Héroes e Investigación): Usa fragmentos de héroes, Ruleta, aceleradores de investigación y Esencia.",
+    "Día 3 (Caza de Bestias): Gasta resistencia en Terrores Polares y Bestias + Mascotas.",
+    "Día 4 (Entrenamiento): Usa aceleradores de entrenamiento y promueve tropas inferiores al rango máximo.",
+    "Día 5 (Poder y Cierre): Mejora equipo de Gobernador (Satén/Hilos) + aceleradores restantes.",
+    "Calculadora Mochila de Aceleradores","Total Horas / Días:","{h}h ({d} días)",
+    "Estimador de Puntos KvK / HoG","Aceleradores usados (min):","Fragmentos Míticos:",
+    "Piedras de Esencia:","Mithril / Martillos de Forja:","Puntos Totales Estimados:",
+    "Analizador de Capturas","Sube una captura de informe o equipo para revisar consejos.",
+    "¡Imagen cargada! Revisa los PS de infantería y el 1er capitán.",
+    "Centro de Mando DOA (R3 / R4 / R5)","Haz clic en 'Descargar index.html' y súbelo a GitHub.",
+    "Contraseña de miembro:","Contraseñas de admin (comas):","Banner de anuncio:",
+    "Horario (UTC):","Reglas DOA:","Códigos de regalo (comas):",
+    "Guardar vista previa","Descargar index.html","¡Vista previa actualizada! Descarga index.html para GitHub.","Copiar","¡Copiado!"
+  ],
+  ru: [
+    "Королевство 1820 • Тактический центр альянса","Выйти","Авторизация Альянса DOA",
+    "Введите пароль участника альянса или ключ админа R3/R4/R5.","Пароль доступа:","Введите пароль...",
+    "Войти","Неверный пароль доступа.","Объявление DOA:","Тактика и Медведь","Снаряжение и Амулеты",
+    "Войска и Время","Планер KvK","Сканер","Админ-панель","Настройка Bear Trap (Пок. 1–5)",
+    "Поколение героев сервера:","Пок. 1 (Jabel, Chenko, Yeonwoo)","Пок. 2 (Hilde, Zoe, Marlin)",
+    "Пок. 3 (Petra, Eric, Jaeger)","Пок. 4 (Alcar, Rosa, Margot)","Пок. 5 (Vivian, Thrud, Long Fei)",
+    "Лидер рейда (Ваш марш):","Участники (ТОЛЬКО 1-й капитан):","Соотношение войск:",
+    "Совет: Никогда не ставьте защитных героев 1-м капитаном!","Калькулятор состава марша",
+    "Вместимость марша:","Режим боя:","Bear Trap (10/10/80)","PvP Атака / Рейды (50/20/30)",
+    "Оборона гарнизона (60/20/20)","Подкрепление Crazy Joe (80/20/0)",
+    "Пехота: {i} | Кавалерия: {c} | Лучники: {a}","Расписание и Правила DOA","Активные подарочные коды",
+    "Оптимизатор Топ-3 героев экспедиции","Введите уровни приоритетного снаряжения и Мастерства основного отряда.",
+    "1. Герой Пехоты (Нагрудник и Перчатки):","2. Герой Лучников (Шлем и Сапоги):","3. Герой Кавалерии (Шлем и Сапоги):",
+    "Нагрудник","Перчатки","Шлем Ур.","Сапоги Ур.","Мастерство","Мифрил",
+    "Доступно молотов:","Доступно мифрила:","Рассчитать",
+    "Главный приоритет улучшения:","Заметка по бюджету и порогам:",
+    "Сначала улучшите {hero} ({piece} Ур. {lvl})! Держите ОЗ пехоты и урон лучников выше кавалерии.",
+    "Порог Красного снаряжения: Ур. 100 + Мастерство 10 + 10 Мифрила. Сброс Мастерства возвращает только 50% молотов!",
+    "Оптимизатор снаряжения и амулетов губернатора","Амулет Пехоты (Ур.):","Амулет Лучников (Ур.):","Амулет Кавалерии (Ур.):",
+    "Чертежи амулетов:","Дизайны амулетов:","Приоритет амулетов:",
+    "Качайте амулеты: {stat} (сейчас ниже всех — Ур. {lvl}). Пехота и Лучники дают макс. бонус в рейдах.",
+    "Калькулятор обучения и повышения войск","Тип действия:","Обучение новых войск","Повышение низкого тира (напр. T8 -> T10)",
+    "Целевой тир войск:","Количество войск:","Бонус скорости обучения (%):","Расчетное время:",
+    "Ожидаемые очки KvK / HoG:","Совет: Обучайте войска в 4-й день KvK с активным баффом Министра!",
+    "Калькулятор лечения партиями","Всего раненых:","Размер 1 партии:",
+    "Всего партий:","Время 1 партии (с помощью):","Нажимайте помощь альянса сразу после каждой партии!",
+    "Калькулятор строительства / исследований","База (ч):","Бонус скорости (%):","Ускорения (ч):",
+    "Реальное время (с бонусом):","Остаток после ускорений:","Мгновенное завершение! Ускорений достаточно.",
+    "Навигатор недели KvK (Дни 1–5)","День 1","День 2","День 3","День 4","День 5",
+    "День 1 (Строительство): Тратьте ускорения стройки, Огненные кристаллы и амулеты губернатора.",
+    "День 2 (Герои и Наука): Тратьте фрагменты героев, Колесо удачи, ускорения науки и камни эссенции.",
+    "День 3 (Охота на зверей): Тратьте выносливость на Полярных терроров и зверей + улучшение питомцев.",
+    "День 4 (Обучение войск): Тратьте ускорения тренировки и повышайте низкие тиры до максимального.",
+    "День 5 (Мощь и Финал): Улучшайте снаряжение губернатора (Атлас/Нити) + оставшиеся ускорения.",
+    "Калькулятор рюкзака ускорений","Всего часов / дней:","{h}ч ({d} дн.)",
+    "Калькулятор очков KvK / HoG","Ускорения (мин):","Мифические фрагменты героев:",
+    "Камни эссенции:","Мифрил / Кузнечные молоты:","Ожидаемые очки:",
+    "Анализатор скриншотов","Загрузите скриншот отчета или снаряжения для проверки.",
+    "Изображение загружено! Проверьте ОЗ пехоты и навык 1-го капитана.",
+    "Командный центр DOA (R3 / R4 / R5)","Нажмите «Скачать index.html» и загрузите файл на GitHub.",
+    "Пароль участника:","Пароли админов (через запятую):","Верхний баннер:",
+    "Расписание (UTC):","Правила альянса DOA:","Коды (через запятую):",
+    "Сохранить предпросмотр","Скачать index.html","Предпросмотр обновлен! Скачайте index.html для GitHub.","Копировать","Скопировано!"
+  ],
+  tr: [
+    "Krallık 1820 • İttifak Taktik Merkezi","Çıkış Yap","DOA İttifak Yetkilendirmesi",
+    "İttifak üye şifresini veya R3/R4/R5 yönetici anahtarını girin.","Erişim Şifresi:","Şifreyi girin...",
+    "Giriş Yap","Geçersiz erişim şifresi.","DOA Duyuru:","Taktik & Ayı","Ekipman & Tılsım",
+    "Birlik & Süre","KvK Planlayıcı","Tarayıcı","Yönetici Paneli","Bear Trap Kurulumu (Nesil 1–5)",
+    "Sunucu Kahraman Nesli:","Nesil 1 (Jabel, Chenko, Yeonwoo)","Nesil 2 (Hilde, Zoe, Marlin)",
+    "Nesil 3 (Petra, Eric, Jaeger)","Nesil 4 (Alcar, Rosa, Margot)","Nesil 5 (Vivian, Thrud, Long Fei)",
+    "Ralli Lideri (Sizin Yürüyüşünüz):","Katılımcılar (SADECE 1. Kaptan):","Birlik Oranı:",
+    "İpucu: 1. kaptan olarak asla savunma kahramanı göndermeyin!","Yürüyüş Birlik Dağılımı",
+    "Yürüyüş Kapasitesi:","Savaş Modu:","Bear Trap (10/10/80)","PvP Saldırı / Ralliler (50/20/30)",
+    "Garnizon Savunması (60/20/20)","Crazy Joe Takviye (80/20/0)",
+    "Piyade: {i} | Süvari: {c} | Okçu: {a}","DOA Takvim & Kurallar","Aktif Hediye Kodları",
+    "İlk 3 Sefer Kahramanı Ekipman Optimizasyonu","Ana kadronuz için öncelikli ekipman ve Ustalık seviyelerini girin.",
+    "1. Piyade Kahramanı (Göğüs & Eldiven):","2. Okçu Kahramanı (Miğfer & Çizme):","3. Süvari Kahramanı (Miğfer & Çizme):",
+    "Göğüs Svy","Eldiven","Miğfer Svy","Çizme Svy","Ustalık","Mithril",
+    "Mevcut Dövme Çekiçleri:","Mevcut Mithril:","Hesapla",
+    "En Yüksek Yükseltme Önceliği:","Bütçe & Eşik Notu:",
+    "Önce {hero} ({piece} Svy {lvl}) yükseltin! Piyade HP ve Okçu Saldırısını önde tutun.",
+    "Kırmızı Ekipman Eşiği: Svy 100 + Ustalık 10 + 10 Mithril gerekir. Not: Ustalık sıfırlama sadece %50 çekiç iade eder!",
+    "Vali Ekipmanı & Tılsım Optimizasyonu","Piyade Tılsım Svy:","Okçu Tılsım Svy:","Süvari Tılsım Svy:",
+    "Tılsım Rehberleri:","Tılsım Tasarımları:","Öncelikli Tılsım Odağı:",
+    "{stat} Tılsımlarına odaklanın (şu an en düşük Svy {lvl}). Piyade ve Okçu rallilerde en yüksek etkiyi verir.",
+    "Birlik Eğitimi & Terfi Hesaplayıcı","İşlem Türü:","Yeni Birlik Eğit","Düşük Seviye Terfi Ettir (örn. T8 -> T10)",
+    "Hedef Birlik Seviyesi:","Birlik Sayısı:","Eğitim Hızı Bonusu (%):","Tahmini Eğitim Süresi:",
+    "Tahmini KvK / HoG Puanı:","İpucu: Bakan güçlendirmesi aktifken KvK 4. Günde eğitim yapın!",
+    "Grup İyileştirme Hesaplayıcı","Toplam Yaralı:","Tek Grup Boyutu:",
+    "Toplam Grup:","Grup Başına Tahmini Süre:","Her gruptan hemen sonra İttifak Yardımı isteyin!",
+    "İnşaat / Araştırma Zamanlayıcı","Temel (sa):","Hız Bonusu (%):","Hızlandırmalar (sa):",
+    "Gerçek Süre (bonuslu):","Hızlandırma Sonrası Kalan:","Anında tamamlanma! Yeterli hızlandırmanız var.",
+    "KvK Hazırlık Haftası Rehberi (Gün 1–5)","Gün 1","Gün 2","Gün 3","Gün 4","Gün 5",
+    "Gün 1 (Şehir İnşaatı): İnşaat Hızlandırmaları, Ateş Kristalleri ve Vali Tılsımlarını kullanın.",
+    "Gün 2 (Kahraman & Araştırma): Kahraman Parçaları, Şans Çarkı, Araştırma Hızlandırmaları ve Öz Taşlarını kullanın.",
+    "Gün 3 (Canavar Avı): Biriken Dayanıklılığı Kutup Terörleri ve Canavarlara + Evcil Hayvanlara harcayın.",
+    "Gün 4 (Birlik Eğitimi): Eğitim Hızlandırmalarını kullanın ve düşük seviye birlikleri en üst seviyeye terfi ettirin.",
+    "Gün 5 (Güç Artışı & Kapanış): Vali Ekipmanını (Saten/İplik) yükseltin + kalan hızlandırmaları kullanın.",
+    "Hızlandırma Çantası Hesaplayıcı","Toplam Saat / Gün:","{h}sa ({d} gün)",
+    "KvK / HoG Puan Tahmincisi","Kullanılan Hızlandırma (dk):","Efsanevi Kahraman Parçaları:",
+    "Öz Taşları:","Mithril / Dövme Çekiçleri:","Tahmini Toplam Puan:",
+    "Ekran Görüntüsü Analizörü","Taktik ipuçları için savaş raporu veya ekipman görüntüsü yükleyin.",
+    "Görsel yüklendi! Piyade HP ve 1. kaptan becerisini kontrol edin.",
+    "DOA Komuta Merkezi (R3 / R4 / R5)","Düzenlemeden sonra 'index.html indir'e tıklayın ve GitHub'a yükleyin.",
+    "İttifak Üye Şifresi:","Yönetici Şifreleri (virgülle):","Üst Duyuru Bandı:",
+    "Etkinlik Takvimi (UTC):","DOA İttifak Kuralları:","Hediye Kodları (virgülle):",
+    "Önizlemeyi Kaydet","index.html İndir","Önizleme güncellendi! GitHub için index.html dosyasını indirin.","Kopyala","Kopyalandı!"
+  ],
+  ko: [
+    "1820 왕국 • 연맹 전술 허브","로그아웃","DOA 연맹 인증",
+    "연맹원 비밀번호 또는 R3/R4/R5 관리자 키를 입력하세요.","접속 비밀번호:","비밀번호 입력...",
+    "로그인","비밀번호가 올바르지 않습니다.","DOA 공지:","전술 & 곰 사냥","장비 & 부적",
+    "병력 & 타이머","KvK 플래너","스캐너","관리자 패널","곰 사냥 설정 (1–5세대)",
+    "서버 영웅 세대:","1세대 (Jabel, Chenko, Yeonwoo)","2세대 (Hilde, Zoe, Marlin)",
+    "3세대 (Petra, Eric, Jaeger)","4세대 (Alcar, Rosa, Margot)","5세대 (Vivian, Thrud, Long Fei)",
+    "집결장 (본인 행군):","집결 참여자 (첫 번째 주장만 적용):","병종 비율:",
+    "팁: 방어형 영웅을 첫 번째 주장으로 절대 보내지 마세요!","행군 병력 배분 계산기",
+    "행군 수용량:","전투 모드:","곰 사냥 (10/10/80)","PvP 공격 / 집결 (50/20/30)",
+    "주둔 방어 (60/20/20)","미친 조 지원 (80/20/0)",
+    "보병: {i} | 기병: {c} | 궁병: {a}","DOA 일정 및 규칙","활성 기프트 코드",
+    "원정 주력 3영웅 장비 최적화","주력 부대의 우선 장비 레벨과 마스터리 레벨을 입력하세요.",
+    "1. 보병 영웅 (갑옷 & 장갑):","2. 궁병 영웅 (투구 & 부츠):","3. 기병 영웅 (투구 & 부츠):",
+    "갑옷 레벨","장갑 레벨","투구 레벨","부츠 레벨","마스터리","미스릴",
+    "보유 제련 망치:","보유 미스릴:","계산하기",
+    "최우선 강화 대상:","예산 및 레드 장비 안내:",
+    "{hero} ({piece} {lvl}레벨)부터 먼저 강화하세요! 보병 체력과 궁병 살상력을 기병보다 우선하세요.",
+    "레드 장비 조건: 장비 100레벨 + 마스터리 10레벨 + 미스릴 10개 필요. 주의: 마스터리 초기화 시 망치 50%만 반환됩니다!",
+    "영주 장비 & 부적(Charms) 최적화","보병 부적 레벨:","궁병 부적 레벨:","기병 부적 레벨:",
+    "부적 가이드:","부적 도면:","부적 우선 강화:",
+    "{stat} 부적에 집중하세요 (현재 {lvl}레벨로 가장 낮음). 보병과 궁병 부적이 집결 효율이 가장 높습니다.",
+    "병력 훈련 및 승급 계산기","작업 유형:","신규 병력 훈련","하위 티어 승급 (예: T8 -> T10)",
+    "목표 병력 티어:","병력 수:","훈련 속도 보너스 (%):","예상 훈련 시간:",
+    "예상 KvK / HoG 점수:","팁: 장관 버프를 활성화한 상태로 KvK 4일차에 훈련하세요!",
+    "분할 치료 계산기","총 부상병:","1회 치료량:",
+    "총 분할 횟수:","1회 예상 시간 (풀 지원 시):","소량 치료 시작 즉시 연맹 지원을 요청하세요!",
+    "건설 / 연구 타이머","기본 시간 (시간):","속도 보너스 (%):","가속 아이템 (시간):",
+    "실제 소요 시간 (보너스 적용):","가속 사용 후 남은 시간:","즉시 완료 가능! 가속 아이템이 충분합니다.",
+    "KvK 준비 주간 내비게이터 (1–5일차)","1일차","2일차","3일차","4일차","5일차",
+    "1일차 (도시 건설): 건설 가속, 불의 수정 및 영주 부적(Charms) 업그레이드를 사용하세요.",
+    "2일차 (영웅 & 연구): 영웅 조각, 행운의 룰렛, 연구 가속 및 정수석을 사용하세요.",
+    "3일차 (야수 사냥): 모아둔 스태미나를 빙원 괴수와 야수 사냥 및 펫 육성에 사용하세요.",
+    "4일차 (병력 훈련): 훈련 가속을 사용하고 하위 티어 병력을 최고 티어로 승급하세요.",
+    "5일차 (전투력 & 마무리): 영주 장비(비단/금실) 업그레이드 및 남은 가속 아이템을 사용하세요.",
+    "가속 가방 합계 계산기","총 시간 / 일수:","{h}시간 ({d}일)",
+    "KvK / HoG 점수 계산기","사용 가속 (분):","신화 영웅 조각:",
+    "정수석 (Essence):","미스릴 / 제련 망치:","예상 총 점수:",
+    "스크린샷 분석기","전투 보고서나 장비 스크린샷을 업로드하여 전술 팁을 확인하세요.",
+    "이미지 로드 완료! 보병 전열 체력과 1번 주장 스킬을 확인하세요.",
+    "DOA 지휘 본부 (R3 / R4 / R5)","수정 후 'index.html 다운로드'를 클릭하여 GitHub에 업로드하세요.",
+    "연맹원 비밀번호:","관리자 비밀번호 (쉼표 구분):","상단 공지 배너:",
+    "이벤트 일정 (UTC):","DOA 연맹 규칙:","기프트 코드 (쉼표 구분):",
+    "미리보기 저장","index.html 다운로드","미리보기가 업데이트되었습니다! GitHub용 index.html을 다운로드하세요.","복사","복사됨!"
+  ],
+  ar: [
+    "المملكة 1820 • المركز التكتيكي للتحالف","تسجيل الخروج","تفويض تحالف DOA",
+    "أدخل كلمة مرور أعضاء التحالف أو مفتاح المشرف R3/R4/R5.","كلمة مرور الدخول:","أدخل كلمة المرور...",
+    "دخول","كلمة المرور غير صحيحة.","إعلان DOA:","التكتيك والدب","المعدات والتعاويذ",
+    "القوات والمؤقت","مخطط KvK","الماسح","لوحة المشرف","إعدادات فخ الدب (الجيل 1–5)",
+    "جيل أبطال الخادم:","الجيل 1 (Jabel, Chenko, Yeonwoo)","الجيل 2 (Hilde, Zoe, Marlin)",
+    "الجيل 3 (Petra, Eric, Jaeger)","الجيل 4 (Alcar, Rosa, Margot)","الجيل 5 (Vivian, Thrud, Long Fei)",
+    "قائد الحشد (مسيرتك):","المنضمون للحشد (القائد الأول فقط):","نسبة القوات:",
+    "نصيحة: لا ترسل أبداً أبطال الدفاع كقائد أول عند الانضمام!","حاسبة تقسيم قوات المسيرة",
+    "سعة المسيرة:","وضع المعركة:","فخ الدب (10/10/80)","هجوم PvP / الحشود (50/20/30)",
+    "دفاع الحامية (60/20/20)","تعزيز المجنون جو (80/20/0)",
+    "مشاة: {i} | فرسان: {c} | رماة: {a}","جدول وقوانين DOA","أكواد الهدايا النشطة",
+    "محسّن معدات أفضل 3 أبطال للبعثة","أدخل مستويات القطع ذات الأولوية والإتقان لتشكيلتك الرئيسية.",
+    "1. بطل المشاة (الدرع والقفازات):","2. بطل الرماة (الخوذة والحذاء):","3. بطل الفرسان (الخوذة والحذاء):",
+    "الدرع","القفازات","الخوذة","الحذاء","الإتقان","الميثريل",
+    "مطارق الحدادة المتاحة:","الميثريل المتاح:","احسب",
+    "أعلى أولوية للترقية:","ملاحظة الميزانية والحدود:",
+    "قم بترقية {hero} ({piece} مستوى {lvl}) أولاً! حافظ على صحة المشاة وفتك الرماة في المقدمة.",
+    "حد المعدات الحمراء: يتطلب مستوى 100 + إتقان 10 + 10 ميثريل. إعادة ضبط الإتقان تعيد 50% فقط من المطارق!",
+    "محسّن معدات وتعاويذ الحاكم","تعويذة المشاة (مستوى):","تعويذة الرماة (مستوى):","تعويذة الفرسان (مستوى):",
+    "أدلة التعاويذ:","تصاميم التعاويذ:","أولوية التعاويذ:",
+    "ركز على تعاويذ {stat} (الأقل حالياً عند مستوى {lvl}). المشاة والرماة يمنحان أعلى تأثير في الحشود.",
+    "حاسبة تدريب وترقية القوات","نوع الإجراء:","تدريب قوات جديدة","ترقية مستوى أقل (مثل T8 -> T10)",
+    "المستوى المستهدف:","عدد القوات:","مكافأة سرعة التدريب (%):","وقت التدريب المقدر:",
+    "نقاط KvK / HoG المقدرة:","نصيحة: درّب القوات في اليوم الرابع من KvK مع تفعيل ميزة الوزير!",
+    "حاسبة العلاج بالدفعات","إجمالي الجرحى:","حجم الدفعة الواحدة:",
+    "إجمالي الدفعات:","الوقت المقدر للدفعة:","اطلب مساعدة التحالف فور بدء كل دفعة صغيرة!",
+    "مؤقت البناء / الأبحاث","الأساس (ساعة):","مكافأة السرعة (%):","المسرعات (ساعة):",
+    "الوقت الفعلي (مع المكافأة):","المتبقي بعد المسرعات:","إكمال فوري! لديك مسرعات كافية.",
+    "دليل أسبوع تجهيز KvK (الأيام 1–5)","اليوم 1","اليوم 2","اليوم 3","اليوم 4","اليوم 5",
+    "اليوم 1 (بناء المدينة): استخدم مسرعات البناء وبلورات النار وترقيات تعاويذ الحاكم.",
+    "اليوم 2 (الأبطال والأبحاث): استخدم شظايا الأبطال وعجلة الحظ ومسرعات الأبحاث وأحجار الجوهر.",
+    "اليوم 3 (صيد الوحوش): أنفق القدرة على الوحوش القطبية والوحوش وترقية الحيوانات الأليفة.",
+    "اليوم 4 (تدريب القوات): استخدم مسرعات التدريب وقم بترقية القوات الأقل إلى أعلى مستوى.",
+    "اليوم 5 (تعزيز القوة والختام): قم بترقية معدات الحاكم (الحرير/الخيوط) + المسرعات المتبقية.",
+    "حاسبة حقيبة المسرعات","إجمالي الساعات / الأيام:","{h} ساعة ({d} يوم)",
+    "مقدّر نقاط KvK / HoG","المسرعات المستخدمة (دقيقة):","شظايا الأبطال الأسطوريين:",
+    "أحجار الجوهر:","الميثريل / مطارق الحدادة:","إجمالي النقاط المقدرة:",
+    "محلل لقطات الشاشة","ارفع لقطة شاشة لتقرير معركة أو معدات لمراجعة النصائح.",
+    "تم تحميل الصورة! تحقق من صحة المشاة ومهارة القائد الأول.",
+    "مركز قيادة DOA (R3 / R4 / R5)","بعد التعديل، انقر على 'تحميل index.html' وارفعه إلى GitHub.",
+    "كلمة مرور الأعضاء:","كلمات مرور المشرفين (مفصولة بفاصلة):","شريط الإعلانات العلوي:",
+    "جدول الأحداث (UTC):","قوانين تحالف DOA:","أكواد الهدايا (مفصولة بفاصلة):",
+    "حفظ المعاينة","تحميل index.html","تم تحديث المعاينة! تذكر تحميل index.html لرفعه على GitHub.","نسخ","تم النسخ!"
+  ]
+};
+
+const KEYS = [
+  "subTitle","logout","loginTitle","loginDesc","passLabel","passPlaceholder","loginBtn","loginErr",
+  "announcement","tabTactics","tabOptimizer","tabTroops","tabEvents","tabScanner","tabAdmin","bearTitle",
+  "genLabel","gen1","gen2","gen3","gen4","gen5","bearRallyLeader","bearJoiners","bearRatio","bearTip",
+  "marchCalcTitle","marchCapLabel","marchModeLabel","modeBear","modePvp","modeDef","modeCj","marchLine",
+  "schedTitle","codesTitle","top3Title","top3Desc","heroInfLabel","heroArcLabel","heroCavLabel",
+  "chestShort","glovesShort","helmShort","bootsShort","mastShort","mithShort","budHammers","budMithril",
+  "calcBtn","top3Prio","top3Note","top3Advice","top3RedWarn","govTitle","govInf","govArc","govCav",
+  "charmGuides","charmDesigns","govFocus","govAdvice","trainTitle","trainMode","trNew","trPromo",
+  "trainTier","trCount","trSpeed","trTimeOut","trPtsOut","trTip","healTitle","wounded","batchSize",
+  "healBatches","healTime","healTip","buildTitle","baseHrs","speedPct","speedupsHrs","buildReal",
+  "buildRem","buildDone","kvkNavTitle","day1Btn","day2Btn","day3Btn","day4Btn","day5Btn","day1Desc",
+  "day2Desc","day3Desc","day4Desc","day5Desc","bagTitle","bagHoursDays","bagFmt","kvkTitle","kvkSpeed",
+  "kvkMythic","kvkEssence","kvkMithril","kvkPts","scanTitle","scanDesc","scanRes","adminPanelTitle",
+  "adminHint","admMemberPass","admAdminPasses","admBanner","admSched","admRules","admCodes",
+  "saveLocalBtn","exportBtn","savedMsg","copyBtn","copied"
+];
+
+let currentLang = localStorage.getItem('doa_lang') || 'en';
+let appConfig = JSON.parse(localStorage.getItem('doa_config')) || DEFAULT_CONFIG;
+let isAdmin = false;
+let currentKvkDay = 1;
+
+function t(key, vars = {}) {
+  const idx = KEYS.indexOf(key);
+  let str = (idx !== -1 && LANG_PACK[currentLang] && LANG_PACK[currentLang][idx]) || (idx !== -1 ? LANG_PACK.en[idx] : key);
+  for (const [k, v] of Object.entries(vars)) {
+    str = str.replace(`{${k}}`, v);
+  }
+  return str;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('doa_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  document.getElementById('langSelect').value = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+  });
+
+  renderCodes();
+  calcBear();
+  calcMarch();
+  showKvkDay(currentKvkDay);
+
+  if (!document.getElementById('top3Out').classList.contains('hidden')) calcTop3Gear();
+  if (!document.getElementById('govOut').classList.contains('hidden')) calcGovCharms();
+  if (!document.getElementById('troopOut').classList.contains('hidden')) calcTroops();
+  if (!document.getElementById('healOut').classList.contains('hidden')) calcHeal();
+  if (!document.getElementById('buildOut').classList.contains('hidden
+')) calcBuild();if (!document.getElementById('bagOut').classList.contains('hidden')) calcBag();if (!document.getElementById('kvkOut').classList.contains('hidden')) calcKvk();if (!document.getElementById('scanOut').classList.contains('hidden')) {document.getElementById('scanOut').textContent = t('scanRes');}}function togglePass() {const inp = document.getElementById('passInput');inp.type = (inp.type === 'password') ? 'text' : 'password';}function doLogin() {const val = document.getElementById('passInput').value.trim();const err = document.getElementById('loginErr');if (appConfig.adminPasses.includes(val)) {isAdmin = true;err.classList.add('hidden');showApp();} else if (val === appConfig.memberPass) {isAdmin = false;err.classList.add('hidden');showApp();} else {err.classList.remove('hidden');}}function logout() {isAdmin = false;document.getElementById('passInput').value = '';document.getElementById('appScreen').classList.add('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');}function showApp() {document.getElementById('loginScreen').classList.add('hidden');document.getElementById('appScreen').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');if (isAdmin) {document.getElementById('adminTabBtn').classList.remove('hidden');loadAdminFields();} else {document.getElementById('adminTabBtn').classList.add('hidden');}applyConfigToUI();setLang(currentLang);}function applyConfigToUI() {document.getElementById('bannerDisplay').textContent = appConfig.banner;document.getElementById('schedDisplay').textContent = appConfig.schedule;document.getElementById('rulesDisplay').textContent = appConfig.rules;renderCodes();}function renderCodes() {const box = document.getElementById('codesDisplay');if (!box) return;box.innerHTML = '';appConfig.codes.forEach(code => {const clean = code.trim();if (!clean) return;const div = document.createElement('div');div.className = 'code-pill';div.innerHTML = <span>${clean}</span><button class="btn-sm" onclick="copyCode('${clean}', this)">${t('copyBtn')}</button>;box.appendChild(div);});}function copyCode(code, btn) {navigator.clipboard.writeText(code);btn.textContent = t('copied');setTimeout(() => { btn.textContent = t('copyBtn'); }, 1500);}function openTab(tabId, btn) {document.querySelectorAll('.sec').forEach(s => s.classList.add('hidden'));document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));document.getElementById('tab-' + tabId).classList.remove('hidden');btn.classList.add('active');}function calcBear() {const gen = document.getElementById('bearGen').value;const setups = {g1: "Jabel + Chenko + Yeonwoo",g2: "Zoe + Hilde + Marlin",g3: "Petra + Jaeger + Zoe",g4: "Alcar + Rosa + Margot",g5: "Long Fei + Thrud + Vivian"};document.getElementById('bearOut').innerHTML = `${t('bearRallyLeader')}${setups[gen]}${t('bearJoiners')}Chenko / Yeonwoo / Amane / Margot / Vivian${t('bearRatio')}10% / 10% / 80%${t('bearTip')}`;}function calcMarch() {const cap = Math.max(0, parseInt(document.getElementById('mCap').value) || 0);const mode = document.getElementById('mMode').value;const ratios = { bear: [0.1, 0.1, 0.8], pvp: [0.5, 0.2, 0.3], def: [0.6, 0.2, 0.2], cj: [0.8, 0.2, 0] };const [ri, rc, ra] = ratios[mode];const i = Math.floor(cap * ri);const c = Math.floor(cap * rc);const a = cap - i - c;document.getElementById('marchOut').innerHTML = <strong>\${t('marchLine', { i: i.toLocaleString(), c: c.toLocaleString(), a: a.toLocaleString() })}</strong>;}function calcTop3Gear() {const candidates = [{ hero: "Infantry", piece: t('chestShort'), lvl: parseInt(document.getElementById('infC').value) || 0, weight: 1.0 },{ hero: "Infantry", piece: t('glovesShort'), lvl: parseInt(document.getElementById('infG').value) || 0, weight: 1.0 },{ hero: "Archers", piece: t('helmShort'), lvl: parseInt(document.getElementById('arcH').value) || 0, weight: 1.02 },{ hero: "Archers", piece: t('bootsShort'), lvl: parseInt(document.getElementById('arcB').value) || 0, weight: 1.02 },{ hero: "Cavalry", piece: t('helmShort'), lvl: parseInt(document.getElementById('cavH').value) || 0, weight: 1.25 },{ hero: "Cavalry", piece: t('bootsShort'), lvl: parseInt(document.getElementById('cavB').value) || 0, weight: 1.25 }];candidates.sort((a, b) => (a.lvl * a.weight) - (b.lvl * b.weight));const best = candidates [0];const out = document.getElementById('top3Out');out.classList.remove('hidden');out.innerHTML = `${t('top3Prio')}${t('top3Advice', { hero: best.hero, piece: best.piece, lvl: best.lvl })}t('top3Note') {t('top3RedWarn')}`;}function calcGovCharms() {const items = [{ stat: "Infantry", lvl: parseInt(document.getElementById('chInf').value) || 0, w: 1.0 },{ stat: "Archers", lvl: parseInt(document.getElementById('chArc').value) || 0, w: 1.05 },{ stat: "Cavalry", lvl: parseInt(document.getElementById('chCav').value) || 0, w: 1.3 }];items.sort((a, b) => (a.lvl * a.w) - (b.lvl * b.w));const best = items [0];const out = document.getElementById('govOut');out.classList.remove('hidden');out.innerHTML = <strong>t('govFocus')</strong> {t('govAdvice', { stat: best.stat, lvl: best.lvl })};}function calcTroops() {const mode = document.getElementById('trMode').value;const tier = document.getElementById('trTier').value;const count = Math.max(0, parseInt(document.getElementById('trCount').value) || 0);const bonus = parseFloat(document.getElementById('trSpeed').value) || 0;const baseSec = { t8: 55, t9: 85, t10: 130, t11: 190 }[tier];const ptsUnit = { t8: 830, t9: 1130, t10: 1520, t11: 2050 }[tier];const mult = (mode === 'promo') ? 0.55 : 1.0;const totalHrs = (count * baseSec * mult) / 3600 / (1 + bonus / 100);const totalPts = Math.round(count * ptsUnit * (mode === 'promo' ? 0.65 : 1.0));const d = Math.floor(totalHrs / 24);const h = Math.floor(totalHrs % 24);const m = Math.round((totalHrs - Math.floor(totalHrs)) * 60);const out = document.getElementById('troopOut');out.classList.remove('hidden');out.innerHTML = `${t('trTimeOut')}${d}d hh {m}m${t('trPtsOut')}${totalPts.toLocaleString()}${t('trTip')}`;}function showKvkDay(day, btn) {currentKvkDay = day;if (btn) {document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));btn.classList.add('active');}const box = document.getElementById('kvkDayOut');if (box) box.textContent = t(day\${day}Desc);}function calcHeal() {const total = parseInt(document.getElementById('wTotal').value) || 0;const batch = Math.max(1, parseInt(document.getElementById('wBatch').value) || 1);const batches = Math.ceil(total / batch);const minsPerBatch = Math.max(1, Math.round((batch * 1.8) / 60));const out = document.getElementById('healOut');out.classList.remove('hidden');out.innerHTML = `${t('healBatches')}${batches}${t('healTime')}~${minsPerBatch} min${t('healTip')}`;}function calcBuild() {const base = parseFloat(document.getElementById('bH').value) || 0;const bonus = parseFloat(document.getElementById('sB').value) || 0;const speedups = parseFloat(document.getElementById('aS').value) || 0;const actual = base / (1 + bonus / 100);const rem = actual - speedups;const fmt = (hrs) => \${Math.floor(hrs / 24)}d \({Math.floor(hrs \% 24)}h\){Math.round((hrs - Math.floor(hrs)) * 60)}m;const out = document.getElementById('buildOut');out.classList.remove('hidden');out.innerHTML = `${t('buildReal')}${fmt(actual)}${t('buildRem')}${rem <= 0 ? <span style="color:var(--ok)">${t('buildDone')}</span> : fmt(rem)}`;}function calcBag() {const mins = (parseInt(document.getElementById('sp1m').value) || 0) * 1 +(parseInt(document.getElementById('sp5m').value) || 0) * 5 +(parseInt(document.getElementById('sp1h').value) || 0) * 60 +(parseInt(document.getElementById('sp3h').value) || 0) * 180 +(parseInt(document.getElementById('sp8h').value) || 0) * 480 +(parseInt(document.getElementById('sp24h').value) || 0) * 1440;const hrs = (mins / 60).toFixed(1);const days = (mins / 1440).toFixed(2);const out = document.getElementById('bagOut');out.classList.remove('hidden');out.innerHTML = <strong>\${t('bagHoursDays')}</strong> \({t('bagFmt', { h: hrs, d: days })}; }  function calcKvk() { const sp = (parseInt(document.getElementById('kSpeed').value) \vert{}\vert{} 0) * 30; const sh = (parseInt(document.getElementById('kMythic').value) \vert{}\vert{} 0) * 3040; const es = (parseInt(document.getElementById('kEssence').value) \vert{}\vert{} 0) * 4000; const hm = (parseInt(document.getElementById('kHammer').value) \vert{}\vert{} 0) * 2000; const total = sp + sh + es + hm; const out = document.getElementById('kvkOut'); out.classList.remove('hidden'); out.innerHTML = <strong>\){t('kvkPts')}</strong> <span style="color:var(--accent);font-size:15px">\${total.toLocaleString()}</span>;}function previewImg(e) {const file = e.target.files [0];if (!file) return;const img = document.getElementById('imgPrev');img.src = URL.createObjectURL(file);img.style.display = 'block';const out = document.getElementById('scanOut');out.classList.remove('hidden');out.textContent = t('scanRes');}function loadAdminFields() {document.getElementById('admMember').value = appConfig.memberPass;document.getElementById('admAdmins').value = appConfig.adminPasses.join(', ');document.getElementById('admBanner').value = appConfig.banner;document.getElementById('admSched').value = appConfig.schedule;document.getElementById('admRules').value = appConfig.rules;document.getElementById('admCodes').value = appConfig.codes.join(', ');}function saveAdminLocal() {appConfig = {memberPass: document.getElementById('admMember').value.trim() || 'doa2026',adminPasses: document.getElementById('admAdmins').value.split(',').map(s => s.trim()).filter(Boolean),banner: document.getElementById('admBanner').value.trim(),schedule: document.getElementById('admSched').value,rules: document.getElementById('admRules').value,codes: document.getElementById('admCodes').value.split(',').map(s => s.trim()).filter(Boolean)};localStorage.setItem('doa_config', JSON.stringify(appConfig));applyConfigToUI();const msg = document.getElementById('adminMsg');msg.classList.remove('hidden');msg.textContent = t('savedMsg');}function exportHtmlFile() {saveAdminLocal();let html = document.documentElement.outerHTML;const newConfigBlock = `\n\nconst DEFAULT_CONFIG = ${JSON.stringify(appConfig, null, 2)};\n</script>\n`;html = html.replace(/[\s\[\S \]⁠]*?/, newConfigBlock);const blob = new Blob(['\n' + html], { type: 'text/html' });const a = document.createElement('a');a.href = URL.createObjectURL(blob);a.download = 'index.html';a.click();}setLang(currentLang);
