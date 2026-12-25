@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -123,6 +123,9 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   .mobile-nav-btn.active { background: var(--card-3); border-color: var(--accent); color: var(--accent); }
   .mobile-nav-btn span:last-child { font-size: 10px; margin-bottom: 0; }
 }
+  body[dir="rtl"] { direction: rtl; }
+  body[dir="rtl"] .banner strong, body[dir="rtl"] .stat-card { text-align: right; }
+  body[dir="rtl"] .step-item, body[dir="rtl"] .topbar { direction: rtl; }
 </style>
 </head>
 <body>
@@ -135,10 +138,23 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   </div>
   <div class="top-controls">
     <div id="utcClock" class="utc-pill">UTC 00:00:00</div>
-    <button id="saveProfileBtn" class="btn-sm ok hidden" onclick="saveProfileManual(false)">💾 Zapisz profil</button>
-    <select id="langSelect" class="lang-sel" onchange="setLang(this.value)">
+    <button id="saveProfileBtn" class="btn-sm ok hidden" onclick="saveProfileManual(false)" data-i18n="saveProfile">💾 Zapisz profil</button>
+    <label class="hidden" for="langSelect" data-i18n="languageLabel">Language</label>
+    <select id="langSelect" class="lang-sel" aria-label="Language" data-i18n-aria-label="languageLabel" onchange="setLang(this.value)">
       <option value="pl">🇵🇱 Polski</option>
       <option value="en">🇬🇧 English</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="pt">🇵🇹 Português</option>
+      <option value="it">🇮🇹 Italiano</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="id">🇮🇩 Bahasa Indonesia</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="zh">🇨🇳 简体中文</option>
     </select>
     <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Wyloguj</button>
   </div>
@@ -151,7 +167,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
     <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="loginDesc">Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.</p>
     <label data-i18n="passLabel">Hasło dostępu:</label>
     <div class="pass-box">
-      <input type="text" id="passInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Wpisz hasło..." onkeydown="if(event.key==='Enter')doLogin()">
+      <input type="text" id="passInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" data-i18n-placeholder="passPlaceholder" placeholder="Wpisz hasło..." onkeydown="if(event.key==='Enter')doLogin()">
       <button type="button" class="eye-btn" onclick="togglePass()">👁️</button>
     </div>
     <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Zaloguj się</button>
@@ -192,21 +208,21 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
     <div class="card">
       <h2>
         <span data-i18n="scanTitle">📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)</span>
-        <span class="badge ok">iOS & ANDROID FIXED</span>
+        <span class="badge ok" data-i18n="scanPlatformBadge">iOS & ANDROID FIXED</span>
       </h2>
-      <p style="font-size:13px;color:var(--muted);margin-top:0">
+      <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDescription">
         Wgraj z telefonu lub wklej (Ctrl+V) zrzuty ekranu z Kingshot: Ekwipunek Szefa (Governor Gear/Charms), Bohaterowie (Mastery/Mithril) oraz Plecak (Przyspieszenia, Truegold, Odłamki). Obraz jest automatycznie wyostrzany przed analizą!
       </p>
       <div id="dropZone" class="drop-zone" onclick="document.getElementById('multiImgInput').click()">
         <div style="font-size:28px;margin-bottom:6px">🖼️ ➕ 📄</div>
-        <strong style="color:var(--accent);font-size:14px">Kliknij, wybierz zdjęcia z galerii lub wklej (Ctrl+V)</strong>
-        <div style="font-size:12px;color:var(--muted);margin-top:4px">Obsługuje wiele zdjęć naraz • Multi-CDN Auto-Fallback</div>
+        <strong style="color:var(--accent);font-size:14px" data-i18n="scanDropInstruction">Kliknij, wybierz zdjęcia z galerii lub wklej (Ctrl+V)</strong>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Obsługuje wiele zdjęć naraz • Multi-CDN Auto-Fallback</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </div>
       <div class="grid3">
-        <button class="btn info" onclick="runMultiOCR()">🔍 Analizuj wszystkie zdjęcia (OCR)</button>
-        <button class="btn ok" id="applyScanBtn" onclick="applyDetectedData()" disabled>✅ Zastosuj dane + Uruchom Audyt</button>
-        <button class="btn" style="background:var(--card-2);color:var(--text);border:1px solid var(--border)" onclick="clearScanQueue()">🗑️ Wyczyść kolejkę</button>
+        <button class="btn info" onclick="runMultiOCR()" data-i18n="scanRun">🔍 Analizuj wszystkie zdjęcia (OCR)</button>
+        <button class="btn ok" id="applyScanBtn" onclick="applyDetectedData()" disabled data-i18n="scanApply">✅ Zastosuj dane + Uruchom Audyt</button>
+        <button class="btn" style="background:var(--card-2);color:var(--text);border:1px solid var(--border)" onclick="clearScanQueue()" data-i18n="scanClear">🗑️ Wyczyść kolejkę</button>
       </div>
       <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--info)">
@@ -217,10 +233,10 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
       </div>
       <div id="scanGallery" class="scan-gallery"></div>
       <div id="scanSummaryBox" class="res hidden">
-        <strong style="color:var(--ok);display:block;margin-bottom:8px">📊 Wykryte parametry (możesz je ręcznie poprawić przed kliknięciem Zastosuj):</strong>
+        <strong style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Wykryte parametry (możesz je ręcznie poprawić przed kliknięciem Zastosuj):</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
         <details style="margin-top:10px;font-size:12px;color:var(--muted)">
-          <summary style="cursor:pointer;color:var(--info)">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
+          <summary style="cursor:pointer;color:var(--info)" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
           <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
         </details>
       </div>
@@ -231,18 +247,18 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   <div id="tab-audit" class="sec hidden">
     <div class="card">
       <h2>
-        <span>📊 Audyt Konta, Statystyki i Wykrywacz Błędów Rozwoju</span>
-        <span class="badge purple">DIAGNOSTYKA PRO</span>
+        <span data-i18n="auditTitle">📊 Audyt Konta, Statystyki i Wykrywacz Błędów Rozwoju</span>
+        <span class="badge purple" data-i18n="auditBadge">DIAGNOSTYKA PRO</span>
       </h2>
-      <p style="font-size:13px;color:var(--muted);margin-top:0">
+      <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="auditDescription">
         System automatycznie analizuje dane z Twojego profilu (wprowadzone ręcznie lub zeskanowane ze zdjęć), wykrywa błędy w ulepszaniu ekwipunku/klejnotów/bohaterów i generuje kartę statystyk do wklejenia na Discordzie lub czacie sojuszu DOA.
       </p>
 
       <div class="grid4">
-        <div><label>Twój Nick w grze:</label><input type="text" id="audNick" value="DOA_Warrior" placeholder="Wpisz nick..."></div>
-        <div><label>Moc całkowita (Power M):</label><input type="number" id="audPower" value="65.5" step="0.1" min="0"></div>
-        <div><label>Poziom VIP (1–12):</label><input type="number" id="audVip" value="8" min="1" max="12"></div>
-        <div><label>Główny Tier Wojska:</label>
+        <div><label data-i18n="auditNickname">Twój Nick w grze:</label><input type="text" id="audNick" value="DOA_Warrior" data-i18n-placeholder="nicknamePlaceholder" placeholder="Wpisz nick..."></div>
+        <div><label data-i18n="auditPower">Moc całkowita (Power M):</label><input type="number" id="audPower" value="65.5" step="0.1" min="0"></div>
+        <div><label data-i18n="auditVip">Poziom VIP (1–12):</label><input type="number" id="audVip" value="8" min="1" max="12"></div>
+        <div><label data-i18n="auditTroopTier">Główny Tier Wojska:</label>
           <select id="audTier">
             <option value="T8">Tier 8 (T8)</option>
             <option value="T9">Tier 9 (T9)</option>
@@ -253,8 +269,8 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
       </div>
 
       <div class="grid2">
-        <button class="btn" onclick="runFullAudit()">🩺 Wykonaj Pełny Audyt Konta i Statystyki</button>
-        <button class="btn ok" onclick="copyAuditReport()">📋 Kopiuj Kartę Statystyk na Czat / Discord</button>
+        <button class="btn" onclick="runFullAudit()" data-i18n="auditRun">🩺 Wykonaj Pełny Audyt Konta i Statystyki</button>
+        <button class="btn ok" onclick="copyAuditReport()" data-i18n="auditCopy">📋 Kopiuj Kartę Statystyk na Czat / Discord</button>
         <button class="btn info" onclick="sharePlayerProfile()" data-i18n="profileShare">🔗 Udostępnij profil linkiem</button>
       </div>
       <p class="info-box" data-i18n="profileSharePrivacy">Link zawiera zakodowane dane profilu i może być widoczny w historii przeglądarki. Base64 nie szyfruje danych.</p>
@@ -267,24 +283,24 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
       <div id="auditDashboard" class="hidden" style="margin-top:14px">
         <div class="grid4" style="margin-bottom:12px">
           <div class="stat-card">
-            <div class="stat-lbl">OCENA OPTYMALIZACJI</div>
+            <div class="stat-lbl" data-i18n="auditScoreLabel">OCENA OPTYMALIZACJI</div>
             <div class="stat-val" id="audScoreVal">0/100</div>
-            <div class="badge ok" id="audRankBadge">RANGA</div>
+            <div class="badge ok" id="audRankBadge" data-i18n="auditRankLabel">RANGA</div>
           </div>
           <div class="stat-card">
-            <div class="stat-lbl">BALANS PIECHOTA (HP)</div>
+            <div class="stat-lbl" data-i18n="auditInfantryBalance">BALANS PIECHOTA (HP)</div>
             <div class="stat-val" id="audInfIdx" style="color:var(--accent)">0%</div>
             <div class="bar-bg"><div id="audInfBar" class="bar-fg" style="background:var(--accent);width:50%"></div></div>
           </div>
           <div class="stat-card">
-            <div class="stat-lbl">BALANS ŁUCZNICY (DPS)</div>
+            <div class="stat-lbl" data-i18n="auditArcherBalance">BALANS ŁUCZNICY (DPS)</div>
             <div class="stat-val" id="audArcIdx" style="color:var(--ok)">0%</div>
             <div class="bar-bg"><div id="audArcBar" class="bar-fg" style="background:var(--ok);width:50%"></div></div>
           </div>
           <div class="stat-card">
-            <div class="stat-lbl">GOTOWOŚĆ DO KVK (ZAPASY)</div>
+            <div class="stat-lbl" data-i18n="auditKvkReadiness">GOTOWOŚĆ DO KVK (ZAPASY)</div>
             <div class="stat-val" id="audKvkReady" style="color:var(--info)">0 pkt</div>
-            <div class="stat-lbl">Szac. punkty z plecaka</div>
+            <div class="stat-lbl" data-i18n="auditEstimatedPoints">Szac. punkty z plecaka</div>
           </div>
         </div>
 
@@ -953,8 +969,8 @@ Player 3, 600</textarea></div>
   <!-- TAB 6: ADMIN PANEL -->
   <div id="tab-admin" class="sec hidden">
     <div class="card">
-      <h2>⚙️ DOA Command Center (R4 / R5)</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:0">Zapis aktualizuje publiczne ogłoszenia w data.json na gałęzi main. Wklej token GitHub z uprawnieniem Contents: Read and write; token jest przechowywany lokalnie w tej przeglądarce.</p>
+      <h2 data-i18n="adminTitle">⚙️ DOA Command Center (R4 / R5)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0" data-i18n="adminDescription">Zapis aktualizuje publiczne ogłoszenia w data.json na gałęzi main. Wklej token GitHub z uprawnieniem Contents: Read and write; token jest przechowywany lokalnie w tej przeglądarce.</p>
       <div class="info-box" data-i18n="webhookPrivacy">Adres webhooka jest przechowywany wyłącznie w localStorage tej przeglądarki i wysyła dane dopiero po ręcznym kliknięciu przycisku Discord.</div>
       <label data-i18n="discordWebhookLabel">Discord Webhook URL:</label>
       <input type="password" id="discordWebhookUrl" autocomplete="off" onchange="saveDiscordWebhook()" data-i18n-placeholder="discordWebhookPlaceholder" placeholder="https://discord.com/api/webhooks/...">
@@ -962,13 +978,13 @@ Player 3, 600</textarea></div>
         <button class="btn" onclick="saveDiscordWebhook()" data-i18n="saveWebhook">Zapisz webhook lokalnie</button>
         <button class="btn info" id="sendDiscordBtn" onclick="sendDiscordAnnouncement()" data-i18n="sendDiscord">Wyślij na Discorda</button>
       </div>
-      <label>Baner ogłoszeń:</label><input type="text" id="admBanner">
-      <label>Harmonogram (UTC):</label><textarea id="admSched"></textarea>
-      <label>Zasady sojuszu DOA:</label><textarea id="admRules"></textarea>
-      <label>Kody prezentowe (oddzielone przecinkiem):</label><input type="text" id="admCodes">
-      <label>GitHub Personal Access Token:</label><input type="password" id="githubToken" autocomplete="off" placeholder="github_pat_...">
-      <button class="btn ok" onclick="saveAdminToGitHub()">Zapisz zmiany na GitHubie</button>
-      <button class="btn" onclick="saveAdminLocal()">Zapisz podgląd lokalnie</button>
+      <label data-i18n="adminBannerLabel">Baner ogłoszeń:</label><input type="text" id="admBanner">
+      <label data-i18n="adminScheduleLabel">Harmonogram (UTC):</label><textarea id="admSched"></textarea>
+      <label data-i18n="adminRulesLabel">Zasady sojuszu DOA:</label><textarea id="admRules"></textarea>
+      <label data-i18n="adminCodesLabel">Kody prezentowe (oddzielone przecinkiem):</label><input type="text" id="admCodes">
+      <label data-i18n="githubTokenLabel">GitHub Personal Access Token:</label><input type="password" id="githubToken" autocomplete="off" data-i18n-placeholder="githubTokenPlaceholder" placeholder="github_pat_...">
+      <button class="btn ok" onclick="saveAdminToGitHub()" data-i18n="saveAdminGitHub">Zapisz zmiany na GitHubie</button>
+      <button class="btn" onclick="saveAdminLocal()" data-i18n="saveAdminLocal">Zapisz podgląd lokalnie</button>
       <div id="adminMsg" class="res hidden"></div>
     </div>
   </div>
@@ -990,15 +1006,80 @@ const DEFAULT_CONFIG = {
 <script>
 const LANG_PACK = {
   en: {
+    languageLabel: "Language",
     subTitle: "Kingdom 1820 • Alliance Tactical Hub, Account Auditor & Optimizer Engine",
-    logout: "Logout", loginTitle: "DOA Alliance Authorization",
+    logout: "Logout", saveProfile: "💾 Save profile", loginTitle: "DOA Alliance Authorization",
     loginDesc: "Enter alliance member password or R3/R4/R5 admin key.",
-    passLabel: "Access Password:", loginBtn: "Sign In",
+    passLabel: "Access Password:", passPlaceholder: "Enter password...", loginBtn: "Sign In",
     loginErr: "Invalid access password.", announcement: "DOA Notice:",
     tabScanner: "📸 AI Multi-Scanner", tabOptimizer: "🛡️ Gear & Charms PRO",
     tabTactics: "🐻 Tactics & Battle Sim", tabTroops: "⚔️ Troops & Healing",
     tabEvents: "🏆 KvK, Truegold & Pets", tabAdmin: "⚙️ Admin Panel",
     scanTitle: "📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)",
+    scanPlatformBadge: "iOS & ANDROID READY",
+    scanDescription: "Upload or paste (Ctrl+V) Kingshot screenshots: Governor Gear/Charms, heroes (Mastery/Mithril), or backpack items (speedups, Truegold, shards). Images are sharpened automatically before analysis.",
+    scanDropInstruction: "Click to choose photos from your gallery or paste (Ctrl+V)",
+    scanDropMultiple: "Supports multiple images • Multi-CDN auto-fallback",
+    scanRun: "🔍 Analyze all screenshots (OCR)",
+    scanApply: "✅ Apply data + Run account audit",
+    scanClear: "🗑️ Clear queue",
+    scanDetectedFields: "📊 Detected values (you can edit them before applying):",
+    scanRawText: "Show raw text recognized from images (OCR debug)",
+    auditTitle: "📊 Account audit, stats, and development mistake detector",
+    auditBadge: "PRO DIAGNOSTICS",
+    auditDescription: "The system analyzes your manually entered or scanned profile, detects gear/charm/hero upgrade mistakes, and generates a stats card to share in DOA alliance chat or Discord.",
+    auditNickname: "In-game nickname:",
+    nicknamePlaceholder: "Enter nickname...",
+    auditPower: "Total power (Power M):",
+    auditVip: "VIP level (1–12):",
+    auditTroopTier: "Main troop tier:",
+    auditRun: "🩺 Run full account audit and stats",
+    auditCopy: "📋 Copy stats card to chat / Discord",
+    auditScoreLabel: "OPTIMIZATION SCORE",
+    auditRankLabel: "RANK",
+    auditInfantryBalance: "INFANTRY BALANCE (HP)",
+    auditArcherBalance: "ARCHER BALANCE (DPS)",
+    auditKvkReadiness: "KVK READINESS (STOCKPILE)",
+    auditEstimatedPoints: "Est. points from backpack",
+    auditRankS: "S+ OPTIMAL TITAN",
+    auditRankA: "A SOLID CAPTAIN",
+    auditRankB: "B NEEDS TUNING",
+    auditRankC: "C REBUILD PRIORITY",
+    auditInfantryMistake: "❌ <strong>Infantry priority issue:</strong> Your Helm/Boots (Lv {high}) are above your Chest/Gloves (Lv {low}). Prioritize <strong>HP (Chest and Gloves)</strong> so your frontline survives rallies.",
+    auditInfantryGood: "✅ <strong>Infantry HP:</strong> Chest and Gloves are correctly prioritized.",
+    auditArcherMistake: "❌ <strong>Archer priority issue:</strong> Chest/Gloves are above Helm/Boots. For Archers, prioritize <strong>Helm and Boots (Lethality)</strong> for Bear Trap and PvP.",
+    auditArcherGood: "✅ <strong>Archer Lethality:</strong> Helm and Boots are correctly prioritized.",
+    auditCavalryMistake: "⚠️ <strong>Over-invested Cavalry (Mastery Lv {cavalry}):</strong> Cavalry Mastery is above Infantry (Lv {infantry}) or Archers (Lv {archer}). Pause Cavalry hammers and catch up the other troops.",
+    auditCharmSpreadMistake: "⚠️ <strong>Large level gap across 18 charms (Lv {min}–{max}):</strong> Upgrade all six Infantry and Archer slots evenly; lower levels give better stats per Charm Guide.",
+    auditCharmSpreadGood: "✅ <strong>Balanced charms:</strong> Good balance (Infantry average Lv {infantry}, Archers Lv {archer}).",
+    auditGovernorCharmMistake: "❌ <strong>Governor Charm priority issue:</strong> Cavalry charms (avg. Lv {cavalry}) are above Infantry/Archer charms. Infantry and Archers are key for rallies and defense.",
+    auditVipAdvice: "💡 <strong>VIP 7 / VIP 9 goal:</strong> VIP {vip} does not yet grant daily free Mythic Shards. Save gems during events to reach VIP 7 (1 shard/day) and VIP 9 (2 shards/day).",
+    auditShareHeader: "📊 [DOA K1820 • PLAYER STATS: {nick}]",
+    auditShareOverview: "• Power: {power}M | Troops: {tier} | VIP: {vip} | Build score: {score}/100 ({rank})",
+    auditShareHeroGear: "• Hero Gear: Infantry Chest/Gloves Lv {infChest}/{infGloves} (M{infMastery}) | Archers Helm/Boots Lv {archerHelm}/{archerBoots} (M{archerMastery}) | Cavalry Lv {cavHelm}/{cavBoots} (M{cavMastery})",
+    auditShareCharms: "• Governor Charms (avg.): Infantry Lv {infantry} | Archers Lv {archers} | Cavalry Lv {cavalry}",
+    auditShareStock: "• KvK stockpile: {hours}h speedups, {truegold} Truegold, {shards} Mythic Shards (~{points} KvK pts)",
+    scanNoImages: "Add or paste (Ctrl+V) at least one Kingshot screenshot first.",
+    scanConnecting: "Connecting to the OCR engine (Multi-CDN)...",
+    scanConnectionFailed: "Could not connect to the OCR service. Check your LTE/Wi-Fi connection or enter the data manually in the tabs.",
+    scanProcessing: "Sharpening and reading image {current} of {total}: {name}",
+    scanFinished: "Scanning complete! Review the detected values below.",
+    scanReadError: "OCR read error",
+    scanDelete: "Remove",
+    scanNoFields: "No text labels detected — enter values manually in the tabs or upload a clearer screenshot.",
+    scanApplied: "Applied {count} values to the calculators and generated the account audit!",
+    auditCopied: "Player stats copied! You can now paste them in the DOA alliance chat or Discord.",
+    profileSaved: "✅ Saved!",
+    resetCountdown: "Reset in UTC: {time}",
+    invalidTargetLevel: "Choose a target level higher than the current level.",
+    invalidTargetRank: "Choose a target rank higher than the current rank.",
+    invalidTargetStar: "Choose a target star level higher than the current level.",
+    invalidVipTarget: "Choose a VIP target higher than the current level.",
+    storehouseSafe: "✅ Your exposed resources are within the Storehouse protection limit! The enemy cannot loot them.",
+    configLoadError: "Could not load data.json. Refresh the page or check that the file is available.",
+    previewSaved: "Preview updated locally. Use the button below to save to GitHub.",
+    githubSaved: "Saved data.json to GitHub.",
+    githubSaveError: "Save failed: {error}",
     calcBtn: "Calculate", copyBtn: "Copy", copied: "Copied!",
     savedMsg: "Preview updated! Download index.html for GitHub.",
     auditTab: "📊 Account Audit",
@@ -1011,6 +1092,16 @@ const LANG_PACK = {
     profileLoaded: "Shared player profile loaded. Sign in to view the audit.",
     discordWebhookLabel: "Discord Webhook URL:",
     discordWebhookPlaceholder: "https://discord.com/api/webhooks/...",
+    adminTitle: "⚙️ DOA Command Center (R4 / R5)",
+    adminDescription: "Saving updates the public announcements in data.json on main. Paste a GitHub token with Contents: Read and write permission; the token is stored locally in this browser.",
+    adminBannerLabel: "Announcement banner:",
+    adminScheduleLabel: "Schedule (UTC):",
+    adminRulesLabel: "DOA alliance rules:",
+    adminCodesLabel: "Gift codes (comma-separated):",
+    githubTokenLabel: "GitHub Personal Access Token:",
+    githubTokenPlaceholder: "github_pat_...",
+    saveAdminGitHub: "Save changes to GitHub",
+    saveAdminLocal: "Save local preview",
     webhookPrivacy: "The webhook URL is stored only in this browser's localStorage. Nothing is sent until you click the Discord button.",
     saveWebhook: "Save webhook locally",
     webhookSaved: "Webhook URL saved in this browser.",
@@ -1202,15 +1293,80 @@ const LANG_PACK = {
     ]
   },
   pl: {
+    languageLabel: "Język",
     subTitle: "Królestwo 1820 • Centrum Taktyczne Sojuszu, Audyt Konta i Optymalizator",
-    logout: "Wyloguj", loginTitle: "Autoryzacja Sojuszu DOA",
+    logout: "Wyloguj", saveProfile: "💾 Zapisz profil", loginTitle: "Autoryzacja Sojuszu DOA",
     loginDesc: "Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.",
-    passLabel: "Hasło dostępu:", loginBtn: "Zaloguj się",
+    passLabel: "Hasło dostępu:", passPlaceholder: "Wpisz hasło...", loginBtn: "Zaloguj się",
     loginErr: "Nieprawidłowe hasło dostępu.", announcement: "Ogłoszenie DOA:",
     tabScanner: "📸 AI Multi-Scanner", tabOptimizer: "🛡️ Gear & Charms PRO",
     tabTactics: "🐻 Taktyka & Symulator", tabTroops: "⚔️ Wojsko & Leczenie",
     tabEvents: "🏆 KvK, Truegold & Pets", tabAdmin: "⚙️ Panel Admina",
     scanTitle: "📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)",
+    scanPlatformBadge: "GOTOWE NA iOS I ANDROID",
+    scanDescription: "Wgraj lub wklej (Ctrl+V) zrzuty ekranu z Kingshot: ekwipunek i klejnoty Szefa, bohaterowie (Mastery/Mithril) albo plecak (przyspieszenia, Truegold, odłamki). Obrazy są automatycznie wyostrzane przed analizą.",
+    scanDropInstruction: "Kliknij, wybierz zdjęcia z galerii lub wklej (Ctrl+V)",
+    scanDropMultiple: "Obsługuje wiele zdjęć • automatyczny fallback Multi-CDN",
+    scanRun: "🔍 Analizuj wszystkie zdjęcia (OCR)",
+    scanApply: "✅ Zastosuj dane + uruchom audyt konta",
+    scanClear: "🗑️ Wyczyść kolejkę",
+    scanDetectedFields: "📊 Wykryte wartości (możesz je edytować przed zastosowaniem):",
+    scanRawText: "Pokaż surowy tekst odczytany ze zdjęć (debug OCR)",
+    auditTitle: "📊 Audyt konta, statystyki i wykrywacz błędów rozwoju",
+    auditBadge: "DIAGNOSTYKA PRO",
+    auditDescription: "System analizuje ręcznie wprowadzone lub zeskanowane dane profilu, wykrywa błędy ulepszania ekwipunku, klejnotów i bohaterów oraz tworzy kartę statystyk do udostępnienia na czacie sojuszu DOA lub Discordzie.",
+    auditNickname: "Nick w grze:",
+    nicknamePlaceholder: "Wpisz nick...",
+    auditPower: "Moc całkowita (Power M):",
+    auditVip: "Poziom VIP (1–12):",
+    auditTroopTier: "Główny tier wojska:",
+    auditRun: "🩺 Wykonaj pełny audyt konta i statystyk",
+    auditCopy: "📋 Kopiuj kartę statystyk na czat / Discord",
+    auditScoreLabel: "OCENA OPTYMALIZACJI",
+    auditRankLabel: "RANGA",
+    auditInfantryBalance: "BALANS PIECHOTY (HP)",
+    auditArcherBalance: "BALANS ŁUCZNIKÓW (DPS)",
+    auditKvkReadiness: "GOTOWOŚĆ DO KVK (ZAPASY)",
+    auditEstimatedPoints: "Szac. punkty z plecaka",
+    auditRankS: "S+ — TYTAN OPTYMALIZACJI",
+    auditRankA: "A — SOLIDNY KAPITAN",
+    auditRankB: "B — WYMAGA DOSTROJENIA",
+    auditRankC: "C — PRIORYTET ODBUDOWY",
+    auditInfantryMistake: "❌ <strong>Błąd priorytetów Piechoty:</strong> Hełm/Buty (poz. {high}) są wyżej niż Klatka/Rękawice (poz. {low}). Priorytetem jest <strong>HP (Klatka i Rękawice)</strong>, aby pierwsza linia przetrwała rajdy.",
+    auditInfantryGood: "✅ <strong>HP Piechoty:</strong> Klatka i Rękawice są rozwijane we właściwej kolejności.",
+    auditArcherMistake: "❌ <strong>Błąd priorytetów Łuczników:</strong> Klatka/Rękawice są wyżej niż Hełm/Buty. U Łuczników priorytetem są <strong>Hełm i Buty (Lethality)</strong> do Bear Trap i PvP.",
+    auditArcherGood: "✅ <strong>Lethality Łuczników:</strong> Hełm i Buty są prawidłowo rozwijane w pierwszej kolejności.",
+    auditCavalryMistake: "⚠️ <strong>Przeinwestowana Kawaleria (Mastery poz. {cavalry}):</strong> Mastery Kawalerii jest wyższe niż Piechoty (poz. {infantry}) lub Łuczników (poz. {archer}). Wstrzymaj młotki dla Kawalerii i rozwijaj pozostałe oddziały.",
+    auditCharmSpreadMistake: "⚠️ <strong>Duża rozbieżność poziomów 18 klejnotów (poz. {min}–{max}):</strong> Równomiernie rozwijaj wszystkie sześć slotów Piechoty i Łuczników; niższe poziomy dają lepsze statystyki za każdy Charm Guide.",
+    auditCharmSpreadGood: "✅ <strong>Zbalansowane klejnoty:</strong> Dobra równowaga (Piechota średnio poz. {infantry}, Łucznicy poz. {archer}).",
+    auditGovernorCharmMistake: "❌ <strong>Błąd priorytetów Governor Charms:</strong> Klejnoty Kawalerii (śr. poz. {cavalry}) są wyżej niż Piechoty/Łuczników. W rajdach i obronie kluczowa jest Piechota i Łucznicy.",
+    auditVipAdvice: "💡 <strong>Cel VIP 7 / VIP 9:</strong> VIP {vip} nie zapewnia jeszcze codziennych darmowych Mythic Shards. Oszczędzaj gemy, aby osiągnąć VIP 7 (1 odłamek/dzień) i VIP 9 (2 odłamki/dzień).",
+    auditShareHeader: "📊 [DOA K1820 • STATYSTYKI GRACZA: {nick}]",
+    auditShareOverview: "• Moc: {power}M | Wojsko: {tier} | VIP: {vip} | Ocena rozwoju: {score}/100 ({rank})",
+    auditShareHeroGear: "• Ekwipunek bohaterów: Piechota Klatka/Rękawice poz. {infChest}/{infGloves} (M{infMastery}) | Łucznicy Hełm/Buty poz. {archerHelm}/{archerBoots} (M{archerMastery}) | Kawaleria poz. {cavHelm}/{cavBoots} (M{cavMastery})",
+    auditShareCharms: "• Governor Charms (śr.): Piechota poz. {infantry} | Łucznicy poz. {archers} | Kawaleria poz. {cavalry}",
+    auditShareStock: "• Zapasy KvK: {hours}h przyspieszeń, {truegold} Truegold, {shards} Mythic Shards (~{points} pkt KvK)",
+    scanNoImages: "Najpierw dodaj lub wklej (Ctrl+V) przynajmniej jeden zrzut ekranu z gry Kingshot!",
+    scanConnecting: "Łączenie z silnikiem OCR (Multi-CDN)...",
+    scanConnectionFailed: "Nie udało się połączyć z serwerem OCR. Sprawdź zasięg LTE/Wi-Fi lub wpisz dane ręcznie w zakładkach.",
+    scanProcessing: "Wyostrzanie i odczyt zdjęcia {current} z {total}: {name}",
+    scanFinished: "Skanowanie zakończone! Sprawdź wykryte wartości poniżej.",
+    scanReadError: "Błąd odczytu OCR",
+    scanDelete: "Usuń",
+    scanNoFields: "Nie wykryto etykiet tekstowych — wpisz wartości ręcznie w zakładkach lub wgraj wyraźniejszy zrzut.",
+    scanApplied: "Zastosowano {count} parametrów we wszystkich kalkulatorach i wygenerowano Audyt Konta!",
+    auditCopied: "Skopiowano kartę statystyk gracza! Możesz ją teraz wkleić na czacie sojuszu DOA lub Discordzie.",
+    profileSaved: "✅ Zapisano!",
+    resetCountdown: "Reset UTC za: {time}",
+    invalidTargetLevel: "Wybierz poziom docelowy wyższy niż aktualny!",
+    invalidTargetRank: "Wybierz rangę docelową wyższą niż obecna!",
+    invalidTargetStar: "Wybierz docelową gwiazdkę wyższą niż obecna!",
+    invalidVipTarget: "Wybierz poziom VIP wyższy niż obecny!",
+    storehouseSafe: "✅ Twoje otwarte surowce mieszczą się w limicie Magazynu! Wróg nic nie zrabuje.",
+    configLoadError: "Nie udało się wczytać data.json. Odśwież stronę lub sprawdź dostępność pliku.",
+    previewSaved: "Podgląd zaktualizowany lokalnie. Zapis na GitHubie wymaga przycisku poniżej.",
+    githubSaved: "Zapisano data.json na GitHubie.",
+    githubSaveError: "Błąd zapisu: {error}",
     calcBtn: "Oblicz", copyBtn: "Kopiuj", copied: "Skopiowano!",
     savedMsg: "Podgląd zaktualizowany! Pobierz index.html na GitHub.",
     auditTab: "📊 Audyt konta",
@@ -1223,6 +1379,16 @@ const LANG_PACK = {
     profileLoaded: "Wczytano udostępniony profil gracza. Zaloguj się, aby zobaczyć audyt.",
     discordWebhookLabel: "Adres Discord Webhook:",
     discordWebhookPlaceholder: "https://discord.com/api/webhooks/...",
+    adminTitle: "⚙️ Centrum Dowodzenia DOA (R4 / R5)",
+    adminDescription: "Zapis aktualizuje publiczne ogłoszenia w data.json na gałęzi main. Wklej token GitHub z uprawnieniem Contents: Read and write; token jest przechowywany lokalnie w tej przeglądarce.",
+    adminBannerLabel: "Baner ogłoszeń:",
+    adminScheduleLabel: "Harmonogram (UTC):",
+    adminRulesLabel: "Zasady sojuszu DOA:",
+    adminCodesLabel: "Kody prezentowe (oddzielone przecinkami):",
+    githubTokenLabel: "Token dostępu osobistego GitHub:",
+    githubTokenPlaceholder: "github_pat_...",
+    saveAdminGitHub: "Zapisz zmiany na GitHubie",
+    saveAdminLocal: "Zapisz podgląd lokalnie",
     webhookPrivacy: "Adres webhooka jest przechowywany wyłącznie w localStorage tej przeglądarki. Dane są wysyłane dopiero po kliknięciu przycisku Discord.",
     saveWebhook: "Zapisz webhook lokalnie",
     webhookSaved: "Adres webhooka zapisany w tej przeglądarce.",
@@ -1415,7 +1581,200 @@ const LANG_PACK = {
   }
 };
 
-let currentLang = localStorage.getItem("doa_lang") || "pl";
+const CORE_KEYS = [
+  "languageLabel", "logout", "loginTitle", "loginDesc", "passLabel", "loginBtn",
+  "loginErr", "announcement", "tabScanner", "auditTab", "tabOptimizer", "tabTactics",
+  "tabTroops", "tabEvents", "tabAdmin", "mobileNavLabel", "mobileScanner",
+  "mobileAudit", "mobileOptimizer", "mobileTactics", "mobileTroops", "mobileEvents",
+  "mobileAdmin", "bearSimTitle", "heroCompareTitle", "raidSyncTitle", "ministryTitle",
+  "pointsEstimatorTitle", "advancedTgTitle", "academyTitle", "healAutoHelpWindow",
+  "tabAcademy", "saveProfile", "adminTitle", "adminBannerLabel", "adminScheduleLabel",
+  "adminRulesLabel", "adminCodesLabel", "githubTokenLabel", "saveAdminGitHub",
+  "saveAdminLocal"
+];
+const CORE_TRANSLATIONS = {
+  de: [
+    "Sprache", "Abmelden", "DOA-Allianzautorisierung", "Gib das Passwort eines Allianzmitglieds oder den R3/R4/R5-Administratorschlüssel ein.",
+    "Zugangspasswort:", "Anmelden", "Ungültiges Zugangspasswort.", "DOA-Mitteilung:",
+    "📸 KI-Mehrfachscanner", "📊 Konto-Audit", "🛡️ Ausrüstung & Talismane PRO", "🐻 Taktik & Kampfsimulation",
+    "⚔️ Truppen & Heilung", "🏆 KvK, Truegold & Begleiter", "⚙️ Adminbereich", "Hauptnavigation",
+    "Scanner", "Audit", "Ausrüstung", "Taktik", "Truppen", "Events", "Admin",
+    "🐻 Bärenfallen- und Rallye-Simulator (Gen 1–7)", "⚔️ Heldenvergleich — Gen 1–7",
+    "🕒 Rallye-Koordinator — Marsch-Synchronisierung", "👑 Zeitplan für Ministerrollen",
+    "🎯 Event-Punkterechner", "🔥 Erweiterte Truegold-Forschung",
+    "🎓 War-Academy-Rechner — 30 Technologien", "Zielzeit einer Heilungscharge mit Auto-Hilfe (Min.):",
+    "🎓 War Academy", "💾 Profil speichern", "⚙️ DOA-Kommandozentrale (R4 / R5)",
+    "Ankündigungsbanner:", "Zeitplan (UTC):", "DOA-Allianzregeln:", "Geschenkcodes (durch Kommas getrennt):",
+    "Persönliches GitHub-Zugriffstoken:", "Änderungen auf GitHub speichern", "Lokale Vorschau speichern"
+  ],
+  fr: [
+    "Langue", "Déconnexion", "Autorisation de l’alliance DOA", "Saisissez le mot de passe d’un membre de l’alliance ou la clé admin R3/R4/R5.",
+    "Mot de passe d’accès :", "Se connecter", "Mot de passe d’accès invalide.", "Annonce DOA :",
+    "📸 Scanner IA multiple", "📊 Audit du compte", "🛡️ Équipement et talismans PRO", "🐻 Tactique et simulation de combat",
+    "⚔️ Troupes et soins", "🏆 KvK, Truegold et familiers", "⚙️ Panneau d’administration", "Navigation principale",
+    "Scanner", "Audit", "Équipement", "Tactique", "Troupes", "Événements", "Admin",
+    "🐻 Simulateur Bear Trap et rallyes (gén. 1–7)", "⚔️ Comparateur de héros — gén. 1–7",
+    "🕒 Coordinateur de rallye — synchronisation des marches", "👑 Planning des rôles ministériels",
+    "🎯 Estimateur de points d’événement", "🔥 Recherche avancée de Truegold",
+    "🎓 Calculateur War Academy — 30 technologies", "Durée cible d’un lot avec Auto-Help (min) :",
+    "🎓 War Academy", "💾 Enregistrer le profil", "⚙️ Centre de commande DOA (R4 / R5)",
+    "Bannière d’annonce :", "Planning (UTC) :", "Règles de l’alliance DOA :", "Codes cadeaux (séparés par des virgules) :",
+    "Jeton d’accès personnel GitHub :", "Enregistrer les modifications sur GitHub", "Enregistrer l’aperçu local"
+  ],
+  es: [
+    "Idioma", "Cerrar sesión", "Autorización de la alianza DOA", "Introduce la contraseña de un miembro de la alianza o la clave de administrador R3/R4/R5.",
+    "Contraseña de acceso:", "Iniciar sesión", "Contraseña de acceso incorrecta.", "Aviso de DOA:",
+    "📸 Escáner múltiple con IA", "📊 Auditoría de cuenta", "🛡️ Equipo y amuletos PRO", "🐻 Tácticas y simulador de combate",
+    "⚔️ Tropas y curación", "🏆 KvK, Truegold y mascotas", "⚙️ Panel de administración", "Navegación principal",
+    "Escáner", "Auditoría", "Equipo", "Tácticas", "Tropas", "Eventos", "Admin",
+    "🐻 Simulador de Bear Trap y rallyes (Gen. 1–7)", "⚔️ Comparador de héroes — Gen. 1–7",
+    "🕒 Coordinador de rallyes — sincronización de marchas", "👑 Horario de roles ministeriales",
+    "🎯 Estimador de puntos de evento", "🔥 Investigación avanzada de Truegold",
+    "🎓 Calculadora de War Academy — 30 tecnologías", "Tiempo objetivo por lote con Auto-Help (min):",
+    "🎓 War Academy", "💾 Guardar perfil", "⚙️ Centro de mando DOA (R4 / R5)",
+    "Banner del anuncio:", "Horario (UTC):", "Reglas de la alianza DOA:", "Códigos de regalo (separados por comas):",
+    "Token de acceso personal de GitHub:", "Guardar cambios en GitHub", "Guardar vista previa local"
+  ],
+  pt: [
+    "Idioma", "Sair", "Autorização da aliança DOA", "Digite a senha de um membro da aliança ou a chave de administrador R3/R4/R5.",
+    "Senha de acesso:", "Entrar", "Senha de acesso inválida.", "Aviso DOA:",
+    "📸 Scanner múltiplo com IA", "📊 Auditoria da conta", "🛡️ Equipamento e amuletos PRO", "🐻 Táticas e simulador de batalha",
+    "⚔️ Tropas e cura", "🏆 KvK, Truegold e mascotes", "⚙️ Painel de administração", "Navegação principal",
+    "Scanner", "Auditoria", "Equipamento", "Táticas", "Tropas", "Eventos", "Admin",
+    "🐻 Simulador de Bear Trap e rally (Gen. 1–7)", "⚔️ Comparador de heróis — Gen. 1–7",
+    "🕒 Coordenador de rally — sincronização de marchas", "👑 Agenda de funções ministeriais",
+    "🎯 Estimador de pontos de evento", "🔥 Pesquisa avançada de Truegold",
+    "🎓 Calculadora War Academy — 30 tecnologias", "Tempo-alvo por lote com Auto-Help (min):",
+    "🎓 War Academy", "💾 Salvar perfil", "⚙️ Centro de comando DOA (R4 / R5)",
+    "Banner do aviso:", "Agenda (UTC):", "Regras da aliança DOA:", "Códigos-presente (separados por vírgulas):",
+    "Token de acesso pessoal do GitHub:", "Salvar alterações no GitHub", "Salvar prévia local"
+  ],
+  it: [
+    "Lingua", "Esci", "Autorizzazione alleanza DOA", "Inserisci la password di un membro dell’alleanza o la chiave admin R3/R4/R5.",
+    "Password di accesso:", "Accedi", "Password di accesso non valida.", "Avviso DOA:",
+    "📸 Scanner multiplo AI", "📊 Audit account", "🛡️ Equipaggiamento e amuleti PRO", "🐻 Tattiche e simulatore battaglia",
+    "⚔️ Truppe e cure", "🏆 KvK, Truegold e mascotte", "⚙️ Pannello admin", "Navigazione principale",
+    "Scanner", "Audit", "Equipaggiamento", "Tattiche", "Truppe", "Eventi", "Admin",
+    "🐻 Simulatore Bear Trap e rally (Gen. 1–7)", "⚔️ Confronto eroi — Gen. 1–7",
+    "🕒 Coordinatore rally — sincronizzazione marce", "👑 Programma dei ruoli ministeriali",
+    "🎯 Stimatore punti evento", "🔥 Ricerca avanzata Truegold",
+    "🎓 Calcolatore War Academy — 30 tecnologie", "Tempo obiettivo per lotto con Auto-Help (min):",
+    "🎓 War Academy", "💾 Salva profilo", "⚙️ Centro di comando DOA (R4 / R5)",
+    "Banner dell’annuncio:", "Programma (UTC):", "Regole dell’alleanza DOA:", "Codici regalo (separati da virgole):",
+    "Token di accesso personale GitHub:", "Salva le modifiche su GitHub", "Salva anteprima locale"
+  ],
+  ru: [
+    "Язык", "Выйти", "Авторизация альянса DOA", "Введите пароль участника альянса или ключ администратора R3/R4/R5.",
+    "Пароль доступа:", "Войти", "Неверный пароль доступа.", "Объявление DOA:",
+    "📸 Мультисканер ИИ", "📊 Аудит аккаунта", "🛡️ Экипировка и талисманы PRO", "🐻 Тактика и симулятор боя",
+    "⚔️ Войска и лечение", "🏆 KvK, Truegold и питомцы", "⚙️ Панель администратора", "Главная навигация",
+    "Сканер", "Аудит", "Экипировка", "Тактика", "Войска", "События", "Админ",
+    "🐻 Симулятор Bear Trap и ралли (поколения 1–7)", "⚔️ Сравнение героев — поколения 1–7",
+    "🕒 Координатор ралли — синхронизация маршей", "👑 Расписание министерских ролей",
+    "🎯 Оценка очков события", "🔥 Продвинутое исследование Truegold",
+    "🎓 Калькулятор War Academy — 30 технологий", "Целевое время одной партии с Auto-Help (мин):",
+    "🎓 War Academy", "💾 Сохранить профиль", "⚙️ Командный центр DOA (R4 / R5)",
+    "Баннер объявления:", "Расписание (UTC):", "Правила альянса DOA:", "Подарочные коды (через запятую):",
+    "Персональный токен доступа GitHub:", "Сохранить изменения на GitHub", "Сохранить локальный предпросмотр"
+  ],
+  tr: [
+    "Dil", "Çıkış yap", "DOA İttifakı Yetkilendirmesi", "İttifak üyesi parolasını veya R3/R4/R5 yönetici anahtarını girin.",
+    "Erişim parolası:", "Giriş yap", "Geçersiz erişim parolası.", "DOA Duyurusu:",
+    "📸 Yapay zekâ çoklu tarayıcı", "📊 Hesap denetimi", "🛡️ Ekipman ve tılsımlar PRO", "🐻 Taktik ve savaş simülatörü",
+    "⚔️ Birlikler ve iyileştirme", "🏆 KvK, Truegold ve evcil hayvanlar", "⚙️ Yönetici paneli", "Ana gezinme",
+    "Tarayıcı", "Denetim", "Ekipman", "Taktik", "Birlikler", "Etkinlikler", "Yönetici",
+    "🐻 Bear Trap ve Ralli Simülatörü (Nesil 1–7)", "⚔️ Kahraman Karşılaştırması — Nesil 1–7",
+    "🕒 Ralli Koordinatörü — Yürüyüş Senkronizasyonu", "👑 Bakanlık rol çizelgesi",
+    "🎯 Etkinlik puanı tahmin aracı", "🔥 Gelişmiş Truegold Araştırması",
+    "🎓 War Academy Hesaplayıcısı — 30 teknoloji", "Auto-Help için hedef tek parti süresi (dk):",
+    "🎓 War Academy", "💾 Profili kaydet", "⚙️ DOA Komuta Merkezi (R4 / R5)",
+    "Duyuru bandı:", "Program (UTC):", "DOA ittifak kuralları:", "Hediye kodları (virgülle ayırın):",
+    "GitHub Kişisel Erişim Belirteci:", "Değişiklikleri GitHub'a kaydet", "Yerel önizlemeyi kaydet"
+  ],
+  ar: [
+    "اللغة", "تسجيل الخروج", "تفويض تحالف DOA", "أدخل كلمة مرور عضو التحالف أو مفتاح مسؤول R3/R4/R5.",
+    "كلمة مرور الوصول:", "تسجيل الدخول", "كلمة مرور الوصول غير صحيحة.", "إعلان DOA:",
+    "📸 ماسح ذكاء اصطناعي متعدد", "📊 تدقيق الحساب", "🛡️ العتاد والتمائم PRO", "🐻 التكتيكات ومحاكي المعركة",
+    "⚔️ القوات والعلاج", "🏆 KvK وTruegold والحيوانات الأليفة", "⚙️ لوحة الإدارة", "التنقل الرئيسي",
+    "الماسح", "التدقيق", "العتاد", "التكتيكات", "القوات", "الفعاليات", "المسؤول",
+    "🐻 محاكي Bear Trap والتجمعات (الجيل 1–7)", "⚔️ مقارنة الأبطال — الجيل 1–7",
+    "🕒 منسق التجمعات — مزامنة المسير", "👑 جدول الأدوار الوزارية",
+    "🎯 مقدّر نقاط الفعاليات", "🔥 أبحاث Truegold المتقدمة",
+    "🎓 حاسبة War Academy — 30 تقنية", "الوقت المستهدف للدفعة الواحدة مع Auto-Help (دقيقة):",
+    "🎓 War Academy", "💾 حفظ الملف الشخصي", "⚙️ مركز قيادة DOA (R4 / R5)",
+    "لافتة الإعلان:", "الجدول (UTC):", "قواعد تحالف DOA:", "أكواد الهدايا (مفصولة بفواصل):",
+    "رمز الوصول الشخصي إلى GitHub:", "حفظ التغييرات على GitHub", "حفظ المعاينة محليًا"
+  ],
+  id: [
+    "Bahasa", "Keluar", "Otorisasi Aliansi DOA", "Masukkan kata sandi anggota aliansi atau kunci admin R3/R4/R5.",
+    "Kata sandi akses:", "Masuk", "Kata sandi akses tidak valid.", "Pengumuman DOA:",
+    "📸 Pemindai AI multipel", "📊 Audit akun", "🛡️ Perlengkapan & jimat PRO", "🐻 Taktik & simulator pertempuran",
+    "⚔️ Pasukan & penyembuhan", "🏆 KvK, Truegold & hewan peliharaan", "⚙️ Panel admin", "Navigasi utama",
+    "Pemindai", "Audit", "Perlengkapan", "Taktik", "Pasukan", "Acara", "Admin",
+    "🐻 Simulator Bear Trap dan rally (Gen 1–7)", "⚔️ Perbandingan hero — Gen 1–7",
+    "🕒 Koordinator rally — sinkronisasi march", "👑 Jadwal peran menteri",
+    "🎯 Estimator poin acara", "🔥 Riset Truegold lanjutan",
+    "🎓 Kalkulator War Academy — 30 teknologi", "Target waktu satu batch dengan Auto-Help (mnt):",
+    "🎓 War Academy", "💾 Simpan profil", "⚙️ Pusat Komando DOA (R4 / R5)",
+    "Banner pengumuman:", "Jadwal (UTC):", "Aturan aliansi DOA:", "Kode hadiah (pisahkan dengan koma):",
+    "Token Akses Pribadi GitHub:", "Simpan perubahan ke GitHub", "Simpan pratinjau lokal"
+  ],
+  ko: [
+    "언어", "로그아웃", "DOA 연맹 인증", "연맹원 비밀번호 또는 R3/R4/R5 관리자 키를 입력하세요.",
+    "접속 비밀번호:", "로그인", "접속 비밀번호가 올바르지 않습니다.", "DOA 공지:",
+    "📸 AI 멀티 스캐너", "📊 계정 감사", "🛡️ 장비 및 부적 PRO", "🐻 전술 및 전투 시뮬레이터",
+    "⚔️ 병력 및 치료", "🏆 KvK, Truegold 및 펫", "⚙️ 관리자 패널", "기본 탐색",
+    "스캐너", "감사", "장비", "전술", "병력", "이벤트", "관리자",
+    "🐻 베어 트랩 및 집결 시뮬레이터 (1–7세대)", "⚔️ 영웅 비교 — 1–7세대",
+    "🕒 집결 조정기 — 행군 동기화", "👑 장관 역할 일정",
+    "🎯 이벤트 점수 예상기", "🔥 고급 Truegold 연구",
+    "🎓 War Academy 계산기 — 기술 30개", "Auto-Help 1회 치료 목표 시간(분):",
+    "🎓 War Academy", "💾 프로필 저장", "⚙️ DOA 지휘 센터 (R4 / R5)",
+    "공지 배너:", "일정 (UTC):", "DOA 연맹 규칙:", "선물 코드 (쉼표로 구분):",
+    "GitHub 개인 액세스 토큰:", "GitHub에 변경 사항 저장", "로컬 미리보기 저장"
+  ],
+  ja: [
+    "言語", "ログアウト", "DOA同盟認証", "同盟メンバーのパスワードまたはR3/R4/R5管理者キーを入力してください。",
+    "アクセスパスワード:", "ログイン", "アクセスパスワードが正しくありません。", "DOAお知らせ:",
+    "📸 AIマルチスキャナー", "📊 アカウント監査", "🛡️ 装備＆チャーム PRO", "🐻 戦術＆バトルシミュレーター",
+    "⚔️ 部隊＆治療", "🏆 KvK、Truegold＆ペット", "⚙️ 管理パネル", "メインナビゲーション",
+    "スキャナー", "監査", "装備", "戦術", "部隊", "イベント", "管理者",
+    "🐻 ベアトラップ＆ラリーシミュレーター（第1～7世代）", "⚔️ 英雄比較 — 第1～7世代",
+    "🕒 ラリー調整 — 行軍同期タイマー", "👑 大臣役割スケジュール",
+    "🎯 イベントポイント推定", "🔥 上級Truegold研究",
+    "🎓 War Academy計算機 — 30技術", "Auto-Helpの1回治療目標時間（分）:",
+    "🎓 War Academy", "💾 プロフィールを保存", "⚙️ DOA司令センター（R4 / R5）",
+    "お知らせバナー:", "スケジュール（UTC）:", "DOA同盟ルール:", "ギフトコード（カンマ区切り）:",
+    "GitHub個人アクセストークン:", "GitHubに変更を保存", "ローカルプレビューを保存"
+  ],
+  zh: [
+    "语言", "退出", "DOA 联盟授权", "请输入联盟成员密码或 R3/R4/R5 管理员密钥。",
+    "访问密码：", "登录", "访问密码无效。", "DOA 公告：",
+    "📸 AI 多图扫描器", "📊 账号审计", "🛡️ 装备与护符 PRO", "🐻 战术与战斗模拟器",
+    "⚔️ 部队与治疗", "🏆 KvK、Truegold 与宠物", "⚙️ 管理面板", "主导航",
+    "扫描器", "审计", "装备", "战术", "部队", "活动", "管理员",
+    "🐻 熊陷阱与集结模拟器（第 1–7 代）", "⚔️ 英雄对比 — 第 1–7 代",
+    "🕒 集结协调器 — 行军同步计时器", "👑 官职轮班表",
+    "🎯 活动积分估算器", "🔥 高级 Truegold 研究",
+    "🎓 War Academy 计算器 — 30 项科技", "Auto-Help 单批目标时间（分钟）：",
+    "🎓 War Academy", "💾 保存资料", "⚙️ DOA 指挥中心（R4 / R5）",
+    "公告横幅：", "日程（UTC）：", "DOA 联盟规则：", "礼品码（逗号分隔）：",
+    "GitHub 个人访问令牌：", "将更改保存到 GitHub", "保存本地预览"
+  ]
+};
+for (const [language, values] of Object.entries(CORE_TRANSLATIONS)) {
+  LANG_PACK[language] = Object.fromEntries(CORE_KEYS.map((key, index) => [key, values[index]]));
+}
+
+const SUPPORTED_LANGUAGES = Object.keys(LANG_PACK);
+function detectInitialLanguage() {
+  const saved = localStorage.getItem("doa_lang");
+  if (SUPPORTED_LANGUAGES.includes(saved)) return saved;
+  const browser = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+  const base = browser.toLowerCase().split("-")[0];
+  return SUPPORTED_LANGUAGES.includes(base) ? base : "en";
+}
+let currentLang = detectInitialLanguage();
 let appConfig = DEFAULT_CONFIG;
 let isAdmin = false;
 let currentKvkDay = 1;
@@ -1424,7 +1783,14 @@ const configReady = loadRemoteConfig();
 
 function t(key) {
   const pack = LANG_PACK[currentLang] || LANG_PACK.en;
-  return pack[key] || LANG_PACK.en[key] || key;
+  return pack[key] ?? LANG_PACK.en[key] ?? key;
+}
+
+function tf(key, values) {
+  return Object.entries(values).reduce(
+    (message, [name, value]) => message.replaceAll(`{${name}}`, String(value)),
+    t(key)
+  );
 }
 
 /* Zegar UTC na żywo i odliczanie do resetu 00:00 UTC */
@@ -1441,35 +1807,39 @@ function updateUtcClock() {
   const rm = String(Math.floor((remSec % 3600) / 60)).padStart(2, "0");
   const rs = String(remSec % 60).padStart(2, "0");
   const cdEl = document.getElementById("resetCountdown");
-  if (cdEl) cdEl.textContent = "Reset UTC za: " + rh + ":" + rm + ":" + rs;
+  if (cdEl) cdEl.textContent = tf("resetCountdown", { time: rh + ":" + rm + ":" + rs });
 }
 setInterval(updateUtcClock, 1000);
 updateUtcClock();
 
 function setLang(lang) {
-  currentLang = (lang === "pl" || lang === "en") ? lang : "pl";
+  currentLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
   localStorage.setItem("doa_lang", currentLang);
   document.documentElement.lang = currentLang;
+  const direction = currentLang === "ar" ? "rtl" : "ltr";
+  document.documentElement.dir = direction;
+  document.body.dir = direction;
   const sel = document.getElementById("langSelect");
   if (sel) sel.value = currentLang;
 
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
-    if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
-      el.textContent = LANG_PACK[currentLang][key];
-    }
+    const translated = t(key);
+    if (translated !== key) el.textContent = translated;
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
     const key = el.getAttribute("data-i18n-placeholder");
-    if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
-      el.placeholder = LANG_PACK[currentLang][key];
-    }
+    const translated = t(key);
+    if (translated !== key) el.placeholder = translated;
   });
   document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
     const key = el.getAttribute("data-i18n-aria-label");
-    if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
-      el.setAttribute("aria-label", LANG_PACK[currentLang][key]);
-    }
+    const translated = t(key);
+    if (translated !== key) el.setAttribute("aria-label", translated);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    const translated = t(el.getAttribute("data-i18n-title"));
+    if (translated !== el.getAttribute("data-i18n-title")) el.title = translated;
   });
 
   if (typeof renderCodes === "function") renderCodes();
@@ -1487,6 +1857,7 @@ function setLang(lang) {
       !document.getElementById("ministryOut").classList.contains("hidden")) generateMinistrySchedule();
   if (typeof calcKvk === "function" && !document.getElementById("kvkOut").classList.contains("hidden")) calcKvk();
   if (typeof compareHeroes === "function") compareHeroes();
+  if (!document.getElementById("auditDashboard").classList.contains("hidden")) runFullAudit();
 }
 
 function togglePass() {
@@ -1689,7 +2060,7 @@ function renderScanGallery() {
     const delBtn = document.createElement("button");
     delBtn.className = "btn-sm danger";
     delBtn.style.cssText = "width:100%;margin-top:5px;padding:3px";
-    delBtn.textContent = "Usuń";
+    delBtn.textContent = t("scanDelete");
     delBtn.addEventListener("click", () => {
       scanQueue.splice(idx, 1);
       renderScanGallery();
@@ -1714,7 +2085,7 @@ function clearScanQueue() {
 
 async function runMultiOCR() {
   if (scanQueue.length === 0) {
-    alert("Najpierw dodaj lub wklej (Ctrl+V) przynajmniej jeden zrzut ekranu z gry Kingshot!");
+    alert(t("scanNoImages"));
     return;
   }
   const progWrap = document.getElementById("ocrProgressWrap");
@@ -1722,14 +2093,14 @@ async function runMultiOCR() {
   const statusTxt = document.getElementById("ocrStatusText");
   const pctTxt = document.getElementById("ocrPctText");
   progWrap.classList.remove("hidden");
-  statusTxt.textContent = "Łączenie z silnikiem OCR (Multi-CDN)...";
+  statusTxt.textContent = t("scanConnecting");
   pctTxt.textContent = "5%";
 
   try {
     await loadOcrEngineFallback();
   } catch (e) {
     progWrap.classList.add("hidden");
-    alert("Nie udało się połączyć z serwerem OCR. Sprawdź zasięg LTE/Wi-Fi lub wpisz dane ręcznie w zakładkach.");
+    alert(t("scanConnectionFailed"));
     return;
   }
 
@@ -1738,7 +2109,11 @@ async function runMultiOCR() {
 
   for (let i = 0; i < scanQueue.length; i++) {
     const item = scanQueue[i];
-    statusTxt.textContent = "Wyostrzanie i odczyt zdjęcia " + (i + 1) + " z " + scanQueue.length + ": " + item.name;
+    statusTxt.textContent = tf("scanProcessing", {
+      current: i + 1,
+      total: scanQueue.length,
+      name: item.name
+    });
     try {
       const processedImg = await preprocessImageForOCR(item.file);
       const result = await Tesseract.recognize(processedImg, "eng", {
@@ -1754,14 +2129,14 @@ async function runMultiOCR() {
       fullRawText += "=== ZRZUT #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
       parseKingshotScreenshot(txt, item);
     } catch (err) {
-      item.type = "Błąd odczytu OCR";
+      item.type = t("scanReadError");
       fullRawText += "=== BŁĄD #" + (i + 1) + ": " + err.message + " ===\n";
     }
   }
 
   progFill.style.width = "100%";
   pctTxt.textContent = "100%";
-  statusTxt.textContent = "Skanowanie zakończone! Sprawdź wykryte wartości poniżej.";
+  statusTxt.textContent = t("scanFinished");
   renderScanGallery();
   document.getElementById("rawOcrOutput").textContent = fullRawText;
   renderDetectedFields();
@@ -1893,7 +2268,7 @@ function renderDetectedFields() {
   grid.innerHTML = "";
   const keys = Object.keys(detectedData).filter(k => FIELD_LABELS[k]);
   if (keys.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--accent)">Nie wykryto etykiet tekstowych — wpisz wartości ręcznie w zakładkach lub wgraj wyraźniejszy zrzut.</div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--accent)">' + t("scanNoFields") + '</div>';
     return;
   }
   keys.forEach(k => {
@@ -1928,7 +2303,7 @@ function applyDetectedData() {
   calcTruegold();
   runFullAudit();
   saveProfileManual(true);
-  alert("✅ Zastosowano " + count + " parametrów we wszystkich kalkulatorach i wygenerowano Audyt Konta!");
+  alert(tf("scanApplied", { count }));
 }
 
 /* ==========================================================================
@@ -1976,21 +2351,28 @@ function runFullAudit() {
   // Wykrywanie błędów w Hero Gear
   if (infH > infC || infB > infG) {
     score -= 15;
-    mistakes.push("❌ <strong>Błąd priorytetów Piechoty:</strong> Masz wyższy Hełm/Buty (Lvl " + Math.max(infH, infB) + ") niż Klatkę/Rękawice (Lvl " + Math.min(infC, infG) + "). U Piechoty najważniejsze jest <strong>HP (Klatka i Rękawice)</strong>, aby pierwsza linia nie padała w rajdach!");
+    mistakes.push(tf("auditInfantryMistake", {
+      high: Math.max(infH, infB),
+      low: Math.min(infC, infG)
+    }));
   } else {
-    goods.push("✅ <strong>Piechota HP:</strong> Prawidłowo rozwijasz Klatkę i Rękawice przed resztą ekwipunku.");
+    goods.push(t("auditInfantryGood"));
   }
 
   if (arcC > arcH || arcG > arcB) {
     score -= 15;
-    mistakes.push("❌ <strong>Błąd priorytetów Łuczników:</strong> Klatka/Rękawice są wyżej niż Hełm/Buty. U Łuczników maksować należy wyłącznie <strong>Hełm i Buty (Lethality)</strong> pod Bear Trap i PvP!");
+    mistakes.push(t("auditArcherMistake"));
   } else {
-    goods.push("✅ <strong>Łucznicy Lethality:</strong> Hełm i Buty są prawidłowo na pierwszym miejscu.");
+    goods.push(t("auditArcherGood"));
   }
 
   if (cavM > infM + 1 || cavM > arcM + 1) {
     score -= 12;
-    mistakes.push("⚠️ <strong>Przeinwestowana Kawaleria (Mastery Lv " + cavM + "):</strong> Kawaleria ma wyższe Mastery niż Piechota (Lv " + infM + ") lub Łucznicy (Lv " + arcM + "). Zatrzymaj wydawanie młotków na Kawalerię i dogoń Piechotę/Łuczników!");
+    mistakes.push(tf("auditCavalryMistake", {
+      cavalry: cavM,
+      infantry: infM,
+      archer: arcM
+    }));
   }
 
   // Wykrywanie błędów w 18 Klejnotach (Charms)
@@ -1998,23 +2380,23 @@ function runFullAudit() {
   const maxCharm = Math.max(...allCharms);
   if (maxCharm - minCharm >= 3) {
     score -= 10;
-    mistakes.push("⚠️ <strong>Duża rozbieżność w 18 klejnotach (Lv " + minCharm + " do Lv " + maxCharm + "):</strong> Podnoś wszystkie 6 slotów Piechoty i Łuczników równomiernie — niższe poziomy dają znacznie lepszy zwrot statystyk za każdy Charm Guide!");
+    mistakes.push(tf("auditCharmSpreadMistake", { min: minCharm, max: maxCharm }));
   } else {
-    goods.push("✅ <strong>Równomierne Charms:</strong> Klejnoty są dobrze zbalansowane (średnio Piechota Lv " + chInfAvg + ", Łucznicy Lv " + chArcAvg + ").");
+    goods.push(tf("auditCharmSpreadGood", { infantry: chInfAvg, archer: chArcAvg }));
   }
 
   if (parseFloat(chCavAvg) > parseFloat(chInfAvg) || parseFloat(chCavAvg) > parseFloat(chArcAvg)) {
     score -= 10;
-    mistakes.push("❌ <strong>Błąd w Governor Charms:</strong> Klejnoty Kawalerii (śr. Lv " + chCavAvg + ") są wyżej niż Piechoty/Łuczników. W rajdach i obronie kluczowe są klejnoty <strong>Piechoty i Łuczników</strong>.");
+    mistakes.push(tf("auditGovernorCharmMistake", { cavalry: chCavAvg }));
   }
 
   if (vip < 7) {
     score -= 5;
-    mistakes.push("💡 <strong>Cel VIP 7 / VIP 9:</strong> Twój obecny VIP " + vip + " nie daje darmowych Mythic Shards codziennie. W trakcie eventów wydawaj gemy na dobicie do VIP 7 (1 odłamek/dzień) i VIP 9 (2 odłamki/dzień).");
+    mistakes.push(tf("auditVipAdvice", { vip }));
   }
 
   score = Math.max(15, Math.min(100, score));
-  const rank = score >= 90 ? "S+ OPTIMAL TITAN" : (score >= 75 ? "A SOLID CAPTAIN" : (score >= 55 ? "B NEEDS TUNING" : "C REBUILD PRIORITY"));
+  const rank = score >= 90 ? t("auditRankS") : (score >= 75 ? t("auditRankA") : (score >= 55 ? t("auditRankB") : t("auditRankC")));
 
   // Gotowość KvK z plecaka
   const mins = (parseInt(document.getElementById("sp1m").value,10)||0)*1 + (parseInt(document.getElementById("sp5m").value,10)||0)*5 + (parseInt(document.getElementById("sp1h").value,10)||0)*60 + (parseInt(document.getElementById("sp3h").value,10)||0)*180 + (parseInt(document.getElementById("sp8h").value,10)||0)*480 + (parseInt(document.getElementById("sp24h").value,10)||0)*1440;
@@ -2049,12 +2431,22 @@ function runFullAudit() {
     findBox.appendChild(d);
   });
 
-  const shareTxt =
-    "📊 [DOA K1820 • STATYSTYKI GRACZA: " + nick + "]\n" +
-    "• Moc: " + power + "M | Wojsko: " + tier + " | VIP: " + vip + " | Ocena Builda: " + score + "/100 (" + rank + ")\n" +
-    "• Hero Gear: Inf Klatka/Ręk Lv" + infC + "/" + infG + " (M" + infM + ") | Arc Hełm/Buty Lv" + arcH + "/" + arcB + " (M" + arcM + ") | Cav Lv" + cavH + "/" + cavB + " (M" + cavM + ")\n" +
-    "• Gov Charms (Śr.): Piechota Lv" + chInfAvg + " | Łucznicy Lv" + chArcAvg + " | Kawaleria Lv" + chCavAvg + "\n" +
-    "• Zapasy KvK: " + Math.round(mins/60) + "h przyspieszeń, " + tgOwn + " Truegold, " + shOwn + " Mythic Shards (~" + kvkStockPts.toLocaleString() + " pkt KvK)";
+  const shareTxt = [
+    tf("auditShareHeader", { nick }),
+    tf("auditShareOverview", { power, tier, vip, score, rank }),
+    tf("auditShareHeroGear", {
+      infChest: infC, infGloves: infG, infMastery: infM,
+      archerHelm: arcH, archerBoots: arcB, archerMastery: arcM,
+      cavHelm: cavH, cavBoots: cavB, cavMastery: cavM
+    }),
+    tf("auditShareCharms", { infantry: chInfAvg, archers: chArcAvg, cavalry: chCavAvg }),
+    tf("auditShareStock", {
+      hours: Math.round(mins / 60),
+      truegold: tgOwn,
+      shards: shOwn,
+      points: kvkStockPts.toLocaleString()
+    })
+  ].join("\n");
   document.getElementById("auditShareText").value = shareTxt;
 }
 
@@ -2062,7 +2454,7 @@ function copyAuditReport() {
   const txt = document.getElementById("auditShareText").value;
   if (!txt) return;
   navigator.clipboard.writeText(txt);
-  alert("📋 Skopiowano kartę statystyk gracza! Możesz ją teraz wkleić na czacie sojuszu DOA lub Discordzie.");
+  alert(t("auditCopied"));
 }
 /* ==========================================================================
    PLAYER PROFILE PERSISTENCE
@@ -2093,7 +2485,7 @@ function saveProfileManual(silent) {
   if (!silent) {
     const btn = document.getElementById("saveProfileBtn");
     const orig = btn.textContent;
-    btn.textContent = "✅ Zapisano!";
+    btn.textContent = t("profileSaved");
     setTimeout(() => { btn.textContent = orig; }, 1500);
   }
 }
@@ -2322,7 +2714,7 @@ function calcBear() {
   if (role === "both" || role === "joiner") {
     html += '<div class="step-item"><span><strong>' + t("bearJoinerTitle") + '</strong> ' + escapeHtml(s.joiners || t("bearCustomEmpty")) + '</span><span class="badge ok">' + t("bearFirstSlotOnly") + '</span></div>';
   }
-  const notes = LANG_PACK[currentLang].bearNotes;
+  const notes = (LANG_PACK[currentLang] || LANG_PACK.en).bearNotes || LANG_PACK.en.bearNotes;
   html += '<div style="margin-top:6px"><strong>' + t("bearFormation") + '</strong> ' + t("bearRatios") + '</div>';
   html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + notes[genIndex] + ' ' + t("bearJoinerWarning") + '</div>';
   const out = document.getElementById("bearOut");
@@ -2375,7 +2767,7 @@ function generateMinistrySchedule() {
     document.getElementById("ministryScheduleText").value = t("ministryInvalid");
     return;
   }
-  const roles = LANG_PACK[currentLang].ministryRoles;
+  const roles = (LANG_PACK[currentLang] || LANG_PACK.en).ministryRoles || LANG_PACK.en.ministryRoles;
   const rows = [];
   for (let index = 0; index < slots; index++) {
     const slotStart = start + index * 30 * 60 * 1000;
@@ -2412,8 +2804,8 @@ function renderWarAcademyRows() {
     [row.querySelector(".tech-from").value, row.querySelector(".tech-to").value]
   ]));
   container.innerHTML = "";
-  const names = LANG_PACK[currentLang].academyTechNames;
-  const groups = LANG_PACK[currentLang].academyGroups;
+  const names = (LANG_PACK[currentLang] || LANG_PACK.en).academyTechNames || LANG_PACK.en.academyTechNames;
+  const groups = (LANG_PACK[currentLang] || LANG_PACK.en).academyGroups || LANG_PACK.en.academyGroups;
   const header = document.createElement("div");
   header.className = "tech-header tech-group";
   header.innerHTML = "<span>" + escapeHtml(t("academyTechLabel")) + "</span><span>" +
@@ -2683,7 +3075,7 @@ function calcWidgets() {
   out.classList.remove("hidden");
 
   if (tar <= cur) {
-    out.innerHTML = '<span style="color:var(--accent)">Wybierz poziom docelowy wyższy niż aktualny!</span>';
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
     return;
   }
   const costs = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
@@ -2786,7 +3178,7 @@ function calcGovGear() {
   const out = document.getElementById("ggOut");
   out.classList.remove("hidden");
   if (tIdx <= cIdx) {
-    out.innerHTML = '<span style="color:var(--accent)">Wybierz rangę docelową wyższą niż obecna!</span>';
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetRank") + '</span>';
     return;
   }
   let reqS = 0, reqT = 0, reqV = 0, gainScore = 0;
@@ -2947,7 +3339,7 @@ function calcStorehouse() {
   const out = document.getElementById("stOut");
   out.classList.remove("hidden");
   if (riskBw === 0 && riskSi === 0) {
-    out.innerHTML = '<span style="color:var(--ok)">✅ Twoje otwarte surowce mieszczą się w limicie Magazynu! Wróg nic nie zrabuje.</span>';
+    out.innerHTML = '<span style="color:var(--ok)">' + t("storehouseSafe") + '</span>';
   } else {
     out.innerHTML =
       '<div style="color:var(--err)"><strong>⚠️ Ryzyko utraty surowców przy ataku na miasto (bez tarczy):</strong></div>' +
@@ -3088,7 +3480,7 @@ function calcTruegold() {
   out.classList.remove("hidden");
 
   if (tar <= cur) {
-    out.innerHTML = '<span style="color:var(--accent)">Wybierz docelowy poziom Truegold wyższy niż obecny!</span>';
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
     return;
   }
 
@@ -3120,7 +3512,7 @@ function calcShards() {
   out.classList.remove("hidden");
 
   if (tar <= cur) {
-    out.innerHTML = '<span style="color:var(--accent)">Wybierz docelową gwiazdkę wyższą niż obecna!</span>';
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetStar") + '</span>';
     return;
   }
 
@@ -3162,7 +3554,7 @@ function calcVip() {
   const out = document.getElementById("vipOut");
   out.classList.remove("hidden");
   if (tar <= cur) {
-    out.innerHTML = '<span style="color:var(--accent)">Wybierz poziom VIP wyższy niż obecny!</span>';
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidVipTarget") + '</span>';
     return;
   }
   const req = Math.max(0, (vipCum[tar] - vipCum[cur]) - owned);
@@ -3205,7 +3597,7 @@ async function loadRemoteConfig() {
     return true;
   } catch (error) {
     const status = document.getElementById("configLoadStatus");
-    status.textContent = "Nie udało się wczytać data.json. Odśwież stronę lub sprawdź dostępność pliku.";
+    status.textContent = t("configLoadError");
     status.classList.remove("hidden");
     console.error("Nie udało się wczytać data.json:", error);
     return false;
@@ -3267,7 +3659,7 @@ function saveAdminLocal() {
   applyConfigToUI();
   const msg = document.getElementById("adminMsg");
   msg.classList.remove("hidden");
-  msg.textContent = "Podgląd zaktualizowany lokalnie. Zapis na GitHubie wymaga przycisku poniżej.";
+  msg.textContent = t("previewSaved");
 }
 
 function isValidDiscordWebhook(value) {
@@ -3410,9 +3802,9 @@ async function saveAdminToGitHub() {
 
     appConfig = { ...appConfig, ...config };
     applyConfigToUI();
-    msg.textContent = "Zapisano data.json na GitHubie.";
+    msg.textContent = t("githubSaved");
   } catch (error) {
-    msg.textContent = "Błąd zapisu: " + error.message;
+    msg.textContent = tf("githubSaveError", { error: error.message });
     console.error("Nie udało się zapisać data.json:", error);
   }
 }
