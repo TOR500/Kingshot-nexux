@@ -101,6 +101,14 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .bar-fg { height: 100%; transition: width 0.4s; }
 .mistake-box { background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--err); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 12.5px; }
 .good-box { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--ok); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.tech-row { display: grid; grid-template-columns: minmax(150px, 1.5fr) repeat(2, minmax(75px, 0.6fr)); gap: 8px; align-items: center; padding: 5px 8px; background: var(--card-2); border-radius: 8px; margin-bottom: 5px; font-size: 12px; }
+.tech-header { display: grid; grid-template-columns: minmax(150px, 1.5fr) repeat(2, minmax(75px, 0.6fr)); gap: 8px; padding: 5px 8px; }
+.tech-row input { margin: 0; padding: 7px 8px; }
+.tech-group { color: var(--info); font-size: 12px; font-weight: 700; margin: 10px 0 6px; }
+.schedule-output { min-height: 150px; font-family: monospace; white-space: pre; }
+@media (max-width: 480px) {
+  .tech-row, .tech-header { grid-template-columns: minmax(110px, 1.2fr) repeat(2, minmax(58px, 0.6fr)); gap: 4px; padding: 5px; font-size: 11px; }
+}
 </style>
 </head>
 <body>
@@ -439,27 +447,34 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   <!-- TAB 3: TACTICS & BATTLE SIMULATOR -->
   <div id="tab-tactics" class="sec hidden">
     <div class="card">
-      <h2><span>🐻 Symulator Bear Trap i Rajdów (Gen 1–5)</span> <span class="badge">MAX DMG</span></h2>
+      <h2><span data-i18n="bearSimTitle">🐻 Symulator Bear Trap i Rajdów (Gen 1–7)</span> <span class="badge">MAX DMG</span></h2>
       <div class="grid2">
         <div>
-          <label>Generacja bohaterów:</label>
+          <label data-i18n="bearGenerationLabel">Generacja bohaterów:</label>
           <select id="bearGen" onchange="calcBear()">
-            <option value="g1">Gen 1 (Jabel, Chenko, Yeonwoo)</option>
-            <option value="g2">Gen 2 (Hilde, Zoe, Marlin)</option>
-            <option value="g3">Gen 3 (Petra, Eric, Jaeger)</option>
-            <option value="g4">Gen 4 (Alcar, Rosa, Margot)</option>
-            <option value="g5" selected>Gen 5 (Vivian, Thrud, Long Fei)</option>
+            <option value="g1" data-i18n="bearGen1">Gen 1 (Jabel, Chenko, Yeonwoo)</option>
+            <option value="g2" data-i18n="bearGen2">Gen 2 (Hilde, Zoe, Marlin)</option>
+            <option value="g3" data-i18n="bearGen3">Gen 3 (Petra, Eric, Jaeger)</option>
+            <option value="g4" data-i18n="bearGen4">Gen 4 (Alcar, Rosa, Margot)</option>
+            <option value="g5" selected data-i18n="bearGen5">Gen 5 (Vivian, Thrud, Long Fei)</option>
+            <option value="g6" data-i18n="bearGen6">Gen 6 (custom roster)</option>
+            <option value="g7" data-i18n="bearGen7">Gen 7 (custom roster)</option>
           </select>
         </div>
         <div>
-          <label>Twoja rola:</label>
+          <label data-i18n="bearRoleLabel">Twoja rola:</label>
           <select id="bearRole" onchange="calcBear()">
-            <option value="both">Lider Rajdu + Dołączający</option>
-            <option value="leader">Tylko Lider Rajdu</option>
-            <option value="joiner">Tylko Dołączający (1. Kapitan)</option>
+            <option value="both" data-i18n="bearRoleBoth">Lider Rajdu + Dołączający</option>
+            <option value="leader" data-i18n="bearRoleLeader">Tylko Lider Rajdu</option>
+            <option value="joiner" data-i18n="bearRoleJoiner">Tylko Dołączający (1. Kapitan)</option>
           </select>
         </div>
       </div>
+      <div id="bearCustomRoster" class="grid2 hidden">
+        <div><label data-i18n="bearLeaderRoster">Skład lidera Gen 6/7:</label><input id="bearCustomLeader" type="text" data-i18n-placeholder="bearLeaderPlaceholder" placeholder="Bohater 1 + Bohater 2 + Bohater 3" oninput="calcBear()"></div>
+        <div><label data-i18n="bearJoinerRoster">Kapitanowie dołączający Gen 6/7:</label><input id="bearCustomJoiners" type="text" data-i18n-placeholder="bearJoinersPlaceholder" placeholder="Bohater 1 / Bohater 2 / Bohater 3" oninput="calcBear()"></div>
+      </div>
+      <p id="bearCustomHint" class="info-box hidden" data-i18n="bearCustomHint">Wprowadź bohaterów Gen 6/7 zgodnie z aktualnym składem w grze. Nazwy są zapisywane tylko w tej przeglądarce.</p>
       <div id="bearOut" class="res"></div>
     </div>
 
@@ -490,6 +505,36 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
       </div>
       <button class="btn purple" onclick="runBattleSim()">⚔️ Symuluj Wynik Bitwy</button>
       <div id="simOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="raidSyncTitle">🕒 Koordynator Rajdów — March Sync Timer</h2>
+      <p class="info-box" data-i18n="raidSyncHint">Wpisz planowaną sekundę uderzenia UTC oraz czas marszu każdego gracza. Narzędzie obliczy osobną sekundę wymarszu, aby wszystkie marsze dotarły jednocześnie.</p>
+      <div class="grid2">
+        <div><label data-i18n="raidImpactLabel">Celowany czas uderzenia (UTC):</label><input type="datetime-local" id="raidImpact" step="1"></div>
+        <div><label data-i18n="raidPlayersLabel">Gracze — jedna linia na osobę: nick, czas marszu w sekundach</label><textarea id="raidPlayers" rows="4">Player 1, 300
+Player 2, 420
+Player 3, 600</textarea></div>
+      </div>
+      <button class="btn info" onclick="calcRaidSync()" data-i18n="raidCalcBtn">Wylicz dokładne czasy wymarszu</button>
+      <div id="raidSyncOut" class="res hidden" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="ministryTitle">👑 Grafik ról ministerialnych</h2>
+      <p class="info-box" data-i18n="ministryHint">Twórz sloty co 30 minut, rotując role i graczy. Harmonogram jest gotowy do skopiowania na Discorda.</p>
+      <div class="grid3">
+        <div><label data-i18n="ministryStartLabel">Początek grafiku (UTC):</label><input type="datetime-local" id="ministryStart" step="60"></div>
+        <div><label data-i18n="ministrySlotsLabel">Liczba slotów (30 min):</label><input type="number" id="ministrySlots" value="8" min="1" max="48"></div>
+        <div><label data-i18n="ministryPlayersLabel">Gracze (oddziel przecinkami):</label><input type="text" id="ministryPlayers" value="Player 1, Player 2, Player 3"></div>
+      </div>
+      <button class="btn" onclick="generateMinistrySchedule()" data-i18n="ministryGenerateBtn">Generuj grafik</button>
+      <div id="ministryOut" class="hidden" style="margin-top:10px">
+        <label for="ministryScheduleText" data-i18n="ministryOutputLabel">Grafik gotowy do wysłania na Discorda:</label>
+        <textarea id="ministryScheduleText" class="schedule-output" readonly></textarea>
+        <button class="btn ok" onclick="copyMinistrySchedule()" data-i18n="ministryCopyBtn">Kopiuj grafik na Discorda</button>
+        <div id="ministryCopyStatus" class="res hidden" aria-live="polite"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -624,6 +669,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
     <div class="subtabs">
       <button class="subtab active" onclick="openEventSub('ev-kvk', this)">🏆 KvK Prep & Punkty</button>
       <button class="subtab" onclick="openEventSub('ev-tg', this)">🔥 Truegold (TG1–TG8)</button>
+      <button class="subtab" onclick="openEventSub('ev-academy', this)" data-i18n="tabAcademy">🎓 War Academy</button>
       <button class="subtab" onclick="openEventSub('ev-bag', this)">🎒 Plecak & Odłamki</button>
       <button class="subtab" onclick="openEventSub('ev-pets', this)">🐺 Pets & VIP (1–12)</button>
     </div>
@@ -643,22 +689,50 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
       </div>
 
       <div class="card">
-        <h2>🎯 Estymator Punktów KvK / Hall of Governors</h2>
-        <div class="grid3">
-          <div><label>Przyspieszenia (min — 30 pkt):</label><input type="number" id="kSpeed" value="4500" min="0"></div>
-          <div><label>Truegold (2,000 pkt):</label><input type="number" id="kTg" value="150" min="0"></div>
-          <div><label>Tempered TG (30,000 pkt):</label><input type="number" id="kTtg" value="5" min="0"></div>
-          <div><label>Truegold Dust (1,000 pkt):</label><input type="number" id="kDust" value="120" min="0"></div>
-          <div><label>Mythic Shards (3,040 pkt):</label><input type="number" id="kMythic" value="80" min="0"></div>
-          <div><label>Epic Shards (1,220 pkt):</label><input type="number" id="kEpic" value="120" min="0"></div>
-          <div><label>Essence Stones (4,000 pkt):</label><input type="number" id="kEssence" value="45" min="0"></div>
-          <div><label>Forgehammers (4,000 pkt):</label><input type="number" id="kHammer" value="40" min="0"></div>
-          <div><label>Mithril (144,000 pkt):</label><input type="number" id="kMithril" value="2" min="0"></div>
-          <div><label>Widgets (8,000 pkt):</label><input type="number" id="kWidget" value="15" min="0"></div>
-          <div><label>Charm Score (70 pkt):</label><input type="number" id="kCharmPts" value="400" min="0"></div>
-          <div><label>Gov Gear Score (36 pkt):</label><input type="number" id="kGearPts" value="600" min="0"></div>
+        <h2 data-i18n="pointsEstimatorTitle">🎯 Estymator punktów wydarzeń</h2>
+        <div class="grid2">
+          <div>
+            <label data-i18n="pointsEventLabel">Tryb punktacji:</label>
+            <select id="kMode" onchange="loadKvkRates()">
+              <option value="kvk" data-i18n="pointsModeKvk">KvK / Hall of Governors</option>
+              <option value="mobilization" data-i18n="pointsModeMobilization">Alliance Mobilization</option>
+              <option value="governor" data-i18n="pointsModeGovernor">Strongest Governor</option>
+            </select>
+          </div>
+          <p id="kModeHint" class="info-box" data-i18n="pointsModeHint">Stawki KvK/HoG są wstępnie wypełnione. Stawki pozostałych wydarzeń różnią się zależnie od misji/fazy — uzupełnij je na podstawie aktywnego wydarzenia.</p>
         </div>
-        <button class="btn" onclick="calcKvk()">Oblicz sumę punktów KvK</button>
+        <div class="grid3">
+          <div><label data-i18n="pointsSpeed">Przyspieszenia (min):</label><input type="number" id="kSpeed" value="4500" min="0"></div>
+          <div><label data-i18n="pointsTg">Truegold:</label><input type="number" id="kTg" value="150" min="0"></div>
+          <div><label data-i18n="pointsTtg">Tempered Truegold:</label><input type="number" id="kTtg" value="5" min="0"></div>
+          <div><label data-i18n="pointsDust">Truegold Dust:</label><input type="number" id="kDust" value="120" min="0"></div>
+          <div><label data-i18n="pointsMythic">Mythic Shards:</label><input type="number" id="kMythic" value="80" min="0"></div>
+          <div><label data-i18n="pointsEpic">Epic Shards:</label><input type="number" id="kEpic" value="120" min="0"></div>
+          <div><label data-i18n="pointsEssence">Essence Stones:</label><input type="number" id="kEssence" value="45" min="0"></div>
+          <div><label data-i18n="pointsHammer">Forgehammers:</label><input type="number" id="kHammer" value="40" min="0"></div>
+          <div><label data-i18n="pointsMithril">Mithril:</label><input type="number" id="kMithril" value="2" min="0"></div>
+          <div><label data-i18n="pointsWidget">Widgets:</label><input type="number" id="kWidget" value="15" min="0"></div>
+          <div><label data-i18n="pointsCharm">Charm Score:</label><input type="number" id="kCharmPts" value="400" min="0"></div>
+          <div><label data-i18n="pointsGear">Governor Gear Score:</label><input type="number" id="kGearPts" value="600" min="0"></div>
+        </div>
+        <details style="margin:10px 0">
+          <summary style="cursor:pointer;color:var(--info)" data-i18n="pointsRatesSummary">Stawki punktów za jednostkę (edytuj dla wybranego wydarzenia)</summary>
+          <div class="grid4" style="margin-top:10px">
+            <div><label data-i18n="pointsSpeedRate">Pkt / min przyspieszenia</label><input type="number" id="kRateSpeed" min="0"></div>
+            <div><label data-i18n="pointsTgRate">Pkt / Truegold</label><input type="number" id="kRateTg" min="0"></div>
+            <div><label data-i18n="pointsTtgRate">Pkt / Tempered TG</label><input type="number" id="kRateTtg" min="0"></div>
+            <div><label data-i18n="pointsDustRate">Pkt / Dust</label><input type="number" id="kRateDust" min="0"></div>
+            <div><label data-i18n="pointsMythicRate">Pkt / Mythic Shard</label><input type="number" id="kRateMythic" min="0"></div>
+            <div><label data-i18n="pointsEpicRate">Pkt / Epic Shard</label><input type="number" id="kRateEpic" min="0"></div>
+            <div><label data-i18n="pointsEssenceRate">Pkt / Essence Stone</label><input type="number" id="kRateEssence" min="0"></div>
+            <div><label data-i18n="pointsHammerRate">Pkt / Forgehammer</label><input type="number" id="kRateHammer" min="0"></div>
+            <div><label data-i18n="pointsMithrilRate">Pkt / Mithril</label><input type="number" id="kRateMithril" min="0"></div>
+            <div><label data-i18n="pointsWidgetRate">Pkt / Widget</label><input type="number" id="kRateWidget" min="0"></div>
+            <div><label data-i18n="pointsCharmRate">Pkt / Charm Score</label><input type="number" id="kRateCharm" min="0"></div>
+            <div><label data-i18n="pointsGearRate">Pkt / Gear Score</label><input type="number" id="kRateGear" min="0"></div>
+          </div>
+        </details>
+        <button class="btn" onclick="calcKvk()" data-i18n="calcEventPoints">Oblicz sumę punktów wydarzenia</button>
         <div id="kvkOut" class="res hidden"></div>
       </div>
     </div>
@@ -699,6 +773,32 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
         </div>
         <button class="btn" onclick="calcTruegold()">Oblicz zapotrzebowanie Truegold</button>
         <div id="tgOut" class="res hidden"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="advancedTgTitle">🔥 Advanced Truegold Research</h2>
+        <p class="info-box" data-i18n="advancedTgEstimate">Szacunek kosztu Tempered Truegold dla 30 poziomów badań. Krzywa kosztów jest orientacyjna — porównaj ją z wartościami w grze przed planowaniem.</p>
+        <div class="grid3">
+          <div><label data-i18n="researchCurrentLevel">Obecny poziom badań (0–30):</label><input type="number" id="atgCurrent" value="0" min="0" max="30"></div>
+          <div><label data-i18n="researchTargetLevel">Docelowy poziom (0–30):</label><input type="number" id="atgTarget" value="10" min="0" max="30"></div>
+          <div><label data-i18n="ownedTemperedTg">Posiadany Tempered Truegold:</label><input type="number" id="atgOwned" value="0" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcAdvancedTruegold()" data-i18n="advancedTgCalc">Oblicz koszt Advanced Research</button>
+        <div id="advancedTgOut" class="res hidden" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="ev-academy" class="evsub hidden">
+      <div class="card">
+        <h2 data-i18n="academyTitle">🎓 Kalkulator War Academy — 30 technologii</h2>
+        <p class="info-box" data-i18n="academyEstimate">Szacunkowy model kosztów (Truegold Dust, żywność, drewno, kamień, żelazo i czas). W repozytorium nie ma oficjalnej tabeli kosztów; wartości są przybliżeniem planistycznym i należy je zweryfikować w grze.</p>
+        <div class="grid3">
+          <div><label data-i18n="academyStartLevel">Poziom początkowy dla wszystkich:</label><input id="academyDefaultFrom" type="number" value="0" min="0" max="30"></div>
+          <div><label data-i18n="academyTargetLevel">Poziom docelowy dla wszystkich:</label><input id="academyDefaultTo" type="number" value="1" min="0" max="30"></div>
+          <div style="display:flex;align-items:end"><button class="btn info" onclick="applyAcademyLevels()" data-i18n="academyApplyLevels">Zastosuj poziomy do 30 technologii</button></div>
+        </div>
+        <div id="academyTechRows"></div>
+        <button class="btn" onclick="calcWarAcademy()" data-i18n="academyCalc">Oblicz koszty War Academy</button>
+        <div id="academyOut" class="res hidden" aria-live="polite"></div>
       </div>
     </div>
 
@@ -827,7 +927,134 @@ const LANG_PACK = {
     tabEvents: "🏆 KvK, Truegold & Pets", tabAdmin: "⚙️ Admin Panel",
     scanTitle: "📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)",
     calcBtn: "Calculate", copyBtn: "Copy", copied: "Copied!",
-    savedMsg: "Preview updated! Download index.html for GitHub."
+    savedMsg: "Preview updated! Download index.html for GitHub.",
+    tabAcademy: "🎓 War Academy",
+    bearSimTitle: "🐻 Bear Trap & Rally Simulator (Gen 1–7)",
+    bearGenerationLabel: "Hero generation:",
+    bearGen1: "Gen 1 (Jabel, Chenko, Yeonwoo)",
+    bearGen2: "Gen 2 (Hilde, Zoe, Marlin)",
+    bearGen3: "Gen 3 (Petra, Eric, Jaeger)",
+    bearGen4: "Gen 4 (Alcar, Rosa, Margot)",
+    bearGen5: "Gen 5 (Vivian, Thrud, Long Fei)",
+    bearGen6: "Gen 6 (custom roster)",
+    bearGen7: "Gen 7 (custom roster)",
+    bearRoleLabel: "Your role:",
+    bearRoleBoth: "Rally Leader + Joiner",
+    bearRoleLeader: "Rally Leader only",
+    bearRoleJoiner: "Joiner only (1st captain)",
+    bearMainRally: "MAIN RALLY",
+    bearFirstSlotOnly: "1ST SLOT ONLY",
+    bearLeaderRoster: "Gen 6/7 rally leader lineup:",
+    bearJoinerRoster: "Gen 6/7 joiner captains:",
+    bearLeaderPlaceholder: "Hero 1 + Hero 2 + Hero 3",
+    bearJoinersPlaceholder: "Hero 1 / Hero 2 / Hero 3",
+    bearCustomHint: "Enter the Gen 6/7 heroes matching your current in-game roster. Names are stored only in this browser.",
+    bearCustomEmpty: "Add your in-game hero names above to configure the Gen 6/7 lineup.",
+    bearLeaderTitle: "👑 Rally Leader (your march):",
+    bearJoinerTitle: "⚔️ Joiner (FIRST captain only):",
+    bearFormation: "📊 Troop ratio:",
+    bearJoinerWarning: "Never send defensive heroes as the first captain!",
+    bearRatios: "10% Infantry / 10% Cavalry / 80% Archers (or 5/5/90 with enough T10/T11 Archers)",
+    bearNotes: [
+      "Gen 1 meta: maximize Archers (80%) for the 5-minute Bear Trap window.",
+      "Gen 2 meta: Marlin greatly increases Archer lethality in the main rally.",
+      "Gen 3 meta: Petra and Jaeger boost rally damage; joiners should send only a first-slot attack/damage buff.",
+      "Gen 4 meta: Rosa and Margot are strong DPS support with a high Archer ratio.",
+      "Gen 5 meta: Vivian boosts damage as rally leader and first-slot joiner.",
+      "Gen 6 roster is configurable; verify hero skills and rally buffs in-game.",
+      "Gen 7 roster is configurable; verify hero skills and rally buffs in-game."
+    ],
+    raidSyncTitle: "🕒 Rally Coordinator — March Sync Timer",
+    raidSyncHint: "Enter the target impact second in UTC and each player's march travel time. The tool calculates a separate launch second so all marches arrive together.",
+    raidImpactLabel: "Target impact time (UTC):",
+    raidPlayersLabel: "Players — one per line: name, march time in seconds",
+    raidCalcBtn: "Calculate exact launch times",
+    raidInvalidTarget: "Enter a valid UTC target time.",
+    raidInvalidPlayers: "Enter at least two players as name, travel-seconds (one per line).",
+    raidPlayerFormat: "Invalid player line:",
+    raidResultTitle: "Synchronized march launch times (UTC):",
+    raidImpactResult: "Target impact:",
+    ministryTitle: "👑 Ministerial Role Schedule",
+    ministryHint: "Create 30-minute slots, rotating roles and players. The schedule is formatted for Discord.",
+    ministryStartLabel: "Schedule start (UTC):",
+    ministrySlotsLabel: "Number of 30-minute slots:",
+    ministryPlayersLabel: "Players (comma-separated):",
+    ministryGenerateBtn: "Generate schedule",
+    ministryOutputLabel: "Discord-ready schedule:",
+    ministryCopyBtn: "Copy schedule for Discord",
+    ministryInvalid: "Enter a valid UTC start time, 1–48 slots, and at least one player.",
+    ministryCopied: "Schedule copied.",
+    ministryCopyFailed: "Clipboard access unavailable. Select and copy the schedule manually.",
+    ministryRoles: ["Construction", "Research", "Training", "Gathering", "Healing", "General"],
+    pointsEventLabel: "Scoring mode:",
+    pointsEstimatorTitle: "🎯 Event points estimator",
+    calcEventPoints: "Calculate event points",
+    pointsModeKvk: "KvK / Hall of Governors",
+    pointsModeMobilization: "Alliance Mobilization",
+    pointsModeGovernor: "Strongest Governor",
+    pointsModeHint: "KvK/HoG rates are prefilled. Other event rates vary by mission/stage — enter the values shown in the active event.",
+    pointsSpeed: "Speedups (minutes):",
+    pointsTg: "Truegold:",
+    pointsTtg: "Tempered Truegold:",
+    pointsDust: "Truegold Dust:",
+    pointsMythic: "Mythic Shards:",
+    pointsEpic: "Epic Shards:",
+    pointsEssence: "Essence Stones:",
+    pointsHammer: "Forgehammers:",
+    pointsMithril: "Mithril:",
+    pointsWidget: "Widgets:",
+    pointsCharm: "Charm Score:",
+    pointsGear: "Governor Gear Score:",
+    pointsRatesSummary: "Points per item (edit for the selected event)",
+    pointsSpeedRate: "Points / speedup minute",
+    pointsTgRate: "Points / Truegold",
+    pointsTtgRate: "Points / Tempered TG",
+    pointsDustRate: "Points / Dust",
+    pointsMythicRate: "Points / Mythic Shard",
+    pointsEpicRate: "Points / Epic Shard",
+    pointsEssenceRate: "Points / Essence Stone",
+    pointsHammerRate: "Points / Forgehammer",
+    pointsMithrilRate: "Points / Mithril",
+    pointsWidgetRate: "Points / Widget",
+    pointsCharmRate: "Points / Charm Score",
+    pointsGearRate: "Points / Gear Score",
+    eventRatesMissing: "Set the point rates for this event in the rates section before calculating.",
+    kvkTotalLabel: "Estimated points for",
+    pointsUnit: "pts",
+    advancedTgTitle: "🔥 Advanced Truegold Research",
+    advancedTgEstimate: "Estimated Tempered Truegold costs across 30 research levels. The cost curve is indicative — compare it with the in-game values before planning.",
+    researchCurrentLevel: "Current research level (0–30):",
+    researchTargetLevel: "Target level (0–30):",
+    ownedTemperedTg: "Tempered Truegold owned:",
+    advancedTgCalc: "Calculate Advanced Research cost",
+    advancedTgInvalid: "Enter levels from 0 to 30, with target higher than current.",
+    advancedTgResult: "Estimated Tempered Truegold required:",
+    advancedTgShortage: "Additional Tempered Truegold needed:",
+    academyTitle: "🎓 War Academy Calculator — 30 technologies",
+    academyEstimate: "Estimated cost model (Truegold Dust, food, wood, stone, iron, and time). The 30 technology names and costs are planning placeholders because this repository contains no official research table; verify them in-game.",
+    academyStartLevel: "Starting level for all technologies:",
+    academyTargetLevel: "Target level for all technologies:",
+    academyApplyLevels: "Apply levels to all 30 technologies",
+    academyTechLabel: "Technology",
+    academyFromShort: "From",
+    academyToShort: "To",
+    academyCalc: "Calculate War Academy costs",
+    academyInvalidLevels: "Each technology target must be between its current level and level 30.",
+    academyTotalTitle: "Estimated total cost for",
+    academyDust: "Truegold Dust",
+    academyFood: "Food",
+    academyWood: "Wood",
+    academyStone: "Stone",
+    academyIron: "Iron",
+    academyTime: "Research time",
+    academyLevels: "levels",
+    academyHours: "hours",
+    academyGroups: ["Infantry", "Cavalry", "Archers"],
+    academyTechNames: [
+      "Infantry Health I", "Infantry Health II", "Infantry Health III", "Infantry Health IV", "Infantry Attack I", "Infantry Attack II", "Infantry Attack III", "Infantry Defense I", "Infantry Defense II", "Infantry Lethality",
+      "Cavalry Health I", "Cavalry Health II", "Cavalry Health III", "Cavalry Health IV", "Cavalry Attack I", "Cavalry Attack II", "Cavalry Attack III", "Cavalry Defense I", "Cavalry Defense II", "Cavalry Lethality",
+      "Archer Health I", "Archer Health II", "Archer Health III", "Archer Health IV", "Archer Attack I", "Archer Attack II", "Archer Attack III", "Archer Defense I", "Archer Defense II", "Archer Lethality"
+    ]
   },
   pl: {
     subTitle: "Królestwo 1820 • Centrum Taktyczne Sojuszu, Audyt Konta i Optymalizator",
@@ -840,7 +1067,134 @@ const LANG_PACK = {
     tabEvents: "🏆 KvK, Truegold & Pets", tabAdmin: "⚙️ Panel Admina",
     scanTitle: "📸 AI Multi-Screenshot Auto-Fill Scanner (OCR v2)",
     calcBtn: "Oblicz", copyBtn: "Kopiuj", copied: "Skopiowano!",
-    savedMsg: "Podgląd zaktualizowany! Pobierz index.html na GitHub."
+    savedMsg: "Podgląd zaktualizowany! Pobierz index.html na GitHub.",
+    tabAcademy: "🎓 War Academy",
+    bearSimTitle: "🐻 Symulator Bear Trap i Rajdów (Gen 1–7)",
+    bearGenerationLabel: "Generacja bohaterów:",
+    bearGen1: "Gen 1 (Jabel, Chenko, Yeonwoo)",
+    bearGen2: "Gen 2 (Hilde, Zoe, Marlin)",
+    bearGen3: "Gen 3 (Petra, Eric, Jaeger)",
+    bearGen4: "Gen 4 (Alcar, Rosa, Margot)",
+    bearGen5: "Gen 5 (Vivian, Thrud, Long Fei)",
+    bearGen6: "Gen 6 (własny skład)",
+    bearGen7: "Gen 7 (własny skład)",
+    bearRoleLabel: "Twoja rola:",
+    bearRoleBoth: "Lider rajdu + dołączający",
+    bearRoleLeader: "Tylko lider rajdu",
+    bearRoleJoiner: "Tylko dołączający (1. kapitan)",
+    bearMainRally: "GŁÓWNY RAJD",
+    bearFirstSlotOnly: "TYLKO 1. SLOT",
+    bearLeaderRoster: "Skład lidera rajdu Gen 6/7:",
+    bearJoinerRoster: "Kapitanowie dołączający Gen 6/7:",
+    bearLeaderPlaceholder: "Bohater 1 + Bohater 2 + Bohater 3",
+    bearJoinersPlaceholder: "Bohater 1 / Bohater 2 / Bohater 3",
+    bearCustomHint: "Wprowadź bohaterów Gen 6/7 zgodnie z aktualnym składem w grze. Nazwy są zapisywane tylko w tej przeglądarce.",
+    bearCustomEmpty: "Wpisz nazwy bohaterów z gry powyżej, aby skonfigurować skład Gen 6/7.",
+    bearLeaderTitle: "👑 Lider Rajdu (Twój Marsz):",
+    bearJoinerTitle: "⚔️ Dołączający (TYLKO 1. Kapitan):",
+    bearFormation: "📊 Proporcje wojsk:",
+    bearJoinerWarning: "Nigdy nie wysyłaj bohaterów defensywnych jako 1. kapitana!",
+    bearRatios: "10% Piechota / 10% Kawaleria / 80% Łucznicy (lub 5/5/90 przy dużym zapasie T10/T11 Łuczników)",
+    bearNotes: [
+      "Meta Gen 1: maksymalizuj Łuczników (80%) w 5-minutowym oknie Bear Trap.",
+      "Meta Gen 2: Marlin znacznie zwiększa śmiertelność Łuczników w głównym rajdzie.",
+      "Meta Gen 3: Petra i Jaeger wzmacniają obrażenia rajdu; dołączający wysyłają tylko buff ataku/obrażeń w pierwszym slocie.",
+      "Meta Gen 4: Rosa i Margot to mocne wsparcie DPS przy wysokim udziale Łuczników.",
+      "Meta Gen 5: Vivian wzmacnia obrażenia jako lider rajdu i bohater pierwszego slotu.",
+      "Skład Gen 6 można skonfigurować; sprawdź umiejętności i buffy rajdowe w grze.",
+      "Skład Gen 7 można skonfigurować; sprawdź umiejętności i buffy rajdowe w grze."
+    ],
+    raidSyncTitle: "🕒 Koordynator Rajdów — March Sync Timer",
+    raidSyncHint: "Wpisz planowaną sekundę uderzenia UTC oraz czas marszu każdego gracza. Narzędzie obliczy osobną sekundę wymarszu, aby wszystkie marsze dotarły jednocześnie.",
+    raidImpactLabel: "Celowany czas uderzenia (UTC):",
+    raidPlayersLabel: "Gracze — jedna linia na osobę: nick, czas marszu w sekundach",
+    raidCalcBtn: "Wylicz dokładne czasy wymarszu",
+    raidInvalidTarget: "Wprowadź prawidłowy docelowy czas UTC.",
+    raidInvalidPlayers: "Wpisz co najmniej dwóch graczy w formacie nick, czas marszu w sekundach (po jednym wierszu).",
+    raidPlayerFormat: "Nieprawidłowy wiersz gracza:",
+    raidResultTitle: "Zsynchronizowane czasy wymarszu (UTC):",
+    raidImpactResult: "Cel uderzenia:",
+    ministryTitle: "👑 Grafik ról ministerialnych",
+    ministryHint: "Twórz sloty co 30 minut, rotując role i graczy. Harmonogram jest gotowy do skopiowania na Discorda.",
+    ministryStartLabel: "Początek grafiku (UTC):",
+    ministrySlotsLabel: "Liczba slotów (po 30 minut):",
+    ministryPlayersLabel: "Gracze (oddziel przecinkami):",
+    ministryGenerateBtn: "Generuj grafik",
+    ministryOutputLabel: "Grafik gotowy do wysłania na Discorda:",
+    ministryCopyBtn: "Kopiuj grafik na Discorda",
+    ministryInvalid: "Wprowadź prawidłowy początek UTC, 1–48 slotów i co najmniej jednego gracza.",
+    ministryCopied: "Skopiowano grafik.",
+    ministryCopyFailed: "Schowek jest niedostępny. Zaznacz i skopiuj grafik ręcznie.",
+    ministryRoles: ["Budowa", "Badania", "Szkolenie", "Zbieranie", "Leczenie", "Ogólny"],
+    pointsEventLabel: "Tryb punktacji:",
+    pointsEstimatorTitle: "🎯 Estymator punktów wydarzeń",
+    calcEventPoints: "Oblicz punkty wydarzenia",
+    pointsModeKvk: "KvK / Hall of Governors",
+    pointsModeMobilization: "Alliance Mobilization",
+    pointsModeGovernor: "Strongest Governor",
+    pointsModeHint: "Stawki KvK/HoG są wstępnie wypełnione. Stawki pozostałych wydarzeń różnią się zależnie od misji/fazy — uzupełnij je na podstawie aktywnego wydarzenia.",
+    pointsSpeed: "Przyspieszenia (minuty):",
+    pointsTg: "Truegold:",
+    pointsTtg: "Tempered Truegold:",
+    pointsDust: "Truegold Dust:",
+    pointsMythic: "Mythic Shards:",
+    pointsEpic: "Epic Shards:",
+    pointsEssence: "Essence Stones:",
+    pointsHammer: "Forgehammers:",
+    pointsMithril: "Mithril:",
+    pointsWidget: "Widgets:",
+    pointsCharm: "Charm Score:",
+    pointsGear: "Governor Gear Score:",
+    pointsRatesSummary: "Punkty za jednostkę (edytuj dla wybranego wydarzenia)",
+    pointsSpeedRate: "Pkt / min przyspieszenia",
+    pointsTgRate: "Pkt / Truegold",
+    pointsTtgRate: "Pkt / Tempered TG",
+    pointsDustRate: "Pkt / Dust",
+    pointsMythicRate: "Pkt / Mythic Shard",
+    pointsEpicRate: "Pkt / Epic Shard",
+    pointsEssenceRate: "Pkt / Essence Stone",
+    pointsHammerRate: "Pkt / Forgehammer",
+    pointsMithrilRate: "Pkt / Mithril",
+    pointsWidgetRate: "Pkt / Widget",
+    pointsCharmRate: "Pkt / Charm Score",
+    pointsGearRate: "Pkt / Gear Score",
+    eventRatesMissing: "Przed obliczeniem uzupełnij stawki punktów dla tego wydarzenia w sekcji stawek.",
+    kvkTotalLabel: "Szacowane punkty dla wydarzenia",
+    pointsUnit: "pkt",
+    advancedTgTitle: "🔥 Advanced Truegold Research",
+    advancedTgEstimate: "Szacunek kosztu Tempered Truegold dla 30 poziomów badań. Krzywa kosztów jest orientacyjna — porównaj ją z wartościami w grze przed planowaniem.",
+    researchCurrentLevel: "Obecny poziom badań (0–30):",
+    researchTargetLevel: "Docelowy poziom (0–30):",
+    ownedTemperedTg: "Posiadany Tempered Truegold:",
+    advancedTgCalc: "Oblicz koszt Advanced Research",
+    advancedTgInvalid: "Ustaw poziomy od 0 do 30, a poziom docelowy wyższy niż obecny.",
+    advancedTgResult: "Szacowane zapotrzebowanie na Tempered Truegold:",
+    advancedTgShortage: "Brakujący Tempered Truegold:",
+    academyTitle: "🎓 Kalkulator War Academy — 30 technologii",
+    academyEstimate: "Szacunkowy model kosztów (Truegold Dust, żywność, drewno, kamień, żelazo i czas). Nazwy 30 technologii i koszty są placeholderami, ponieważ repozytorium nie zawiera oficjalnej tabeli badań; zweryfikuj je w grze.",
+    academyStartLevel: "Poziom początkowy dla wszystkich:",
+    academyTargetLevel: "Poziom docelowy dla wszystkich:",
+    academyApplyLevels: "Zastosuj poziomy do 30 technologii",
+    academyTechLabel: "Technologia",
+    academyFromShort: "Od",
+    academyToShort: "Do",
+    academyCalc: "Oblicz koszty War Academy",
+    academyInvalidLevels: "Poziom docelowy każdej technologii musi być między jej poziomem obecnym a 30.",
+    academyTotalTitle: "Szacunkowy łączny koszt dla",
+    academyDust: "Truegold Dust",
+    academyFood: "Żywność",
+    academyWood: "Drewno",
+    academyStone: "Kamień",
+    academyIron: "Żelazo",
+    academyTime: "Czas badań",
+    academyLevels: "poziomów",
+    academyHours: "godzin",
+    academyGroups: ["Piechota", "Kawaleria", "Łucznicy"],
+    academyTechNames: [
+      "Zdrowie piechoty I", "Zdrowie piechoty II", "Zdrowie piechoty III", "Zdrowie piechoty IV", "Atak piechoty I", "Atak piechoty II", "Atak piechoty III", "Obrona piechoty I", "Obrona piechoty II", "Śmiertelność piechoty",
+      "Zdrowie kawalerii I", "Zdrowie kawalerii II", "Zdrowie kawalerii III", "Zdrowie kawalerii IV", "Atak kawalerii I", "Atak kawalerii II", "Atak kawalerii III", "Obrona kawalerii I", "Obrona kawalerii II", "Śmiertelność kawalerii",
+      "Zdrowie łuczników I", "Zdrowie łuczników II", "Zdrowie łuczników III", "Zdrowie łuczników IV", "Atak łuczników I", "Atak łuczników II", "Atak łuczników III", "Obrona łuczników I", "Obrona łuczników II", "Śmiertelność łuczników"
+    ]
   }
 };
 
@@ -886,11 +1240,27 @@ function setLang(lang) {
       el.textContent = LANG_PACK[currentLang][key];
     }
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (LANG_PACK[currentLang] && LANG_PACK[currentLang][key]) {
+      el.placeholder = LANG_PACK[currentLang][key];
+    }
+  });
 
   if (typeof renderCodes === "function") renderCodes();
   if (typeof calcBear === "function") calcBear();
   if (typeof calcMarch === "function") calcMarch();
   if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
+  if (typeof renderWarAcademyRows === "function") {
+    renderWarAcademyRows();
+    if (!document.getElementById("academyOut").classList.contains("hidden")) calcWarAcademy();
+  }
+  if (typeof calcAdvancedTruegold === "function" &&
+      !document.getElementById("advancedTgOut").classList.contains("hidden")) calcAdvancedTruegold();
+  if (typeof calcRaidSync === "function" && !document.getElementById("raidSyncOut").classList.contains("hidden")) calcRaidSync();
+  if (typeof generateMinistrySchedule === "function" &&
+      !document.getElementById("ministryOut").classList.contains("hidden")) generateMinistrySchedule();
+  if (typeof calcKvk === "function" && !document.getElementById("kvkOut").classList.contains("hidden")) calcKvk();
 }
 
 function togglePass() {
@@ -1510,28 +1880,268 @@ function loadSavedProfile() {
 /* ==========================================================================
    TACTICS, BEAR TRAP & BATTLE COUNTER SIMULATOR
    ========================================================================== */
+let activeCustomBearGen = "";
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function parseUtcInput(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value || "");
+  if (!match) return NaN;
+  const parts = match.slice(1).map(part => Number(part || 0));
+  const timestamp = Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5]);
+  const date = new Date(timestamp);
+  if (date.getUTCFullYear() !== parts[0] || date.getUTCMonth() !== parts[1] - 1 ||
+      date.getUTCDate() !== parts[2] || date.getUTCHours() !== parts[3] ||
+      date.getUTCMinutes() !== parts[4] || date.getUTCSeconds() !== parts[5]) return NaN;
+  return timestamp;
+}
+
+function formatUtcInput(timestamp, includeSeconds) {
+  const date = new Date(timestamp);
+  return date.toISOString().slice(0, includeSeconds ? 19 : 16);
+}
+
+function formatUtc(timestamp) {
+  return new Date(timestamp).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+}
+
 function calcBear() {
   const gen = document.getElementById("bearGen").value;
   const role = document.getElementById("bearRole").value;
+  const customWrap = document.getElementById("bearCustomRoster");
+  const customHint = document.getElementById("bearCustomHint");
+  if (gen === "g6" || gen === "g7") {
+    if (activeCustomBearGen !== gen) {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("doa_bear_" + gen) || "{}");
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
+      } catch (error) {
+        console.error("Invalid saved Bear Trap roster:", error);
+        localStorage.removeItem("doa_bear_" + gen);
+      }
+      document.getElementById("bearCustomLeader").value = saved.leader || "";
+      document.getElementById("bearCustomJoiners").value = saved.joiners || "";
+      activeCustomBearGen = gen;
+    } else {
+      localStorage.setItem("doa_bear_" + gen, JSON.stringify({
+        leader: document.getElementById("bearCustomLeader").value,
+        joiners: document.getElementById("bearCustomJoiners").value
+      }));
+    }
+    customWrap.classList.remove("hidden");
+    customHint.classList.remove("hidden");
+  } else {
+    activeCustomBearGen = "";
+    customWrap.classList.add("hidden");
+    customHint.classList.add("hidden");
+  }
+
   const setups = {
-    g1: { leader: "Jabel + Chenko + Yeonwoo", joiners: "Chenko (1st) / Yeonwoo (1st) / Amane (1st) / Jabel (1st)", note: "Gen 1 Meta: Maksymalizuj Łuczników (80%), aby zmaksymalizować obrażenia w 5-minutowym oknie Bear Trap." },
-    g2: { leader: "Zoe + Hilde + Marlin", joiners: "Chenko (1st) / Yeonwoo (1st) / Amane (1st) / Marlin (1st)", note: "Gen 2 Meta: Marlin drastycznie podnosi Lethality Łuczników w głównym rajdzie." },
-    g3: { leader: "Petra + Jaeger + Zoe (lub Marlin)", joiners: "Chenko (1st) / Yeonwoo (1st) / Amane (1st) / Jaeger (1st)", note: "Gen 3 Meta: Petra i Jaeger wzmacniają obrażenia rajdu; dołączający trzymają wyłącznie 1. kapitana z buffem ataku/obrażeń." },
-    g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko (1st) / Yeonwoo (1st) / Margot (1st) / Rosa (1st)", note: "Gen 4 Meta: Rosa i Margot to topowe wsparcie DPS pod wysoką proporcję Łuczników." },
-    g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian (1st) / Margot (1st) / Chenko (1st) / Yeonwoo (1st)", note: "Gen 5 Meta: Vivian daje potężny mnożnik obrażeń zarówno jako lider, jak i 1. kapitan dołączający." }
+    g1: { leader: "Jabel + Chenko + Yeonwoo", joiners: "Chenko / Yeonwoo / Amane / Jabel" },
+    g2: { leader: "Zoe + Hilde + Marlin", joiners: "Chenko / Yeonwoo / Amane / Marlin" },
+    g3: { leader: "Petra + Jaeger + Zoe (or Marlin)", joiners: "Chenko / Yeonwoo / Amane / Jaeger" },
+    g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko / Yeonwoo / Margot / Rosa" },
+    g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian / Margot / Chenko / Yeonwoo" },
+    g6: { leader: document.getElementById("bearCustomLeader").value.trim(), joiners: document.getElementById("bearCustomJoiners").value.trim() },
+    g7: { leader: document.getElementById("bearCustomLeader").value.trim(), joiners: document.getElementById("bearCustomJoiners").value.trim() }
   };
+  const genIndex = Math.max(0, parseInt(gen.slice(1), 10) - 1);
   const s = setups[gen] || setups.g5;
   let html = "";
   if (role === "both" || role === "leader") {
-    html += '<div class="step-item"><span><strong>👑 Lider Rajdu (Twój Marsz):</strong> ' + s.leader + '</span><span class="badge">MAIN RALLY</span></div>';
+    html += '<div class="step-item"><span><strong>' + t("bearLeaderTitle") + '</strong> ' + escapeHtml(s.leader || t("bearCustomEmpty")) + '</span><span class="badge">' + t("bearMainRally") + '</span></div>';
   }
   if (role === "both" || role === "joiner") {
-    html += '<div class="step-item"><span><strong>⚔️ Dołączający (TYLKO 1. Kapitan):</strong> ' + s.joiners + '</span><span class="badge ok">1ST SLOT ONLY</span></div>';
+    html += '<div class="step-item"><span><strong>' + t("bearJoinerTitle") + '</strong> ' + escapeHtml(s.joiners || t("bearCustomEmpty")) + '</span><span class="badge ok">' + t("bearFirstSlotOnly") + '</span></div>';
   }
-  html += '<div style="margin-top:6px"><strong>📊 Proporcje Wojsk:</strong> 10% Piechota / 10% Kawaleria / 80% Łucznicy (lub 5/5/90 przy dużym zapasie T10/T11 Łuczników)</div>';
-  html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + s.note + ' Nigdy nie wysyłaj bohaterów defensywnych jako 1. kapitana!</div>';
+  const notes = LANG_PACK[currentLang].bearNotes;
+  html += '<div style="margin-top:6px"><strong>' + t("bearFormation") + '</strong> ' + t("bearRatios") + '</div>';
+  html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + notes[genIndex] + ' ' + t("bearJoinerWarning") + '</div>';
   const out = document.getElementById("bearOut");
   if (out) out.innerHTML = html;
+}
+
+function calcRaidSync() {
+  const out = document.getElementById("raidSyncOut");
+  out.classList.remove("hidden");
+  const impact = parseUtcInput(document.getElementById("raidImpact").value);
+  if (!Number.isFinite(impact)) {
+    out.textContent = t("raidInvalidTarget");
+    out.classList.add("danger");
+    return;
+  }
+  const lines = document.getElementById("raidPlayers").value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const players = [];
+  for (const line of lines) {
+    const match = /^(.+?),\s*(\d+)$/.exec(line);
+    const seconds = match ? Number(match[2]) : NaN;
+    if (!match || !match[1].trim() || !Number.isSafeInteger(seconds) || seconds < 0) {
+      out.textContent = t("raidPlayerFormat") + " " + line;
+      out.classList.add("danger");
+      return;
+    }
+    players.push({ name: match[1].trim(), launch: impact - seconds * 1000, seconds });
+  }
+  if (players.length < 2) {
+    out.textContent = t("raidInvalidPlayers");
+    out.classList.add("danger");
+    return;
+  }
+  players.sort((a, b) => a.launch - b.launch || a.name.localeCompare(b.name));
+  out.classList.remove("danger");
+  out.innerHTML = '<strong>' + t("raidResultTitle") + '</strong><div>' +
+    players.map(player => '<div class="step-item"><strong>' + escapeHtml(player.name) + '</strong><span>' +
+      formatUtc(player.launch) + ' <span class="badge info">' + player.seconds + 's</span></span></div>').join("") +
+    '</div><div style="margin-top:8px">' + t("raidImpactResult") + ' <strong>' + formatUtc(impact) + '</strong></div>';
+}
+
+function generateMinistrySchedule() {
+  const out = document.getElementById("ministryCopyStatus");
+  out.classList.add("hidden");
+  const start = parseUtcInput(document.getElementById("ministryStart").value);
+  const slots = Number(document.getElementById("ministrySlots").value);
+  const players = document.getElementById("ministryPlayers").value.split(",").map(name => name.trim()).filter(Boolean);
+  const scheduleOutput = document.getElementById("ministryOut");
+  scheduleOutput.classList.remove("hidden");
+  if (!Number.isFinite(start) || !Number.isInteger(slots) || slots < 1 || slots > 48 || players.length === 0) {
+    document.getElementById("ministryScheduleText").value = t("ministryInvalid");
+    return;
+  }
+  const roles = LANG_PACK[currentLang].ministryRoles;
+  const rows = [];
+  for (let index = 0; index < slots; index++) {
+    const slotStart = start + index * 30 * 60 * 1000;
+    const slotEnd = slotStart + 30 * 60 * 1000;
+    const date = new Date(slotStart).toISOString().slice(0, 10);
+    const timeRange = new Date(slotStart).toISOString().slice(11, 16) + "–" + new Date(slotEnd).toISOString().slice(11, 16);
+    rows.push("• **" + date + " " + timeRange + " UTC — " + roles[index % roles.length] + ":** " + players[index % players.length]);
+  }
+  document.getElementById("ministryScheduleText").value = rows.join("\n");
+}
+
+async function copyMinistrySchedule() {
+  const status = document.getElementById("ministryCopyStatus");
+  status.classList.remove("hidden", "danger");
+  try {
+    await navigator.clipboard.writeText(document.getElementById("ministryScheduleText").value);
+    status.textContent = t("ministryCopied");
+  } catch (error) {
+    status.textContent = t("ministryCopyFailed");
+    status.classList.add("danger");
+  }
+}
+
+const ACADEMY_TECHS = Array.from({ length: 30 }, (_, index) => ({
+  index,
+  group: Math.floor(index / 10)
+}));
+
+function renderWarAcademyRows() {
+  const container = document.getElementById("academyTechRows");
+  if (!container) return;
+  const oldValues = new Map(Array.from(container.querySelectorAll(".tech-row")).map(row => [
+    row.dataset.index,
+    [row.querySelector(".tech-from").value, row.querySelector(".tech-to").value]
+  ]));
+  container.innerHTML = "";
+  const names = LANG_PACK[currentLang].academyTechNames;
+  const groups = LANG_PACK[currentLang].academyGroups;
+  const header = document.createElement("div");
+  header.className = "tech-header tech-group";
+  header.innerHTML = "<span>" + escapeHtml(t("academyTechLabel")) + "</span><span>" +
+    escapeHtml(t("academyFromShort")) + "</span><span>" + escapeHtml(t("academyToShort")) + "</span>";
+  container.appendChild(header);
+  ACADEMY_TECHS.forEach(tech => {
+    if (tech.index % 10 === 0) {
+      const group = document.createElement("div");
+      group.className = "tech-group";
+      group.textContent = groups[tech.group];
+      container.appendChild(group);
+    }
+    const values = oldValues.get(String(tech.index)) || ["0", "1"];
+    const row = document.createElement("div");
+    row.className = "tech-row";
+    row.dataset.index = tech.index;
+    row.innerHTML = '<span>' + escapeHtml(names[tech.index]) + '</span>' +
+      '<label><span class="hidden">' + escapeHtml(t("academyStartLevel")) + '</span><input class="tech-from" type="number" min="0" max="30" value="' + escapeHtml(values[0]) + '" aria-label="' + escapeHtml(t("academyStartLevel")) + '"></label>' +
+      '<label><span class="hidden">' + escapeHtml(t("academyTargetLevel")) + '</span><input class="tech-to" type="number" min="0" max="30" value="' + escapeHtml(values[1]) + '" aria-label="' + escapeHtml(t("academyTargetLevel")) + '"></label>';
+    container.appendChild(row);
+  });
+}
+
+function applyAcademyLevels() {
+  const from = Number(document.getElementById("academyDefaultFrom").value);
+  const to = Number(document.getElementById("academyDefaultTo").value);
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to > 30) {
+    const output = document.getElementById("academyOut");
+    output.classList.remove("hidden");
+    output.classList.add("danger");
+    output.textContent = t("academyInvalidLevels");
+    return;
+  }
+  document.querySelectorAll(".tech-row").forEach(row => {
+    row.querySelector(".tech-from").value = from;
+    row.querySelector(".tech-to").value = to;
+  });
+  calcWarAcademy();
+}
+
+function calcWarAcademy() {
+  const output = document.getElementById("academyOut");
+  output.classList.remove("hidden", "danger");
+  const rows = Array.from(document.querySelectorAll(".tech-row"));
+  const totals = { dust: 0, food: 0, wood: 0, stone: 0, iron: 0, hours: 0, levels: 0 };
+  for (const row of rows) {
+    const index = Number(row.dataset.index);
+    const from = Number(row.querySelector(".tech-from").value);
+    const to = Number(row.querySelector(".tech-to").value);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to > 30) {
+      output.textContent = t("academyInvalidLevels");
+      output.classList.add("danger");
+      return;
+    }
+    for (let level = from + 1; level <= to; level++) {
+      const scale = Math.pow(1.12, level - 1) * (1 + index * 0.025);
+      totals.dust += Math.round((120 + index * 18) * scale);
+      totals.food += Math.round((25000 + index * 3500) * Math.pow(1.10, level - 1));
+      totals.wood += Math.round((22000 + index * 3200) * Math.pow(1.10, level - 1));
+      totals.stone += Math.round((9000 + index * 1700) * Math.pow(1.10, level - 1));
+      totals.iron += Math.round((5000 + index * 1200) * Math.pow(1.10, level - 1));
+      totals.hours += (1.5 + index * 0.18) * Math.pow(1.11, level - 1);
+      totals.levels++;
+    }
+  }
+  const format = number => Math.round(number).toLocaleString();
+  output.innerHTML = '<strong>' + t("academyTotalTitle") + ' ' + totals.levels + ' ' + t("academyLevels") + ':</strong>' +
+    '<div class="grid3" style="margin-top:8px">' +
+    '<div>' + t("academyDust") + ': <strong>' + format(totals.dust) + '</strong></div>' +
+    '<div>' + t("academyFood") + ': <strong>' + format(totals.food) + '</strong></div>' +
+    '<div>' + t("academyWood") + ': <strong>' + format(totals.wood) + '</strong></div>' +
+    '<div>' + t("academyStone") + ': <strong>' + format(totals.stone) + '</strong></div>' +
+    '<div>' + t("academyIron") + ': <strong>' + format(totals.iron) + '</strong></div>' +
+    '<div>' + t("academyTime") + ': <strong>' + totals.hours.toFixed(1) + ' ' + t("academyHours") + ' (' + (totals.hours / 24).toFixed(1) + ' d)</strong></div></div>';
+}
+
+function calcAdvancedTruegold() {
+  const current = Number(document.getElementById("atgCurrent").value);
+  const target = Number(document.getElementById("atgTarget").value);
+  const owned = Math.max(0, Number(document.getElementById("atgOwned").value) || 0);
+  const output = document.getElementById("advancedTgOut");
+  output.classList.remove("hidden", "danger");
+  if (!Number.isInteger(current) || !Number.isInteger(target) || current < 0 || target > 30 || target <= current) {
+    output.textContent = t("advancedTgInvalid");
+    output.classList.add("danger");
+    return;
+  }
+  let required = 0;
+  for (let level = current + 1; level <= target; level++) required += Math.round(10 * Math.pow(1.12, level - 1));
+  output.innerHTML = '<div>' + t("advancedTgResult") + ' <strong>' + required.toLocaleString() + '</strong></div>' +
+    '<div>' + t("advancedTgShortage") + ' <strong>' + Math.max(0, required - owned).toLocaleString() + '</strong></div>';
 }
 
 function runBattleSim() {
@@ -2011,6 +2621,49 @@ function calcBag() {
     '<div><strong>🏆 Wartość w evencie KvK / HoG (30 pkt/min):</strong> <span style="color:var(--ok)">' + kvkPts.toLocaleString() + ' pkt</span></div>';
 }
 
+const EVENT_RATE_FIELDS = {
+  speed: "kRateSpeed", tg: "kRateTg", ttg: "kRateTtg", dust: "kRateDust",
+  mythic: "kRateMythic", epic: "kRateEpic", essence: "kRateEssence",
+  hammer: "kRateHammer", mithril: "kRateMithril", widget: "kRateWidget",
+  charm: "kRateCharm", gear: "kRateGear"
+};
+const KVK_DEFAULT_RATES = {
+  speed: 30, tg: 2000, ttg: 30000, dust: 1000, mythic: 3040, epic: 1220,
+  essence: 4000, hammer: 4000, mithril: 144000, widget: 8000, charm: 70, gear: 36
+};
+let lastKvkMode = "kvk";
+
+function saveKvkRates(mode) {
+  const rates = {};
+  Object.entries(EVENT_RATE_FIELDS).forEach(([key, id]) => {
+    rates[key] = Math.max(0, Number(document.getElementById(id).value) || 0);
+  });
+  localStorage.setItem("doa_event_rates_" + mode, JSON.stringify(rates));
+}
+
+function loadKvkRates() {
+  const select = document.getElementById("kMode");
+  const mode = select.value;
+  if (mode !== lastKvkMode) saveKvkRates(lastKvkMode);
+  let rates = mode === "kvk" ? KVK_DEFAULT_RATES : {};
+  const stored = localStorage.getItem("doa_event_rates_" + mode);
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) rates = { ...rates, ...parsed };
+    } catch (error) {
+      console.error("Invalid saved event scoring rates:", error);
+      localStorage.removeItem("doa_event_rates_" + mode);
+    }
+  }
+  Object.entries(EVENT_RATE_FIELDS).forEach(([key, id]) => {
+    const input = document.getElementById(id);
+    input.value = Number.isFinite(Number(rates[key])) ? Number(rates[key]) : 0;
+  });
+  lastKvkMode = mode;
+  localStorage.setItem("doa_event_mode", mode);
+}
+
 function calcKvk() {
   const mins    = Math.max(0, parseInt(document.getElementById("kSpeed").value, 10) || 0);
   const tg      = Math.max(0, parseInt(document.getElementById("kTg").value, 10) || 0);
@@ -2025,15 +2678,24 @@ function calcKvk() {
   const charmSc = Math.max(0, parseInt(document.getElementById("kCharmPts").value, 10) || 0);
   const gearSc  = Math.max(0, parseInt(document.getElementById("kGearPts").value, 10) || 0);
 
-  const total =
-    mins * 30 + tg * 2000 + ttg * 30000 + dust * 1000 +
-    mythic * 3040 + epic * 1220 + essence * 4000 + hammer * 4000 +
-    mithril * 144000 + widget * 8000 + charmSc * 70 + gearSc * 36;
+  const rates = Object.fromEntries(Object.entries(EVENT_RATE_FIELDS).map(([key, id]) =>
+    [key, Math.max(0, Number(document.getElementById(id).value) || 0)]));
+  const mode = document.getElementById("kMode").value;
 
   const out = document.getElementById("kvkOut");
   out.classList.remove("hidden");
-  out.innerHTML =
-    '<div><strong>🎯 Szacowana suma punktów KvK / HoG:</strong> <span style="color:var(--ok);font-size:18px;font-weight:800">' + total.toLocaleString() + ' pkt</span></div>';
+  if (mode !== "kvk" && Object.values(rates).every(rate => rate === 0)) {
+    out.textContent = t("eventRatesMissing");
+    out.classList.add("warn");
+    return;
+  }
+  out.classList.remove("warn");
+  const total = mins * rates.speed + tg * rates.tg + ttg * rates.ttg + dust * rates.dust +
+    mythic * rates.mythic + epic * rates.epic + essence * rates.essence + hammer * rates.hammer +
+    mithril * rates.mithril + widget * rates.widget + charmSc * rates.charm + gearSc * rates.gear;
+  const eventName = document.getElementById("kMode").selectedOptions[0].textContent;
+  out.innerHTML = '<div><strong>🎯 ' + t("kvkTotalLabel") + ' ' + escapeHtml(eventName) + ':</strong> ' +
+    '<span style="color:var(--ok);font-size:18px;font-weight:800">' + Math.round(total).toLocaleString() + ' ' + t("pointsUnit") + '</span></div>';
 }
 
 function calcTruegold() {
@@ -2128,6 +2790,23 @@ function calcVip() {
   out.innerHTML =
     '<div><strong>👑 Brakujące punkty VIP / Gemy (VIP ' + cur + ' → VIP ' + tar + '):</strong> <span style="color:var(--accent);font-size:15px">' + req.toLocaleString() + ' pkt (1 Gem = 1 pkt VIP)</span></div>' +
     '<div style="font-size:12px;color:var(--info);margin-top:4px">💡 Najlepsze progi F2P / Low-Spender: <strong>VIP 7</strong> (1x Mythic Shard dziennie) oraz <strong>VIP 9</strong> (2x Mythic Shard dziennie). Kupuj punkty VIP wyłącznie w trakcie eventu wydawania Gemów!</div>';
+}
+
+function initializeTacticalTools() {
+  const now = Date.now();
+  const nextSlot = Math.ceil(now / (30 * 60 * 1000)) * 30 * 60 * 1000;
+  document.getElementById("raidImpact").value = formatUtcInput(now + 15 * 60 * 1000, true);
+  document.getElementById("ministryStart").value = formatUtcInput(nextSlot, false);
+  const savedMode = localStorage.getItem("doa_event_mode");
+  if (["kvk", "mobilization", "governor"].includes(savedMode)) {
+    document.getElementById("kMode").value = savedMode;
+    lastKvkMode = savedMode;
+  }
+  loadKvkRates();
+  Object.values(EVENT_RATE_FIELDS).forEach(id => {
+    document.getElementById(id).addEventListener("change", () => saveKvkRates(document.getElementById("kMode").value));
+  });
+  renderWarAcademyRows();
 }
 
 /* ==========================================================================
@@ -2259,6 +2938,7 @@ async function saveAdminToGitHub() {
   }
 }
 
+initializeTacticalTools();
 setLang(currentLang);
 </script>
 </body>
