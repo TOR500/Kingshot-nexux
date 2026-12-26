@@ -22,6 +22,83 @@ function cReadFloat(id, fallback = 0, min = -Infinity, max = Infinity) {
   return Math.min(max, Math.max(min, value));
 }
 
+function showCalcError(out, message) {
+  if (!out) return;
+  out.classList.remove("hidden", "warn");
+  out.classList.add("danger");
+  out.textContent = message;
+}
+
+function formatSummaryLine(label, have, need, formatter = value => value.toLocaleString()) {
+  const safeHave = Number.isFinite(have) ? Math.max(0, have) : 0;
+  const safeNeed = Number.isFinite(need) ? Math.max(0, need) : 0;
+  const missing = Math.max(0, safeNeed - safeHave);
+  const extra = Math.max(0, safeHave - safeNeed);
+  const cleanLabel = key => t(key).replace(/\{[^}]+\}/g, "").replace(/:+\s*$/, "").trim();
+  const shortageClass = missing === 0 ? "result-shortage-ok" : "result-shortage-miss";
+  const shortageText = missing === 0 ? `0 (${cleanLabel("calcSummaryExtra")} ${formatter(extra)})` : formatter(missing);
+  return '<div class="result-summary-line">' +
+    '<span class="result-summary-label">' + escapeHtml(label) + '</span>' +
+    '<span class="result-summary-values">' + cleanLabel("calcSummaryHave") + ': <strong>' + formatter(safeHave) +
+    '</strong> | ' + cleanLabel("calcSummaryNeed") + ': <strong>' + formatter(safeNeed) +
+    '</strong> | ' + cleanLabel("calcSummaryMissing") + ': <strong class="' + shortageClass + '">' + shortageText +
+    "</strong></span></div>";
+}
+
+function addCalculatorHelpSections() {
+  const helpByAnchor = {
+    bearOut: "calcHelpBear",
+    heroCompareOut: "calcHelpCompare",
+    simOut: "calcHelpBattle",
+    raidSyncOut: "calcHelpRaid",
+    ministryOut: "calcHelpMinistry",
+    marchOut: "calcHelpMarch",
+    top3Out: "calcHelpTop3",
+    widgetOut: "calcHelpWidgets",
+    govOut: "calcHelpCharms",
+    ggOut: "calcHelpGovGear",
+    troopOut: "calcHelpTroops",
+    healOut: "calcHelpHeal",
+    buildOut: "calcHelpBuild",
+    stOut: "calcHelpStore",
+    kvkOut: "calcHelpKvk",
+    tgOut: "calcHelpTruegold",
+    advancedTgOut: "calcHelpAdvancedTg",
+    academyOut: "calcHelpAcademy",
+    bagOut: "calcHelpBag",
+    shardOut: "calcHelpShards",
+    petOut: "calcHelpPets",
+    vipOut: "calcHelpVip",
+    kvkDayOut: "calcHelpKvkDay"
+  };
+  Object.entries(helpByAnchor).forEach(([anchorId, textKey]) => {
+    const anchor = cGet(anchorId);
+    if (!anchor) return;
+    const card = anchor.closest(".card");
+    if (!card) return;
+    let details = card.querySelector(".calc-help");
+    if (!details) {
+      details = document.createElement("details");
+      details.className = "calc-help";
+      const firstInfo = card.querySelector(".info-box, .grid2, .grid3, .grid4, .grid6, .tech-header, .day-btn");
+      if (firstInfo) card.insertBefore(details, firstInfo);
+      else card.appendChild(details);
+    }
+    details.innerHTML = "<summary>" + escapeHtml(t("calcHelpSummary")) + "</summary><p>" + escapeHtml(t(textKey)) + "</p>";
+  });
+}
+
+function addInputTooltips() {
+  document.querySelectorAll(".card input, .card select, .card textarea").forEach(field => {
+    if (field.closest("#tab-admin") || field.closest("#tab-audit") || field.closest("#tab-scanner")) return;
+    if (field.title) return;
+    const wrapper = field.closest("div");
+    const label = wrapper ? wrapper.querySelector("label") : null;
+    const labelText = label ? label.textContent.trim() : t("calcHelpDefaultInput");
+    field.title = labelText + " — " + t("calcHelpDefaultTip");
+  });
+}
+
 function runFullAudit() {
   const dashboard = cGet("auditDashboard");
   const findings = cGet("auditFindings");
@@ -189,8 +266,10 @@ function renderWarAcademyRows() {
     [row.querySelector(".tech-from").value, row.querySelector(".tech-to").value]
   ]));
   container.innerHTML = "";
-  const names = (LANG_PACK[currentLang] || LANG_PACK.en).academyTechNames || LANG_PACK.en.academyTechNames;
-  const groups = (LANG_PACK[currentLang] || LANG_PACK.en).academyGroups || LANG_PACK.en.academyGroups;
+  const pack = LANG_PACK[currentLang];
+  if (!pack || !Array.isArray(pack.academyTechNames) || !Array.isArray(pack.academyGroups)) return;
+  const names = pack.academyTechNames;
+  const groups = pack.academyGroups;
   const header = document.createElement("div");
   header.className = "tech-header tech-group";
   header.innerHTML = "<span>" + escapeHtml(t("academyTechLabel")) + "</span><span>" +
@@ -234,56 +313,63 @@ function applyAcademyLevels() {
 
 function calcWarAcademy() {
   const output = document.getElementById("academyOut");
+  if (!output) return;
   output.classList.remove("hidden", "danger");
   const rows = Array.from(document.querySelectorAll(".tech-row"));
+  const customScale = Math.max(0.1, cReadFloat("academyCustomScale", 100, 10, 500) / 100);
   const totals = { dust: 0, food: 0, wood: 0, stone: 0, iron: 0, hours: 0, levels: 0 };
   for (const row of rows) {
     const index = Number(row.dataset.index);
     const from = Number(row.querySelector(".tech-from").value);
     const to = Number(row.querySelector(".tech-to").value);
     if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to > 30) {
-      output.textContent = t("academyInvalidLevels");
-      output.classList.add("danger");
+      showCalcError(output, t("academyInvalidLevels"));
       return;
     }
     for (let level = from + 1; level <= to; level++) {
       const scale = Math.pow(1.12, level - 1) * (1 + index * 0.025);
-      totals.dust += Math.round((120 + index * 18) * scale);
-      totals.food += Math.round((25000 + index * 3500) * Math.pow(1.10, level - 1));
-      totals.wood += Math.round((22000 + index * 3200) * Math.pow(1.10, level - 1));
-      totals.stone += Math.round((9000 + index * 1700) * Math.pow(1.10, level - 1));
-      totals.iron += Math.round((5000 + index * 1200) * Math.pow(1.10, level - 1));
-      totals.hours += (1.5 + index * 0.18) * Math.pow(1.11, level - 1);
+      totals.dust += Math.round((120 + index * 18) * scale * customScale);
+      totals.food += Math.round((25000 + index * 3500) * Math.pow(1.10, level - 1) * customScale);
+      totals.wood += Math.round((22000 + index * 3200) * Math.pow(1.10, level - 1) * customScale);
+      totals.stone += Math.round((9000 + index * 1700) * Math.pow(1.10, level - 1) * customScale);
+      totals.iron += Math.round((5000 + index * 1200) * Math.pow(1.10, level - 1) * customScale);
+      totals.hours += (1.5 + index * 0.18) * Math.pow(1.11, level - 1) * customScale;
       totals.levels++;
     }
   }
-  const format = number => Math.round(number).toLocaleString();
-  output.innerHTML = '<strong>' + t("academyTotalTitle") + ' ' + totals.levels + ' ' + t("academyLevels") + ':</strong>' +
-    '<div class="grid3" style="margin-top:8px">' +
-    '<div>' + t("academyDust") + ': <strong>' + format(totals.dust) + '</strong></div>' +
-    '<div>' + t("academyFood") + ': <strong>' + format(totals.food) + '</strong></div>' +
-    '<div>' + t("academyWood") + ': <strong>' + format(totals.wood) + '</strong></div>' +
-    '<div>' + t("academyStone") + ': <strong>' + format(totals.stone) + '</strong></div>' +
-    '<div>' + t("academyIron") + ': <strong>' + format(totals.iron) + '</strong></div>' +
-    '<div>' + t("academyTime") + ': <strong>' + totals.hours.toFixed(1) + ' ' + t("academyHours") + ' (' + (totals.hours / 24).toFixed(1) + ' d)</strong></div></div>';
+  output.classList.remove("danger");
+  output.innerHTML = '<div><strong>' + t("academyTotalTitle") + " " + totals.levels + " " + t("academyLevels") +
+    " • " + t("calcMultiplierLabel") + ": " + Math.round(customScale * 100) + "%</strong></div>" +
+    '<div class="result-summary-block">' +
+    formatSummaryLine(t("academyDust"), 0, totals.dust) +
+    formatSummaryLine(t("academyFood"), 0, totals.food) +
+    formatSummaryLine(t("academyWood"), 0, totals.wood) +
+    formatSummaryLine(t("academyStone"), 0, totals.stone) +
+    formatSummaryLine(t("academyIron"), 0, totals.iron) +
+    formatSummaryLine(t("academyTime"), 0, totals.hours, value => value.toFixed(1) + "h") +
+    "</div>";
 }
 
 function calcAdvancedTruegold() {
   const current = Number(cReadText("atgCurrent", "0"));
   const target = Number(cReadText("atgTarget", "0"));
   const owned = Math.max(0, Number(cReadText("atgOwned", "0")) || 0);
+  const baseCost = Math.max(1, cReadFloat("atgBaseCost", 10, 1));
+  const growth = Math.max(1, cReadFloat("atgGrowth", 1.12, 1));
   const output = cGet("advancedTgOut");
   if (!output) return;
   output.classList.remove("hidden", "danger");
   if (!Number.isInteger(current) || !Number.isInteger(target) || current < 0 || target > 30 || target <= current) {
-    output.textContent = t("advancedTgInvalid");
-    output.classList.add("danger");
+    showCalcError(output, t("advancedTgInvalid"));
     return;
   }
   let required = 0;
-  for (let level = current + 1; level <= target; level++) required += Math.round(10 * Math.pow(1.12, level - 1));
-  output.innerHTML = '<div>' + t("advancedTgResult") + ' <strong>' + required.toLocaleString() + '</strong></div>' +
-    '<div>' + t("advancedTgShortage") + ' <strong>' + Math.max(0, required - owned).toLocaleString() + '</strong></div>';
+  for (let level = current + 1; level <= target; level++) required += Math.round(baseCost * Math.pow(growth, level - 1));
+  output.classList.remove("danger");
+  output.innerHTML = '<div><strong>' + t("advancedTgResult") + " (" + tf("advancedTgParams", { baseCost, multiplier: growth.toFixed(2) }) + ")</strong></div>" +
+    '<div class="result-summary-block">' +
+    formatSummaryLine(t("ownedTemperedTg"), owned, required) +
+    "</div>";
 }
 
 /* ==========================================================================
@@ -395,18 +481,19 @@ function calcWidgets() {
 
   const costs = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
   if (tar <= cur || tar > costs.length || cur >= costs.length) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+    showCalcError(out, t("invalidTargetLevel"));
     return;
   }
   let needed = 0;
   for (let i = cur; i < tar; i++) needed += costs[i];
-  const missing = Math.max(0, needed - owned);
   const kvkPts = needed * 8000;
 
-  out.innerHTML =
-    '<div><strong>' + tf("widgetRequired", { current: cur, target: tar }) + '</strong> <span style="color:var(--accent);font-size:15px">' + tf("widgetPieceCount", { count: needed }) + '</span></div>' +
-    '<div><strong>' + tf("widgetOwnedMissing", { owned: owned, status: missing === 0 ? tf("widgetComplete", { count: owned - needed }) : t("widgetMissing").replace("{count}", missing) }) + '</strong></div>' +
-    '<div><strong>' + tf("widgetKvkPoints", { points: kvkPts.toLocaleString() }) + '</strong></div>';
+  out.classList.remove("danger");
+  out.innerHTML = '<div><strong>' + tf("widgetRequired", { current: cur, target: tar }) + '</strong></div>' +
+    '<div class="result-summary-block">' +
+    formatSummaryLine("Widgety", owned, needed) +
+    '</div>' +
+    '<div style="margin-top:8px"><strong>' + tf("widgetKvkPoints", { points: kvkPts.toLocaleString() }) + "</strong></div>";
 }
 
 const CHARM_COSTS = {
@@ -503,7 +590,7 @@ function calcGovGear() {
   if (!out) return;
   out.classList.remove("hidden");
   if (cIdx < 0 || tIdx < 0 || tIdx <= cIdx || tIdx > stepCosts.length) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetRank") + '</span>';
+    showCalcError(out, t("invalidTargetRank"));
     return;
   }
   let reqS = 0, reqT = 0, reqV = 0, gainScore = 0;
@@ -511,12 +598,14 @@ function calcGovGear() {
     reqS += stepCosts[i].s * pieces; reqT += stepCosts[i].t * pieces;
     reqV += stepCosts[i].v * pieces; gainScore += stepCosts[i].score * pieces;
   }
-  out.innerHTML =
-    '<div><strong>' + tf("govGearCost", { count: pieces }) + '</strong></div>' +
-    '<div>• ' + tf("govGearResource", { name: "Satin", required: reqS.toLocaleString(), missing: Math.max(0, reqS - ownS).toLocaleString() }) + '</div>' +
-    '<div>• ' + tf("govGearResource", { name: "Gilded Threads", required: reqT.toLocaleString(), missing: Math.max(0, reqT - ownT).toLocaleString() }) + '</div>' +
-    '<div>• ' + tf("govGearResource", { name: "Artisan Vision", required: reqV.toLocaleString(), missing: Math.max(0, reqV - ownV).toLocaleString() }) + '</div>' +
-    '<div style="margin-top:6px;color:var(--ok)"><strong>' + tf("govGearKvk", { points: (gainScore * 36).toLocaleString() }) + '</strong></div>';
+  out.classList.remove("danger");
+  out.innerHTML = '<div><strong>' + tf("govGearCost", { count: pieces }) + '</strong></div>' +
+    '<div class="result-summary-block">' +
+    formatSummaryLine("Satin", ownS, reqS) +
+    formatSummaryLine("Gilded Threads", ownT, reqT) +
+    formatSummaryLine("Artisan Vision", ownV, reqV) +
+    "</div>" +
+    '<div style="margin-top:8px;color:var(--ok)"><strong>' + tf("govGearKvk", { points: (gainScore * 36).toLocaleString() }) + "</strong></div>";
 }
 /* ==========================================================================
    TROOPS, BATCH HEALING, KVK TRIAGE (90%), TIMERS & STOREHOUSE
@@ -565,8 +654,7 @@ function calcTroops() {
 
   const tTarget = tierData[tier];
   if (!tTarget) {
-    out.classList.remove("hidden");
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+    showCalcError(out, t("invalidTargetLevel"));
     return;
   }
   let unitSec = tTarget.sec;
@@ -576,8 +664,7 @@ function calcTroops() {
   if (mode === "promo") {
     const tFrom = tierData[fromTier];
     if (!tFrom) {
-      out.classList.remove("hidden");
-      out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+      showCalcError(out, t("invalidTargetLevel"));
       return;
     }
     unitSec = Math.max(4, tTarget.sec - tFrom.sec);
@@ -592,11 +679,24 @@ function calcTroops() {
   const speedMins = Math.ceil(realSec / 60);
   const troopPts = count * unitPts;
   const speedupPts = speedMins * 30;
+  const bagSpeedMins = Math.max(0,
+    cReadInt("sp1m", 0, 0) +
+    cReadInt("sp5m", 0, 0) * 5 +
+    cReadInt("sp1h", 0, 0) * 60 +
+    cReadInt("sp3h", 0, 0) * 180 +
+    cReadInt("sp8h", 0, 0) * 480 +
+    cReadInt("sp24h", 0, 0) * 1440
+  );
 
   out.classList.remove("hidden");
+  out.classList.remove("danger");
   out.innerHTML =
-    '<div><strong>' + t("troopTime") + '</strong> <span style="color:var(--accent);font-size:15px">' + formatSeconds(realSec) + '</span> (' + tf("troopSpeedups", { count: speedMins }) + ')</div>' +
-    '<div><strong>' + t("troopKvk") + '</strong> <strong>' + (troopPts + speedupPts).toLocaleString() + ' ' + t("troopPointUnit") + '</strong> (' + tf("troopKvkBreakdown", { troops: troopPts.toLocaleString(), speedups: speedupPts.toLocaleString() }) + ')</div>' +
+    '<div><strong>' + t("troopTime") + "</strong> " + formatSeconds(realSec) + " (" + tf("troopSpeedups", { count: speedMins }) + ")</div>" +
+    '<div class="result-summary-block">' +
+    formatSummaryLine(t("troopSpeedupsLabel"), bagSpeedMins, speedMins) +
+    formatSummaryLine(t("troopKvk"), troopPts + speedupPts, troopPts + speedupPts) +
+    "</div>" +
+    '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + t("calcDetailsLabel") + ': ' + tf("troopKvkBreakdown", { troops: troopPts.toLocaleString(), speedups: speedupPts.toLocaleString() }) + "</div>" +
     '<div style="font-size:12px;color:var(--info);margin-top:4px">' + t("troopResources") + ' 🍞 ' + (count * unitBread).toLocaleString() + ' | 🪵 ' + (count * unitWood).toLocaleString() + ' | 🪨 ' + (count * unitStone).toLocaleString() + ' | ⛓️ ' + (count * unitIron).toLocaleString() + '</div>';
 }
 
@@ -632,11 +732,17 @@ function calcHeal() {
   const out = cGet("healOut");
   if (!out) return;
   out.classList.remove("hidden");
+  out.classList.remove("danger");
+  const autoWindowSec = autoHelpWindow * 60;
   let html =
-    '<div><strong>🏥 ' + t("healBatchCount") + ':</strong> <span style="color:var(--accent);font-size:15px">' + batches + ' ' + t("healBatchUnit") + '</span> (' + batch.toLocaleString() + ' ' + t("healBatchSize") + ')</div>' +
-    '<div><strong>⏱️ ' + t("healTimeOneBatch") + ' ' + helps + 'x ' + t("healAllianceHelp") + ':</strong> ' +
+    '<div><strong>🏥 ' + t("healBatchCount") + ':</strong> ' + batches + ' ' + t("healBatchUnit") + ' (' + batch.toLocaleString() + ' ' + t("healBatchSize") + ')</div>' +
+    '<div class="result-summary-block">' +
+    formatSummaryLine("Czas 1 paczki (s)", autoWindowSec, finalBatchSec, value => Math.round(value).toLocaleString()) +
+    formatSummaryLine("Ranni", wounded, wounded) +
+    "</div>" +
+    '<div style="margin-top:8px"><strong>⏱️ ' + t("healTimeOneBatch") + ' ' + helps + 'x ' + t("healAllianceHelp") + ':</strong> ' +
     (finalBatchSec === 0 ? '<span style="color:var(--ok)">' + t("healInstant") + '</span>' :
-      '<strong>' + formatSeconds(finalBatchSec) + ' (' + (finalBatchSec / 60).toFixed(1) + ' ' + t("healMinutes") + ')</strong> (' + t("healTimeBeforeHelp") + ': ' + formatSeconds(rawBatchSec) + ')') + '</div>' +
+      '<strong>' + formatSeconds(finalBatchSec) + ' (' + (finalBatchSec / 60).toFixed(1) + ' ' + t("healMinutes") + ')</strong> (' + t("healTimeBeforeHelp") + ': ' + formatSeconds(rawBatchSec) + ")") + "</div>" +
     '<div class="info-box" style="margin-top:8px"><strong>⚙️ ' + t("healAutoHelpEstimate") + '</strong><br>' +
     t("healAutoHelpMax") + ' ' + autoHelpWindow + ' ' + t("healMinutes") + ': <strong>' + recommendedBatch.toLocaleString() + ' ' + t("healTroops") + '</strong></div>';
 
@@ -659,12 +765,17 @@ function calcBuild() {
   const helpRedSec = Math.max(realSecAfterBonus * (helps * 0.015), helps * 180);
   const afterHelpSec = Math.max(0, realSecAfterBonus - helpRedSec);
   const remSec = Math.max(0, afterHelpSec - speedupsH * 3600);
+  const needSpeedupsH = afterHelpSec / 3600;
 
   const out = cGet("buildOut");
   if (!out) return;
   out.classList.remove("hidden");
+  out.classList.remove("danger");
   out.innerHTML =
     '<div><strong>' + tf("buildActualTime", { bonus: bonus, helps: helps }) + '</strong> ' + formatSeconds(afterHelpSec) + '</div>' +
+    '<div class="result-summary-block">' +
+    formatSummaryLine("Przyspieszenia (h)", speedupsH, needSpeedupsH, value => Number(value).toFixed(1)) +
+    "</div>" +
     '<div><strong>' + t("buildRemaining") + '</strong> ' + (remSec === 0 ? '<span style="color:var(--ok)">' + t("buildInstant") + '</span>' : '<span style="color:var(--accent)">' + formatSeconds(remSec) + '</span> ' + tf("buildShortfall", { hours: (remSec / 3600).toFixed(1) })) + '</div>';
 }
 
@@ -678,13 +789,18 @@ function calcStorehouse() {
   const out = cGet("stOut");
   if (!out) return;
   out.classList.remove("hidden");
+  out.classList.remove("danger");
   if (riskBw === 0 && riskSi === 0) {
-    out.innerHTML = '<span style="color:var(--ok)">' + t("storehouseSafe") + '</span>';
+    out.innerHTML = '<div class="result-summary-block">' +
+      formatSummaryLine(t("storehouseFoodWood"), bw, bw - riskBw, value => value.toFixed(1) + "M") +
+      formatSummaryLine(t("storehouseStoneIron"), si, si - riskSi, value => value.toFixed(1) + "M") +
+      "</div><div style='margin-top:6px;color:var(--ok)'><strong>" + t("storehouseSafe") + "</strong></div>";
   } else {
-    out.innerHTML =
-      '<div style="color:var(--err)"><strong>' + t("storehouseRisk") + '</strong></div>' +
-      '<div>' + t("storehouseFoodWood") + ' <strong>' + riskBw.toFixed(1) + 'M</strong></div>' +
-      '<div>' + t("storehouseStoneIron") + ' <strong>' + riskSi.toFixed(1) + 'M</strong></div>' +
+    out.innerHTML = '<div style="color:var(--err)"><strong>' + t("storehouseRisk") + '</strong></div>' +
+      '<div class="result-summary-block">' +
+      formatSummaryLine(t("storehouseFoodWood"), bw - riskBw, bw, value => value.toFixed(1) + "M") +
+      formatSummaryLine(t("storehouseStoneIron"), si - riskSi, si, value => value.toFixed(1) + "M") +
+      "</div>" +
       '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + t("storehouseAdvice") + '</div>';
   }
 }
@@ -722,9 +838,12 @@ function calcBag() {
   const out = cGet("bagOut");
   if (!out) return;
   out.classList.remove("hidden");
-  out.innerHTML =
-    '<div><strong>🎒 ' + t("bagSpeedupsTotal") + '</strong> <span style="color:var(--accent);font-size:15px">' + totalHours + 'h (' + totalDays + ' ' + t("days") + ')</span> (' + totalMins.toLocaleString() + ' ' + t("minutes") + ')</div>' +
-    '<div><strong>🏆 ' + t("bagKvkPoints") + '</strong> <span style="color:var(--ok)">' + kvkPts.toLocaleString() + ' ' + t("pointsUnit") + '</span></div>';
+  out.classList.remove("danger");
+  out.innerHTML = '<div><strong>🎒 ' + t("bagSpeedupsTotal") + "</strong> " + totalHours + "h (" + totalDays + " " + t("days") + ")</div>" +
+    '<div class="result-summary-block">' +
+    formatSummaryLine(t("minutes"), totalMins, totalMins) +
+    "</div>" +
+    '<div><strong>🏆 ' + t("bagKvkPoints") + '</strong> <span style="color:var(--ok)">' + kvkPts.toLocaleString() + " " + t("pointsUnit") + "</span></div>";
 }
 
 const EVENT_RATE_FIELDS = {
@@ -794,17 +913,18 @@ function calcKvk() {
   if (!out || !modeSelect || !modeSelect.selectedOptions[0]) return;
   out.classList.remove("hidden");
   if (mode !== "kvk" && Object.values(rates).every(rate => rate === 0)) {
-    out.textContent = t("eventRatesMissing");
-    out.classList.add("warn");
+    showCalcError(out, t("eventRatesMissing"));
     return;
   }
-  out.classList.remove("warn");
+  out.classList.remove("warn", "danger");
   const total = mins * rates.speed + tg * rates.tg + ttg * rates.ttg + dust * rates.dust +
     mythic * rates.mythic + epic * rates.epic + essence * rates.essence + hammer * rates.hammer +
     mithril * rates.mithril + widget * rates.widget + charmSc * rates.charm + gearSc * rates.gear;
   const eventName = modeSelect.selectedOptions[0].textContent;
-  out.innerHTML = '<div><strong>🎯 ' + t("kvkTotalLabel") + ' ' + escapeHtml(eventName) + ':</strong> ' +
-    '<span style="color:var(--ok);font-size:18px;font-weight:800">' + Math.round(total).toLocaleString() + ' ' + t("pointsUnit") + '</span></div>';
+  out.innerHTML = '<div><strong>🎯 ' + t("kvkTotalLabel") + " " + escapeHtml(eventName) + ":</strong></div>" +
+    '<div class="result-summary-block">' +
+    formatSummaryLine(t("pointsUnit"), Math.round(total), Math.round(total)) +
+    "</div>";
 }
 
 function calcTruegold() {
@@ -819,7 +939,7 @@ function calcTruegold() {
   out.classList.remove("hidden");
 
   if (tar <= cur) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+    showCalcError(out, t("invalidTargetLevel"));
     return;
   }
 
@@ -831,7 +951,7 @@ function calcTruegold() {
   const mult = (scope === "tc_only") ? 1.0 : (scope === "core" ? 2.45 : 2.85);
   let reqTg = 0, reqTtg = 0;
   if (cur >= tcLevels.length || tar > tcLevels.length) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+    showCalcError(out, t("invalidTargetLevel"));
     return;
   }
   for (let i = cur; i < tar; i++) {
@@ -840,11 +960,13 @@ function calcTruegold() {
   }
 
   const kvkPts = reqTg * 2000 + reqTtg * 30000;
-  out.innerHTML =
-    '<div><strong>🔥 ' + tf("truegoldNeed", { from: cur, to: tar }) + '</strong></div>' +
-    '<div>• ' + tf("resourceNeed", { resource: "Truegold", needed: reqTg.toLocaleString() }) + ' (' + t("resourceShortage") + ' <span style="color:' + (reqTg > ownTg ? 'var(--err)' : 'var(--ok)') + '">' + Math.max(0, reqTg - ownTg).toLocaleString() + '</span>)</div>' +
-    (reqTtg > 0 ? '<div>• ' + tf("resourceNeed", { resource: "Tempered Truegold", needed: reqTtg.toLocaleString() }) + ' (' + t("resourceShortage") + ' <span style="color:' + (reqTtg > ownTtg ? 'var(--err)' : 'var(--ok)') + '">' + Math.max(0, reqTtg - ownTtg).toLocaleString() + '</span>)</div>' : '') +
-    '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 ' + t("kvkDayOnePoints") + ':</strong> ' + kvkPts.toLocaleString() + ' ' + t("pointsUnit") + '</div>';
+  out.classList.remove("danger");
+  out.innerHTML = '<div><strong>🔥 ' + tf("truegoldNeed", { from: cur, to: tar }) + '</strong></div>' +
+    '<div class="result-summary-block">' +
+    formatSummaryLine("Truegold", ownTg, reqTg) +
+    (reqTtg > 0 ? formatSummaryLine("Tempered Truegold", ownTtg, reqTtg) : "") +
+    "</div>" +
+    '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 ' + t("kvkDayOnePoints") + ":</strong> " + kvkPts.toLocaleString() + " " + t("pointsUnit") + "</div>";
 }
 
 function calcShards() {
@@ -856,24 +978,25 @@ function calcShards() {
   out.classList.remove("hidden");
 
   if (tar <= cur) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetStar") + '</span>';
+    showCalcError(out, t("invalidTargetStar"));
     return;
   }
 
   const starCosts = [10, 40, 115, 300, 600];
   if (cur >= starCosts.length || tar > starCosts.length) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetStar") + '</span>';
+    showCalcError(out, t("invalidTargetStar"));
     return;
   }
   let needed = 0;
   for (let i = cur; i < tar; i++) needed += starCosts[i];
-  const missing = Math.max(0, needed - owned);
   const kvkPts = needed * 3040;
 
-  out.innerHTML =
-    '<div><strong>⭐ ' + tf("shardNeed", { from: cur, to: tar }) + '</strong> <span style="color:var(--accent);font-size:15px">' + needed + ' ' + t("shards") + '</span></div>' +
-    '<div><strong>🎒 ' + t("bagStatus") + '</strong> ' + owned + ' → ' + (missing === 0 ? '<span style="color:var(--ok)">' + t("shardEnough") + '</span>' : '<span style="color:var(--err)">' + t("shardShortage") + ' ' + missing + '</span>') + '</div>' +
-    '<div><strong>🏆 ' + t("kvkDayTwoPoints") + ':</strong> ' + kvkPts.toLocaleString() + ' ' + t("pointsUnit") + ' (3,040 ' + t("pointsUnit") + ' / ' + t("shards") + ')</div>';
+  out.classList.remove("danger");
+  out.innerHTML = '<div><strong>⭐ ' + tf("shardNeed", { from: cur, to: tar }) + '</strong></div>' +
+    '<div class="result-summary-block">' +
+    formatSummaryLine(t("shards"), owned, needed) +
+    "</div>" +
+    '<div><strong>🏆 ' + t("kvkDayTwoPoints") + ":</strong> " + kvkPts.toLocaleString() + " " + t("pointsUnit") + " (3,040 " + t("pointsUnit") + " / " + t("shards") + ")</div>";
 }
 
 function calcPets() {
@@ -885,8 +1008,10 @@ function calcPets() {
   const out = cGet("petOut");
   if (!out) return;
   out.classList.remove("hidden");
+  out.classList.remove("danger");
   out.innerHTML =
-    '<div><strong>🐺 ' + t("petsDayThreePoints") + ':</strong> <span style="color:var(--ok);font-size:16px">' + pts.toLocaleString() + ' ' + t("pointsUnit") + '</span></div>' +
+    '<div><strong>🐺 ' + t("petsDayThreePoints") + ':</strong></div>' +
+    '<div class="result-summary-block">' + formatSummaryLine(t("pointsUnit"), pts, pts) + "</div>" +
     '<div style="font-size:12px;color:var(--muted);margin-top:4px">💡 ' + t("petsPlanningHint") + '</div>';
 }
 
@@ -904,12 +1029,15 @@ function calcVip() {
   if (!out) return;
   out.classList.remove("hidden");
   if (tar <= cur || !vipCum[cur] || !vipCum[tar]) {
-    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidVipTarget") + '</span>';
+    showCalcError(out, t("invalidVipTarget"));
     return;
   }
   const req = Math.max(0, (vipCum[tar] - vipCum[cur]) - owned);
+  out.classList.remove("danger");
   out.innerHTML =
-    '<div><strong>👑 ' + tf("vipPointsMissing", { from: cur, to: tar }) + '</strong> <span style="color:var(--accent);font-size:15px">' + req.toLocaleString() + ' ' + t("pointsUnit") + ' (1 Gem = 1 VIP ' + t("pointsUnit") + ')</span></div>' +
+    '<div><strong>👑 ' + tf("vipPointsMissing", { from: cur, to: tar }) + '</strong></div>' +
+    '<div class="result-summary-block">' + formatSummaryLine("VIP " + t("pointsUnit"), owned, (vipCum[tar] - vipCum[cur])) + "</div>" +
+    '<div style="font-size:12px;color:var(--accent)">1 Gem = 1 VIP ' + t("pointsUnit") + " | " + t("calcSummaryMissing") + ": " + req.toLocaleString() + "</div>" +
     '<div style="font-size:12px;color:var(--info);margin-top:4px">💡 ' + t("vipPlanningHint") + '</div>';
 }
 
@@ -935,5 +1063,15 @@ function initializeTacticalTools() {
     });
   });
   renderWarAcademyRows();
+  addCalculatorHelpSections();
+  addInputTooltips();
+  const langSelect = cGet("langSelect");
+  if (langSelect && !langSelect.dataset.calcHelpBound) {
+    langSelect.addEventListener("change", () => {
+      addCalculatorHelpSections();
+      addInputTooltips();
+    });
+    langSelect.dataset.calcHelpBound = "1";
+  }
 }
 
