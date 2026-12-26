@@ -67,65 +67,76 @@ setInterval(updateUtcClock, 1000);
 updateUtcClock();
 
 function setLang(lang) {
-  currentLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
-  localStorage.setItem("doa_lang", currentLang);
-  document.documentElement.lang = currentLang;
-  const direction = currentLang === "ar" ? "rtl" : "ltr";
-  document.documentElement.dir = direction;
-  document.body.dir = direction;
-  const sel = document.getElementById("langSelect");
-  if (sel) sel.value = currentLang;
+  try {
+    currentLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
+    localStorage.setItem("doa_lang", currentLang);
+    document.documentElement.lang = currentLang;
+    const direction = currentLang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = direction;
+    document.body.dir = direction;
+    const sel = document.getElementById("langSelect");
+    if (sel) sel.value = currentLang;
 
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    const translated = t(key);
-    if (translated !== key) el.textContent = translated;
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-    const key = el.getAttribute("data-i18n-placeholder");
-    const translated = t(key);
-    if (translated !== key) el.placeholder = translated;
-  });
-  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
-    const key = el.getAttribute("data-i18n-aria-label");
-    const translated = t(key);
-    if (translated !== key) el.setAttribute("aria-label", translated);
-  });
-  document.querySelectorAll("[data-i18n-title]").forEach(el => {
-    const translated = t(el.getAttribute("data-i18n-title"));
-    if (translated !== el.getAttribute("data-i18n-title")) el.title = translated;
-  });
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      const translated = t(key);
+      if (translated !== key) el.textContent = translated;
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      const translated = t(key);
+      if (translated !== key) el.placeholder = translated;
+    });
+    document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+      const key = el.getAttribute("data-i18n-aria-label");
+      const translated = t(key);
+      if (translated !== key) el.setAttribute("aria-label", translated);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => {
+      const translated = t(el.getAttribute("data-i18n-title"));
+      if (translated !== el.getAttribute("data-i18n-title")) el.title = translated;
+    });
 
-  if (typeof renderCodes === "function") renderCodes();
-  if (typeof calcBear === "function") calcBear();
-  if (typeof calcMarch === "function") calcMarch();
-  if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
-  if (typeof renderWarAcademyRows === "function") {
-    renderWarAcademyRows();
-    if (!document.getElementById("academyOut").classList.contains("hidden")) calcWarAcademy();
+    if (typeof renderCodes === "function") renderCodes();
+    if (typeof calcBear === "function") calcBear();
+    if (typeof calcMarch === "function") calcMarch();
+    if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
+    if (typeof renderWarAcademyRows === "function") {
+      renderWarAcademyRows();
+      if (!document.getElementById("academyOut").classList.contains("hidden")) calcWarAcademy();
+    }
+    if (typeof calcAdvancedTruegold === "function" &&
+        !document.getElementById("advancedTgOut").classList.contains("hidden")) calcAdvancedTruegold();
+    if (typeof calcRaidSync === "function" && !document.getElementById("raidSyncOut").classList.contains("hidden")) calcRaidSync();
+    if (typeof generateMinistrySchedule === "function" &&
+        !document.getElementById("ministryOut").classList.contains("hidden")) generateMinistrySchedule();
+    if (typeof calcKvk === "function" && !document.getElementById("kvkOut").classList.contains("hidden")) calcKvk();
+    if (typeof calcTruegold === "function" && !document.getElementById("tgOut").classList.contains("hidden")) calcTruegold();
+    if (typeof calcBag === "function" && !document.getElementById("bagOut").classList.contains("hidden")) calcBag();
+    if (typeof calcShards === "function" && !document.getElementById("shardOut").classList.contains("hidden")) calcShards();
+    if (typeof calcPets === "function" && !document.getElementById("petOut").classList.contains("hidden")) calcPets();
+    if (typeof calcVip === "function" && !document.getElementById("vipOut").classList.contains("hidden")) calcVip();
+    if (typeof calcHeal === "function" && !document.getElementById("healOut").classList.contains("hidden")) calcHeal();
+    if (typeof calcTop3Gear === "function" && !document.getElementById("top3Out").classList.contains("hidden")) calcTop3Gear();
+    if (typeof calcWidgets === "function" && !document.getElementById("widgetOut").classList.contains("hidden")) calcWidgets();
+    if (typeof calcGovCharms === "function" && !document.getElementById("govOut").classList.contains("hidden")) calcGovCharms();
+    if (typeof calcGovGear === "function" && !document.getElementById("ggOut").classList.contains("hidden")) calcGovGear();
+    if (typeof calcTroops === "function" && !document.getElementById("troopOut").classList.contains("hidden")) calcTroops();
+    if (typeof calcBuild === "function" && !document.getElementById("buildOut").classList.contains("hidden")) calcBuild();
+    if (typeof calcStorehouse === "function" && !document.getElementById("stOut").classList.contains("hidden")) calcStorehouse();
+    if (typeof compareHeroes === "function") compareHeroes();
+    if (!document.getElementById("auditDashboard").classList.contains("hidden")) runFullAudit();
+  } catch (error) {
+    console.warn("setLang failed, applying safe fallback:", error);
+    currentLang = "en";
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = "ltr";
+    document.body.dir = "ltr";
+    const sel = document.getElementById("langSelect");
+    if (sel) sel.value = currentLang;
+  } finally {
+    document.documentElement.classList.remove("i18n-loading");
   }
-  if (typeof calcAdvancedTruegold === "function" &&
-      !document.getElementById("advancedTgOut").classList.contains("hidden")) calcAdvancedTruegold();
-  if (typeof calcRaidSync === "function" && !document.getElementById("raidSyncOut").classList.contains("hidden")) calcRaidSync();
-  if (typeof generateMinistrySchedule === "function" &&
-      !document.getElementById("ministryOut").classList.contains("hidden")) generateMinistrySchedule();
-  if (typeof calcKvk === "function" && !document.getElementById("kvkOut").classList.contains("hidden")) calcKvk();
-  if (typeof calcTruegold === "function" && !document.getElementById("tgOut").classList.contains("hidden")) calcTruegold();
-  if (typeof calcBag === "function" && !document.getElementById("bagOut").classList.contains("hidden")) calcBag();
-  if (typeof calcShards === "function" && !document.getElementById("shardOut").classList.contains("hidden")) calcShards();
-  if (typeof calcPets === "function" && !document.getElementById("petOut").classList.contains("hidden")) calcPets();
-  if (typeof calcVip === "function" && !document.getElementById("vipOut").classList.contains("hidden")) calcVip();
-  if (typeof calcHeal === "function" && !document.getElementById("healOut").classList.contains("hidden")) calcHeal();
-  if (typeof calcTop3Gear === "function" && !document.getElementById("top3Out").classList.contains("hidden")) calcTop3Gear();
-  if (typeof calcWidgets === "function" && !document.getElementById("widgetOut").classList.contains("hidden")) calcWidgets();
-  if (typeof calcGovCharms === "function" && !document.getElementById("govOut").classList.contains("hidden")) calcGovCharms();
-  if (typeof calcGovGear === "function" && !document.getElementById("ggOut").classList.contains("hidden")) calcGovGear();
-  if (typeof calcTroops === "function" && !document.getElementById("troopOut").classList.contains("hidden")) calcTroops();
-  if (typeof calcBuild === "function" && !document.getElementById("buildOut").classList.contains("hidden")) calcBuild();
-  if (typeof calcStorehouse === "function" && !document.getElementById("stOut").classList.contains("hidden")) calcStorehouse();
-  if (typeof compareHeroes === "function") compareHeroes();
-  if (!document.getElementById("auditDashboard").classList.contains("hidden")) runFullAudit();
-  document.documentElement.classList.remove("i18n-loading");
 }
 
 function togglePass() {
@@ -575,7 +586,15 @@ async function saveAdminToGitHub() {
   }
 }
 
-initializeTacticalTools();
-setLang(currentLang);
-loadSharedProfileFromHash();
-compareHeroes();
+function runSafeInitStep(stepName, step) {
+  try {
+    step();
+  } catch (error) {
+    console.warn("App init step failed: " + stepName, error);
+  }
+}
+
+runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
+runSafeInitStep("setLang", () => setLang(currentLang));
+runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
+runSafeInitStep("compareHeroes", () => compareHeroes());

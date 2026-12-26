@@ -4694,7 +4694,12 @@ const I18N_RUNTIME_MESSAGES_PATCH = {
     scanImageNamePrefix: "截图"
   }
 };
-for (const [language, translations] of Object.entries(I18N_RUNTIME_MESSAGES_PATCH)) {
-  Object.assign(LANG_PACK[language], translations);
+try {
+  for (const [language, translations] of Object.entries(I18N_RUNTIME_MESSAGES_PATCH)) {
+    if (!LANG_PACK[language]) continue;
+    Object.assign(LANG_PACK[language], translations);
+  }
+} catch (error) {
+  console.error("I18N runtime patch initialization failed:", error);
 }
 
