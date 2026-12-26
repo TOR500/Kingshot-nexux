@@ -1,34 +1,59 @@
 /* ==========================================================================
    ACCOUNT AUDIT & MISTAKE DETECTOR ENGINE
    ========================================================================== */
+function cGet(id) {
+  return document.getElementById(id);
+}
+
+function cReadText(id, fallback = "") {
+  const el = cGet(id);
+  return el && typeof el.value === "string" ? el.value.trim() : fallback;
+}
+
+function cReadInt(id, fallback = 0, min = -Infinity, max = Infinity) {
+  const value = Number.parseInt(cReadText(id, String(fallback)), 10);
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function cReadFloat(id, fallback = 0, min = -Infinity, max = Infinity) {
+  const value = Number.parseFloat(cReadText(id, String(fallback)));
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
 function runFullAudit() {
-  const nick = document.getElementById("audNick").value.trim() || "DOA_Player";
-  const power = parseFloat(document.getElementById("audPower").value) || 0;
-  const vip = parseInt(document.getElementById("audVip").value, 10) || 1;
-  const tier = document.getElementById("audTier").value;
+  const dashboard = cGet("auditDashboard");
+  const findings = cGet("auditFindings");
+  const share = cGet("auditShareText");
+  if (!dashboard || !findings || !share) return;
+  const nick = cReadText("audNick", "DOA_Player") || "DOA_Player";
+  const power = cReadFloat("audPower", 0, 0);
+  const vip = cReadInt("audVip", 1, 1);
+  const tier = cReadText("audTier", "T9");
 
-  const infC = parseInt(document.getElementById("infC").value, 10) || 0;
-  const infG = parseInt(document.getElementById("infG").value, 10) || 0;
-  const infH = parseInt(document.getElementById("infH").value, 10) || 0;
-  const infB = parseInt(document.getElementById("infB").value, 10) || 0;
-  const infM = parseInt(document.getElementById("infM").value, 10) || 0;
+  const infC = cReadInt("infC", 0, 0);
+  const infG = cReadInt("infG", 0, 0);
+  const infH = cReadInt("infH", 0, 0);
+  const infB = cReadInt("infB", 0, 0);
+  const infM = cReadInt("infM", 0, 0);
 
-  const arcH = parseInt(document.getElementById("arcH").value, 10) || 0;
-  const arcB = parseInt(document.getElementById("arcB").value, 10) || 0;
-  const arcC = parseInt(document.getElementById("arcC").value, 10) || 0;
-  const arcG = parseInt(document.getElementById("arcG").value, 10) || 0;
-  const arcM = parseInt(document.getElementById("arcM").value, 10) || 0;
+  const arcH = cReadInt("arcH", 0, 0);
+  const arcB = cReadInt("arcB", 0, 0);
+  const arcC = cReadInt("arcC", 0, 0);
+  const arcG = cReadInt("arcG", 0, 0);
+  const arcM = cReadInt("arcM", 0, 0);
 
-  const cavH = parseInt(document.getElementById("cavH").value, 10) || 0;
-  const cavB = parseInt(document.getElementById("cavB").value, 10) || 0;
-  const cavM = parseInt(document.getElementById("cavM").value, 10) || 0;
+  const cavH = cReadInt("cavH", 0, 0);
+  const cavB = cReadInt("cavB", 0, 0);
+  const cavM = cReadInt("cavM", 0, 0);
 
   let chInfSum = 0, chArcSum = 0, chCavSum = 0;
   const allCharms = [];
   for (let i = 1; i <= 6; i++) {
-    const vi = parseInt(document.getElementById("ch_inf_" + i).value, 10) || 1;
-    const va = parseInt(document.getElementById("ch_arc_" + i).value, 10) || 1;
-    const vc = parseInt(document.getElementById("ch_cav_" + i).value, 10) || 1;
+    const vi = cReadInt("ch_inf_" + i, 1, 1);
+    const va = cReadInt("ch_arc_" + i, 1, 1);
+    const vc = cReadInt("ch_cav_" + i, 1, 1);
     chInfSum += vi; chArcSum += va; chCavSum += vc;
     allCharms.push(vi, va, vc);
   }
@@ -91,12 +116,13 @@ function runFullAudit() {
   const rank = score >= 90 ? t("auditRankS") : (score >= 75 ? t("auditRankA") : (score >= 55 ? t("auditRankB") : t("auditRankC")));
 
   // Gotowość KvK z plecaka
-  const mins = (parseInt(document.getElementById("sp1m").value,10)||0)*1 + (parseInt(document.getElementById("sp5m").value,10)||0)*5 + (parseInt(document.getElementById("sp1h").value,10)||0)*60 + (parseInt(document.getElementById("sp3h").value,10)||0)*180 + (parseInt(document.getElementById("sp8h").value,10)||0)*480 + (parseInt(document.getElementById("sp24h").value,10)||0)*1440;
-  const tgOwn = parseInt(document.getElementById("tgOwned").value,10)||0;
-  const shOwn = parseInt(document.getElementById("shOwned").value,10)||0;
+  const mins = cReadInt("sp1m", 0, 0) + cReadInt("sp5m", 0, 0) * 5 + cReadInt("sp1h", 0, 0) * 60 +
+    cReadInt("sp3h", 0, 0) * 180 + cReadInt("sp8h", 0, 0) * 480 + cReadInt("sp24h", 0, 0) * 1440;
+  const tgOwn = cReadInt("tgOwned", 0, 0);
+  const shOwn = cReadInt("shOwned", 0, 0);
   const kvkStockPts = mins * 30 + tgOwn * 2000 + shOwn * 3040;
 
-  document.getElementById("auditDashboard").classList.remove("hidden");
+  dashboard.classList.remove("hidden");
   document.getElementById("audScoreVal").textContent = score + "/100";
   document.getElementById("audRankBadge").textContent = rank;
 
@@ -108,7 +134,7 @@ function runFullAudit() {
   document.getElementById("audArcBar").style.width = arcPct + "%";
   document.getElementById("audKvkReady").textContent = (kvkStockPts / 1000000).toFixed(2) + "M pkt";
 
-  const findBox = document.getElementById("auditFindings");
+  const findBox = findings;
   findBox.innerHTML = "";
   mistakes.forEach(m => {
     const d = document.createElement("div");
@@ -139,11 +165,13 @@ function runFullAudit() {
       points: kvkStockPts.toLocaleString()
     })
   ].join("\n");
-  document.getElementById("auditShareText").value = shareTxt;
+  share.value = shareTxt;
 }
 
 function copyAuditReport() {
-  const txt = document.getElementById("auditShareText").value;
+  const share = cGet("auditShareText");
+  if (!share) return;
+  const txt = share.value;
   if (!txt) return;
   navigator.clipboard.writeText(txt);
   alert(t("auditCopied"));
@@ -187,10 +215,11 @@ function renderWarAcademyRows() {
 }
 
 function applyAcademyLevels() {
-  const from = Number(document.getElementById("academyDefaultFrom").value);
-  const to = Number(document.getElementById("academyDefaultTo").value);
+  const from = Number(cReadText("academyDefaultFrom", "0"));
+  const to = Number(cReadText("academyDefaultTo", "1"));
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to > 30) {
-    const output = document.getElementById("academyOut");
+    const output = cGet("academyOut");
+    if (!output) return;
     output.classList.remove("hidden");
     output.classList.add("danger");
     output.textContent = t("academyInvalidLevels");
@@ -240,10 +269,11 @@ function calcWarAcademy() {
 }
 
 function calcAdvancedTruegold() {
-  const current = Number(document.getElementById("atgCurrent").value);
-  const target = Number(document.getElementById("atgTarget").value);
-  const owned = Math.max(0, Number(document.getElementById("atgOwned").value) || 0);
-  const output = document.getElementById("advancedTgOut");
+  const current = Number(cReadText("atgCurrent", "0"));
+  const target = Number(cReadText("atgTarget", "0"));
+  const owned = Math.max(0, Number(cReadText("atgOwned", "0")) || 0);
+  const output = cGet("advancedTgOut");
+  if (!output) return;
   output.classList.remove("hidden", "danger");
   if (!Number.isInteger(current) || !Number.isInteger(target) || current < 0 || target > 30 || target <= current) {
     output.textContent = t("advancedTgInvalid");
@@ -267,9 +297,11 @@ function getMasteryHammerCost(curM) {
 }
 
 function calcTop3Gear() {
-  const goal = document.getElementById("heroOptGoal").value;
-  const budHam = Math.max(0, parseInt(document.getElementById("budHam").value, 10) || 0);
-  const budMit = Math.max(0, parseInt(document.getElementById("budMit").value, 10) || 0);
+  const out = cGet("top3Out");
+  if (!out) return;
+  const goal = cReadText("heroOptGoal", "balanced");
+  const budHam = Math.max(0, cReadInt("budHam", 0, 0));
+  const budMit = Math.max(0, cReadInt("budMit", 0, 0));
 
   const wMap = {
     balanced: { infPrio: 1.00, arcPrio: 1.00, cavPrio: 1.25, sec: 1.65 },
@@ -279,20 +311,20 @@ function calcTop3Gear() {
   const w = wMap[goal] || wMap.balanced;
 
   const items = [
-    { hero: t("gearInfantry"), piece: t("gearChestHp"), lvl: parseInt(document.getElementById("infC").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.infPrio, prio: true },
-    { hero: t("gearInfantry"), piece: t("gearGlovesHp"), lvl: parseInt(document.getElementById("infG").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.infPrio, prio: true },
-    { hero: t("gearInfantry"), piece: t("gearHelm"), lvl: parseInt(document.getElementById("infH").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.sec, prio: false },
-    { hero: t("gearInfantry"), piece: t("gearBoots"), lvl: parseInt(document.getElementById("infB").value, 10)||0, mast: parseInt(document.getElementById("infM").value, 10)||0, weight: w.sec, prio: false },
+    { hero: t("gearInfantry"), piece: t("gearChestHp"), lvl: cReadInt("infC", 0, 0), mast: cReadInt("infM", 0, 0), weight: w.infPrio, prio: true },
+    { hero: t("gearInfantry"), piece: t("gearGlovesHp"), lvl: cReadInt("infG", 0, 0), mast: cReadInt("infM", 0, 0), weight: w.infPrio, prio: true },
+    { hero: t("gearInfantry"), piece: t("gearHelm"), lvl: cReadInt("infH", 0, 0), mast: cReadInt("infM", 0, 0), weight: w.sec, prio: false },
+    { hero: t("gearInfantry"), piece: t("gearBoots"), lvl: cReadInt("infB", 0, 0), mast: cReadInt("infM", 0, 0), weight: w.sec, prio: false },
 
-    { hero: t("gearArchers"), piece: t("gearHelmLethality"), lvl: parseInt(document.getElementById("arcH").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.arcPrio, prio: true },
-    { hero: t("gearArchers"), piece: t("gearBootsLethality"), lvl: parseInt(document.getElementById("arcB").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.arcPrio, prio: true },
-    { hero: t("gearArchers"), piece: t("gearChestHp").replace(/\s*[\(（].*$/, ""), lvl: parseInt(document.getElementById("arcC").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.sec, prio: false },
-    { hero: t("gearArchers"), piece: t("gearGlovesHp").replace(/\s*[\(（].*$/, ""), lvl: parseInt(document.getElementById("arcG").value, 10)||0, mast: parseInt(document.getElementById("arcM").value, 10)||0, weight: w.sec, prio: false },
+    { hero: t("gearArchers"), piece: t("gearHelmLethality"), lvl: cReadInt("arcH", 0, 0), mast: cReadInt("arcM", 0, 0), weight: w.arcPrio, prio: true },
+    { hero: t("gearArchers"), piece: t("gearBootsLethality"), lvl: cReadInt("arcB", 0, 0), mast: cReadInt("arcM", 0, 0), weight: w.arcPrio, prio: true },
+    { hero: t("gearArchers"), piece: t("gearChestHp").replace(/\s*[\(（].*$/, ""), lvl: cReadInt("arcC", 0, 0), mast: cReadInt("arcM", 0, 0), weight: w.sec, prio: false },
+    { hero: t("gearArchers"), piece: t("gearGlovesHp").replace(/\s*[\(（].*$/, ""), lvl: cReadInt("arcG", 0, 0), mast: cReadInt("arcM", 0, 0), weight: w.sec, prio: false },
 
-    { hero: t("gearCavalry"), piece: t("gearHelmLethality"), lvl: parseInt(document.getElementById("cavH").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.cavPrio, prio: true },
-    { hero: t("gearCavalry"), piece: t("gearBootsLethality"), lvl: parseInt(document.getElementById("cavB").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.cavPrio, prio: true },
-    { hero: t("gearCavalry"), piece: t("gearChestHp").replace(/\s*[\(（].*$/, ""), lvl: parseInt(document.getElementById("cavC").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.sec + 0.15, prio: false },
-    { hero: t("gearCavalry"), piece: t("gearGlovesHp").replace(/\s*[\(（].*$/, ""), lvl: parseInt(document.getElementById("cavG").value, 10)||0, mast: parseInt(document.getElementById("cavM").value, 10)||0, weight: w.sec + 0.15, prio: false }
+    { hero: t("gearCavalry"), piece: t("gearHelmLethality"), lvl: cReadInt("cavH", 0, 0), mast: cReadInt("cavM", 0, 0), weight: w.cavPrio, prio: true },
+    { hero: t("gearCavalry"), piece: t("gearBootsLethality"), lvl: cReadInt("cavB", 0, 0), mast: cReadInt("cavM", 0, 0), weight: w.cavPrio, prio: true },
+    { hero: t("gearCavalry"), piece: t("gearChestHp").replace(/\s*[\(（].*$/, ""), lvl: cReadInt("cavC", 0, 0), mast: cReadInt("cavM", 0, 0), weight: w.sec + 0.15, prio: false },
+    { hero: t("gearCavalry"), piece: t("gearGlovesHp").replace(/\s*[\(（].*$/, ""), lvl: cReadInt("cavG", 0, 0), mast: cReadInt("cavM", 0, 0), weight: w.sec + 0.15, prio: false }
   ];
 
   items.sort((a, b) => (a.lvl * a.weight) - (b.lvl * b.weight));
@@ -300,9 +332,9 @@ function calcTop3Gear() {
   const second = items[1];
 
   const mastQueue = [
-    { hero: t("gearInfantryFocus"), m: parseInt(document.getElementById("infM").value, 10)||0, w: w.infPrio },
-    { hero: t("gearArchersFocus"), m: parseInt(document.getElementById("arcM").value, 10)||0, w: w.arcPrio },
-    { hero: t("gearCavalryFocus"), m: parseInt(document.getElementById("cavM").value, 10)||0, w: w.cavPrio }
+    { hero: t("gearInfantryFocus"), m: cReadInt("infM", 0, 0), w: w.infPrio },
+    { hero: t("gearArchersFocus"), m: cReadInt("arcM", 0, 0), w: w.arcPrio },
+    { hero: t("gearCavalryFocus"), m: cReadInt("cavM", 0, 0), w: w.cavPrio }
   ];
   let remHam = budHam;
   const mastSteps = [];
@@ -346,7 +378,6 @@ function calcTop3Gear() {
   }
 
   html += '<div style="color:var(--muted);font-size:12px;margin-top:6px">' + t("gearRedWarning") + '</div>';
-  const out = document.getElementById("top3Out");
   out.classList.remove("hidden");
   out.innerHTML = html;
 }
@@ -355,17 +386,18 @@ function calcTop3Gear() {
    EXCLUSIVE WEAPONS, 18 CHARMS & GOVERNOR GEAR
    ========================================================================== */
 function calcWidgets() {
-  const cur = parseInt(document.getElementById("widCur").value, 10) || 0;
-  const tar = parseInt(document.getElementById("widTar").value, 10) || 0;
-  const owned = Math.max(0, parseInt(document.getElementById("widOwned").value, 10) || 0);
-  const out = document.getElementById("widgetOut");
+  const cur = cReadInt("widCur", 0, 0, 9);
+  const tar = cReadInt("widTar", 0, 0, 10);
+  const owned = Math.max(0, cReadInt("widOwned", 0, 0));
+  const out = cGet("widgetOut");
+  if (!out) return;
   out.classList.remove("hidden");
 
-  if (tar <= cur) {
+  const costs = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+  if (tar <= cur || tar > costs.length || cur >= costs.length) {
     out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
     return;
   }
-  const costs = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
   let needed = 0;
   for (let i = cur; i < tar; i++) needed += costs[i];
   const missing = Math.max(0, needed - owned);
@@ -392,9 +424,9 @@ function getCharmStepCost(lvl) {
 }
 
 function calcGovCharms() {
-  let remG = Math.max(0, parseInt(document.getElementById("cGuides").value, 10) || 0);
-  let remD = Math.max(0, parseInt(document.getElementById("cDesigns").value, 10) || 0);
-  let remS = Math.max(0, parseInt(document.getElementById("cSecrets").value, 10) || 0);
+  let remG = Math.max(0, cReadInt("cGuides", 0, 0));
+  let remD = Math.max(0, cReadInt("cDesigns", 0, 0));
+  let remS = Math.max(0, cReadInt("cSecrets", 0, 0));
 
   const slots = [];
   const names = {
@@ -407,7 +439,7 @@ function calcGovCharms() {
   ["inf", "arc", "cav"].forEach(type => {
     for (let i = 1; i <= 6; i++) {
       const el = document.getElementById("ch_" + type + "_" + i);
-      const lvl = Math.max(1, Math.min(22, parseInt(el.value, 10) || 1));
+      const lvl = Math.max(1, Math.min(22, parseInt(el && el.value ? el.value : "1", 10) || 1));
       slots.push({ label: names[type] + " #" + i, lvl: lvl, w: weights[type] });
     }
   });
@@ -430,7 +462,8 @@ function calcGovCharms() {
     } else break;
   }
 
-  const out = document.getElementById("govOut");
+  const out = cGet("govOut");
+  if (!out) return;
   out.classList.remove("hidden");
   slots.sort((a, b) => (a.lvl * a.w) - (b.lvl * b.w));
   const nextUp = slots[0];
@@ -459,16 +492,17 @@ function calcGovGear() {
     { s: 42000, t: 420, v: 75, score: 19500 }, { s: 55000, t: 550, v: 110, score: 26000 },
     { s: 180000, t: 1800, v: 360, score: 85000 }
   ];
-  const cIdx = tiers.indexOf(document.getElementById("ggCur").value);
-  const tIdx = tiers.indexOf(document.getElementById("ggTar").value);
-  const pieces = Math.max(1, Math.min(6, parseInt(document.getElementById("ggPieces").value, 10) || 1));
-  const ownS = parseInt(document.getElementById("ggSatin").value, 10) || 0;
-  const ownT = parseInt(document.getElementById("ggThreads").value, 10) || 0;
-  const ownV = parseInt(document.getElementById("ggVision").value, 10) || 0;
+  const cIdx = tiers.indexOf(cReadText("ggCur"));
+  const tIdx = tiers.indexOf(cReadText("ggTar"));
+  const pieces = Math.max(1, Math.min(6, cReadInt("ggPieces", 1, 1)));
+  const ownS = cReadInt("ggSatin", 0, 0);
+  const ownT = cReadInt("ggThreads", 0, 0);
+  const ownV = cReadInt("ggVision", 0, 0);
 
-  const out = document.getElementById("ggOut");
+  const out = cGet("ggOut");
+  if (!out) return;
   out.classList.remove("hidden");
-  if (tIdx <= cIdx) {
+  if (cIdx < 0 || tIdx < 0 || tIdx <= cIdx || tIdx > stepCosts.length) {
     out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetRank") + '</span>';
     return;
   }
@@ -502,19 +536,22 @@ function formatSeconds(sec) {
 }
 
 function togglePromoFrom() {
-  const mode = document.getElementById("trMode").value;
-  const wrap = document.getElementById("trFromWrap");
+  const mode = cReadText("trMode", "train");
+  const wrap = cGet("trFromWrap");
+  if (!wrap) return;
   if (mode === "promo") wrap.classList.remove("hidden");
   else wrap.classList.add("hidden");
 }
 
 function calcTroops() {
-  const mode = document.getElementById("trMode").value;
-  const fromTier = document.getElementById("trFromTier").value;
-  const tier = document.getElementById("trTier").value;
-  const count = Math.max(1, parseInt(document.getElementById("trCount").value, 10) || 0);
-  const baseSpeed = Math.max(0, parseFloat(document.getElementById("trSpeed").value) || 0);
-  const buffSpeed = Math.max(0, parseFloat(document.getElementById("trBuff").value) || 0);
+  const out = cGet("troopOut");
+  const mode = cReadText("trMode", "train");
+  const fromTier = cReadText("trFromTier", "t9");
+  const tier = cReadText("trTier", "t10");
+  const count = Math.max(1, cReadInt("trCount", 1, 1));
+  const baseSpeed = Math.max(0, cReadFloat("trSpeed", 0, 0));
+  const buffSpeed = Math.max(0, cReadFloat("trBuff", 0, 0));
+  if (!out) return;
   const totalSpeed = baseSpeed + buffSpeed;
 
   const tierData = {
@@ -527,12 +564,22 @@ function calcTroops() {
   };
 
   const tTarget = tierData[tier];
+  if (!tTarget) {
+    out.classList.remove("hidden");
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+    return;
+  }
   let unitSec = tTarget.sec;
   let unitPts = tTarget.kvkPts;
   let unitBread = tTarget.bread, unitWood = tTarget.wood, unitStone = tTarget.stone, unitIron = tTarget.iron;
 
   if (mode === "promo") {
     const tFrom = tierData[fromTier];
+    if (!tFrom) {
+      out.classList.remove("hidden");
+      out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+      return;
+    }
     unitSec = Math.max(4, tTarget.sec - tFrom.sec);
     unitPts = Math.max(50, tTarget.kvkPts - tFrom.kvkPts);
     unitBread = Math.max(20, tTarget.bread - tFrom.bread);
@@ -546,7 +593,6 @@ function calcTroops() {
   const troopPts = count * unitPts;
   const speedupPts = speedMins * 30;
 
-  const out = document.getElementById("troopOut");
   out.classList.remove("hidden");
   out.innerHTML =
     '<div><strong>' + t("troopTime") + '</strong> <span style="color:var(--accent);font-size:15px">' + formatSeconds(realSec) + '</span> (' + tf("troopSpeedups", { count: speedMins }) + ')</div>' +
@@ -555,13 +601,13 @@ function calcTroops() {
 }
 
 function calcHeal() {
-  const wounded = Math.max(1, parseInt(document.getElementById("wTotal").value, 10) || 0);
-  const batch = Math.max(100, parseInt(document.getElementById("wBatch").value, 10) || 2500);
-  const hSpeed = Math.max(0, parseFloat(document.getElementById("hSpeed").value) || 0);
-  const helps = Math.max(1, Math.min(40, parseInt(document.getElementById("hHelps").value, 10) || 25));
-  const autoHelpWindow = Math.max(1, Math.min(1440, parseInt(document.getElementById("healAutoWindow").value, 10) || 30));
-  const dead = Math.max(0, parseInt(document.getElementById("kvkDead").value, 10) || 0);
-  const gemBonus = parseInt(document.getElementById("triageGems").value, 10) || 0;
+  const wounded = Math.max(1, cReadInt("wTotal", 0, 0));
+  const batch = Math.max(100, cReadInt("wBatch", 2500, 1));
+  const hSpeed = Math.max(0, cReadFloat("hSpeed", 0, 0));
+  const helps = Math.max(1, Math.min(40, cReadInt("hHelps", 25, 1)));
+  const autoHelpWindow = Math.max(1, Math.min(1440, cReadInt("healAutoWindow", 30, 1)));
+  const dead = Math.max(0, cReadInt("kvkDead", 0, 0));
+  const gemBonus = cReadInt("triageGems", 0, 0);
 
   const batches = Math.ceil(wounded / batch);
   const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
@@ -583,7 +629,8 @@ function calcHeal() {
   const kvkSaved = Math.floor(dead * (kvkPct / 100));
   const enlistSaved = Math.floor(dead * 0.70);
 
-  const out = document.getElementById("healOut");
+  const out = cGet("healOut");
+  if (!out) return;
   out.classList.remove("hidden");
   let html =
     '<div><strong>🏥 ' + t("healBatchCount") + ':</strong> <span style="color:var(--accent);font-size:15px">' + batches + ' ' + t("healBatchUnit") + '</span> (' + batch.toLocaleString() + ' ' + t("healBatchSize") + ')</div>' +
@@ -603,17 +650,18 @@ function calcHeal() {
 }
 
 function calcBuild() {
-  const baseH = Math.max(0, parseFloat(document.getElementById("bH").value) || 0);
-  const bonus = Math.max(0, parseFloat(document.getElementById("sB").value) || 0);
-  const helps = Math.max(0, parseInt(document.getElementById("bHelps").value, 10) || 0);
-  const speedupsH = Math.max(0, parseFloat(document.getElementById("aS").value) || 0);
+  const baseH = Math.max(0, cReadFloat("bH", 0, 0));
+  const bonus = Math.max(0, cReadFloat("sB", 0, 0));
+  const helps = Math.max(0, cReadInt("bHelps", 0, 0));
+  const speedupsH = Math.max(0, cReadFloat("aS", 0, 0));
 
   const realSecAfterBonus = (baseH * 3600) / (1 + bonus / 100);
   const helpRedSec = Math.max(realSecAfterBonus * (helps * 0.015), helps * 180);
   const afterHelpSec = Math.max(0, realSecAfterBonus - helpRedSec);
   const remSec = Math.max(0, afterHelpSec - speedupsH * 3600);
 
-  const out = document.getElementById("buildOut");
+  const out = cGet("buildOut");
+  if (!out) return;
   out.classList.remove("hidden");
   out.innerHTML =
     '<div><strong>' + tf("buildActualTime", { bonus: bonus, helps: helps }) + '</strong> ' + formatSeconds(afterHelpSec) + '</div>' +
@@ -621,13 +669,14 @@ function calcBuild() {
 }
 
 function calcStorehouse() {
-  const cap = Math.max(0, parseFloat(document.getElementById("stCap").value) || 0);
-  const bw = Math.max(0, parseFloat(document.getElementById("stBw").value) || 0);
-  const si = Math.max(0, parseFloat(document.getElementById("stSi").value) || 0);
+  const cap = Math.max(0, cReadFloat("stCap", 0, 0));
+  const bw = Math.max(0, cReadFloat("stBw", 0, 0));
+  const si = Math.max(0, cReadFloat("stSi", 0, 0));
 
   const riskBw = Math.max(0, bw - cap);
   const riskSi = Math.max(0, si - cap * 0.25); // Kamień/Żelazo mają proporcjonalnie mniejszy limit ochrony
-  const out = document.getElementById("stOut");
+  const out = cGet("stOut");
+  if (!out) return;
   out.classList.remove("hidden");
   if (riskBw === 0 && riskSi === 0) {
     out.innerHTML = '<span style="color:var(--ok)">' + t("storehouseSafe") + '</span>';
@@ -655,12 +704,12 @@ function showKvkDay(day, btn) {
 }
 
 function calcBag() {
-  const m1  = Math.max(0, parseInt(document.getElementById("sp1m").value, 10) || 0);
-  const m5  = Math.max(0, parseInt(document.getElementById("sp5m").value, 10) || 0);
-  const h1  = Math.max(0, parseInt(document.getElementById("sp1h").value, 10) || 0);
-  const h3  = Math.max(0, parseInt(document.getElementById("sp3h").value, 10) || 0);
-  const h8  = Math.max(0, parseInt(document.getElementById("sp8h").value, 10) || 0);
-  const h24 = Math.max(0, parseInt(document.getElementById("sp24h").value, 10) || 0);
+  const m1 = Math.max(0, cReadInt("sp1m", 0, 0));
+  const m5 = Math.max(0, cReadInt("sp5m", 0, 0));
+  const h1 = Math.max(0, cReadInt("sp1h", 0, 0));
+  const h3 = Math.max(0, cReadInt("sp3h", 0, 0));
+  const h8 = Math.max(0, cReadInt("sp8h", 0, 0));
+  const h24 = Math.max(0, cReadInt("sp24h", 0, 0));
 
   const totalMins = m1 * 1 + m5 * 5 + h1 * 60 + h3 * 180 + h8 * 480 + h24 * 1440;
   const totalHours = (totalMins / 60).toFixed(1);
@@ -670,7 +719,8 @@ function calcBag() {
   const kSpeedEl = document.getElementById("kSpeed");
   if (kSpeedEl) kSpeedEl.value = totalMins;
 
-  const out = document.getElementById("bagOut");
+  const out = cGet("bagOut");
+  if (!out) return;
   out.classList.remove("hidden");
   out.innerHTML =
     '<div><strong>🎒 ' + t("bagSpeedupsTotal") + '</strong> <span style="color:var(--accent);font-size:15px">' + totalHours + 'h (' + totalDays + ' ' + t("days") + ')</span> (' + totalMins.toLocaleString() + ' ' + t("minutes") + ')</div>' +
@@ -692,13 +742,14 @@ let lastKvkMode = "kvk";
 function saveKvkRates(mode) {
   const rates = {};
   Object.entries(EVENT_RATE_FIELDS).forEach(([key, id]) => {
-    rates[key] = Math.max(0, Number(document.getElementById(id).value) || 0);
+    rates[key] = Math.max(0, Number(cReadText(id, "0")) || 0);
   });
   localStorage.setItem("doa_event_rates_" + mode, JSON.stringify(rates));
 }
 
 function loadKvkRates() {
-  const select = document.getElementById("kMode");
+  const select = cGet("kMode");
+  if (!select) return;
   const mode = select.value;
   if (mode !== lastKvkMode) saveKvkRates(lastKvkMode);
   let rates = mode === "kvk" ? KVK_DEFAULT_RATES : {};
@@ -713,32 +764,34 @@ function loadKvkRates() {
     }
   }
   Object.entries(EVENT_RATE_FIELDS).forEach(([key, id]) => {
-    const input = document.getElementById(id);
-    input.value = Number.isFinite(Number(rates[key])) ? Number(rates[key]) : 0;
+    const input = cGet(id);
+    if (input) input.value = Number.isFinite(Number(rates[key])) ? Number(rates[key]) : 0;
   });
   lastKvkMode = mode;
   localStorage.setItem("doa_event_mode", mode);
 }
 
 function calcKvk() {
-  const mins    = Math.max(0, parseInt(document.getElementById("kSpeed").value, 10) || 0);
-  const tg      = Math.max(0, parseInt(document.getElementById("kTg").value, 10) || 0);
-  const ttg     = Math.max(0, parseInt(document.getElementById("kTtg").value, 10) || 0);
-  const dust    = Math.max(0, parseInt(document.getElementById("kDust").value, 10) || 0);
-  const mythic  = Math.max(0, parseInt(document.getElementById("kMythic").value, 10) || 0);
-  const epic    = Math.max(0, parseInt(document.getElementById("kEpic").value, 10) || 0);
-  const essence = Math.max(0, parseInt(document.getElementById("kEssence").value, 10) || 0);
-  const hammer  = Math.max(0, parseInt(document.getElementById("kHammer").value, 10) || 0);
-  const mithril = Math.max(0, parseInt(document.getElementById("kMithril").value, 10) || 0);
-  const widget  = Math.max(0, parseInt(document.getElementById("kWidget").value, 10) || 0);
-  const charmSc = Math.max(0, parseInt(document.getElementById("kCharmPts").value, 10) || 0);
-  const gearSc  = Math.max(0, parseInt(document.getElementById("kGearPts").value, 10) || 0);
+  const mins = Math.max(0, cReadInt("kSpeed", 0, 0));
+  const tg = Math.max(0, cReadInt("kTg", 0, 0));
+  const ttg = Math.max(0, cReadInt("kTtg", 0, 0));
+  const dust = Math.max(0, cReadInt("kDust", 0, 0));
+  const mythic = Math.max(0, cReadInt("kMythic", 0, 0));
+  const epic = Math.max(0, cReadInt("kEpic", 0, 0));
+  const essence = Math.max(0, cReadInt("kEssence", 0, 0));
+  const hammer = Math.max(0, cReadInt("kHammer", 0, 0));
+  const mithril = Math.max(0, cReadInt("kMithril", 0, 0));
+  const widget = Math.max(0, cReadInt("kWidget", 0, 0));
+  const charmSc = Math.max(0, cReadInt("kCharmPts", 0, 0));
+  const gearSc = Math.max(0, cReadInt("kGearPts", 0, 0));
 
   const rates = Object.fromEntries(Object.entries(EVENT_RATE_FIELDS).map(([key, id]) =>
-    [key, Math.max(0, Number(document.getElementById(id).value) || 0)]));
-  const mode = document.getElementById("kMode").value;
+    [key, Math.max(0, Number(cReadText(id, "0")) || 0)]));
+  const mode = cReadText("kMode", "kvk");
 
-  const out = document.getElementById("kvkOut");
+  const out = cGet("kvkOut");
+  const modeSelect = cGet("kMode");
+  if (!out || !modeSelect || !modeSelect.selectedOptions[0]) return;
   out.classList.remove("hidden");
   if (mode !== "kvk" && Object.values(rates).every(rate => rate === 0)) {
     out.textContent = t("eventRatesMissing");
@@ -749,19 +802,20 @@ function calcKvk() {
   const total = mins * rates.speed + tg * rates.tg + ttg * rates.ttg + dust * rates.dust +
     mythic * rates.mythic + epic * rates.epic + essence * rates.essence + hammer * rates.hammer +
     mithril * rates.mithril + widget * rates.widget + charmSc * rates.charm + gearSc * rates.gear;
-  const eventName = document.getElementById("kMode").selectedOptions[0].textContent;
+  const eventName = modeSelect.selectedOptions[0].textContent;
   out.innerHTML = '<div><strong>🎯 ' + t("kvkTotalLabel") + ' ' + escapeHtml(eventName) + ':</strong> ' +
     '<span style="color:var(--ok);font-size:18px;font-weight:800">' + Math.round(total).toLocaleString() + ' ' + t("pointsUnit") + '</span></div>';
 }
 
 function calcTruegold() {
-  const cur = parseInt(document.getElementById("tgCur").value, 10) || 0;
-  const tar = parseInt(document.getElementById("tgTar").value, 10) || 0;
-  const scope = document.getElementById("tgScope").value;
-  const ownTg = Math.max(0, parseInt(document.getElementById("tgOwned").value, 10) || 0);
-  const ownTtg = Math.max(0, parseInt(document.getElementById("ttgOwned").value, 10) || 0);
+  const cur = cReadInt("tgCur", 0, 0, 7);
+  const tar = cReadInt("tgTar", 0, 0, 8);
+  const scope = cReadText("tgScope", "all");
+  const ownTg = Math.max(0, cReadInt("tgOwned", 0, 0));
+  const ownTtg = Math.max(0, cReadInt("ttgOwned", 0, 0));
 
-  const out = document.getElementById("tgOut");
+  const out = cGet("tgOut");
+  if (!out) return;
   out.classList.remove("hidden");
 
   if (tar <= cur) {
@@ -776,6 +830,10 @@ function calcTruegold() {
 
   const mult = (scope === "tc_only") ? 1.0 : (scope === "core" ? 2.45 : 2.85);
   let reqTg = 0, reqTtg = 0;
+  if (cur >= tcLevels.length || tar > tcLevels.length) {
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetLevel") + '</span>';
+    return;
+  }
   for (let i = cur; i < tar; i++) {
     reqTg += Math.round(tcLevels[i].tg * mult);
     reqTtg += Math.round(tcLevels[i].ttg * mult);
@@ -790,10 +848,11 @@ function calcTruegold() {
 }
 
 function calcShards() {
-  const cur = parseInt(document.getElementById("shCur").value, 10) || 0;
-  const tar = parseInt(document.getElementById("shTar").value, 10) || 0;
-  const owned = Math.max(0, parseInt(document.getElementById("shOwned").value, 10) || 0);
-  const out = document.getElementById("shardOut");
+  const cur = cReadInt("shCur", 0, 0, 4);
+  const tar = cReadInt("shTar", 0, 0, 5);
+  const owned = Math.max(0, cReadInt("shOwned", 0, 0));
+  const out = cGet("shardOut");
+  if (!out) return;
   out.classList.remove("hidden");
 
   if (tar <= cur) {
@@ -802,6 +861,10 @@ function calcShards() {
   }
 
   const starCosts = [10, 40, 115, 300, 600];
+  if (cur >= starCosts.length || tar > starCosts.length) {
+    out.innerHTML = '<span style="color:var(--accent)">' + t("invalidTargetStar") + '</span>';
+    return;
+  }
   let needed = 0;
   for (let i = cur; i < tar; i++) needed += starCosts[i];
   const missing = Math.max(0, needed - owned);
@@ -814,12 +877,13 @@ function calcShards() {
 }
 
 function calcPets() {
-  const food = Math.max(0, parseInt(document.getElementById("petFood").value, 10) || 0);
-  const marks = Math.max(0, parseInt(document.getElementById("petMarks").value, 10) || 0);
-  const medals = Math.max(0, parseInt(document.getElementById("petMedals").value, 10) || 0);
+  const food = Math.max(0, cReadInt("petFood", 0, 0));
+  const marks = Math.max(0, cReadInt("petMarks", 0, 0));
+  const medals = Math.max(0, cReadInt("petMedals", 0, 0));
 
   const pts = marks * 1000 + medals * 15000 + Math.floor(food / 100) * 50;
-  const out = document.getElementById("petOut");
+  const out = cGet("petOut");
+  if (!out) return;
   out.classList.remove("hidden");
   out.innerHTML =
     '<div><strong>🐺 ' + t("petsDayThreePoints") + ':</strong> <span style="color:var(--ok);font-size:16px">' + pts.toLocaleString() + ' ' + t("pointsUnit") + '</span></div>' +
@@ -827,18 +891,19 @@ function calcPets() {
 }
 
 function calcVip() {
-  const cur = parseInt(document.getElementById("vipCur").value, 10) || 5;
-  const tar = parseInt(document.getElementById("vipTar").value, 10) || 9;
-  const owned = Math.max(0, parseInt(document.getElementById("vipOwned").value, 10) || 0);
+  const cur = cReadInt("vipCur", 5, 5, 12);
+  const tar = cReadInt("vipTar", 9, 5, 12);
+  const owned = Math.max(0, cReadInt("vipOwned", 0, 0));
 
   // Przybliżone skumulowane punkty VIP od 0 do poziomu 1..12
   const vipCum = {
     5: 35000, 6: 75000, 7: 150000, 8: 300000,
     9: 600000, 10: 1200000, 11: 2400000, 12: 4500000
   };
-  const out = document.getElementById("vipOut");
+  const out = cGet("vipOut");
+  if (!out) return;
   out.classList.remove("hidden");
-  if (tar <= cur) {
+  if (tar <= cur || !vipCum[cur] || !vipCum[tar]) {
     out.innerHTML = '<span style="color:var(--accent)">' + t("invalidVipTarget") + '</span>';
     return;
   }
@@ -851,16 +916,23 @@ function calcVip() {
 function initializeTacticalTools() {
   const now = Date.now();
   const nextSlot = Math.ceil(now / (30 * 60 * 1000)) * 30 * 60 * 1000;
-  document.getElementById("raidImpact").value = formatUtcInput(now + 15 * 60 * 1000, true);
-  document.getElementById("ministryStart").value = formatUtcInput(nextSlot, false);
+  const raidImpact = cGet("raidImpact");
+  const ministryStart = cGet("ministryStart");
+  const modeSelect = cGet("kMode");
+  if (raidImpact) raidImpact.value = formatUtcInput(now + 15 * 60 * 1000, true);
+  if (ministryStart) ministryStart.value = formatUtcInput(nextSlot, false);
   const savedMode = localStorage.getItem("doa_event_mode");
-  if (["kvk", "mobilization", "governor"].includes(savedMode)) {
-    document.getElementById("kMode").value = savedMode;
+  if (modeSelect && ["kvk", "mobilization", "governor"].includes(savedMode)) {
+    modeSelect.value = savedMode;
     lastKvkMode = savedMode;
   }
   loadKvkRates();
   Object.values(EVENT_RATE_FIELDS).forEach(id => {
-    document.getElementById(id).addEventListener("change", () => saveKvkRates(document.getElementById("kMode").value));
+    const input = cGet(id);
+    if (input) input.addEventListener("change", () => {
+      const mode = cReadText("kMode", "kvk");
+      saveKvkRates(mode);
+    });
   });
   renderWarAcademyRows();
 }

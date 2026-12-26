@@ -3,56 +3,218 @@
    ========================================================================== */
 let scanQueue = [];
 let detectedData = {};
+const OCR_TIMEOUT_MS = 15000;
+const OCR_SCRIPT_URLS = [
+  "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+  "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"
+];
+const OCR_WORKER_PATHS = [
+  "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
+  "https://unpkg.com/tesseract.js@5/dist/worker.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/worker.min.js"
+];
+const OCR_CORE_PATHS = [
+  "https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js",
+  "https://unpkg.com/tesseract.js-core@5/tesseract-core.wasm.js"
+];
+const OCR_LANG_PATHS = [
+  "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/",
+  "https://tessdata.projectnaptha.com/4.0.0_best_int/"
+];
+let ocrWorker = null;
+let ocrRetryBtn = null;
 
-function loadOcrEngineFallback() {
+function getOcrText(key, fallback) {
+  const translated = t(key);
+  return translated === key ? fallback : translated;
+}
+
+function withTimeout(promise, ms, errorCode) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error(errorCode)), ms);
+    })
+  ]);
+}
+
+function ensureOcrRetryButton() {
+  if (ocrRetryBtn) return ocrRetryBtn;
+  const wrap = document.getElementById("ocrProgressWrap");
+  if (!wrap) return null;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-sm danger hidden";
+  btn.style.marginTop = "8px";
+  btn.textContent = getOcrText("scanRetry", "Spróbuj ponownie");
+  btn.addEventListener("click", () => {
+    btn.classList.add("hidden");
+    runMultiOCR();
+  });
+  wrap.appendChild(btn);
+  ocrRetryBtn = btn;
+  return btn;
+}
+
+function hideOcrRetryButton() {
+  const btn = ensureOcrRetryButton();
+  if (btn) btn.classList.add("hidden");
+}
+
+function showOcrErrorWithRetry(message) {
+  const progWrap = document.getElementById("ocrProgressWrap");
+  const statusTxt = document.getElementById("ocrStatusText");
+  const pctTxt = document.getElementById("ocrPctText");
+  const progFill = document.getElementById("ocrProgressFill");
+  if (progWrap) progWrap.classList.remove("hidden");
+  if (statusTxt) statusTxt.textContent = message;
+  if (pctTxt) pctTxt.textContent = "0%";
+  if (progFill) progFill.style.width = "0%";
+  const btn = ensureOcrRetryButton();
+  if (btn) btn.classList.remove("hidden");
+}
+
+function loadScriptFromUrl(src) {
   return new Promise((resolve, reject) => {
-    if (typeof Tesseract !== "undefined") return resolve();
-    const urls = [
-      "https://unpkg.com",
-      "https://cloudflare.com",
-      "https://jsdelivr.net"
-    ];
-    let idx = 0;
-    function tryNext() {
-      if (typeof Tesseract !== "undefined") return resolve();
-      if (idx >= urls.length) return reject(new Error("CDN_BLOCKED"));
-      const s = document.createElement("script");
-      s.src = urls[idx++];
-      s.crossOrigin = "anonymous";
-      s.onload = () => (typeof Tesseract !== "undefined") ? resolve() : tryNext();
-      s.onerror = () => tryNext();
-      document.head.appendChild(s);
-    }
-    tryNext();
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("SCRIPT_LOAD_FAILED"));
+    document.head.appendChild(script);
   });
 }
 
-/* Wyostrzanie i skala szarości na Canvas dla lepszego odczytu cyfr z telefonu */
-function preprocessImageForOCR(file) {
+async function loadOcrEngineFallback() {
+  if (typeof Tesseract !== "undefined") return;
+  let lastError = null;
+  for (const src of OCR_SCRIPT_URLS) {
+    try {
+      await withTimeout(loadScriptFromUrl(src), OCR_TIMEOUT_MS, "SCRIPT_TIMEOUT");
+      if (typeof Tesseract !== "undefined") return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error("CDN_BLOCKED");
+}
+
+async function initOcrWorker() {
+  if (ocrWorker) return ocrWorker;
+  await loadOcrEngineFallback();
+
+  const attempts = [];
+  OCR_WORKER_PATHS.forEach(workerPath => {
+    OCR_CORE_PATHS.forEach(corePath => {
+      OCR_LANG_PATHS.forEach(langPath => {
+        attempts.push({ workerPath, corePath, langPath });
+      });
+    });
+  });
+  attempts.push({});
+
+  let lastError = null;
+  for (const options of attempts) {
+    try {
+      const workerPromise = Tesseract.createWorker("eng", 1, {
+        ...options,
+        logger: () => {}
+      });
+      ocrWorker = await withTimeout(workerPromise, OCR_TIMEOUT_MS, "WORKER_TIMEOUT");
+      return ocrWorker;
+    } catch (error) {
+      lastError = error;
+      if (ocrWorker && typeof ocrWorker.terminate === "function") {
+        try {
+          await ocrWorker.terminate();
+        } catch (terminateError) {
+          console.warn("OCR worker terminate error:", terminateError);
+        }
+      }
+      ocrWorker = null;
+    }
+  }
+  throw lastError || new Error("WORKER_INIT_FAILED");
+}
+
+function blobFromCanvas(canvas, type, quality) {
   return new Promise(resolve => {
+    canvas.toBlob(blob => resolve(blob), type, quality);
+  });
+}
+
+function loadImageFromBlob(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(2, Math.max(1, 1400 / Math.max(img.width, img.height)));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      try {
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.35 + 128));
-          d[i] = d[i + 1] = d[i + 2] = contrast;
-        }
-        ctx.putImageData(imgData, 0, 0);
-      } catch (e) {}
-      resolve(canvas.toDataURL("image/png"));
+      URL.revokeObjectURL(url);
+      resolve(img);
     };
-    img.onerror = () => resolve(file);
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("IMAGE_LOAD_FAILED"));
+    };
+    img.src = url;
   });
+}
+
+async function compressImageForOCR(file) {
+  if (!file || !file.type || !file.type.startsWith("image/")) return file;
+  const maxInputBytes = 5 * 1024 * 1024;
+  const maxDimension = 2200;
+  const targetBytes = 2.5 * 1024 * 1024;
+  if (file.size <= maxInputBytes) return file;
+
+  const img = await loadImageFromBlob(file);
+  const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
+  const width = Math.max(1, Math.round(img.width * scale));
+  const height = Math.max(1, Math.round(img.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return file;
+  ctx.drawImage(img, 0, 0, width, height);
+
+  let quality = 0.86;
+  let blob = await blobFromCanvas(canvas, "image/jpeg", quality);
+  while (blob && blob.size > targetBytes && quality > 0.45) {
+    quality -= 0.08;
+    blob = await blobFromCanvas(canvas, "image/jpeg", quality);
+  }
+  return blob || file;
+}
+
+/* Wyostrzanie i skala szarości na Canvas dla lepszego odczytu cyfr z telefonu */
+async function preprocessImageForOCR(file) {
+  try {
+    const compressed = await compressImageForOCR(file);
+    const img = await loadImageFromBlob(compressed);
+    const scale = Math.min(1.7, Math.max(1, 1600 / Math.max(img.width, img.height)));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.35 + 128));
+      d[i] = contrast;
+      d[i + 1] = contrast;
+      d[i + 2] = contrast;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas;
+  } catch (error) {
+    console.warn("OCR preprocessing fallback:", error);
+    return file;
+  }
 }
 const dropZone = document.getElementById("dropZone");
 if (dropZone) {
@@ -104,6 +266,7 @@ function handleMultiFiles(fileList) {
 
 function renderScanGallery() {
   const gal = document.getElementById("scanGallery");
+  if (!gal) return;
   gal.innerHTML = "";
   scanQueue.forEach((item, idx) => {
     const div = document.createElement("div");
@@ -126,6 +289,7 @@ function renderScanGallery() {
     delBtn.style.cssText = "width:100%;margin-top:5px;padding:3px";
     delBtn.textContent = t("scanDelete");
     delBtn.addEventListener("click", () => {
+      URL.revokeObjectURL(item.url);
       scanQueue.splice(idx, 1);
       renderScanGallery();
     });
@@ -139,12 +303,20 @@ function renderScanGallery() {
 }
 
 function clearScanQueue() {
+  scanQueue.forEach(item => {
+    if (item && item.url) URL.revokeObjectURL(item.url);
+  });
   scanQueue = [];
   detectedData = {};
-  document.getElementById("scanGallery").innerHTML = "";
-  document.getElementById("scanSummaryBox").classList.add("hidden");
-  document.getElementById("ocrProgressWrap").classList.add("hidden");
-  document.getElementById("applyScanBtn").disabled = true;
+  const gallery = document.getElementById("scanGallery");
+  const summary = document.getElementById("scanSummaryBox");
+  const progress = document.getElementById("ocrProgressWrap");
+  const applyBtn = document.getElementById("applyScanBtn");
+  if (gallery) gallery.innerHTML = "";
+  if (summary) summary.classList.add("hidden");
+  if (progress) progress.classList.add("hidden");
+  if (applyBtn) applyBtn.disabled = true;
+  hideOcrRetryButton();
 }
 
 async function runMultiOCR() {
@@ -156,15 +328,19 @@ async function runMultiOCR() {
   const progFill = document.getElementById("ocrProgressFill");
   const statusTxt = document.getElementById("ocrStatusText");
   const pctTxt = document.getElementById("ocrPctText");
+  const applyBtn = document.getElementById("applyScanBtn");
+  if (!progWrap || !progFill || !statusTxt || !pctTxt) return;
+  if (applyBtn) applyBtn.disabled = true;
   progWrap.classList.remove("hidden");
+  hideOcrRetryButton();
+  progFill.style.width = "0%";
   statusTxt.textContent = t("scanConnecting");
   pctTxt.textContent = "5%";
 
   try {
-    await loadOcrEngineFallback();
+    await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
   } catch (e) {
-    progWrap.classList.add("hidden");
-    alert(t("scanConnectionFailed"));
+    showOcrErrorWithRetry(getOcrText("scanTimeout", "OCR nie odpowiada od 15 sekund. Sprawdź połączenie i spróbuj ponownie."));
     return;
   }
 
@@ -180,19 +356,19 @@ async function runMultiOCR() {
     });
     try {
       const processedImg = await preprocessImageForOCR(item.file);
-      const result = await Tesseract.recognize(processedImg, "eng", {
-        logger: m => {
-          if (m.status === "recognizing text") {
-            const overall = Math.round(((i + m.progress) / scanQueue.length) * 100);
-            progFill.style.width = overall + "%";
-            pctTxt.textContent = overall + "%";
-          }
-        }
-      });
+      const recognizePromise = ocrWorker.recognize(processedImg);
+      const result = await withTimeout(recognizePromise, OCR_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
+      const overall = Math.round(((i + 1) / scanQueue.length) * 100);
+      progFill.style.width = overall + "%";
+      pctTxt.textContent = overall + "%";
       const txt = (result && result.data && result.data.text) ? result.data.text : "";
       fullRawText += "=== ZRZUT #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
       parseKingshotScreenshot(txt, item);
     } catch (err) {
+      if (err && err.message && err.message.includes("TIMEOUT")) {
+        showOcrErrorWithRetry(getOcrText("scanTimeout", "OCR nie odpowiada od 15 sekund. Sprawdź połączenie i spróbuj ponownie."));
+        return;
+      }
       item.type = t("scanReadError");
       fullRawText += "=== BŁĄD #" + (i + 1) + ": " + err.message + " ===\n";
     }
@@ -202,10 +378,12 @@ async function runMultiOCR() {
   pctTxt.textContent = "100%";
   statusTxt.textContent = t("scanFinished");
   renderScanGallery();
-  document.getElementById("rawOcrOutput").textContent = fullRawText;
+  const rawOutput = document.getElementById("rawOcrOutput");
+  if (rawOutput) rawOutput.textContent = fullRawText;
   renderDetectedFields();
-  document.getElementById("scanSummaryBox").classList.remove("hidden");
-  document.getElementById("applyScanBtn").disabled = false;
+  const summary = document.getElementById("scanSummaryBox");
+  if (summary) summary.classList.remove("hidden");
+  if (applyBtn) applyBtn.disabled = false;
 }
 
 function extractNumPattern(text, patterns) {
@@ -329,6 +507,7 @@ const FIELD_LABELS = {
 
 function renderDetectedFields() {
   const grid = document.getElementById("detectedFieldsGrid");
+  if (!grid) return;
   grid.innerHTML = "";
   const keys = Object.keys(detectedData).filter(k => FIELD_LABELS[k]);
   if (keys.length === 0) {
@@ -360,13 +539,13 @@ function applyDetectedData() {
       count++;
     }
   }
-  calcTop3Gear();
-  calcGovCharms();
-  calcBag();
-  calcKvk();
-  calcTruegold();
-  runFullAudit();
-  saveProfileManual(true);
+  if (typeof calcTop3Gear === "function") calcTop3Gear();
+  if (typeof calcGovCharms === "function") calcGovCharms();
+  if (typeof calcBag === "function") calcBag();
+  if (typeof calcKvk === "function") calcKvk();
+  if (typeof calcTruegold === "function") calcTruegold();
+  if (typeof runFullAudit === "function") runFullAudit();
+  if (typeof saveProfileManual === "function") saveProfileManual(true);
   alert(tf("scanApplied", { count }));
 }
 
