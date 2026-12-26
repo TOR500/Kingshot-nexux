@@ -8,7 +8,7 @@ function detectInitialLanguage() {
 }
 let currentLang = detectInitialLanguage();
 let appConfig = DEFAULT_CONFIG;
-let isAdmin = false;
+let currentRole = null;
 let currentKvkDay = 1;
 let sharedProfileLoaded = false;
 const configReady = loadRemoteConfig();
@@ -22,16 +22,38 @@ async function sha256Hex(value) {
 
 async function normalizeAuthConfig(rawConfig) {
   const config = rawConfig && typeof rawConfig === "object" ? { ...rawConfig } : {};
-  const { memberPass: _legacyMemberPass, adminPasses: _legacyAdminPasses, ...rest } = config;
-  const memberHash = typeof config.memberPassHash === "string" ? config.memberPassHash.trim().toLowerCase() : "";
-  const adminHashes = Array.isArray(config.adminPassHashes)
-    ? config.adminPassHashes.map(value => String(value || "").trim().toLowerCase()).filter(Boolean)
-    : [];
+  const {
+    memberPass: _legacyMemberPass,
+    adminPasses: _legacyAdminPasses,
+    adminPassHashes: _legacyAdminPassHashes,
+    ...rest
+  } = config;
+  const hashes = config.rolePassHashes && typeof config.rolePassHashes === "object"
+    ? config.rolePassHashes
+    : {};
+  const normalizeHash = value => {
+    const hash = typeof value === "string" ? value.trim().toLowerCase() : "";
+    return /^[a-f0-9]{64}$/.test(hash) ? hash : "";
+  };
   return {
     ...rest,
-    memberPassHash: memberHash,
-    adminPassHashes: adminHashes
+    rolePassHashes: {
+      admin: normalizeHash(hashes.admin),
+      r4: normalizeHash(hashes.r4),
+      member: normalizeHash(hashes.member)
+    }
   };
+}
+
+function getRoleForHash(hash, rolePassHashes) {
+  if (rolePassHashes.admin && hash === rolePassHashes.admin) return "admin";
+  if (rolePassHashes.r4 && hash === rolePassHashes.r4) return "r4";
+  if (rolePassHashes.member && hash === rolePassHashes.member) return "member";
+  return null;
+}
+
+function hasAdminAccess() {
+  return currentRole === "admin" || currentRole === "r4";
 }
 
 function t(key) {
@@ -155,27 +177,19 @@ async function doLogin() {
     return;
   }
   const enteredHash = await sha256Hex(val);
-  const adminHashes = Array.isArray(appConfig.adminPassHashes) ? appConfig.adminPassHashes : [];
-  const memberHash = typeof appConfig.memberPassHash === "string" ? appConfig.memberPassHash : "";
-  if (!memberHash && adminHashes.length === 0) {
+  const role = getRoleForHash(enteredHash, appConfig.rolePassHashes || {});
+  if (!role) {
+    currentRole = null;
     err.classList.remove("hidden");
     return;
   }
-  if (adminHashes.includes(enteredHash)) {
-    isAdmin = true;
-    err.classList.add("hidden");
-    showApp();
-  } else if (memberHash && enteredHash === memberHash) {
-    isAdmin = false;
-    err.classList.add("hidden");
-    showApp();
-  } else {
-    err.classList.remove("hidden");
-  }
+  currentRole = role;
+  err.classList.add("hidden");
+  showApp();
 }
 
 function logout() {
-  isAdmin = false;
+  currentRole = null;
   document.getElementById("passInput").value = "";
   document.getElementById("appScreen").classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
@@ -188,7 +202,7 @@ function showApp() {
   document.getElementById("appScreen").classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("saveProfileBtn").classList.remove("hidden");
-  if (isAdmin) {
+  if (hasAdminAccess()) {
     document.getElementById("adminTabBtn").classList.remove("hidden");
     document.getElementById("adminMobileNavBtn").classList.remove("hidden");
     document.querySelector(".mobile-nav").classList.add("has-admin");
@@ -455,7 +469,7 @@ function isValidDiscordWebhook(value) {
 function saveDiscordWebhook() {
   const message = document.getElementById("adminMsg");
   message.classList.remove("hidden", "danger");
-  if (!isAdmin) {
+  if (!hasAdminAccess()) {
     message.textContent = t("adminOnly");
     message.classList.add("danger");
     return;
@@ -505,7 +519,7 @@ async function sendDiscordAnnouncement() {
   const message = document.getElementById("adminMsg");
   const button = document.getElementById("sendDiscordBtn");
   message.classList.remove("hidden", "danger");
-  if (!isAdmin) {
+  if (!hasAdminAccess()) {
     message.textContent = t("adminOnly");
     message.classList.add("danger");
     return;
@@ -542,7 +556,7 @@ async function saveAdminToGitHub() {
   const msg = document.getElementById("adminMsg");
   msg.classList.remove("hidden");
   try {
-    if (!isAdmin) throw new Error(t("adminOnly"));
+    if (!hasAdminAccess()) throw new Error(t("adminOnly"));
     const token = document.getElementById("githubToken").value.trim();
     if (!token) throw new Error(t("githubTokenMissing"));
 

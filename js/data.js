@@ -1,6 +1,9 @@
 const DEFAULT_CONFIG = {
-  "memberPassHash": "",
-  "adminPassHashes": [],
+  "rolePassHashes": {
+    "admin": "0b0561389a45100c27bbb33647098af51202866176bc25175bd994dd93936c76",
+    "r4": "18c191a8d13414c71ce527ca481af55600af725f9e4188affabc671b26fbc84e",
+    "member": "4b0ce9b6fc536559aff9e615a09ccde980906ff747052b2d31a0439d2168e788"
+  },
   "banner": "Bear Trap: 19:00 UTC | Save shards, Truegold & hammers for KvK! K1820 DOA.",
   "schedule": "🐻 Bear Trap: Tuesday & Friday 19:00 UTC\n⚔️ Crazy Joe: Thursday 18:30 UTC\n🏰 Foundry / Canyon: Saturday 19:00 UTC\n👑 Sunfire Castle / KvK: Saturday 12:00 UTC",
   "rules": "1. When joining Bear Trap rallies, use ONLY Chenko, Yeonwoo, Amane, Margot, or Vivian as 1st captain.\n2. Do not attack allies or NAP-protected farms.\n3. Send gathering marches before logging off.\n4. Use Batch Healing (2,500–3,000 troops) during SvS/Castle battles.",
@@ -13,7 +16,7 @@ const LANG_PACK = {
     legalDisclaimerText: "Kingshot Nexus is an independent, non-commercial fan-made utility created for community and alliance purposes. This project is not affiliated with, endorsed, sponsored, or specifically approved by Century Games Pte. Ltd. or the creators of Kingshot. Kingshot, hero names, game mechanics, and all related trademarks and assets belong exclusively to their respective owners and are used strictly for informational and educational purposes. All calculations and settings run locally in your browser without collecting personal data on external servers.",
     subTitle: "Kingdom 1820 • Alliance Tactical Hub, Account Auditor & Optimizer Engine",
     logout: "Logout", saveProfile: "💾 Save profile", loginTitle: "DOA Alliance Authorization",
-    loginDesc: "Enter alliance member password or R3/R4/R5 admin key.",
+    loginDesc: "Enter the R5 admin, R4, or alliance member password.",
     passLabel: "Access Password:", passPlaceholder: "Enter password...", loginBtn: "Sign In",
     loginErr: "Invalid access password.", announcement: "DOA Notice:",
     tabScanner: "📸 AI Multi-Scanner", tabOptimizer: "🛡️ Gear & Charms PRO",
@@ -306,7 +309,7 @@ const LANG_PACK = {
     legalDisclaimerText: "Kingshot Nexus to niezależne, niekomercyjne narzędzie stworzone przez fanów na potrzeby społeczności i sojuszy. Projekt nie jest powiązany z Century Games Pte. Ltd. ani twórcami Kingshot, nie jest przez nich popierany, sponsorowany ani oficjalnie zatwierdzony. Kingshot, nazwy bohaterów, mechaniki gry oraz wszystkie powiązane znaki towarowe i zasoby należą wyłącznie do ich właścicieli i są wykorzystywane wyłącznie w celach informacyjnych i edukacyjnych. Wszystkie obliczenia i ustawienia są przetwarzane lokalnie w przeglądarce; dane osobowe nie są gromadzone na zewnętrznych serwerach.",
     subTitle: "Królestwo 1820 • Centrum Taktyczne Sojuszu, Audyt Konta i Optymalizator",
     logout: "Wyloguj", saveProfile: "💾 Zapisz profil", loginTitle: "Autoryzacja Sojuszu DOA",
-    loginDesc: "Wpisz hasło członka sojuszu lub klucz administratora R3/R4/R5.",
+    loginDesc: "Wpisz hasło administratora R5, R4 lub członka sojuszu.",
     passLabel: "Hasło dostępu:", passPlaceholder: "Wpisz hasło...", loginBtn: "Zaloguj się",
     loginErr: "Nieprawidłowe hasło dostępu.", announcement: "Ogłoszenie DOA:",
     tabScanner: "📸 AI Multi-Scanner", tabOptimizer: "🛡️ Gear & Charms PRO",
@@ -608,7 +611,7 @@ const CORE_KEYS = [
 ];
 const CORE_TRANSLATIONS = {
   de: [
-    "Sprache", "Abmelden", "DOA-Allianzautorisierung", "Gib das Passwort eines Allianzmitglieds oder den R3/R4/R5-Administratorschlüssel ein.",
+    "Sprache", "Abmelden", "DOA-Allianzautorisierung", "Gib das Passwort für den R5-Admin, R4 oder ein Allianzmitglied ein.",
     "Zugangspasswort:", "Anmelden", "Ungültiges Zugangspasswort.", "DOA-Mitteilung:",
     "📸 KI-Mehrfachscanner", "📊 Konto-Audit", "🛡️ Ausrüstung & Talismane PRO", "🐻 Taktik & Kampfsimulation",
     "⚔️ Truppen & Heilung", "🏆 KvK, Truegold & Begleiter", "⚙️ Adminbereich", "Hauptnavigation",
@@ -623,7 +626,7 @@ const CORE_TRANSLATIONS = {
     "Rechtlicher Hinweis", "Kingshot Nexus ist ein unabhängiges, nichtkommerzielles, von Fans erstelltes Hilfswerkzeug für die Community und Allianzzwecke. Dieses Projekt ist weder mit Century Games Pte. Ltd. noch mit den Entwicklern von Kingshot verbunden und wird von ihnen weder unterstützt noch gesponsert noch ausdrücklich genehmigt. Kingshot, Heldennamen, Spielmechaniken sowie alle zugehörigen Marken und Inhalte gehören ausschließlich ihren jeweiligen Eigentümern und werden ausschließlich zu Informations- und Bildungszwecken verwendet. Alle Berechnungen und Einstellungen laufen lokal in deinem Browser; auf externen Servern werden keine personenbezogenen Daten erhoben."
   ],
   fr: [
-    "Langue", "Déconnexion", "Autorisation de l’alliance DOA", "Saisissez le mot de passe d’un membre de l’alliance ou la clé admin R3/R4/R5.",
+    "Langue", "Déconnexion", "Autorisation de l’alliance DOA", "Saisissez le mot de passe de l’admin R5, du R4 ou d’un membre de l’alliance.",
     "Mot de passe d’accès :", "Se connecter", "Mot de passe d’accès invalide.", "Annonce DOA :",
     "📸 Scanner IA multiple", "📊 Audit du compte", "🛡️ Équipement et talismans PRO", "🐻 Tactique et simulation de combat",
     "⚔️ Troupes et soins", "🏆 KvK, Truegold et familiers", "⚙️ Panneau d’administration", "Navigation principale",
@@ -638,7 +641,7 @@ const CORE_TRANSLATIONS = {
     "Avertissement juridique", "Kingshot Nexus est un outil indépendant, non commercial et créé par des fans pour la communauté et les alliances. Ce projet n’est ni affilié à Century Games Pte. Ltd. ou aux créateurs de Kingshot, ni approuvé, parrainé ou spécifiquement autorisé par eux. Kingshot, les noms des héros, les mécaniques du jeu ainsi que toutes les marques et ressources associées appartiennent exclusivement à leurs propriétaires respectifs et sont utilisés uniquement à des fins d’information et d’éducation. Tous les calculs et réglages sont effectués localement dans votre navigateur, sans collecte de données personnelles sur des serveurs externes."
   ],
   es: [
-    "Idioma", "Cerrar sesión", "Autorización de la alianza DOA", "Introduce la contraseña de un miembro de la alianza o la clave de administrador R3/R4/R5.",
+    "Idioma", "Cerrar sesión", "Autorización de la alianza DOA", "Introduce la contraseña del admin R5, R4 o de un miembro de la alianza.",
     "Contraseña de acceso:", "Iniciar sesión", "Contraseña de acceso incorrecta.", "Aviso de DOA:",
     "📸 Escáner múltiple con IA", "📊 Auditoría de cuenta", "🛡️ Equipo y amuletos PRO", "🐻 Tácticas y simulador de combate",
     "⚔️ Tropas y curación", "🏆 KvK, Truegold y mascotas", "⚙️ Panel de administración", "Navegación principal",
@@ -653,7 +656,7 @@ const CORE_TRANSLATIONS = {
     "Aviso legal", "Kingshot Nexus es una herramienta independiente, no comercial y creada por fans para la comunidad y las alianzas. Este proyecto no está afiliado a Century Games Pte. Ltd. ni a los creadores de Kingshot, ni cuenta con su respaldo, patrocinio o aprobación específica. Kingshot, los nombres de los héroes, las mecánicas del juego y todas las marcas y recursos relacionados pertenecen exclusivamente a sus respectivos propietarios y se utilizan únicamente con fines informativos y educativos. Todos los cálculos y ajustes se ejecutan localmente en tu navegador, sin recopilar datos personales en servidores externos."
   ],
   pt: [
-    "Idioma", "Sair", "Autorização da aliança DOA", "Digite a senha de um membro da aliança ou a chave de administrador R3/R4/R5.",
+    "Idioma", "Sair", "Autorização da aliança DOA", "Digite a senha do admin R5, do R4 ou de um membro da aliança.",
     "Senha de acesso:", "Entrar", "Senha de acesso inválida.", "Aviso DOA:",
     "📸 Scanner múltiplo com IA", "📊 Auditoria da conta", "🛡️ Equipamento e amuletos PRO", "🐻 Táticas e simulador de batalha",
     "⚔️ Tropas e cura", "🏆 KvK, Truegold e mascotes", "⚙️ Painel de administração", "Navegação principal",
@@ -668,7 +671,7 @@ const CORE_TRANSLATIONS = {
     "Aviso legal", "Kingshot Nexus é uma ferramenta independente, não comercial e criada por fãs para a comunidade e as alianças. Este projeto não é afiliado à Century Games Pte. Ltd. nem aos criadores de Kingshot, e não é endossado, patrocinado ou especificamente aprovado por eles. Kingshot, os nomes dos heróis, as mecânicas do jogo e todas as marcas e recursos relacionados pertencem exclusivamente aos seus respectivos proprietários e são usados estritamente para fins informativos e educativos. Todos os cálculos e configurações são executados localmente no seu navegador, sem coletar dados pessoais em servidores externos."
   ],
   it: [
-    "Lingua", "Esci", "Autorizzazione alleanza DOA", "Inserisci la password di un membro dell’alleanza o la chiave admin R3/R4/R5.",
+    "Lingua", "Esci", "Autorizzazione alleanza DOA", "Inserisci la password dell’admin R5, dell’R4 o di un membro dell’alleanza.",
     "Password di accesso:", "Accedi", "Password di accesso non valida.", "Avviso DOA:",
     "📸 Scanner multiplo AI", "📊 Audit account", "🛡️ Equipaggiamento e amuleti PRO", "🐻 Tattiche e simulatore battaglia",
     "⚔️ Truppe e cure", "🏆 KvK, Truegold e mascotte", "⚙️ Pannello admin", "Navigazione principale",
@@ -683,7 +686,7 @@ const CORE_TRANSLATIONS = {
     "Nota legale", "Kingshot Nexus è uno strumento indipendente, non commerciale e creato dai fan per la community e le alleanze. Questo progetto non è affiliato a Century Games Pte. Ltd. né ai creatori di Kingshot, e non è da loro approvato, sponsorizzato o specificamente autorizzato. Kingshot, i nomi degli eroi, le meccaniche di gioco e tutti i marchi e contenuti correlati appartengono esclusivamente ai rispettivi proprietari e sono utilizzati esclusivamente a fini informativi ed educativi. Tutti i calcoli e le impostazioni vengono eseguiti localmente nel browser, senza raccogliere dati personali su server esterni."
   ],
   ru: [
-    "Язык", "Выйти", "Авторизация альянса DOA", "Введите пароль участника альянса или ключ администратора R3/R4/R5.",
+    "Язык", "Выйти", "Авторизация альянса DOA", "Введите пароль администратора R5, R4 или участника альянса.",
     "Пароль доступа:", "Войти", "Неверный пароль доступа.", "Объявление DOA:",
     "📸 Мультисканер ИИ", "📊 Аудит аккаунта", "🛡️ Экипировка и талисманы PRO", "🐻 Тактика и симулятор боя",
     "⚔️ Войска и лечение", "🏆 KvK, Truegold и питомцы", "⚙️ Панель администратора", "Главная навигация",
@@ -698,7 +701,7 @@ const CORE_TRANSLATIONS = {
     "Правовая оговорка", "Kingshot Nexus — это независимый некоммерческий инструмент, созданный поклонниками для сообщества и альянсов. Проект не связан с Century Games Pte. Ltd. или создателями Kingshot, не одобрен, не спонсируется и специально ими не утверждён. Kingshot, имена героев, игровые механики, а также все связанные товарные знаки и материалы принадлежат исключительно их соответствующим владельцам и используются только в информационных и образовательных целях. Все вычисления и настройки выполняются локально в браузере; персональные данные не собираются на внешних серверах."
   ],
   tr: [
-    "Dil", "Çıkış yap", "DOA İttifakı Yetkilendirmesi", "İttifak üyesi parolasını veya R3/R4/R5 yönetici anahtarını girin.",
+    "Dil", "Çıkış yap", "DOA İttifakı Yetkilendirmesi", "R5 yöneticisi, R4 veya ittifak üyesi parolasını girin.",
     "Erişim parolası:", "Giriş yap", "Geçersiz erişim parolası.", "DOA Duyurusu:",
     "📸 Yapay zekâ çoklu tarayıcı", "📊 Hesap denetimi", "🛡️ Ekipman ve tılsımlar PRO", "🐻 Taktik ve savaş simülatörü",
     "⚔️ Birlikler ve iyileştirme", "🏆 KvK, Truegold ve evcil hayvanlar", "⚙️ Yönetici paneli", "Ana gezinme",
@@ -713,7 +716,7 @@ const CORE_TRANSLATIONS = {
     "Yasal Uyarı", "Kingshot Nexus, topluluk ve ittifak amaçları için hayranlar tarafından oluşturulmuş bağımsız ve ticari olmayan bir araçtır. Bu proje Century Games Pte. Ltd. veya Kingshot'ın yaratıcılarıyla bağlantılı değildir; onlar tarafından desteklenmemiş, sponsor edilmemiş veya özel olarak onaylanmamıştır. Kingshot, kahraman adları, oyun mekanikleri ve ilgili tüm ticari markalar ile varlıklar yalnızca kendi sahiplerine aittir ve kesinlikle bilgilendirme ve eğitim amacıyla kullanılır. Tüm hesaplamalar ve ayarlar tarayıcınızda yerel olarak çalışır; harici sunucularda kişisel veri toplanmaz."
   ],
   ar: [
-    "اللغة", "تسجيل الخروج", "تفويض تحالف DOA", "أدخل كلمة مرور عضو التحالف أو مفتاح مسؤول R3/R4/R5.",
+    "اللغة", "تسجيل الخروج", "تفويض تحالف DOA", "أدخل كلمة مرور مسؤول R5 أو R4 أو عضو التحالف.",
     "كلمة مرور الوصول:", "تسجيل الدخول", "كلمة مرور الوصول غير صحيحة.", "إعلان DOA:",
     "📸 ماسح ذكاء اصطناعي متعدد", "📊 تدقيق الحساب", "🛡️ العتاد والتمائم PRO", "🐻 التكتيكات ومحاكي المعركة",
     "⚔️ القوات والعلاج", "🏆 KvK وTruegold والحيوانات الأليفة", "⚙️ لوحة الإدارة", "التنقل الرئيسي",
@@ -728,7 +731,7 @@ const CORE_TRANSLATIONS = {
     "إخلاء المسؤولية القانونية", "Kingshot Nexus أداة مستقلة وغير تجارية أنشأها المعجبون لخدمة المجتمع والتحالفات. هذا المشروع غير تابع لشركة Century Games Pte. Ltd. أو مبتكري Kingshot، ولم يحصل منهم على تأييد أو رعاية أو موافقة خاصة. تعود ملكية Kingshot وأسماء الأبطال وآليات اللعبة وجميع العلامات التجارية والمواد ذات الصلة حصريًا إلى مالكيها، وتُستخدم لأغراض المعلومات والتعليم فقط. تُنفَّذ جميع الحسابات والإعدادات محليًا في متصفحك، من دون جمع بيانات شخصية على خوادم خارجية."
   ],
   id: [
-    "Bahasa", "Keluar", "Otorisasi Aliansi DOA", "Masukkan kata sandi anggota aliansi atau kunci admin R3/R4/R5.",
+    "Bahasa", "Keluar", "Otorisasi Aliansi DOA", "Masukkan kata sandi admin R5, R4, atau anggota aliansi.",
     "Kata sandi akses:", "Masuk", "Kata sandi akses tidak valid.", "Pengumuman DOA:",
     "📸 Pemindai AI multipel", "📊 Audit akun", "🛡️ Perlengkapan & jimat PRO", "🐻 Taktik & simulator pertempuran",
     "⚔️ Pasukan & penyembuhan", "🏆 KvK, Truegold & hewan peliharaan", "⚙️ Panel admin", "Navigasi utama",
@@ -743,7 +746,7 @@ const CORE_TRANSLATIONS = {
     "Penafian Hukum", "Kingshot Nexus adalah alat independen, nonkomersial, dan buatan penggemar untuk keperluan komunitas dan aliansi. Proyek ini tidak berafiliasi dengan, didukung, disponsori, atau secara khusus disetujui oleh Century Games Pte. Ltd. maupun para pembuat Kingshot. Kingshot, nama-nama hero, mekanisme permainan, serta semua merek dagang dan aset terkait sepenuhnya dimiliki oleh pemiliknya masing-masing dan hanya digunakan untuk tujuan informasi dan pendidikan. Semua perhitungan dan pengaturan berjalan secara lokal di browser Anda tanpa mengumpulkan data pribadi di server eksternal."
   ],
   ko: [
-    "언어", "로그아웃", "DOA 연맹 인증", "연맹원 비밀번호 또는 R3/R4/R5 관리자 키를 입력하세요.",
+    "언어", "로그아웃", "DOA 연맹 인증", "R5 관리자, R4 또는 연맹원 비밀번호를 입력하세요.",
     "접속 비밀번호:", "로그인", "접속 비밀번호가 올바르지 않습니다.", "DOA 공지:",
     "📸 AI 멀티 스캐너", "📊 계정 감사", "🛡️ 장비 및 부적 PRO", "🐻 전술 및 전투 시뮬레이터",
     "⚔️ 병력 및 치료", "🏆 KvK, Truegold 및 펫", "⚙️ 관리자 패널", "기본 탐색",
@@ -758,7 +761,7 @@ const CORE_TRANSLATIONS = {
     "법적 고지", "Kingshot Nexus는 커뮤니티와 연맹을 위해 팬이 만든 독립적인 비상업용 도구입니다. 이 프로젝트는 Century Games Pte. Ltd. 또는 Kingshot 제작사와 제휴 관계가 없으며, 이들의 보증·후원·특별 승인을 받지 않았습니다. Kingshot, 영웅 이름, 게임 메커니즘 및 관련 상표와 자산은 각 소유자에게 독점적으로 귀속되며 정보 및 교육 목적으로만 사용됩니다. 모든 계산과 설정은 브라우저에서 로컬로 실행되며 외부 서버에서 개인정보를 수집하지 않습니다."
   ],
   ja: [
-    "言語", "ログアウト", "DOA同盟認証", "同盟メンバーのパスワードまたはR3/R4/R5管理者キーを入力してください。",
+    "言語", "ログアウト", "DOA同盟認証", "R5管理者、R4、または同盟メンバーのパスワードを入力してください。",
     "アクセスパスワード:", "ログイン", "アクセスパスワードが正しくありません。", "DOAお知らせ:",
     "📸 AIマルチスキャナー", "📊 アカウント監査", "🛡️ 装備＆チャーム PRO", "🐻 戦術＆バトルシミュレーター",
     "⚔️ 部隊＆治療", "🏆 KvK、Truegold＆ペット", "⚙️ 管理パネル", "メインナビゲーション",
@@ -773,7 +776,7 @@ const CORE_TRANSLATIONS = {
     "免責事項", "Kingshot Nexus は、コミュニティや同盟のためにファンが作成した独立した非商用ツールです。本プロジェクトは Century Games Pte. Ltd. または Kingshot の制作者とは提携しておらず、推薦、後援、または特別な承認を受けていません。Kingshot、英雄名、ゲームの仕組み、および関連するすべての商標や素材は、それぞれの所有者に独占的に帰属し、情報提供および教育目的に限り使用されます。すべての計算と設定はブラウザー内でローカルに実行され、外部サーバーで個人データを収集することはありません。"
   ],
   zh: [
-    "语言", "退出", "DOA 联盟授权", "请输入联盟成员密码或 R3/R4/R5 管理员密钥。",
+    "语言", "退出", "DOA 联盟授权", "请输入 R5 管理员、R4 或联盟成员的密码。",
     "访问密码：", "登录", "访问密码无效。", "DOA 公告：",
     "📸 AI 多图扫描器", "📊 账号审计", "🛡️ 装备与护符 PRO", "🐻 战术与战斗模拟器",
     "⚔️ 部队与治疗", "🏆 KvK、Truegold 与宠物", "⚙️ 管理面板", "主导航",
