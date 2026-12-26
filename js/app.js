@@ -35,8 +35,9 @@ async function normalizeAuthConfig(rawConfig) {
 }
 
 function t(key) {
-  const pack = LANG_PACK[currentLang] || LANG_PACK.en;
-  return pack[key] ?? LANG_PACK.en[key] ?? key;
+  const pack = LANG_PACK[currentLang];
+  if (!pack) return key;
+  return pack[key] ?? key;
 }
 
 function tf(key, values) {
@@ -124,6 +125,7 @@ function setLang(lang) {
   if (typeof calcStorehouse === "function" && !document.getElementById("stOut").classList.contains("hidden")) calcStorehouse();
   if (typeof compareHeroes === "function") compareHeroes();
   if (!document.getElementById("auditDashboard").classList.contains("hidden")) runFullAudit();
+  document.documentElement.classList.remove("i18n-loading");
 }
 
 function togglePass() {
@@ -354,15 +356,16 @@ async function loadRemoteConfig() {
     if (!data || typeof data !== "object" || Array.isArray(data) ||
         !Array.isArray(data.codes) || typeof data.banner !== "string" ||
         typeof data.schedule !== "string" || typeof data.rules !== "string") {
-      throw new Error("Nieprawidłowy format data.json");
+      throw new Error(t("configInvalidFormat"));
     }
     appConfig = await normalizeAuthConfig({ ...DEFAULT_CONFIG, ...data });
     return true;
   } catch (error) {
     const status = document.getElementById("configLoadStatus");
-    status.textContent = t("configLoadError");
+    const errorMessage = error && error.message ? error.message : "unknown";
+    status.textContent = tf("configLoadError", { error: errorMessage });
     status.classList.remove("hidden");
-    console.error("Nie udało się wczytać data.json:", error);
+    console.error(t("configLoadConsoleError"), error);
     return false;
   }
 }
@@ -528,9 +531,9 @@ async function saveAdminToGitHub() {
   const msg = document.getElementById("adminMsg");
   msg.classList.remove("hidden");
   try {
-    if (!isAdmin) throw new Error("Zapis jest dostępny tylko dla administratora.");
+    if (!isAdmin) throw new Error(t("adminOnly"));
     const token = document.getElementById("githubToken").value.trim();
-    if (!token) throw new Error("Wprowadź GitHub Personal Access Token.");
+    if (!token) throw new Error(t("githubTokenMissing"));
 
     localStorage.setItem("doa_github_token", token);
     const apiUrl = "https://api.github.com/repos/TOR500/Kingshot-nexux/contents/data.json";
@@ -542,7 +545,7 @@ async function saveAdminToGitHub() {
     const currentResponse = await fetch(apiUrl + "?ref=main", { headers });
     const current = await currentResponse.json();
     if (!currentResponse.ok) {
-      throw new Error(current.message || "Nie udało się pobrać aktualnego pliku (HTTP " + currentResponse.status + ").");
+      throw new Error(current.message || tf("githubFetchFailed", { status: currentResponse.status }));
     }
 
     const config = readAdminFields();
@@ -560,7 +563,7 @@ async function saveAdminToGitHub() {
     });
     const result = await updateResponse.json();
     if (!updateResponse.ok) {
-      throw new Error(result.message || "Nie udało się zapisać data.json (HTTP " + updateResponse.status + ").");
+      throw new Error(result.message || tf("githubFileSaveFailed", { status: updateResponse.status }));
     }
 
     appConfig = { ...appConfig, ...config };
@@ -568,7 +571,7 @@ async function saveAdminToGitHub() {
     msg.textContent = t("githubSaved");
   } catch (error) {
     msg.textContent = tf("githubSaveError", { error: error.message });
-    console.error("Nie udało się zapisać data.json:", error);
+    console.error(t("githubSaveConsoleError"), error);
   }
 }
 

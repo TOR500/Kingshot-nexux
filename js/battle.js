@@ -137,7 +137,7 @@ function calcBear() {
   const setups = {
     g1: { leader: "Jabel + Chenko + Yeonwoo", joiners: "Chenko / Yeonwoo / Amane / Jabel" },
     g2: { leader: "Zoe + Hilde + Marlin", joiners: "Chenko / Yeonwoo / Amane / Marlin" },
-    g3: { leader: "Petra + Jaeger + Zoe (or Marlin)", joiners: "Chenko / Yeonwoo / Amane / Jaeger" },
+    g3: { leader: "Petra + Jaeger + Zoe / Marlin", joiners: "Chenko / Yeonwoo / Amane / Jaeger" },
     g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko / Yeonwoo / Margot / Rosa" },
     g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian / Margot / Chenko / Yeonwoo" },
     g6: { leader: leaderInput.value.trim(), joiners: joinersInput.value.trim() },
@@ -152,7 +152,9 @@ function calcBear() {
   if (role === "both" || role === "joiner") {
     html += '<div class="step-item"><span><strong>' + t("bearJoinerTitle") + '</strong> ' + escapeHtml(s.joiners || t("bearCustomEmpty")) + '</span><span class="badge ok">' + t("bearFirstSlotOnly") + '</span></div>';
   }
-  const notes = (LANG_PACK[currentLang] || LANG_PACK.en).bearNotes || LANG_PACK.en.bearNotes;
+  const pack = LANG_PACK[currentLang];
+  if (!pack || !Array.isArray(pack.bearNotes)) return;
+  const notes = pack.bearNotes;
   html += '<div style="margin-top:6px"><strong>' + t("bearFormation") + '</strong> ' + t("bearRatios") + '</div>';
   html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + notes[genIndex] + ' ' + t("bearJoinerWarning") + '</div>';
   const out = document.getElementById("bearOut");
@@ -213,7 +215,12 @@ function generateMinistrySchedule() {
     scheduleText.value = t("ministryInvalid");
     return;
   }
-  const roles = (LANG_PACK[currentLang] || LANG_PACK.en).ministryRoles || LANG_PACK.en.ministryRoles;
+  const pack = LANG_PACK[currentLang];
+  if (!pack || !Array.isArray(pack.ministryRoles)) {
+    scheduleText.value = t("ministryInvalid");
+    return;
+  }
+  const roles = pack.ministryRoles;
   if (!Array.isArray(roles) || roles.length === 0) {
     scheduleText.value = t("ministryInvalid");
     return;
@@ -260,7 +267,7 @@ function runBattleSim() {
   if (aForm.length !== 3 || dForm.length !== 3 || aForm.some(value => !Number.isFinite(value)) || dForm.some(value => !Number.isFinite(value))) {
     out.classList.remove("hidden");
     out.classList.add("danger");
-    out.textContent = "Nieprawidłowy format formacji. Użyj trzech wartości oddzielonych przecinkiem, np. 50,20,30.";
+    out.textContent = t("simFormationInvalid");
     return;
   }
 

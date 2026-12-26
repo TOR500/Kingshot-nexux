@@ -25,9 +25,8 @@ const OCR_LANG_PATHS = [
 let ocrWorker = null;
 let ocrRetryBtn = null;
 
-function getOcrText(key, fallback) {
-  const translated = t(key);
-  return translated === key ? fallback : translated;
+function getOcrText(key) {
+  return t(key);
 }
 
 function withTimeout(promise, ms, errorCode) {
@@ -47,7 +46,7 @@ function ensureOcrRetryButton() {
   btn.type = "button";
   btn.className = "btn-sm danger hidden";
   btn.style.marginTop = "8px";
-  btn.textContent = getOcrText("scanRetry", "Spróbuj ponownie");
+  btn.textContent = getOcrText("scanRetry");
   btn.addEventListener("click", () => {
     btn.classList.add("hidden");
     runMultiOCR();
@@ -257,8 +256,8 @@ function handleMultiFiles(fileList) {
     scanQueue.push({
       file: file,
       url: url,
-      name: file.name || ("Screenshot_" + (scanQueue.length + 1) + ".png"),
-      type: "Gotowe do analizy..."
+      name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + 1) + ".png"),
+      type: t("scanTypeReady")
     });
   });
   renderScanGallery();
@@ -340,7 +339,7 @@ async function runMultiOCR() {
   try {
     await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
   } catch (e) {
-    showOcrErrorWithRetry(getOcrText("scanTimeout", "OCR nie odpowiada od 15 sekund. Sprawdź połączenie i spróbuj ponownie."));
+    showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
     return;
   }
 
@@ -362,15 +361,15 @@ async function runMultiOCR() {
       progFill.style.width = overall + "%";
       pctTxt.textContent = overall + "%";
       const txt = (result && result.data && result.data.text) ? result.data.text : "";
-      fullRawText += "=== ZRZUT #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
+      fullRawText += "=== " + t("scanCaptureHeader") + " #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
       parseKingshotScreenshot(txt, item);
     } catch (err) {
       if (err && err.message && err.message.includes("TIMEOUT")) {
-        showOcrErrorWithRetry(getOcrText("scanTimeout", "OCR nie odpowiada od 15 sekund. Sprawdź połączenie i spróbuj ponownie."));
+        showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
         return;
       }
       item.type = t("scanReadError");
-      fullRawText += "=== BŁĄD #" + (i + 1) + ": " + err.message + " ===\n";
+      fullRawText += "=== " + t("scanErrorHeader") + " #" + (i + 1) + ": " + err.message + " ===\n";
     }
   }
 
@@ -415,7 +414,7 @@ function parseKingshotScreenshot(raw, item) {
 
   // 1. Governor Charms / Governor Gear
   if (low.includes("charm") || low.includes("governor") || low.includes("guide") || low.includes("design") || low.includes("satin")) {
-    item.type = "👑 Governor Gear / Charms";
+    item.type = t("scanTypeGovernor");
     const lvls = extractAllLevels(txt, 1, 22);
     if (lvls.length > 0) {
       const slots = [
@@ -441,7 +440,7 @@ function parseKingshotScreenshot(raw, item) {
 
   // 2. Hero Gear & Mastery
   if (low.includes("mastery") || low.includes("forge") || low.includes("mithril") || low.includes("lethality") || low.includes("expedition") || low.includes("hero")) {
-    item.type = "⚔️ Hero Gear & Mastery";
+    item.type = t("scanTypeHero");
     const gearLvls = extractAllLevels(txt, 10, 100);
     const mastVal = extractNumPattern(txt, ["mastery[^0-9]{0,10}(\\d{1,2})"]);
     const hammers = extractNumPattern(txt, ["hammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "forge[^0-9]{0,15}(\\d[\\d,.]*)"]);
@@ -480,7 +479,7 @@ function parseKingshotScreenshot(raw, item) {
   const shards = extractNumPattern(txt, ["mythic[^0-9]{0,15}(\\d[\\d,.]*)", "shard[s]?[^0-9]{0,15}(\\d[\\d,.]*)"]);
 
   if (sp1m !== null || sp5m !== null || sp1h !== null || sp3h !== null || sp8h !== null || sp24h !== null) {
-    item.type = "🎒 Plecak / Przyspieszenia";
+    item.type = t("scanTypeBackpack");
     if (sp1m !== null) detectedData.sp1m = sp1m;
     if (sp5m !== null) detectedData.sp5m = sp5m;
     if (sp1h !== null) detectedData.sp1h = sp1h;
@@ -493,23 +492,29 @@ function parseKingshotScreenshot(raw, item) {
   if (shards !== null) { detectedData.shOwned = shards; detectedData.kMythic = shards; }
 }
 
-const FIELD_LABELS = {
-  infC: "Infantry Chest Lvl", infG: "Infantry Gloves Lvl", infM: "Infantry Mastery",
-  arcH: "Archer Helm Lvl", arcB: "Archer Boots Lvl", arcM: "Archer Mastery",
-  cavH: "Cavalry Helm Lvl", cavB: "Cavalry Boots Lvl", cavM: "Cavalry Mastery",
-  budHam: "Forgehammers", budMit: "Mithril",
-  ch_inf_1: "Infantry Charm Lvl", ch_arc_1: "Archer Charm Lvl", ch_cav_1: "Cavalry Charm Lvl",
-  cGuides: "Charm Guides", cDesigns: "Charm Designs",
-  ggSatin: "Satin", ggThreads: "Gilded Threads", ggVision: "Artisan Vision",
-  sp1m: "Speedup 1m", sp5m: "Speedup 5m", sp1h: "Speedup 1h", sp3h: "Speedup 3h", sp8h: "Speedup 8h", sp24h: "Speedup 24h",
-  tgOwned: "Truegold", kEssence: "Essence Stones", shOwned: "Mythic Shards"
-};
+const DETECTED_FIELD_KEYS = new Set([
+  "infC", "infG", "infM",
+  "arcH", "arcB", "arcM",
+  "cavH", "cavB", "cavM",
+  "budHam", "budMit",
+  "ch_inf_1", "ch_arc_1", "ch_cav_1",
+  "cGuides", "cDesigns",
+  "ggSatin", "ggThreads", "ggVision",
+  "sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h",
+  "tgOwned", "kEssence", "shOwned"
+]);
+
+function getDetectedFieldLabel(fieldId) {
+  const label = document.querySelector(`label[for="${fieldId}"]`);
+  if (!label) return fieldId;
+  return label.textContent.replace(/[:：]\s*$/, "").trim();
+}
 
 function renderDetectedFields() {
   const grid = document.getElementById("detectedFieldsGrid");
   if (!grid) return;
   grid.innerHTML = "";
-  const keys = Object.keys(detectedData).filter(k => FIELD_LABELS[k]);
+  const keys = Object.keys(detectedData).filter(k => DETECTED_FIELD_KEYS.has(k));
   if (keys.length === 0) {
     grid.innerHTML = '<div style="grid-column:1/-1;color:var(--accent)">' + t("scanNoFields") + '</div>';
     return;
@@ -517,7 +522,7 @@ function renderDetectedFields() {
   keys.forEach(k => {
     const box = document.createElement("div");
     const lbl = document.createElement("label");
-    lbl.textContent = FIELD_LABELS[k] + ":";
+    lbl.textContent = getDetectedFieldLabel(k) + ":";
     const inp = document.createElement("input");
     inp.type = "number";
     inp.value = detectedData[k];

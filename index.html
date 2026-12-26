@@ -9,6 +9,7 @@
 <title>DOA • Kingshot Nexus Pro v7.0 Titan Edition (K1820)</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%230f172a"/%3E%3Ctext x="50%25" y="58%25" text-anchor="middle" font-size="38" fill="%23f59e0b"%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E'>
+<script>document.documentElement.classList.add("i18n-loading");</script>
 </head>
 <body>
 <div class="container">
@@ -56,7 +57,7 @@
     <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Nieprawidłowe hasło dostępu.</div>
     <div id="sharedProfileStatus" class="login-err hidden" role="status" aria-live="polite"></div>
     <div id="configLoadStatus" class="login-err hidden"></div>
-    <div class="ver-tag">DOA Nexus v7.0 Titan • Multi-OCR + Account Audit + Battle Sim</div>
+    <div class="ver-tag" data-i18n="versionTag">DOA Nexus v7.0 Titan • Multi-OCR + Account Audit + Battle Sim</div>
   </div>
 </div>
 
@@ -108,7 +109,7 @@
       </div>
       <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--info)">
-          <span id="ocrStatusText">Inicjalizacja OCR...</span>
+          <span id="ocrStatusText" data-i18n="ocrInitializing">Inicjalizacja OCR...</span>
           <span id="ocrPctText">0%</span>
         </div>
         <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
@@ -739,12 +740,14 @@ Player 3, 600</textarea></div>
         <div id="tgOut" class="res hidden"></div>
       </div>
       <div class="card">
-        <h2 data-i18n="advancedTgTitle">🔥 Advanced Truegold Research</h2>
+        <h2><span data-i18n="advancedTgTitle">🔥 Advanced Truegold Research</span> <span class="badge estimate-badge" data-i18n="estimateBadge">Dane szacunkowe</span></h2>
         <p class="info-box" data-i18n="advancedTgEstimate">Szacunek kosztu Tempered Truegold dla 30 poziomów badań. Krzywa kosztów jest orientacyjna — porównaj ją z wartościami w grze przed planowaniem.</p>
         <div class="grid3">
           <div><label data-i18n="researchCurrentLevel">Obecny poziom badań (0–30):</label><input type="number" id="atgCurrent" value="0" min="0" max="30"></div>
           <div><label data-i18n="researchTargetLevel">Docelowy poziom (0–30):</label><input type="number" id="atgTarget" value="10" min="0" max="30"></div>
           <div><label data-i18n="ownedTemperedTg">Posiadany Tempered Truegold:</label><input type="number" id="atgOwned" value="0" min="0"></div>
+          <div><label data-i18n="atgBaseCostLabel">Własny koszt startowy (poziom 1):</label><input type="number" id="atgBaseCost" value="10" min="1"></div>
+          <div><label data-i18n="atgGrowthLabel">Własny mnożnik wzrostu na poziom:</label><input type="number" id="atgGrowth" value="1.12" min="1" step="0.01"></div>
         </div>
         <button class="btn" onclick="calcAdvancedTruegold()" data-i18n="advancedTgCalc">Oblicz koszt Advanced Research</button>
         <div id="advancedTgOut" class="res hidden" aria-live="polite"></div>
@@ -753,11 +756,12 @@ Player 3, 600</textarea></div>
 
     <div id="ev-academy" class="evsub hidden">
       <div class="card">
-        <h2 data-i18n="academyTitle">🎓 Kalkulator War Academy — 30 technologii</h2>
+        <h2><span data-i18n="academyTitle">🎓 Kalkulator War Academy — 30 technologii</span> <span class="badge estimate-badge" data-i18n="estimateBadge">Dane szacunkowe</span></h2>
         <p class="info-box" data-i18n="academyEstimate">Szacunkowy model kosztów (Truegold Dust, żywność, drewno, kamień, żelazo i czas). W repozytorium nie ma oficjalnej tabeli kosztów; wartości są przybliżeniem planistycznym i należy je zweryfikować w grze.</p>
         <div class="grid3">
           <div><label data-i18n="academyStartLevel">Poziom początkowy dla wszystkich:</label><input id="academyDefaultFrom" type="number" value="0" min="0" max="30"></div>
           <div><label data-i18n="academyTargetLevel">Poziom docelowy dla wszystkich:</label><input id="academyDefaultTo" type="number" value="1" min="0" max="30"></div>
+          <div><label data-i18n="academyCustomScaleLabel">Twój mnożnik kosztu (%)</label><input id="academyCustomScale" type="number" value="100" min="10" max="500" step="1"></div>
           <div style="display:flex;align-items:end"><button class="btn info" onclick="applyAcademyLevels()" data-i18n="academyApplyLevels">Zastosuj poziomy do 30 technologii</button></div>
         </div>
         <div id="academyTechRows"></div>
