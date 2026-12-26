@@ -34,3 +34,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 
 - Domyślnym językiem interfejsu oraz komentarzy w kodzie jest polski.
 - Zachowuj poprawne działanie przełącznika języków; nowe teksty interfejsu uwzględniaj w istniejącym mechanizmie lokalizacji.
+
+## Żelazna zasada nr 7
+
+7. **100% Wielojęzyczności:** Każdy nowy tekst, przycisk, komunikat błędu czy opis musi być od razu dodany do systemu tłumaczeń i przetłumaczony na wszystkie 14 języków w `js/data.js`. Zabronione jest wpisywanie tekstów na sztywno po polsku lub angielsku w HTML/JS.

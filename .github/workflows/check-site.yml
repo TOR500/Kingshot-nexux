@@ -1,0 +1,93 @@
+name: Check site
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' -print0 | xargs -0 -r -n 1 node --check
+
+      - name: Check linked CSS and JavaScript files
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const root = process.cwd();
+          const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+          const references = [
+            ...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi),
+          ].map((match) => match[2]);
+          for (const match of html.matchAll(/<link\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>/gi)) {
+            if (/\.(?:css|js)(?:[?#]|$)/i.test(match[2])) references.push(match[2]);
+          }
+
+          const missing = references.filter((reference) => {
+            const url = new URL(reference, 'https://site.invalid/');
+            if (url.origin !== 'https://site.invalid') return false;
+            const file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
+            return !file.startsWith(`${root}${path.sep}`) || !fs.existsSync(file) || !fs.statSync(file).isFile();
+          });
+
+          if (missing.length) {
+            console.error(`Missing linked CSS/JavaScript files in index.html:\n${missing.join('\n')}`);
+            process.exit(1);
+          }
+          console.log(`Verified ${references.length} linked CSS/JavaScript files.`);
+          NODE
+
+      - name: Check translation keys in all 14 languages
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+
+          const expectedLanguages = ['en', 'pl', 'de', 'fr', 'es', 'pt', 'it', 'ru', 'tr', 'ar', 'id', 'ko', 'ja', 'zh'];
+          const source = fs.readFileSync('js/data.js', 'utf8');
+          const context = vm.createContext({});
+          const serializedPack = vm.runInContext(
+            `${source}\nJSON.stringify(Object.fromEntries(Object.entries(LANG_PACK).map(([language, values]) => [language, Object.keys(values)])))`,
+            context,
+            { filename: 'js/data.js' },
+          );
+          const languageKeys = JSON.parse(serializedPack);
+          const actualLanguages = Object.keys(languageKeys);
+          const unexpectedLanguages = actualLanguages.filter((language) => !expectedLanguages.includes(language));
+          const missingLanguages = expectedLanguages.filter((language) => !Object.hasOwn(languageKeys, language));
+
+          if (unexpectedLanguages.length || missingLanguages.length) {
+            console.error(`Expected languages: ${expectedLanguages.join(', ')}`);
+            console.error(`Unexpected languages: ${unexpectedLanguages.join(', ') || 'none'}`);
+            console.error(`Missing languages: ${missingLanguages.join(', ') || 'none'}`);
+            process.exit(1);
+          }
+
+          const allKeys = new Set(Object.values(languageKeys).flat());
+          const missingKeys = Object.entries(languageKeys).flatMap(([language, keys]) => {
+            const ownKeys = new Set(keys);
+            return [...allKeys].filter((key) => !ownKeys.has(key)).map((key) => `${language}: ${key}`);
+          });
+
+          if (missingKeys.length) {
+            console.error(`Missing translation keys:\n${missingKeys.join('\n')}`);
+            process.exit(1);
+          }
+          console.log(`Verified ${allKeys.size} translation keys across ${actualLanguages.length} languages.`);
+          NODE
