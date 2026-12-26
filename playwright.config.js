@@ -1,0 +1,33 @@
+const { defineConfig, devices } = require("@playwright/test");
+
+module.exports = defineConfig({
+  testDir: "./tests",
+  timeout: 30000,
+  expect: {
+    timeout: 10000
+  },
+  use: {
+    baseURL: "http://127.0.0.1:4173"
+  },
+  webServer: {
+    command: "python3 -m http.server 4173 --bind 127.0.0.1",
+    port: 4173,
+    reuseExistingServer: true
+  },
+  projects: [
+    {
+      name: "mobile",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 390, height: 844 }
+      }
+    },
+    {
+      name: "desktop",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 1280, height: 800 }
+      }
+    }
+  ]
+});
