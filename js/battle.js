@@ -2,13 +2,13 @@ function compareHeroes() {
   const output = document.getElementById("heroCompareOut");
   if (!output) return;
   const heroes = ["A", "B"].map(side => ({
-    name: document.getElementById("hero" + side + "Name").value.trim(),
-    generation: document.getElementById("hero" + side + "Gen").value,
-    troopValue: document.getElementById("hero" + side + "Class").value,
-    troop: document.getElementById("hero" + side + "Class").selectedOptions[0].textContent,
-    attack: Number(document.getElementById("hero" + side + "Attack").value),
-    lethality: Number(document.getElementById("hero" + side + "Lethality").value),
-    damage: Number(document.getElementById("hero" + side + "Damage").value)
+    name: readText("hero" + side + "Name"),
+    generation: readText("hero" + side + "Gen"),
+    troopValue: readText("hero" + side + "Class"),
+    troop: readSelectText("hero" + side + "Class"),
+    attack: readNumber("hero" + side + "Attack"),
+    lethality: readNumber("hero" + side + "Lethality"),
+    damage: readNumber("hero" + side + "Damage")
   }));
   if (heroes.every(hero => !hero.name)) {
     output.textContent = t("heroComparePrompt");
@@ -45,6 +45,33 @@ function compareHeroes() {
    ========================================================================== */
 let activeCustomBearGen = "";
 
+function getEl(id) {
+  return document.getElementById(id);
+}
+
+function readText(id, fallback = "") {
+  const el = getEl(id);
+  return el && typeof el.value === "string" ? el.value.trim() : fallback;
+}
+
+function readInt(id, fallback = 0, min = -Infinity, max = Infinity) {
+  const value = Number.parseInt(readText(id, String(fallback)), 10);
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function readNumber(id, fallback = 0, min = -Infinity, max = Infinity) {
+  const value = Number.parseFloat(readText(id, String(fallback)));
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function readSelectText(id, fallback = "") {
+  const el = getEl(id);
+  if (!el || !el.selectedOptions || !el.selectedOptions[0]) return fallback;
+  return String(el.selectedOptions[0].textContent || "").trim();
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -73,10 +100,13 @@ function formatUtc(timestamp) {
 }
 
 function calcBear() {
-  const gen = document.getElementById("bearGen").value;
-  const role = document.getElementById("bearRole").value;
-  const customWrap = document.getElementById("bearCustomRoster");
-  const customHint = document.getElementById("bearCustomHint");
+  const gen = readText("bearGen", "g1");
+  const role = readText("bearRole", "both");
+  const customWrap = getEl("bearCustomRoster");
+  const customHint = getEl("bearCustomHint");
+  const leaderInput = getEl("bearCustomLeader");
+  const joinersInput = getEl("bearCustomJoiners");
+  if (!customWrap || !customHint || !leaderInput || !joinersInput) return;
   if (gen === "g6" || gen === "g7") {
     if (activeCustomBearGen !== gen) {
       let saved = {};
@@ -87,13 +117,13 @@ function calcBear() {
         console.error("Invalid saved Bear Trap roster:", error);
         localStorage.removeItem("doa_bear_" + gen);
       }
-      document.getElementById("bearCustomLeader").value = saved.leader || "";
-      document.getElementById("bearCustomJoiners").value = saved.joiners || "";
+      leaderInput.value = saved.leader || "";
+      joinersInput.value = saved.joiners || "";
       activeCustomBearGen = gen;
     } else {
       localStorage.setItem("doa_bear_" + gen, JSON.stringify({
-        leader: document.getElementById("bearCustomLeader").value,
-        joiners: document.getElementById("bearCustomJoiners").value
+        leader: leaderInput.value,
+        joiners: joinersInput.value
       }));
     }
     customWrap.classList.remove("hidden");
@@ -110,8 +140,8 @@ function calcBear() {
     g3: { leader: "Petra + Jaeger + Zoe (or Marlin)", joiners: "Chenko / Yeonwoo / Amane / Jaeger" },
     g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko / Yeonwoo / Margot / Rosa" },
     g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian / Margot / Chenko / Yeonwoo" },
-    g6: { leader: document.getElementById("bearCustomLeader").value.trim(), joiners: document.getElementById("bearCustomJoiners").value.trim() },
-    g7: { leader: document.getElementById("bearCustomLeader").value.trim(), joiners: document.getElementById("bearCustomJoiners").value.trim() }
+    g6: { leader: leaderInput.value.trim(), joiners: joinersInput.value.trim() },
+    g7: { leader: leaderInput.value.trim(), joiners: joinersInput.value.trim() }
   };
   const genIndex = Math.max(0, parseInt(gen.slice(1), 10) - 1);
   const s = setups[gen] || setups.g5;
@@ -130,15 +160,18 @@ function calcBear() {
 }
 
 function calcRaidSync() {
-  const out = document.getElementById("raidSyncOut");
+  const out = getEl("raidSyncOut");
+  const impactInput = getEl("raidImpact");
+  const playersInput = getEl("raidPlayers");
+  if (!out || !impactInput || !playersInput) return;
   out.classList.remove("hidden");
-  const impact = parseUtcInput(document.getElementById("raidImpact").value);
+  const impact = parseUtcInput(impactInput.value);
   if (!Number.isFinite(impact)) {
     out.textContent = t("raidInvalidTarget");
     out.classList.add("danger");
     return;
   }
-  const lines = document.getElementById("raidPlayers").value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const lines = playersInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const players = [];
   for (const line of lines) {
     const match = /^(.+?),\s*(\d+)$/.exec(line);
@@ -164,18 +197,27 @@ function calcRaidSync() {
 }
 
 function generateMinistrySchedule() {
-  const out = document.getElementById("ministryCopyStatus");
+  const out = getEl("ministryCopyStatus");
+  const startInput = getEl("ministryStart");
+  const slotsInput = getEl("ministrySlots");
+  const playersInput = getEl("ministryPlayers");
+  const scheduleOutput = getEl("ministryOut");
+  const scheduleText = getEl("ministryScheduleText");
+  if (!out || !startInput || !slotsInput || !playersInput || !scheduleOutput || !scheduleText) return;
   out.classList.add("hidden");
-  const start = parseUtcInput(document.getElementById("ministryStart").value);
-  const slots = Number(document.getElementById("ministrySlots").value);
-  const players = document.getElementById("ministryPlayers").value.split(",").map(name => name.trim()).filter(Boolean);
-  const scheduleOutput = document.getElementById("ministryOut");
+  const start = parseUtcInput(startInput.value);
+  const slots = Number(slotsInput.value);
+  const players = playersInput.value.split(",").map(name => name.trim()).filter(Boolean);
   scheduleOutput.classList.remove("hidden");
   if (!Number.isFinite(start) || !Number.isInteger(slots) || slots < 1 || slots > 48 || players.length === 0) {
-    document.getElementById("ministryScheduleText").value = t("ministryInvalid");
+    scheduleText.value = t("ministryInvalid");
     return;
   }
   const roles = (LANG_PACK[currentLang] || LANG_PACK.en).ministryRoles || LANG_PACK.en.ministryRoles;
+  if (!Array.isArray(roles) || roles.length === 0) {
+    scheduleText.value = t("ministryInvalid");
+    return;
+  }
   const rows = [];
   for (let index = 0; index < slots; index++) {
     const slotStart = start + index * 30 * 60 * 1000;
@@ -184,14 +226,16 @@ function generateMinistrySchedule() {
     const timeRange = new Date(slotStart).toISOString().slice(11, 16) + "–" + new Date(slotEnd).toISOString().slice(11, 16);
     rows.push("• **" + date + " " + timeRange + " UTC — " + roles[index % roles.length] + ":** " + players[index % players.length]);
   }
-  document.getElementById("ministryScheduleText").value = rows.join("\n");
+  scheduleText.value = rows.join("\n");
 }
 
 async function copyMinistrySchedule() {
-  const status = document.getElementById("ministryCopyStatus");
+  const status = getEl("ministryCopyStatus");
+  const source = getEl("ministryScheduleText");
+  if (!status || !source) return;
   status.classList.remove("hidden", "danger");
   try {
-    await navigator.clipboard.writeText(document.getElementById("ministryScheduleText").value);
+    await navigator.clipboard.writeText(source.value);
     status.textContent = t("ministryCopied");
   } catch (error) {
     status.textContent = t("ministryCopyFailed");
@@ -200,15 +244,25 @@ async function copyMinistrySchedule() {
 }
 
 function runBattleSim() {
-  const aCnt = Math.max(1000, parseInt(document.getElementById("simAttCnt").value, 10) || 150000);
-  const aTier = parseFloat(document.getElementById("simAttTier").value) || 1.5;
-  const aForm = document.getElementById("simAttForm").value.split(",").map(Number);
-  const aStat = Math.max(0, parseFloat(document.getElementById("simAttStat").value) || 0);
+  const out = getEl("simOut");
+  const aCnt = Math.max(1000, readInt("simAttCnt", 150000, 0));
+  const aTier = Math.max(0.1, readNumber("simAttTier", 1.5, 0.1));
+  const dCnt = Math.max(1000, readInt("simDefCnt", 160000, 0));
+  const dTier = Math.max(0.1, readNumber("simDefTier", 1.5, 0.1));
+  const aStat = Math.max(0, readNumber("simAttStat", 0, 0));
+  const dStat = Math.max(0, readNumber("simDefStat", 0, 0));
+  if (!out) return;
 
-  const dCnt = Math.max(1000, parseInt(document.getElementById("simDefCnt").value, 10) || 160000);
-  const dTier = parseFloat(document.getElementById("simDefTier").value) || 1.5;
-  const dForm = document.getElementById("simDefForm").value.split(",").map(Number);
-  const dStat = Math.max(0, parseFloat(document.getElementById("simDefStat").value) || 0);
+  const aFormRaw = readText("simAttForm", "33,33,34");
+  const dFormRaw = readText("simDefForm", "33,33,34");
+  const aForm = aFormRaw.split(",").map(value => Number(value));
+  const dForm = dFormRaw.split(",").map(value => Number(value));
+  if (aForm.length !== 3 || dForm.length !== 3 || aForm.some(value => !Number.isFinite(value)) || dForm.some(value => !Number.isFinite(value))) {
+    out.classList.remove("hidden");
+    out.classList.add("danger");
+    out.textContent = "Nieprawidłowy format formacji. Użyj trzech wartości oddzielonych przecinkiem, np. 50,20,30.";
+    return;
+  }
 
   // Obliczenie przewagi kontr (Inf > Cav > Arc > Inf)
   const [ai, ac, aa] = aForm.map(x => x / 100);
@@ -218,12 +272,11 @@ function runBattleSim() {
   const attEffective = aCnt * aTier * (1 + aStat / 100) * Math.max(0.75, attCounterBonus);
   const defEffective = dCnt * dTier * (1 + dStat / 100) * 1.05; // Lekki bonus obrony garnizonu
 
-  const ratio = attEffective / defEffective;
+  const ratio = defEffective > 0 ? attEffective / defEffective : 0;
   const winProb = Math.min(98, Math.max(2, Math.round(50 + (ratio - 1) * 110)));
   const attWin = ratio >= 1.0;
 
-  const out = document.getElementById("simOut");
-  out.classList.remove("hidden");
+  out.classList.remove("hidden", "danger");
   out.innerHTML =
     '<div><strong>⚔️ ' + t("battleResultTitle") + ':</strong> ' + (attWin ? '<span style="color:var(--ok);font-size:15px">' + tf("battleAttackerVictory", { chance: winProb }) + '</span>' : '<span style="color:var(--err);font-size:15px">' + tf("battleDefenseHeld", { chance: 100 - winProb }) + '</span>') + '</div>' +
     '<div style="margin-top:4px">• ' + t("battleAttackPower") + ': <strong>' + Math.round(attEffective).toLocaleString() + '</strong> | ' + t("battleDefensePower") + ': <strong>' + Math.round(defEffective).toLocaleString() + '</strong></div>' +
@@ -231,10 +284,12 @@ function runBattleSim() {
 }
 
 function calcMarch() {
-  const cap = Math.max(0, parseInt(document.getElementById("mCap").value, 10) || 0);
-  const mode = document.getElementById("mMode").value;
-  const queues = Math.max(1, Math.min(6, parseInt(document.getElementById("mQueues").value, 10) || 1));
-  const custBox = document.getElementById("customRatioBox");
+  const cap = Math.max(0, readInt("mCap", 0, 0));
+  const mode = readText("mMode", "bear");
+  const queues = Math.max(1, Math.min(6, readInt("mQueues", 1, 1)));
+  const custBox = getEl("customRatioBox");
+  const out = getEl("marchOut");
+  if (!custBox || !out) return;
 
   const ratios = {
     bear: [0.10, 0.10, 0.80],
@@ -247,9 +302,9 @@ function calcMarch() {
   let ri, rc, ra;
   if (mode === "custom") {
     custBox.classList.remove("hidden");
-    const pi = Math.max(0, parseFloat(document.getElementById("custInf").value) || 0);
-    const pc = Math.max(0, parseFloat(document.getElementById("custCav").value) || 0);
-    const pa = Math.max(0, parseFloat(document.getElementById("custArc").value) || 0);
+    const pi = Math.max(0, readNumber("custInf", 0, 0));
+    const pc = Math.max(0, readNumber("custCav", 0, 0));
+    const pa = Math.max(0, readNumber("custArc", 0, 0));
     const sum = (pi + pc + pa) || 100;
     ri = pi / sum; rc = pc / sum; ra = pa / sum;
   } else {
@@ -265,7 +320,6 @@ function calcMarch() {
   if (queues > 1) {
     html += '<div style="margin-top:6px;color:var(--info)"><strong>' + tf("marchTotalResult", { queues, total: (cap * queues).toLocaleString(), infantry: (i * queues).toLocaleString(), cavalry: (c * queues).toLocaleString(), archers: (a * queues).toLocaleString() }) + '</strong></div>';
   }
-  const out = document.getElementById("marchOut");
-  if (out) out.innerHTML = html;
+  out.innerHTML = html;
 }
 

@@ -12,6 +12,27 @@ let isAdmin = false;
 let currentKvkDay = 1;
 let sharedProfileLoaded = false;
 const configReady = loadRemoteConfig();
+const loginEncoder = new TextEncoder();
+
+async function sha256Hex(value) {
+  const data = loginEncoder.encode(String(value || ""));
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function normalizeAuthConfig(rawConfig) {
+  const config = rawConfig && typeof rawConfig === "object" ? { ...rawConfig } : {};
+  const { memberPass: _legacyMemberPass, adminPasses: _legacyAdminPasses, ...rest } = config;
+  const memberHash = typeof config.memberPassHash === "string" ? config.memberPassHash.trim().toLowerCase() : "";
+  const adminHashes = Array.isArray(config.adminPassHashes)
+    ? config.adminPassHashes.map(value => String(value || "").trim().toLowerCase()).filter(Boolean)
+    : [];
+  return {
+    ...rest,
+    memberPassHash: memberHash,
+    adminPassHashes: adminHashes
+  };
+}
 
 function t(key) {
   const pack = LANG_PACK[currentLang] || LANG_PACK.en;
@@ -112,13 +133,26 @@ function togglePass() {
 
 async function doLogin() {
   if (!(await configReady)) return;
-  const val = document.getElementById("passInput").value.trim();
+  const passInput = document.getElementById("passInput");
   const err = document.getElementById("loginErr");
-  if (appConfig.adminPasses.includes(val)) {
+  if (!passInput || !err) return;
+  const val = passInput.value.trim();
+  if (!val || typeof crypto === "undefined" || !crypto.subtle) {
+    err.classList.remove("hidden");
+    return;
+  }
+  const enteredHash = await sha256Hex(val);
+  const adminHashes = Array.isArray(appConfig.adminPassHashes) ? appConfig.adminPassHashes : [];
+  const memberHash = typeof appConfig.memberPassHash === "string" ? appConfig.memberPassHash : "";
+  if (!memberHash && adminHashes.length === 0) {
+    err.classList.remove("hidden");
+    return;
+  }
+  if (adminHashes.includes(enteredHash)) {
     isAdmin = true;
     err.classList.add("hidden");
     showApp();
-  } else if (val === appConfig.memberPass) {
+  } else if (memberHash && enteredHash === memberHash) {
     isAdmin = false;
     err.classList.add("hidden");
     showApp();
@@ -322,7 +356,7 @@ async function loadRemoteConfig() {
         typeof data.schedule !== "string" || typeof data.rules !== "string") {
       throw new Error("Nieprawidłowy format data.json");
     }
-    appConfig = { ...DEFAULT_CONFIG, ...data };
+    appConfig = await normalizeAuthConfig({ ...DEFAULT_CONFIG, ...data });
     return true;
   } catch (error) {
     const status = document.getElementById("configLoadStatus");
