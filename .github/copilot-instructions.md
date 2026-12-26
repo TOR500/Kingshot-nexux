@@ -11,6 +11,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 - `js/calculators.js` — logika kalkulatorów ekonomii/rozwoju konta (punkty, leczenie, budowa, VIP, truegold, war academy, magazyn itd.).
 - `js/battle.js` — logika kalkulatorów bojowych i taktycznych (symulacje starć, rally, porównania, narzędzia PvP/KvK).
 - `js/app.js` — bootstrap aplikacji i orkiestracja UI (logowanie SHA-256, i18n `setLang`, przełączanie zakładek, profil, panel admina, zapis/odczyt danych).
+- `docs/kingshot-mechanics.md` — obowiązkowa dokumentacja referencyjna i jedyne źródło prawdy dla matematyki gry oraz mechanik kalkulatorów/symulatorów.
 - `.github/workflows/check-site.yml` — workflow CI uruchamiany na `push`/`pull_request`; szybkie kontrole integralności + automatyczne testy Playwright smoke.
 
 ## Projekt
