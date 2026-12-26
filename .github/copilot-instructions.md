@@ -2,6 +2,17 @@
 
 Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 
+## Mapa architektury
+
+- `index.html` — jedyny dokument UI; zawiera layout ekranu logowania, zakładki kalkulatorów, nawigację mobilną i podpięcia wszystkich skryptów/styli.
+- `css/style.css` — komplet stylów (mobile-first, responsywność, układ kart/zakładek, kolory, spacing, klasy pomocnicze `hidden`, `danger`, badge itp.).
+- `js/data.js` — źródło danych domenowych i lokalizacji: `DEFAULT_CONFIG`, pełny `LANG_PACK` (14 języków), statyczne tabele/presety wykorzystywane przez kalkulatory.
+- `js/ocr.js` — pipeline OCR (kolejka obrazów, preprocess canvas, ładowanie Tesseract z fallbackami CDN, ekstrakcja danych ze screenshotów).
+- `js/calculators.js` — logika kalkulatorów ekonomii/rozwoju konta (punkty, leczenie, budowa, VIP, truegold, war academy, magazyn itd.).
+- `js/battle.js` — logika kalkulatorów bojowych i taktycznych (symulacje starć, rally, porównania, narzędzia PvP/KvK).
+- `js/app.js` — bootstrap aplikacji i orkiestracja UI (logowanie SHA-256, i18n `setLang`, przełączanie zakładek, profil, panel admina, zapis/odczyt danych).
+- `.github/workflows/check-site.yml` — workflow CI uruchamiany na `push`/`pull_request`; szybkie kontrole integralności + automatyczne testy Playwright smoke.
+
 ## Projekt
 
 - To „DOA • Kingshot Nexus Pro” — statyczna aplikacja webowa hostowana na GitHub Pages.
@@ -40,3 +51,9 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 7. **100% Wielojęzyczności:** Każdy nowy tekst, przycisk, komunikat błędu czy opis musi być od razu dodany do systemu tłumaczeń i przetłumaczony na wszystkie 14 języków w `js/data.js`. Zabronione jest wpisywanie tekstów na sztywno po polsku lub angielsku w HTML/JS.
 
 8. **Wersjonowanie zasobów:** Przy każdej zmianie w plikach CSS lub JS podbijaj parametr wersji (`?v=...`) w `index.html`, aby przeglądarki na telefonach zawsze pobierały najnowszą wersję zamiast starej z pamięci podręcznej.
+
+9. **Brama PR — testy obowiązkowe:** Przed otwarciem KAŻDEGO Pull Requesta agent MUSI:
+   - uruchomić lokalny serwer HTTP dla repozytorium,
+   - uruchomić testy Playwright (`npx playwright test`),
+   - potwierdzić brak regresji w widoku mobilnym `390x844` i desktopowym `1280x800`.
+  PR bez przejścia tego zestawu testów jest niedopuszczalny.
