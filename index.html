@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdn.jsdelivr.net https://unpkg.com; connect-src 'self' blob: https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>DOA • Kingshot Nexus Pro v7.0 Titan Edition (K1820)</title>
-<link rel="stylesheet" href="css/style.css?v=6">
+<script src="js/security.js?v=7"></script>
+<link rel="stylesheet" href="css/style.css?v=7">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%230f172a"/%3E%3Ctext x="50%25" y="58%25" text-anchor="middle" font-size="38" fill="%23f59e0b"%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E'>
 </head>
 <body>
@@ -33,50 +37,12 @@
   </div>
 
   <div id="loginMount" data-partial="partials/login-screen.html"></div>
-
-  <div id="appScreen" class="hidden">
-    <div class="banner">
-      <div><strong data-i18n="announcement">Ogłoszenie DOA:</strong> <span id="bannerDisplay"></span></div>
-      <span id="resetCountdown" class="badge info">Reset za: --:--:--</span>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-section="scanner" onclick="openTab('scanner', this)" data-i18n="tabScanner">📸 AI Multi-Scanner</button>
-      <button class="tab" data-section="audit" onclick="openTab('audit', this)" data-i18n="auditTab">📊 Audyt Konta & Błędy</button>
-      <button class="tab" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n="tabOptimizer">🛡️ Gear & Charms PRO</button>
-      <button class="tab" data-section="tactics" onclick="openTab('tactics', this)" data-i18n="tabTactics">🐻 Taktyka & Symulator</button>
-      <button class="tab" data-section="troops" onclick="openTab('troops', this)" data-i18n="tabTroops">⚔️ Wojsko & Leczenie</button>
-      <button class="tab" data-section="events" onclick="openTab('events', this)" data-i18n="tabEvents">🏆 KvK, Truegold & Pets</button>
-      <button id="adminTabBtn" class="tab hidden" data-section="admin" onclick="openTab('admin', this)" data-i18n="tabAdmin">⚙️ Panel Admina</button>
-    </div>
-    <nav class="mobile-nav" data-i18n-aria-label="mobileNavLabel" aria-label="Nawigacja główna">
-      <button class="mobile-nav-btn active" data-section="scanner" onclick="openTab('scanner', this)" data-i18n-aria-label="mobileScanner"><span>📸</span><span data-i18n="mobileScanner">Skaner</span></button>
-      <button class="mobile-nav-btn" data-section="audit" onclick="openTab('audit', this)" data-i18n-aria-label="mobileAudit"><span>📊</span><span data-i18n="mobileAudit">Audyt</span></button>
-      <button class="mobile-nav-btn" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n-aria-label="mobileOptimizer"><span>🛡️</span><span data-i18n="mobileOptimizer">Gear</span></button>
-      <button class="mobile-nav-btn" data-section="tactics" onclick="openTab('tactics', this)" data-i18n-aria-label="mobileTactics"><span>🐻</span><span data-i18n="mobileTactics">Taktyka</span></button>
-      <button class="mobile-nav-btn" data-section="troops" onclick="openTab('troops', this)" data-i18n-aria-label="mobileTroops"><span>⚔️</span><span data-i18n="mobileTroops">Wojsko</span></button>
-      <button class="mobile-nav-btn" data-section="events" onclick="openTab('events', this)" data-i18n-aria-label="mobileEvents"><span>🏆</span><span data-i18n="mobileEvents">Eventy</span></button>
-      <button id="adminMobileNavBtn" class="mobile-nav-btn hidden" data-section="admin" onclick="openTab('admin', this)" data-i18n-aria-label="mobileAdmin"><span>⚙️</span><span data-i18n="mobileAdmin">Admin</span></button>
-    </nav>
-
-    <div id="tabScannerMount" data-partial="partials/tab-scanner.html"></div>
-    <div id="tabAuditMount" data-partial="partials/tab-audit.html"></div>
-    <div id="tabOptimizerMount" data-partial="partials/tab-optimizer.html"></div>
-    <div id="tabTacticsMount" data-partial="partials/tab-tactics.html"></div>
-    <div id="tabTroopsMount" data-partial="partials/tab-troops.html"></div>
-    <div id="tabEventsMount" data-partial="partials/tab-events.html"></div>
-    <div id="tabAdminMount" data-partial="partials/admin-panel.html"></div>
-  </div>
+  <div id="appScreen" class="hidden" aria-live="polite"></div>
 </div>
 
 <div id="legalMount" data-partial="partials/disclaimer-modal.html"></div>
 
-<script src="js/data.js?v=6"></script>
-<script src="js/ocr.js?v=6"></script>
-<script src="js/battle.js?v=6"></script>
-<script src="js/calc-configs.js?v=6"></script>
-<script src="js/calc-engine.js?v=6"></script>
-<script src="js/calculators.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/data.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
