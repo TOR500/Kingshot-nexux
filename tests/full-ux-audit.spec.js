@@ -226,15 +226,29 @@ async function verifyOcrFlow(page) {
       "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000 Infantry Chest Lv 60 Gloves Lv 58 Helmet Lv 40 Boots Lv 40 Mastery 6",
       "Archer Helmet Lv 65 Boots Lv 65 Chest Lv 45 Gloves Lv 45 Mastery 7",
       charmLevels,
-      "Moc 80.5M Poziom VIP 9 Poziom wojsk T11 Wojska 15,000 Ranni 1,500,000 Mithril 12"
+      "Moc 80.5M Poziom VIP 9 Poziom wojsk T11 Wojska 15,000 Ranni 1,500,000 Mithril 12 Zdrowie Piechoty 346.1% Zabójczość Piechoty 156 360 Obrona Kawalerii 478.8% Dostępne wysłanie oddziałów 4 Prędkość leczenia 120.5% Prędkość szkolenia 95% Atak drużyny 320%"
     ];
     window.Tesseract = {
-      createWorker: async () => ({
-        recognize: async () => ({ data: { text: texts[capture++] || "" } }),
-        terminate: async () => {}
-      })
+      createWorker: async (language, _oem, options) => {
+        window.__ocrLanguageUsed = language;
+        return {
+          recognize: async image => {
+            options.logger({ status: "recognizing text", progress: 0.5 });
+            window.__ocrProgressAtHalf = document.getElementById("ocrPctText").textContent;
+            const context = image.getContext("2d");
+            const pixel = context.getImageData(0, 0, 1, 1).data;
+            window.__ocrCanvasCheck = {
+              width: image.width,
+              grayscale: pixel[0] === pixel[1] && pixel[1] === pixel[2]
+            };
+            return { data: { text: texts[capture++] || "" } };
+          },
+          terminate: async () => {}
+        };
+      }
     };
   });
+  await page.selectOption("#ocrLanguage", "pol");
   await page.setInputFiles("#multiImgInput", [
     { name: "account-stats-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
     { name: "account-archer-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
@@ -250,6 +264,15 @@ async function verifyOcrFlow(page) {
   await expect(page.locator("#infH")).toHaveValue("40");
   await expect(page.locator("#arcC")).toHaveValue("45");
   await expect(page.locator("#ch_cav_6")).toHaveValue("4");
+  await expect(page.locator("#hSpeed")).toHaveValue("120.5");
+  await expect(page.locator("#trSpeed")).toHaveValue("95");
+  await expect(page.locator("#ocrStatsGrid")).toContainText("346.1%");
+  await expect(page.locator("#ocrStatsGrid")).toContainText("156,360");
+  await expect(page.locator("#ocrStatsGrid")).toContainText("478.8%");
+  expect(await page.evaluate(() => window.__ocrLanguageUsed)).toBe("eng+pol");
+  expect(await page.evaluate(() => window.__ocrCanvasCheck.width)).toBeLessThanOrEqual(1200);
+  expect(await page.evaluate(() => window.__ocrCanvasCheck.grayscale)).toBe(true);
+  expect(await page.evaluate(() => window.__ocrProgressAtHalf)).toMatch(/^4\/4 · \d+%$/);
   await expect(page.locator("#auditDashboard")).toBeVisible();
   await expect(page.locator("#auditShareText")).toBeVisible();
   await assertNoNaNOrUndefined(page, "po OCR");
@@ -315,6 +338,7 @@ test.describe("Full UX behavioral audit", () => {
         })
       };
     });
+
     await page.setInputFiles("#multiImgInput", {
       name: "hero-portrait.png",
       mimeType: "image/png",
@@ -326,6 +350,48 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#manualProfileEditor")).toBeVisible();
     await expect(page.locator("#profileModeBadge")).toHaveText("No player profile");
     await expect(page.locator("#auditDashboard")).toBeHidden();
+  });
+
+  test("Truegold, Hero Gear, healing splitter, and announcement gift codes give actionable results", async ({ page }) => {
+    await prepareAndLogin(page);
+
+    await expect(page.locator("#ocrLanguage")).toHaveValue("eng");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async value => { window.__copiedCode = value; } }
+      });
+    });
+    await expect(page.locator("#announcementCodesDisplay .gift-code-item")).toHaveCount(3);
+    await page.locator("#announcementCodesDisplay .btn-sm").first().click();
+    await expect.poll(() => page.evaluate(() => window.__copiedCode)).toBe("VIP777");
+    await expect(page.locator("#announcementCodesDisplay .btn-sm").first()).toHaveText("Copied!");
+
+    await page.evaluate(() => openTab("events"));
+    await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
+    await page.selectOption("#tgCur", "0");
+    await page.selectOption("#tgTar", "1");
+    await page.selectOption("#tgScope", "tc_only");
+    await page.fill("#tgOwned", "500");
+    await page.locator("#tab-events button[onclick='calcTruegold()']").click();
+    await expect(page.locator("#tgOut")).toContainText("TC 30");
+    await expect(page.locator("#tgOut")).toContainText("160");
+
+    await page.evaluate(() => openTab("optimizer"));
+    await page.fill("#budHam", "9");
+    await page.fill("#budMit", "12");
+    await page.locator("#tab-optimizer button[onclick='calcTop3Gear()']").click();
+    await expect(page.locator("#top3Out")).toContainText("Mithril in backpack: 12");
+    await expect(page.locator("#top3Out")).toContainText("1 more needed");
+
+    await page.evaluate(() => openTab("tactics"));
+    await page.fill("#wTotal", "10000");
+    await page.fill("#hSpeed", "95");
+    await page.fill("#hHelps", "28");
+    await page.locator("#tab-troops button[onclick='calcHeal()']").click();
+    await expect(page.locator("#healOut")).toContainText("7 batches");
+    await expect(page.locator("#healOut")).toContainText("1,655");
+    await expect(page.locator("#healOut")).toContainText("70");
   });
 
   test("player-driven full audit for mobile and desktop", async ({ page }, testInfo) => {

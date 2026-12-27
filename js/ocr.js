@@ -3,7 +3,9 @@
    ========================================================================== */
 let scanQueue = [];
 let detectedData = {};
+let detectedStats = {};
 const OCR_TIMEOUT_MS = 15000;
+const OCR_IMAGE_TIMEOUT_MS = 30000;
 const OCR_SCRIPT_URLS = [
   "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
   "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js",
@@ -20,20 +22,60 @@ const OCR_CORE_PATHS = [
 ];
 const OCR_LANG_PATHS = ["https://tessdata.projectnaptha.com/4.0.0_best_int/"];
 let ocrWorker = null;
+let ocrWorkerLanguage = "";
 let ocrRetryBtn = null;
 let isOcrRunning = false;
+let ocrCurrentIndex = 0;
+let ocrCurrentTotal = 0;
 
 function getOcrText(key) {
   return t(key);
 }
 
+function extractLabeledStats(text, labels) {
+  const stats = {};
+  for (const [key, aliases] of Object.entries(labels)) {
+    for (const label of aliases) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const match = text.match(new RegExp("(?:^|[^a-z])" + escaped + "[^0-9]{0,30}(\\d[\\d\\s,.]*)\\s*%?", "i"));
+      if (!match) continue;
+      const raw = match[1].replace(/\s/g, "");
+      const decimalSeparator = raw.match(/[.,](\d{1,2})$/);
+      const normalized = decimalSeparator ? raw.replace(",", ".") : raw.replace(/[.,]/g, "");
+      const value = Number(normalized);
+      if (Number.isFinite(value)) stats[key] = value;
+      break;
+    }
+  }
+  return stats;
+}
+
 function withTimeout(promise, ms, errorCode) {
+  let timer;
   return Promise.race([
     promise,
     new Promise((_, reject) => {
-      setTimeout(() => reject(new Error(errorCode)), ms);
+      timer = setTimeout(() => reject(new Error(errorCode)), ms);
     })
-  ]);
+  ]).finally(() => clearTimeout(timer));
+}
+
+function updateOcrProgress(progress) {
+  if (!ocrCurrentTotal) return;
+  const progFill = document.getElementById("ocrProgressFill");
+  const statusTxt = document.getElementById("ocrStatusText");
+  const pctTxt = document.getElementById("ocrPctText");
+  const item = scanQueue[ocrCurrentIndex];
+  if (!progFill || !statusTxt || !pctTxt || !item) return;
+  const imageProgress = Math.max(0, Math.min(1, Number(progress) || 0));
+  const percent = Math.round(((ocrCurrentIndex + imageProgress) / ocrCurrentTotal) * 100);
+  progFill.style.width = percent + "%";
+  pctTxt.textContent = (ocrCurrentIndex + 1) + "/" + ocrCurrentTotal + " · " + percent + "%";
+  statusTxt.textContent = tf("scanProcessing", {
+    current: ocrCurrentIndex + 1,
+    total: ocrCurrentTotal,
+    name: item.name
+  });
 }
 
 function ensureOcrRetryButton() {
@@ -99,7 +141,9 @@ async function loadOcrEngineFallback() {
 }
 
 async function initOcrWorker() {
-  if (ocrWorker) return ocrWorker;
+  const language = document.getElementById("ocrLanguage")?.value === "pol" ? "eng+pol" : "eng";
+  if (ocrWorker && ocrWorkerLanguage === language) return ocrWorker;
+  if (ocrWorker) await resetOcrWorker();
   await loadOcrEngineFallback();
 
   const attempts = [];
@@ -115,11 +159,14 @@ async function initOcrWorker() {
   let lastError = null;
   for (const options of attempts) {
     try {
-      const workerPromise = Tesseract.createWorker("eng+pol", 1, {
+      const workerPromise = Tesseract.createWorker(language, 1, {
         ...options,
-        logger: () => {}
+        logger: message => {
+          if (message && message.status === "recognizing text") updateOcrProgress(message.progress);
+        }
       });
-      ocrWorker = await withTimeout(workerPromise, OCR_TIMEOUT_MS, "WORKER_TIMEOUT");
+      ocrWorker = await withTimeout(workerPromise, OCR_IMAGE_TIMEOUT_MS, "WORKER_TIMEOUT");
+      ocrWorkerLanguage = language;
       return ocrWorker;
     } catch (error) {
       lastError = error;
@@ -139,6 +186,7 @@ async function initOcrWorker() {
 async function resetOcrWorker() {
   if (!ocrWorker || typeof ocrWorker.terminate !== "function") {
     ocrWorker = null;
+    ocrWorkerLanguage = "";
     return;
   }
   try {
@@ -147,13 +195,8 @@ async function resetOcrWorker() {
     console.warn("OCR worker reset error:", error);
   } finally {
     ocrWorker = null;
+    ocrWorkerLanguage = "";
   }
-}
-
-function blobFromCanvas(canvas, type, quality) {
-  return new Promise(resolve => {
-    canvas.toBlob(blob => resolve(blob), type, quality);
-  });
 }
 
 function loadImageFromBlob(blob) {
@@ -172,60 +215,26 @@ function loadImageFromBlob(blob) {
   });
 }
 
-async function compressImageForOCR(file) {
-  if (!file || !file.type || !file.type.startsWith("image/")) return file;
-  const maxInputBytes = 5 * 1024 * 1024;
-  const maxDimension = 2200;
-  const targetBytes = 2.5 * 1024 * 1024;
-  if (file.size <= maxInputBytes) return file;
-
-  const img = await loadImageFromBlob(file);
-  const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
-  const width = Math.max(1, Math.round(img.width * scale));
-  const height = Math.max(1, Math.round(img.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return file;
-  ctx.drawImage(img, 0, 0, width, height);
-
-  let quality = 0.86;
-  let blob = await blobFromCanvas(canvas, "image/jpeg", quality);
-  while (blob && blob.size > targetBytes && quality > 0.45) {
-    quality -= 0.08;
-    blob = await blobFromCanvas(canvas, "image/jpeg", quality);
-  }
-  return blob || file;
-}
-
-/* Wyostrzanie i skala szarości na Canvas dla lepszego odczytu cyfr z telefonu */
 async function preprocessImageForOCR(file) {
-  try {
-    const compressed = await compressImageForOCR(file);
-    const img = await loadImageFromBlob(compressed);
-    const scale = Math.min(1.7, Math.max(1, 1600 / Math.max(img.width, img.height)));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(img.width * scale));
-    canvas.height = Math.max(1, Math.round(img.height * scale));
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const d = imgData.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.35 + 128));
-      d[i] = contrast;
-      d[i + 1] = contrast;
-      d[i + 2] = contrast;
-    }
-    ctx.putImageData(imgData, 0, 0);
-    return canvas;
-  } catch (error) {
-    console.warn("OCR preprocessing fallback:", error);
-    return file;
+  const img = await loadImageFromBlob(file);
+  const scale = Math.min(1, 1200 / img.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("CANVAS_CONTEXT_UNAVAILABLE");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imgData.data;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+    const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 128));
+    pixels[i] = contrast;
+    pixels[i + 1] = contrast;
+    pixels[i + 2] = contrast;
   }
+  ctx.putImageData(imgData, 0, 0);
+  return canvas;
 }
 const dropZone = document.getElementById("dropZone");
 if (dropZone) {
@@ -324,6 +333,7 @@ function clearScanQueue() {
   });
   scanQueue = [];
   detectedData = {};
+  detectedStats = {};
   const gallery = document.getElementById("scanGallery");
   const summary = document.getElementById("scanSummaryBox");
   const progress = document.getElementById("ocrProgressWrap");
@@ -356,41 +366,50 @@ async function runMultiOCR() {
     pctTxt.textContent = "5%";
 
     try {
-      await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
+      await withTimeout(initOcrWorker(), OCR_IMAGE_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
     } catch (e) {
       await resetOcrWorker();
-      showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
+      showOcrErrorWithRetry(tf("scanTimeout", { time: "30s" }));
       return;
     }
 
     detectedData = {};
+    detectedStats = {};
     let fullRawText = "";
+    ocrCurrentTotal = scanQueue.length;
 
     for (let i = 0; i < scanQueue.length; i++) {
       const item = scanQueue[i];
+      ocrCurrentIndex = i;
+      updateOcrProgress(0);
       statusTxt.textContent = tf("scanProcessing", {
         current: i + 1,
         total: scanQueue.length,
         name: item.name
       });
       try {
-        const processedImg = await preprocessImageForOCR(item.file);
-        const recognizePromise = ocrWorker.recognize(processedImg);
-        const result = await withTimeout(recognizePromise, OCR_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
+        const recognizePromise = (async () => {
+          const processedImg = await preprocessImageForOCR(item.file);
+          return ocrWorker.recognize(processedImg);
+        })();
+        const result = await withTimeout(recognizePromise, OCR_IMAGE_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
         const overall = Math.round(((i + 1) / scanQueue.length) * 100);
         progFill.style.width = overall + "%";
-        pctTxt.textContent = overall + "%";
+        pctTxt.textContent = (i + 1) + "/" + scanQueue.length + " · " + overall + "%";
         const txt = (result && result.data && result.data.text) ? result.data.text : "";
         fullRawText += "=== " + t("scanCaptureHeader") + " #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
         parseKingshotScreenshot(txt, item);
       } catch (err) {
         if (err && err.message && err.message.includes("TIMEOUT")) {
           await resetOcrWorker();
-          showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
+          showOcrErrorWithRetry(tf("scanTimeout", { time: "30s" }));
           return;
         }
         item.type = t("scanReadError");
         fullRawText += "=== " + t("scanErrorHeader") + " #" + (i + 1) + ": " + err.message + " ===\n";
+        const overall = Math.round(((i + 1) / scanQueue.length) * 100);
+        progFill.style.width = overall + "%";
+        pctTxt.textContent = (i + 1) + "/" + scanQueue.length + " · " + overall + "%";
       }
     }
 
@@ -415,7 +434,8 @@ async function runMultiOCR() {
 
 function extractNumPattern(text, patterns) {
   for (let i = 0; i < patterns.length; i++) {
-    const rx = new RegExp(patterns[i], "i");
+    const spacedPattern = patterns[i].replaceAll("(\\d[\\d,.]*)", "(\\d[\\d\\s,.]*)");
+    const rx = new RegExp(spacedPattern, "i");
     const m = text.match(rx);
     if (m && m[1]) {
       const clean = parseInt(m[1].replace(/[^0-9]/g, ""), 10);
@@ -429,7 +449,7 @@ function extractDecimalPattern(text, patterns) {
   for (const pattern of patterns) {
     const match = text.match(new RegExp(pattern, "i"));
     if (!match || !match[1]) continue;
-    const raw = match[1];
+    const raw = match[1].replace(/\s/g, "");
     const normalized = !raw.includes(".") && /,\d{1,2}$/.test(raw) ?
       raw.replace(",", ".") : raw.replace(/,/g, "");
     const value = Number.parseFloat(normalized);
@@ -453,6 +473,18 @@ function parseKingshotScreenshot(raw, item) {
   const txt = raw.split("\n").join(" ");
   const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "");
   const low = normalized.toLowerCase();
+  const statLabels = {
+    InfantryHealth: ["infantry health", "infantry hp", "zdrowie piechoty"],
+    InfantryLethality: ["infantry lethality", "lethality infantry", "zabojczosc piechoty"],
+    CavalryDefense: ["cavalry defense", "cavalry defence", "defense cavalry", "obrona kawalerii"],
+    AvailableMarches: ["available troop deployments", "available marches", "marches available", "available dispatches", "dostepne wyslanie oddzialow"],
+    HealingSpeed: ["healing speed", "healing speed bonus", "predkosc leczenia"],
+    TrainingSpeed: ["training speed", "troop training speed", "predkosc szkolenia"],
+    TeamAttack: ["team attack", "troop attack", "attack team", "atak druzyny"]
+  };
+  detectedStats = { ...detectedStats, ...extractLabeledStats(normalized, statLabels) };
+  if (detectedStats.HealingSpeed !== undefined) detectedData.hSpeed = detectedStats.HealingSpeed;
+  if (detectedStats.TrainingSpeed !== undefined) detectedData.trSpeed = detectedStats.TrainingSpeed;
 
   const power = extractDecimalPattern(normalized, ["(?:power|might|potega|moc)[^0-9]{0,18}(\\d[\\d,.]*)\\s*m?"]);
   const vip = extractNumPattern(normalized, ["(?:vip(?:\\s*(?:level|poziom))?|poziom\\s*vip)[^0-9]{0,10}(\\d{1,2})"]);
@@ -559,6 +591,7 @@ function parseKingshotScreenshot(raw, item) {
 
 const DETECTED_FIELD_KEYS = new Set([
   "audPower", "audVip", "audTier", "trCount", "wTotal",
+  "hSpeed", "trSpeed",
   "infC", "infG", "infH", "infB", "infM", "infMi",
   "arcH", "arcB", "arcC", "arcG", "arcM", "arcMi",
   "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi",
@@ -573,7 +606,8 @@ const DETECTED_FIELD_KEYS = new Set([
 ]);
 
 function getDetectedFieldLabel(fieldId) {
-  const label = document.querySelector(`label[for="${fieldId}"]`);
+  const label = document.querySelector(`label[for="${fieldId}"]`) ||
+    document.getElementById(fieldId)?.closest("div")?.querySelector("label");
   if (!label) return fieldId;
   return label.textContent.replace(/[:：]\s*$/, "").trim();
 }
@@ -582,6 +616,32 @@ function renderDetectedFields() {
   const grid = document.getElementById("detectedFieldsGrid");
   if (!grid) return;
   grid.innerHTML = "";
+  const statsGrid = document.getElementById("ocrStatsGrid");
+  const statsBlock = document.getElementById("ocrStatsBlock");
+  if (statsGrid) {
+    statsGrid.replaceChildren();
+    const statLabelKeys = {
+      InfantryHealth: "ocrStatInfantryHealth",
+      InfantryLethality: "ocrStatInfantryLethality",
+      CavalryDefense: "ocrStatCavalryDefense",
+      AvailableMarches: "ocrStatAvailableMarches",
+      HealingSpeed: "ocrStatHealingSpeed",
+      TrainingSpeed: "ocrStatTrainingSpeed",
+      TeamAttack: "ocrStatTeamAttack"
+    };
+    Object.entries(detectedStats).forEach(([key, value]) => {
+      const line = document.createElement("div");
+      line.className = "ocr-stat-item";
+      const label = document.createElement("span");
+      label.textContent = t(statLabelKeys[key] || key);
+      const stat = document.createElement("strong");
+      stat.textContent = value.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+        (key === "AvailableMarches" ? "" : "%");
+      line.append(label, stat);
+      statsGrid.appendChild(line);
+    });
+    if (statsBlock) statsBlock.classList.toggle("hidden", Object.keys(detectedStats).length === 0);
+  }
   const keys = Object.keys(detectedData).filter(k => DETECTED_FIELD_KEYS.has(k));
   if (keys.length === 0) {
     grid.innerHTML = '<div style="grid-column:1/-1;color:var(--accent)">' + t("scanNoFields") + '</div>';
@@ -593,10 +653,12 @@ function renderDetectedFields() {
     lbl.textContent = getDetectedFieldLabel(k) + ":";
     const inp = document.createElement("input");
     inp.type = k === "audTier" ? "text" : "number";
+    if (inp.type === "number") inp.step = "any";
     inp.value = detectedData[k];
     inp.addEventListener("input", () => {
       const profileInput = document.getElementById(k);
-      detectedData[k] = k === "audTier" ? inp.value : (parseInt(inp.value, 10) || 0);
+      const parsedValue = Number(inp.value);
+      detectedData[k] = k === "audTier" ? inp.value : (Number.isFinite(parsedValue) ? parsedValue : 0);
       if (profileInput) profileInput.value = detectedData[k];
       setProfileMode("user");
       if (typeof runFullAudit === "function") runFullAudit();

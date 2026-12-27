@@ -19,6 +19,15 @@
       <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDescription">
         Wybierz z galerii zrzuty ekranu z ekwipunkiem Szefa, bohaterami lub plecakiem. Dane zostaną rozpoznane i użyte do uzupełnienia kalkulatorów oraz audytu.
       </p>
+      <div class="grid2">
+        <div>
+          <label for="ocrLanguage" data-i18n="scanOcrLanguage">OCR language</label>
+          <select id="ocrLanguage" onchange="resetOcrWorker()">
+            <option value="eng" data-i18n="scanOcrEnglish">English · fast</option>
+            <option value="pol" data-i18n="scanOcrPolish">Polish + English · on demand</option>
+          </select>
+        </div>
+      </div>
       <div id="dropZone" class="drop-zone" onclick="document.getElementById('multiImgInput').click()">
         <div style="font-size:28px;margin-bottom:6px">🖼️ ➕ 📄</div>
         <strong style="color:var(--accent);font-size:14px" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
@@ -29,7 +38,7 @@
       <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
       <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--info)">
-          <span id="ocrStatusText" data-i18n="ocrInitializing">Inicjalizacja OCR...</span>
+          <span id="ocrStatusText" data-i18n="ocrInitializing" role="status" aria-live="polite">Inicjalizacja OCR...</span>
           <span id="ocrPctText">0%</span>
         </div>
         <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
@@ -38,6 +47,10 @@
       <div id="scanSummaryBox" class="res hidden">
         <strong style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
+        <div id="ocrStatsBlock" class="hidden">
+          <strong class="ocr-stats-title" data-i18n="ocrDetectedStats">Recognized combat stats</strong>
+          <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
+        </div>
         <details style="margin-top:10px;font-size:12px;color:var(--muted)">
           <summary style="cursor:pointer;color:var(--info)" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
           <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>

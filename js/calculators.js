@@ -477,7 +477,7 @@ function calcTop3Gear() {
   let remHam = budHam;
   const mastSteps = [];
   let guard = 0;
-  while (remHam > 0 && guard < 15) {
+  while (remHam > 0 && guard < 60) {
     guard++;
     mastQueue.sort((a, b) => (a.m * a.w) - (b.m * b.w));
     const target = mastQueue[0];
@@ -498,15 +498,32 @@ function calcTop3Gear() {
   let html = '<div><strong>' + tf("gearPriority", { hero: best.hero, piece: best.piece, level: best.lvl }) + '</strong></div>';
   html += '<div style="margin-top:4px;color:var(--info)"><strong>' + tf("gearNextTarget", { hero: second.hero, piece: second.piece, level: second.lvl }) + '</strong></div>';
 
+  mastQueue.sort((a, b) => (a.m * a.w) - (b.m * b.w));
+  const nextMastery = mastQueue[0];
+  const nextMasteryCost = nextMastery.m < 20 ? getMasteryHammerCost(nextMastery.m) : 0;
+  html += '<div class="result-summary-block"><div class="info-box">' +
+    tf("gearHammerPlanSummary", {
+      available: budHam.toLocaleString(),
+      spent: (budHam - remHam).toLocaleString(),
+      remaining: remHam.toLocaleString(),
+      mithril: budMit.toLocaleString()
+    }) + "</div></div>";
+
   if (mastSteps.length > 0) {
     html += '<div style="margin-top:8px"><strong>' + tf("gearHammerPlan", { amount: budHam, remaining: remHam }) + '</strong></div>';
     mastSteps.slice(0, 6).forEach((st, idx) => {
       html += '<div class="step-item"><span>' + (idx + 1) + '. ' + st + '</span><span class="badge">MASTERY</span></div>';
     });
-  } else {
-    mastQueue.sort((a, b) => a.m - b.m);
-    const nextCost = getMasteryHammerCost(mastQueue[0].m);
-    html += '<div style="margin-top:6px;color:var(--muted)">' + tf("gearHammerNext", { amount: budHam, cost: nextCost }) + '</div>';
+  } else if (nextMasteryCost > 0) {
+    html += '<div style="margin-top:6px;color:var(--muted)">' + tf("gearHammerNext", { amount: budHam, cost: nextMasteryCost }) + '</div>';
+  }
+
+  if (nextMasteryCost > 0) {
+    html += '<div style="margin-top:6px;color:var(--err)">' + tf("gearHammerNextMissing", {
+      level: nextMastery.m + 1,
+      cost: nextMasteryCost.toLocaleString(),
+      missing: Math.max(0, nextMasteryCost - remHam).toLocaleString()
+    }) + "</div>";
   }
 
   if (redReady.length > 0) {
@@ -763,8 +780,11 @@ function calcHeal() {
   const gemBonus = cReadInt("triageGems", 0, 0);
 
   const batches = Math.ceil(wounded / batch);
-  const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
   const embassyHelpSeconds = 97;
+  const freeBatchSize = Math.max(1, Math.floor((helps * embassyHelpSeconds * (1 + hSpeed / 100)) / 3.2));
+  const freeBatchCount = Math.ceil(wounded / freeBatchSize);
+  const finalFreeBatch = wounded % freeBatchSize || freeBatchSize;
+  const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
   const instantHealSec = helps * embassyHelpSeconds;
   const finalBatchSec = Math.max(0, rawBatchSec - instantHealSec);
   const targetSec = autoHelpWindow * 60;
@@ -789,6 +809,14 @@ function calcHeal() {
   out.classList.remove("danger");
   const autoWindowSec = autoHelpWindow * 60;
   let html =
+    '<div class="result-summary-block"><div class="info-box good-box"><strong>' + t("healFreeBatchTitle") + '</strong><br>' +
+    tf("healFreeBatchSummary", {
+      wounded: wounded.toLocaleString(),
+      count: freeBatchCount.toLocaleString(),
+      batch: freeBatchSize.toLocaleString(),
+      last: finalFreeBatch.toLocaleString(),
+      helps
+    }) + '<div style="margin-top:4px">' + t("healFreeBatchHelpNote") + "</div></div></div>" +
     '<div><strong>🏥 ' + t("healBatchCount") + ':</strong> ' + batches + ' ' + t("healBatchUnit") + ' (' + batch.toLocaleString() + ' ' + t("healBatchSize") + ')</div>' +
     '<div class="result-summary-block">' +
     formatSummaryLine(t("healTimeOneBatch"), autoWindowSec, finalBatchSec, value => Math.round(value).toLocaleString() + "s") +

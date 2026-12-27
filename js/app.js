@@ -1,4 +1,4 @@
-const ASSET_VERSION = "11";
+const ASSET_VERSION = "12";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -285,6 +285,7 @@ updateUtcClock();
 
 function refreshLocalizedOutputs() {
   if (typeof renderCodes === "function") renderCodes();
+  if (typeof renderDetectedFields === "function") renderDetectedFields();
   if (typeof calcBear === "function") calcBear();
   if (typeof calcMarch === "function") calcMarch();
   if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
@@ -932,27 +933,32 @@ function applyConfigToUI() {
 }
 
 function renderCodes() {
-  const box = document.getElementById("codesDisplay");
+  const box = document.getElementById("announcementCodesDisplay");
   if (!box) return;
-  box.innerHTML = "";
-  appConfig.codes.forEach(code => {
-    const clean = code.trim();
+  box.replaceChildren();
+  (Array.isArray(appConfig.codes) ? appConfig.codes : []).forEach(code => {
+    const clean = typeof code === "string" ? code.trim() : "";
     if (!clean) return;
-    const div = document.createElement("div");
-    div.className = "code-pill";
-    const span = document.createElement("span");
-    span.textContent = clean;
-    const btn = document.createElement("button");
-    btn.className = "btn-sm";
-    btn.textContent = t("copyBtn");
-    btn.addEventListener("click", () => {
-      navigator.clipboard.writeText(clean);
-      btn.textContent = t("copied");
-      setTimeout(() => { btn.textContent = t("copyBtn"); }, 1500);
+    const item = document.createElement("div");
+    item.className = "gift-code-item";
+    const label = document.createElement("span");
+    label.textContent = clean;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-sm";
+    button.textContent = t("copyBtn");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(clean);
+        button.textContent = t("copied");
+        window.setTimeout(() => { button.textContent = t("copyBtn"); }, 1500);
+      } catch (error) {
+        console.error("Could not copy gift code:", error);
+        showToast(t("clipboardCopyError"), "error");
+      }
     });
-    div.appendChild(span);
-    div.appendChild(btn);
-    box.appendChild(div);
+    item.append(label, button);
+    box.appendChild(item);
   });
 }
 
