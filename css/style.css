@@ -72,7 +72,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   .grid4 { grid-template-columns: repeat(2, 1fr); }
   .grid6 { grid-template-columns: repeat(3, 1fr); }
 }
-.res { background: var(--bg); border-left: 4px solid var(--ok); padding: 13px; border-radius: 10px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+.res { background: var(--bg); border-left: 4px solid var(--ok); padding: 13px; border-radius: 10px; margin-top: 12px; font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .advisor-toggle { position: fixed; z-index: 1100; inset-inline-end: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border: 1px solid var(--accent); border-radius: 50%; background: var(--card); color: var(--text); font-size: 24px; cursor: pointer; box-shadow: 0 6px 24px #0008; }
 .advisor-panel { position: fixed; z-index: 1101; inset-inline-end: 16px; bottom: calc(146px + env(safe-area-inset-bottom)); width: min(390px, calc(100vw - 32px)); max-height: min(65vh, 580px); overflow-y: auto; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 12px 40px #000a; }
 .advisor-panel h2 { margin-top: 0; }
@@ -140,8 +140,28 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .tech-header { display: grid; grid-template-columns: minmax(150px, 1.5fr) repeat(2, minmax(75px, 0.6fr)); gap: 8px; padding: 5px 8px; }
 .tech-row input { margin: 0; padding: 7px 8px; }
 .tech-group { color: var(--info); font-size: 12px; font-weight: 700; margin: 10px 0 6px; }
-.schedule-output { min-height: 150px; font-family: monospace; white-space: pre; }
+.schedule-output { min-height: 150px; font-family: monospace; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .hero-compare-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+.hero-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; margin: 12px 0; }
+.hero-meta-card { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(145deg, rgba(24,34,53,.9), rgba(18,26,43,.7)); }
+.hero-meta-card[data-rarity="mythic"] { border-color: rgba(255,77,79,.45); }
+.hero-meta-card[data-rarity="legendary"] { border-color: rgba(245,176,65,.45); }
+.hero-meta-card[data-rarity="epic"] { border-color: rgba(168,85,247,.45); }
+.hero-meta-card[data-rarity="rare"] { border-color: rgba(59,130,246,.45); }
+.hero-meta-card h3 { margin: 10px 0 6px; }
+.hero-meta-card p { margin: 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+.hero-meta-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-meta-empty { margin: 12px 0; }
+.rally-coordinator #rallyCalloutOut { margin-top: 12px; }
+.rally-joiners { margin: 4px 0 10px; }
+.chief-gear-slots { margin-bottom: 12px; }
+.optimizer-roi-list { display: grid; gap: 8px; }
+.optimizer-roi-item { display: grid; gap: 5px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--card-2); }
+.optimizer-roi-item strong { overflow-wrap: anywhere; }
+.optimizer-roi-detail { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.chief-gear-snapshot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.chief-gear-snapshot > div { display: flex; justify-content: space-between; gap: 5px; min-width: 0; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-2); font-size: 11px; }
+.chief-gear-snapshot > div > span:last-child { overflow-wrap: anywhere; text-align: end; }
 .hero-compare-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
 .hero-compare-table th, .hero-compare-table td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
 .hero-compare-table th { color: var(--info); }
@@ -209,6 +229,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   .vault-actions .btn-sm { width: 100%; }
   .vault-actions .badge { grid-column: 1 / -1; }
   .toast-region { top: 8px; }
+  .chief-gear-snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

@@ -1,4 +1,44 @@
 <div id="tab-optimizer">
+    <div class="card hero-meta-guide">
+      <h2 data-i18n="heroMetaTitle">Hero Meta &amp; Synergy Matrix</h2>
+      <p class="info-box" data-i18n="heroMetaHint">Built-in Bear Trap lineups and joiner skill priorities; unverified modes are kept blank.</p>
+      <div class="grid2">
+        <div>
+          <label for="heroMetaGeneration" data-i18n="bearGenerationLabel">Generation:</label>
+          <select id="heroMetaGeneration" onchange="renderHeroMetaGuide()">
+            <option value="all" data-i18n="heroMetaAllGenerations">All generations</option>
+            <option value="g1" data-i18n="bearGen1">Gen 1</option>
+            <option value="g2" data-i18n="bearGen2">Gen 2</option>
+            <option value="g3" data-i18n="bearGen3">Gen 3</option>
+            <option value="g4" data-i18n="bearGen4">Gen 4</option>
+            <option value="g5" data-i18n="bearGen5">Gen 5</option>
+          </select>
+        </div>
+        <div>
+          <label for="heroMetaRole" data-i18n="bearRoleLabel">Activity / role:</label>
+          <select id="heroMetaRole" onchange="renderHeroMetaGuide()">
+            <option value="all" data-i18n="heroMetaAll">All roles</option>
+            <option value="leader" data-i18n="bearRoleLeader">Rally leader</option>
+            <option value="joiner" data-i18n="bearRoleJoiner">Rally joiner</option>
+            <option value="garrison" data-i18n="battleDefender">Garrison</option>
+            <option value="conquest" data-i18n="heroMetaConquest">Conquest</option>
+          </select>
+        </div>
+        <div>
+          <label for="heroMetaTroop" data-i18n="heroMetaTroop">Troop type:</label>
+          <select id="heroMetaTroop" onchange="renderHeroMetaGuide()">
+            <option value="all" data-i18n="heroMetaAll">All roles</option>
+            <option value="infantry" data-i18n="heroInfantry">Infantry</option>
+            <option value="cavalry" data-i18n="heroCavalry">Cavalry</option>
+            <option value="archer" data-i18n="heroArcher">Archers</option>
+          </select>
+        </div>
+      </div>
+      <div id="heroMetaList" class="hero-meta-grid" aria-live="polite"></div>
+      <a class="hero-meta-source" href="https://kingshotpro.com/heroes.html" target="_blank" rel="noopener noreferrer" data-i18n="heroMetaSource">Community reference — verify skills in game</a>
+      <button type="button" id="heroMetaApplyBtn" class="btn hidden" onclick="applyHeroMetaSquad()" data-i18n="heroMetaApply">Apply squad to Army &amp; Rally</button>
+    </div>
+
     <div class="subtabs">
       <button class="subtab active" onclick="openSubTab('opt-heroes', this)" data-i18n="optTabHeroes">⚔️ Expedition Hero Gear PRO</button>
       <button class="subtab" onclick="openSubTab('opt-widgets', this)" data-i18n="optTabWidgets">🗡️ Exclusive Weapons (+1..+10)</button>
@@ -145,6 +185,15 @@
     <div id="opt-govgear" class="subsec hidden">
       <div class="card">
         <h2 data-i18n="optGovGearTitle">👑 Governor Gear Infusion Calculator</h2>
+        <h3 data-i18n="optimizerChiefGearSlots">Chief Gear — six current slots</h3>
+        <div class="grid3 chief-gear-slots">
+          <div><label for="chiefGearSlot1"><span data-i18n="optimizerChiefSlot">Gear slot</span> 1</label><select id="chiefGearSlot1"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
+          <div><label for="chiefGearSlot2"><span data-i18n="optimizerChiefSlot">Gear slot</span> 2</label><select id="chiefGearSlot2"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
+          <div><label for="chiefGearSlot3"><span data-i18n="optimizerChiefSlot">Gear slot</span> 3</label><select id="chiefGearSlot3"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
+          <div><label for="chiefGearSlot4"><span data-i18n="optimizerChiefSlot">Gear slot</span> 4</label><select id="chiefGearSlot4"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
+          <div><label for="chiefGearSlot5"><span data-i18n="optimizerChiefSlot">Gear slot</span> 5</label><select id="chiefGearSlot5"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
+          <div><label for="chiefGearSlot6"><span data-i18n="optimizerChiefSlot">Gear slot</span> 6</label><select id="chiefGearSlot6"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
+        </div>
         <div class="grid3">
           <div>
             <label data-i18n="optCurrentRank">Aktualna ranga:</label>

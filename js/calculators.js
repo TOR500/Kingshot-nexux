@@ -579,6 +579,58 @@ function getCharmStepCost(lvl) {
   return { g: 1700 + (lvl - 12) * 350, d: 1700 + (lvl - 12) * 350, s: 35 + (lvl - 12) * 20, stat: 7.5, score: 16500 + (lvl - 12) * 3500 };
 }
 
+function buildCharmUpgradeRecommendations(slots) {
+  const available = {
+    guides: Math.max(0, cReadInt("cGuides", 0, 0)),
+    designs: Math.max(0, cReadInt("cDesigns", 0, 0)),
+    secrets: Math.max(0, cReadInt("cSecrets", 0, 0))
+  };
+  const recommendations = slots.filter(slot => slot.lvl < 22).map(slot => {
+    const cost = getCharmStepCost(slot.lvl);
+    const totalCost = cost.g + cost.d + cost.s;
+    const ratio = totalCost > 0 ? cost.stat / totalCost : 0;
+    const missing = [
+      { key: "optCharmGuides", amount: Math.max(0, cost.g - available.guides) },
+      { key: "optCharmDesigns", amount: Math.max(0, cost.d - available.designs) },
+      { key: "optCharmSecrets", amount: Math.max(0, cost.s - available.secrets) }
+    ].filter(item => item.amount > 0);
+    return { ...slot, cost, ratio, missing };
+  }).sort((a, b) => b.ratio - a.ratio || b.cost.stat - a.cost.stat || a.lvl - b.lvl).slice(0, 3);
+
+  const gearSnapshot = Array.from({ length: 6 }, (_, index) => {
+    const select = cGet("chiefGearSlot" + (index + 1));
+    const value = select?.selectedOptions?.[0]?.textContent?.trim() || t("optimizerChooseRank");
+    return '<div><span>' + t("optimizerChiefSlot") + " " + (index + 1) +
+      '</span><span>' + value + "</span></div>";
+  }).join("");
+
+  let html = '<section class="optimizer-roi"><h3>' + t("optimizerNextUpTitle") + '</h3><p class="optimizer-roi-detail">' +
+    t("optimizerRoiHint") + '</p><div class="chief-gear-snapshot">' + gearSnapshot + '</div>';
+  if (recommendations.length === 0) {
+    return html + '<p class="badge optimal">' + t("optimizerMaxed") + "</p></section>";
+  }
+
+  html += '<div class="optimizer-roi-list">' + recommendations.map((item, index) => {
+    const status = item.missing.length === 0 ? "ready" : "bottleneck";
+    const statusText = item.missing.length === 0 ? t("optimizerReady") :
+      t("optimizerBottleneck") + ": " + item.missing.map(material =>
+        t(material.key) + " −" + material.amount.toLocaleString()
+      ).join(", ");
+    return '<article class="optimizer-roi-item"><strong>' + (index + 1) + ". " + item.label +
+      " · " + item.lvl + " → " + (item.lvl + 1) + '</strong><span class="badge info">' +
+      tf("optimizerRoiStat", {
+        gain: item.cost.stat.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+        ratio: item.ratio.toLocaleString(undefined, { maximumFractionDigits: 4 })
+      }) + '</span><span class="optimizer-roi-detail">' +
+      tf("optimizerRoiCost", {
+        guides: item.cost.g.toLocaleString(),
+        designs: item.cost.d.toLocaleString(),
+        secrets: item.cost.s.toLocaleString()
+      }) + '</span><span class="badge ' + status + '">' + statusText + "</span></article>";
+  }).join("") + "</div></section>";
+  return html;
+}
+
 function calcGovCharms() {
   let remG = Math.max(0, cReadInt("cGuides", 0, 0));
   let remD = Math.max(0, cReadInt("cDesigns", 0, 0));
@@ -591,14 +643,29 @@ function calcGovCharms() {
     cav: t("charmCavalry") + " (" + t("charmHatWatch") + ")"
   };
   const weights = { inf: 1.00, arc: 0.98, cav: 1.22 };
+  let levelsValid = true;
 
   ["inf", "arc", "cav"].forEach(type => {
     for (let i = 1; i <= 6; i++) {
       const el = document.getElementById("ch_" + type + "_" + i);
-      const lvl = Math.max(1, Math.min(22, parseInt(el && el.value ? el.value : "1", 10) || 1));
+      const rawLevel = el?.value.trim() || "";
+      const lvl = Number(rawLevel);
+      if (!Number.isInteger(lvl) || lvl < 1 || lvl > 22) {
+        levelsValid = false;
+        continue;
+      }
       slots.push({ label: names[type] + " #" + i, lvl: lvl, w: weights[type] });
     }
   });
+  if (!levelsValid || slots.length !== 18) {
+    const out = cGet("govOut");
+    if (out) {
+      out.classList.remove("hidden");
+      showCalcError(out, t("optimizerMissingLevels"));
+    }
+    return;
+  }
+  const recommendationsHtml = buildCharmUpgradeRecommendations(slots);
 
   const queue = [];
   let totalStatGain = 0, totalCharmScore = 0, guard = 0;
@@ -625,7 +692,7 @@ function calcGovCharms() {
   const nextUp = slots[0];
   const nextCost = getCharmStepCost(nextUp.lvl);
 
-  let html = '<div><strong>' + tf("charmPriority", { slot: nextUp.label, level: nextUp.lvl }) + '</strong></div>';
+  let html = recommendationsHtml + '<div><strong>' + tf("charmPriority", { slot: nextUp.label, level: nextUp.lvl }) + '</strong></div>';
   if (queue.length > 0) {
     html += '<div style="margin-top:8px"><strong>' + tf("charmQueue", { count: queue.length }) + '</strong></div>';
     queue.slice(0, 10).forEach((q, idx) => {

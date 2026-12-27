@@ -44,6 +44,22 @@ function compareHeroes() {
    TACTICS, BEAR TRAP & BATTLE COUNTER SIMULATOR
    ========================================================================== */
 let activeCustomBearGen = "";
+const BEAR_META_PRESETS = {
+  g1: { leader: "Jabel + Chenko + Yeonwoo", joiners: "Chenko / Yeonwoo / Amane / Jabel" },
+  g2: { leader: "Zoe + Hilde + Marlin", joiners: "Chenko / Yeonwoo / Amane / Marlin" },
+  g3: { leader: "Petra + Jaeger + Zoe / Marlin", joiners: "Chenko / Yeonwoo / Amane / Jaeger" },
+  g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko / Yeonwoo / Margot / Rosa" },
+  g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian / Margot / Chenko / Yeonwoo" }
+};
+const HERO_META_RECORDS = [
+  { name: "Jabel", generation: "g1", troop: "cavalry", rarity: "mythic", roles: ["garrison"] },
+  { name: "Chenko", generation: "g1", troop: "cavalry", rarity: "epic", roles: ["joiner"] },
+  { name: "Amane", generation: "g1", troop: "archer", rarity: "epic", roles: ["joiner"] },
+  { name: "Yeonwoo", generation: "g1", troop: "archer", rarity: "epic", roles: ["joiner"] },
+  { name: "Zoe", generation: "g2", troop: "infantry", rarity: "mythic", roles: ["garrison"] },
+  { name: "Hilde", generation: "g2", troop: "cavalry", rarity: "mythic", roles: ["garrison", "joiner"] },
+  { name: "Marlin", generation: "g2", troop: "archer", rarity: "mythic", roles: ["leader"] }
+];
 
 function getEl(id) {
   return document.getElementById(id);
@@ -135,11 +151,7 @@ function calcBear() {
   }
 
   const setups = {
-    g1: { leader: "Jabel + Chenko + Yeonwoo", joiners: "Chenko / Yeonwoo / Amane / Jabel" },
-    g2: { leader: "Zoe + Hilde + Marlin", joiners: "Chenko / Yeonwoo / Amane / Marlin" },
-    g3: { leader: "Petra + Jaeger + Zoe / Marlin", joiners: "Chenko / Yeonwoo / Amane / Jaeger" },
-    g4: { leader: "Alcar + Rosa + Margot", joiners: "Chenko / Yeonwoo / Margot / Rosa" },
-    g5: { leader: "Long Fei + Thrud + Vivian", joiners: "Vivian / Margot / Chenko / Yeonwoo" },
+    ...BEAR_META_PRESETS,
     g6: { leader: leaderInput.value.trim(), joiners: joinersInput.value.trim() },
     g7: { leader: leaderInput.value.trim(), joiners: joinersInput.value.trim() }
   };
@@ -159,6 +171,93 @@ function calcBear() {
   html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + notes[genIndex] + ' ' + t("bearJoinerWarning") + '</div>';
   const out = document.getElementById("bearOut");
   if (out) out.innerHTML = html;
+}
+
+function heroMetaGenerationLabel(generation) {
+  if (generation === "g1") return t("bearGen1");
+  if (generation === "g2") return t("bearGen2");
+  if (generation === "g3") return t("bearGen3");
+  if (generation === "g4") return t("bearGen4");
+  return t("bearGen5");
+}
+
+function heroMetaRarityLabel(rarity) {
+  return rarity === "epic" ? t("heroRarityEpic") : t("heroRarityMythic");
+}
+
+function heroMetaTroopLabel(troop) {
+  if (troop === "infantry") return t("heroInfantry");
+  if (troop === "cavalry") return t("heroCavalry");
+  return t("heroArcher");
+}
+
+function renderHeroMetaGuide() {
+  const list = getEl("heroMetaList");
+  const generationSelect = getEl("heroMetaGeneration");
+  const roleSelect = getEl("heroMetaRole");
+  const applyButton = getEl("heroMetaApplyBtn");
+  if (!list || !generationSelect || !roleSelect || !applyButton) return;
+
+  const generation = generationSelect.value;
+  const role = roleSelect.value;
+  const troop = getEl("heroMetaTroop")?.value || "all";
+  const showApply = generation !== "all" && troop === "all" && ["leader", "joiner"].includes(role);
+  applyButton.classList.toggle("hidden", !showApply);
+
+  const heroRecords = HERO_META_RECORDS.filter(hero =>
+    (generation === "all" || hero.generation === generation) &&
+    (role === "all" || hero.roles.includes(role)) &&
+    (troop === "all" || hero.troop === troop)
+  ).map(hero => {
+    const roleBadges = hero.roles.map(heroRole => {
+      const labelKey = heroRole === "garrison" ? "heroMetaGarrison" :
+        heroRole === "leader" ? "bearRoleLeader" : "bearRoleJoiner";
+      return '<span class="badge info">' + escapeHtml(t(labelKey)) + "</span>";
+    }).join("");
+    const skillPriority = hero.roles.includes("joiner") ?
+      '<span class="badge optimal">' + escapeHtml(t("bearFirstSlotOnly")) + "</span>" : "";
+    return '<article class="hero-meta-card" data-rarity="' + hero.rarity + '">' +
+      '<div class="hero-meta-tags"><span class="badge rarity-' + hero.rarity + '">' +
+      escapeHtml(heroMetaRarityLabel(hero.rarity)) +
+      "</span><span class=\"badge info\">" + escapeHtml(heroMetaTroopLabel(hero.troop)) +
+      "</span></div><h3>" + escapeHtml(hero.name) + "</h3><div class=\"hero-meta-tags\">" +
+      roleBadges + skillPriority + "</div></article>";
+  });
+
+  const generations = generation === "all" ? Object.keys(BEAR_META_PRESETS) : [generation];
+  const roles = role === "all" ? ["leader", "joiner"] : ["leader", "joiner"].includes(role) ? [role] : [];
+  const squadCards = troop === "all" ? generations.flatMap(gen => {
+    const preset = BEAR_META_PRESETS[gen];
+    if (!preset) return [];
+    return roles.map(presetRole => {
+      const isLeader = presetRole === "leader";
+      const generationLabel = heroMetaGenerationLabel(gen);
+      return '<article class="hero-meta-card hero-meta-squad">' +
+        '<div class="hero-meta-tags"><span class="badge info">' + escapeHtml(generationLabel) + "</span>" +
+        '<span class="badge ' + (isLeader ? "ready" : "optimal") + '">' +
+        escapeHtml(t(isLeader ? "bearMainRally" : "bearFirstSlotOnly")) + "</span></div>" +
+        "<h3>" + escapeHtml(t(isLeader ? "bearLeaderTitle" : "bearJoinerTitle")) +
+        "</h3><p>" + escapeHtml(isLeader ? preset.leader : preset.joiners) + "</p></article>";
+    });
+  }) : [];
+
+  list.innerHTML = heroRecords.concat(squadCards).join("") ||
+    '<p class="info-box hero-meta-empty">' + t("heroMetaNoPreset") + "</p>";
+}
+
+function applyHeroMetaSquad() {
+  const generation = readText("heroMetaGeneration");
+  const role = readText("heroMetaRole");
+  if (!BEAR_META_PRESETS[generation] || !["leader", "joiner"].includes(role)) return;
+  const bearGeneration = getEl("bearGen");
+  const bearRole = getEl("bearRole");
+  if (!bearGeneration || !bearRole) return;
+  bearGeneration.value = generation;
+  bearRole.value = role;
+  openTab("tactics");
+  calcBear();
+  getEl("bearOut")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  showToast(t("heroMetaApplied"));
 }
 
 function calcRaidSync() {
@@ -196,6 +295,51 @@ function calcRaidSync() {
     players.map(player => '<div class="step-item"><strong>' + escapeHtml(player.name) + '</strong><span>' +
       formatUtc(player.launch) + ' <span class="badge info">' + player.seconds + 's</span></span></div>').join("") +
     '</div><div style="margin-top:8px">' + t("raidImpactResult") + ' <strong>' + formatUtc(impact) + '</strong></div>';
+}
+
+function generateRallyCallout() {
+  const output = getEl("rallyCalloutOut");
+  const text = getEl("rallyCalloutText");
+  if (!output || !text) return;
+  output.classList.remove("hidden");
+  const target = readText("rallyTarget");
+  const leader = readText("rallyLeader");
+  const joiners = [1, 2, 3, 4].map(index => readText("rallyJoiner" + index));
+  const impact = parseUtcInput(readText("rallyImpact"));
+  const travelSeconds = Number(readText("rallyTravelSeconds"));
+  if (!target || !leader || joiners.some(name => !name) || !Number.isFinite(impact) ||
+      !Number.isSafeInteger(travelSeconds) || travelSeconds < 1 || travelSeconds > 86400) {
+    text.value = t("rallyCalloutError");
+    text.classList.add("danger");
+    return;
+  }
+
+  const launch = impact - travelSeconds * 1000;
+  if (!Number.isSafeInteger(launch) || launch < 0) {
+    text.value = t("rallyCalloutError");
+    text.classList.add("danger");
+    return;
+  }
+  text.classList.remove("danger");
+  text.value = tf("rallyCalloutFormat", {
+    target: target,
+    impact: formatUtc(impact),
+    launch: formatUtc(launch),
+    leader: leader,
+    joiners: joiners.join(" · ")
+  });
+}
+
+async function copyRallyCallout() {
+  const text = getEl("rallyCalloutText");
+  if (!text || !text.value || text.classList.contains("danger")) return;
+  try {
+    await navigator.clipboard.writeText(text.value);
+    showToast(t("rallyCopied"));
+  } catch (error) {
+    console.error("Could not copy rally callout:", error);
+    showToast(t("clipboardCopyError"), "error");
+  }
 }
 
 function generateMinistrySchedule() {

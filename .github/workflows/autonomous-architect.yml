@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 13 * * 1"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Live Pages self-heal monitor"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -58,3 +62,45 @@ jobs:
               });
               core.info(`Created roadmap issue #${created.data.number}.`);
             }
+
+  label-live-monitor-failures:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Label guarded live-monitor issues for Copilot
+        uses: actions/github-script@v7
+        with:
+          script: |
+              const { owner, repo } = context.repo;
+              const marker = "<!-- live-pages-self-heal-monitor -->";
+              const { data: issues } = await github.rest.issues.listForRepo({
+                owner, repo, state: "open", labels: ["auto-fix"], per_page: 100
+              });
+              const issue = issues.find(item =>
+                !item.pull_request &&
+                item.user?.login === "github-actions[bot]" &&
+                item.body?.includes(marker)
+              );
+              if (!issue) {
+                core.info("No guarded live-monitor auto-fix issue found; nothing to label.");
+                return;
+              }
+
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name: "ready-for-copilot" });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({
+                  owner, repo, name: "ready-for-copilot", color: "1d76db",
+                  description: "Guarded for human-reviewed Copilot remediation"
+                });
+              }
+
+              if (!issue.labels.some(label => label.name === "ready-for-copilot")) {
+                await github.rest.issues.addLabels({
+                  owner, repo, issue_number: issue.number, labels: ["ready-for-copilot"]
+                });
+              }
+              core.info(`Labeled guarded live-monitor issue #${issue.number}.`);

@@ -486,6 +486,91 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("No personalized estimate yet");
   });
 
+  test("hero guide, upgrade priorities, and rally callout work on mobile and desktop", async ({ page }) => {
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await prepareAndLogin(page, { freshProfile: true });
+      await page.click(".tabs .tab[data-section='optimizer']");
+
+      await page.selectOption("#heroMetaGeneration", "g1");
+      await page.selectOption("#heroMetaRole", "joiner");
+      await expect(page.locator("#heroMetaList")).toContainText("Chenko");
+      await expect(page.locator("#heroMetaList")).toContainText(
+        await page.evaluate(() => t("bearFirstSlotOnly"))
+      );
+      await page.selectOption("#heroMetaTroop", "archer");
+      await expect(page.locator("#heroMetaList")).toContainText("Amane");
+      await expect(page.locator("#heroMetaList")).not.toContainText("Chenko");
+      await page.selectOption("#heroMetaTroop", "all");
+      await page.locator("#heroMetaApplyBtn").click();
+      await expect(page.locator("#tab-tactics")).toBeVisible();
+      await expect(page.locator("#bearGen")).toHaveValue("g1");
+      await expect(page.locator("#bearRole")).toHaveValue("joiner");
+
+      await page.locator("#rallyTarget").fill("North Gate · Wave 2");
+      await page.locator("#rallyImpact").fill("2030-05-10T12:00");
+      await page.locator("#rallyTravelSeconds").fill("300");
+      await page.locator("#rallyLeader").fill("Leader");
+      for (let index = 1; index <= 4; index++) {
+        await page.locator(`#rallyJoiner${index}`).fill(`Joiner ${index}`);
+      }
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: { writeText: async value => { window.__copiedRallyCallout = value; } }
+        });
+      });
+      await page.locator(".rally-coordinator button[onclick='generateRallyCallout()']").click();
+      await expect(page.locator("#rallyCalloutOut")).toBeVisible();
+      await expect(page.locator("#rallyCalloutText")).toHaveValue(/North Gate · Wave 2/);
+      await expect(page.locator("#rallyCalloutText")).toHaveValue(/Joiner 4/);
+      await page.locator(".rally-coordinator button[onclick='copyRallyCallout()']").click();
+      await expect.poll(() => page.evaluate(() => window.__copiedRallyCallout)).toContain("North Gate · Wave 2");
+      await expect(page.locator("body")).toContainText("Callout copied");
+      await page.locator("#rallyImpact").fill("");
+      await page.locator(".rally-coordinator button[onclick='generateRallyCallout()']").click();
+      await expect(page.locator("#rallyCalloutText")).toHaveClass(/danger/);
+      await expect(page.locator("#rallyCalloutText")).toHaveValue(
+        await page.evaluate(() => t("rallyCalloutError"))
+      );
+
+      await page.click(".tabs .tab[data-section='optimizer']");
+      await page.click("#tab-optimizer .subtab[onclick*=\"opt-govgear\"]");
+      await page.selectOption("#chiefGearSlot1", "green");
+      await page.selectOption("#chiefGearSlot2", "blue");
+      await page.selectOption("#chiefGearSlot3", "purple");
+      await page.selectOption("#chiefGearSlot4", "purple1");
+      await page.selectOption("#chiefGearSlot5", "gold");
+      await page.selectOption("#chiefGearSlot6", "red");
+      await expect.poll(() => page.evaluate(() => {
+        const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2") || "{}");
+        return state.fields?.chiefGearSlot6?.value;
+      })).toBe("red");
+      await page.click("#tab-optimizer .subtab[onclick*=\"opt-charms\"]");
+      for (const type of ["inf", "arc", "cav"]) {
+        for (let slot = 1; slot <= 6; slot++) {
+          await page.locator(`#ch_${type}_${slot}`).fill("4");
+        }
+      }
+      await page.locator("#cGuides").fill("50000");
+      await page.locator("#cDesigns").fill("50000");
+      await page.locator("#cSecrets").fill("5000");
+      await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
+      await expect(page.locator("#govOut .optimizer-roi-item")).toHaveCount(3);
+      await expect(page.locator("#govOut")).toContainText("Top 3 charm upgrades");
+      await expect(page.locator("#govOut .chief-gear-snapshot > div")).toHaveCount(6);
+      await expect(page.locator("#govOut .chief-gear-snapshot")).toContainText("Red");
+      await expect(page.locator("#govOut")).toContainText("Ready to upgrade");
+      await page.locator("#ch_inf_1").fill("");
+      await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
+      await expect(page.locator("#govOut")).toHaveText(
+        await page.evaluate(() => t("optimizerMissingLevels"))
+      );
+      await assertNoHorizontalOverflow(page, `new player tools ${viewport.name}`);
+      await assertNoNaNOrUndefined(page, `new player tools ${viewport.name}`);
+    }
+  });
+
   test("empty profile stays empty until demo is explicitly loaded", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
