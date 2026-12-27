@@ -40,7 +40,7 @@ let appConfig = DEFAULT_CONFIG;
 let currentRole = null;
 let currentKvkDay = 1;
 let sharedProfileLoaded = false;
-configReady = loadRemoteConfig();
+let bootstrapReady = Promise.resolve();
 const loginEncoder = new TextEncoder();
 
 async function sha256Hex(value) {
@@ -218,6 +218,7 @@ function togglePass() {
 }
 
 async function doLogin() {
+  await bootstrapReady;
   if (!(await configReady)) return;
   const passInput = document.getElementById("passInput");
   const err = document.getElementById("loginErr");
@@ -439,8 +440,10 @@ async function loadRemoteConfig() {
   } catch (error) {
     const status = document.getElementById("configLoadStatus");
     const errorMessage = error && error.message ? error.message : "unknown";
-    status.textContent = tf("configLoadError", { error: errorMessage });
-    status.classList.remove("hidden");
+    if (status) {
+      status.textContent = tf("configLoadError", { error: errorMessage });
+      status.classList.remove("hidden");
+    }
     console.error(t("configLoadConsoleError"), error);
     return false;
   }
@@ -671,7 +674,8 @@ async function bootstrapApp() {
 }
 
 window.getCurrentLangPack = getCurrentLangPack;
-bootstrapApp().catch(error => {
+bootstrapReady = bootstrapApp().catch(error => {
   console.error("App bootstrap failed:", error);
   document.documentElement.classList.remove("i18n-loading");
+  return false;
 });

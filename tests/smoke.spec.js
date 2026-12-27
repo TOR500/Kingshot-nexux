@@ -32,7 +32,15 @@ async function preparePage(page) {
   });
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(({ adminHash, r4Hash, memberHash }) => {
+  await page.evaluate(async ({ adminHash, r4Hash, memberHash }) => {
+    const waitConfigReady = async () => {
+      try {
+        await Promise.resolve(configReady);
+      } catch (error) {}
+    };
+    await waitConfigReady();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await waitConfigReady();
     appConfig = {
       ...appConfig,
       rolePassHashes: {
