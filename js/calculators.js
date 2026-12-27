@@ -749,14 +749,15 @@ function calcTroops() {
   const speedMins = Math.ceil(realSec / 60);
   const troopPts = count * unitPts;
   const speedupPts = speedMins * 30;
-  const bagSpeedMins = Math.max(0,
-    cReadInt("sp1m", 0, 0) +
-    cReadInt("sp5m", 0, 0) * 5 +
-    cReadInt("sp1h", 0, 0) * 60 +
-    cReadInt("sp3h", 0, 0) * 180 +
-    cReadInt("sp8h", 0, 0) * 480 +
-    cReadInt("sp24h", 0, 0) * 1440
-  );
+  const bagSpeedMins = window.DoaGameMath ?
+    window.DoaGameMath.speedupMinutes({
+      m1: cReadInt("sp1m", 0, 0),
+      m5: cReadInt("sp5m", 0, 0),
+      h1: cReadInt("sp1h", 0, 0),
+      h3: cReadInt("sp3h", 0, 0),
+      h8: cReadInt("sp8h", 0, 0),
+      h24: cReadInt("sp24h", 0, 0)
+    }) : 0;
 
   out.classList.remove("hidden");
   out.classList.remove("danger");
@@ -1026,6 +1027,10 @@ function calcKvk() {
   const total = mins * rates.speed + tg * rates.tg + ttg * rates.ttg + dust * rates.dust +
     mythic * rates.mythic + epic * rates.epic + essence * rates.essence + hammer * rates.hammer +
     mithril * rates.mithril + widget * rates.widget + charmSc * rates.charm + gearSc * rates.gear;
+  if (!Number.isFinite(total) || total < 0) {
+    showCalcError(out, t("invalidCalcInput"));
+    return;
+  }
   const eventName = modeSelect.selectedOptions[0].textContent;
   out.innerHTML = '<div><strong>🎯 ' + t("kvkTotalLabel") + " " + escapeHtml(eventName) + ":</strong></div>" +
     '<div class="result-summary-block">' +

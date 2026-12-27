@@ -323,11 +323,12 @@ function calcMarch() {
   const out = getEl("marchOut");
   if (!custBox || !out) return;
 
+  const formations = window.DoaGameMath?.FORMATIONS;
   const ratios = {
-    bear: [0.10, 0.10, 0.80],
+    bear: formations ? formations.bear.map(value => value / 100) : [0.10, 0.10, 0.80],
     bear_pure: [0.05, 0.05, 0.90],
-    pvp: [0.50, 0.20, 0.30],
-    def: [0.60, 0.20, 0.20],
+    pvp: formations ? formations.pvp.map(value => value / 100) : [0.50, 0.20, 0.30],
+    def: formations ? formations.garrison.map(value => value / 100) : [0.60, 0.20, 0.20],
     cj: [0.80, 0.20, 0.00]
   };
 

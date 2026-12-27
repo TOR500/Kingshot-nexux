@@ -13,7 +13,10 @@ const calculatorNames = Object.keys(sandbox.window.CALC_CONFIGS || {});
 if (calculatorNames.length === 0) throw new Error("No calculator configs found for roadmap evidence.");
 
 const latestScan = intel.match(/^## Scan .+$/m)?.[0] || "No dated scan is recorded.";
-const signals = [...intel.matchAll(/^\s*-\s+\*\*(.+?)\*\*\s+\[P(\d+)\]\s+—\s+sygnałów:\s*(\d+)/gm)]
+const latestScanIndex = intel.indexOf(latestScan);
+const latestSection = latestScanIndex >= 0 ?
+  intel.slice(latestScanIndex + latestScan.length).split(/^## Scan /m)[0] : intel;
+const signals = [...latestSection.matchAll(/^\s*-\s+\*\*(.+?)\*\*\s+\[P(\d+)\]\s+—\s+sygnałów:\s*(\d+)/gm)]
   .map(([, topic, priority, count]) => `${topic} (P${priority}: ${count})`);
 const opportunitySection = audit.split(/^## Roadmap opportunities\s*$/m)[1] || "";
 const opportunities = [...opportunitySection.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)]

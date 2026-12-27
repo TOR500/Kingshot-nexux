@@ -14,7 +14,7 @@
 
   function safeNonNegative(value) {
     const number = Number(value);
-    return Number.isFinite(number) && number > 0 ? number : 0;
+    return Number.isFinite(number) && number > 0 ? Math.min(Number.MAX_SAFE_INTEGER, number) : 0;
   }
 
   function battleDamage(troops, attack, lethality) {
@@ -52,7 +52,8 @@
 
   function speedupMinutes(counts) {
     return Object.entries(SPEEDUP_MINUTES).reduce((total, [key, minutes]) =>
-      total + Math.floor(safeNonNegative(counts && counts[key])) * minutes, 0);
+      Math.min(Number.MAX_SAFE_INTEGER,
+        total + Math.floor(safeNonNegative(counts && counts[key])) * minutes), 0);
   }
 
   function resourceShortage(current, target, inventory) {

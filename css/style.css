@@ -161,10 +161,12 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .quick-increment-chips button { min-height: 44px; border: 1px solid var(--border); border-radius: 7px; background: var(--card-2); color: var(--info); font-size: 11px; font-weight: 700; cursor: pointer; }
 .quick-increment-chips button:active { background: var(--card-3); }
 .kvk-plan-grid { display: grid; gap: 8px; }
-.kvk-plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(90px, .55fr); align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
-.kvk-plan-row label { margin: 0; }
+.kvk-plan-head, .kvk-plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(88px, .55fr); align-items: center; gap: 8px; }
+.kvk-plan-head { padding: 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.kvk-plan-row { padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
+.kvk-plan-done { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin: 0; font-size: 11px; cursor: pointer; }
 .kvk-plan-row input { margin: 0; }
-.kvk-plan-row input[type="checkbox"] { width: 24px; height: 24px; min-height: 44px; justify-self: center; }
+.kvk-plan-row input[type="checkbox"] { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-self: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .legal-link { min-height: 40px; }
 .advisor-suggest { min-height: 40px; align-items: center; }

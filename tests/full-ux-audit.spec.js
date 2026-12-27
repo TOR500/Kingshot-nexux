@@ -693,6 +693,8 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#tgOut")).toContainText("5 h");
     await expect(page.locator("#tgOut")).toContainText("2,000");
 
+    await page.click("#tab-events .subtab[onclick*=\"ev-kvk\"]");
+    await expect(page.locator("#kvkPlanPoints1")).toHaveAttribute("title", "Planned points");
     await page.fill("#kvkPlanPoints1", "3000");
     await page.fill("#kvkPlanPoints2", "5000");
     await page.check("#kvkPlanDone1");

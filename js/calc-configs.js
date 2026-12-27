@@ -92,6 +92,7 @@
         const total = values.mins * rateValues.speed + values.tg * rateValues.tg + values.ttg * rateValues.ttg + values.dust * rateValues.dust +
           values.mythic * rateValues.mythic + values.epic * rateValues.epic + values.essence * rateValues.essence + values.hammer * rateValues.hammer +
           values.mithril * rateValues.mithril + values.widget * rateValues.widget + values.charmSc * rateValues.charm + values.gearSc * rateValues.gear;
+        if (!Number.isFinite(total) || total < 0) return { error: t("invalidCalcInput") };
         return { total, eventName: modeEl.selectedOptions[0].textContent || "" };
       },
       render(result) {
@@ -174,7 +175,8 @@
           '<div class="result-summary-block">' + formatSummaryLine(t("pointsTg"), result.ownTg, result.reqTg) +
           (result.reqTtg > 0 ? formatSummaryLine(t("ownedTemperedTg"), result.ownTtg, result.reqTtg) : "") +
           formatSummaryLine(t("academyDust"), result.ownDust, result.dustNeed) + "</div>" +
-          '<div class="result-summary-block"><div class="info-box ' + (result.targetCovered ? "good-box" : "mistake-box") + '">' +
+          '<div class="result-summary-block"><div class="info-box ' +
+          (result.targetCovered && result.missingDust === 0 ? "good-box" : "mistake-box") + '">' +
           (result.targetCovered ?
             (result.missingDust > 0 ? t("tgDustIncomplete") : t("truegoldTargetCovered")) :
             tf("truegoldAffordableLevel", { level: affordableLabel }) + "<br>" +

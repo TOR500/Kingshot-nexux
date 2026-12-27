@@ -39,6 +39,17 @@ async function assertLayout(page, label) {
   expect(result.smallTargets, `${label}: touch targets smaller than 40px`).toEqual([]);
 }
 
+async function assertUncovered(page, selector, label) {
+  const target = page.locator(selector);
+  await target.scrollIntoViewIfNeeded();
+  const uncovered = await target.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return Boolean(hit && (hit === element || element.contains(hit) || hit.contains(element)));
+  });
+  expect(uncovered, `${label}: target is obscured`).toBe(true);
+}
+
 test("mobile and desktop visual, offline, and lazy OCR audit", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Viewport audits run once in Chromium.");
   test.setTimeout(120000);
@@ -77,6 +88,15 @@ test("mobile and desktop visual, offline, and lazy OCR audit", async ({ page }, 
     await expect.poll(() => ocrRequests.length).toBeGreaterThan(0);
     expect(ocrRequests.some(url => /tesseract\.js@5\/dist\/tesseract\.min\.js/.test(url))).toBe(true);
     await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 50)));
+    await page.click(".tabs .tab[data-section='events']");
+    await expect(page.locator("#kvkTrackerSummary")).toBeVisible();
+    await assertLayout(page, `${viewport.width}x${viewport.height} KvK tracker`);
+    await assertUncovered(page, "#kvkPlanDone1", `${viewport.width}x${viewport.height} KvK checkbox`);
+    await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
+    await expect(page.locator("#tgDustOwned")).toBeVisible();
+    await assertLayout(page, `${viewport.width}x${viewport.height} Truegold planner`);
+    await assertUncovered(page, "#tab-events button[onclick='calcTruegold()']",
+      `${viewport.width}x${viewport.height} Truegold action`);
     expect(consoleErrors, `${viewport.width}x${viewport.height}: console errors`).toEqual([]);
     expect(pageErrors, `${viewport.width}x${viewport.height}: page errors`).toEqual([]);
     ocrRequests.length = 0;

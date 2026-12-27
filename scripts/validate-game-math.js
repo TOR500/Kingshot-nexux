@@ -26,6 +26,7 @@ assert.equal(math.rallyBonusMultiplier(Array.from({ length: 4 }, () =>
 assert.deepEqual(math.healingBatches(10000, 3000), { count: 4, lastBatch: 1000 });
 assert.deepEqual(math.healingBatches(0, 0), { count: 0, lastBatch: 0 });
 assert.equal(math.speedupMinutes({ m1: 1, m5: 1, h1: 1, h3: 1, h8: 1, h24: 1 }), 2166);
+assert.equal(math.speedupMinutes({ h24: Number.MAX_VALUE }), Number.MAX_SAFE_INTEGER);
 assert.deepEqual(math.resourceShortage(500, 900, 250), {
   needed: 400,
   missing: 150,

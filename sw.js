@@ -52,13 +52,17 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (!/\.(?:html|css|js|json|svg)$/i.test(url.pathname)) return;
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      await cache.put(request, response.clone());
+    const cache = await caches.open(CACHE_NAME);
+    const cacheKey = new Request(url.href.split("?")[0], { method: "GET" });
+    const cached = await cache.match(cacheKey);
+    const update = fetch(request).then(response => {
+      if (response.ok) return cache.put(cacheKey, response.clone()).then(() => response);
+      return response;
+    });
+    if (cached) {
+      event.waitUntil(update.catch(() => {}));
+      return cached;
     }
-    return response;
+    return update;
   })());
 });
