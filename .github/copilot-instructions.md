@@ -103,3 +103,12 @@ Każda zmiana kodu musi przejść tę pętlę w podanej kolejności:
 - **Zero śmieci i zero mocków:** usuwaj martwy HTML/CSS po zastępowanych przepływach. Nigdy nie pokazuj wymyślonych profili ani danych przykładowych jako prawdziwych wyników. Rozróżniaj pusty stan, jawnie uruchamiany tryb Demo oraz realne dane użytkownika; realny audyt wymaga danych.
 - **Wartość w jednym kliknięciu:** każdy ekran ma szybko odpowiadać na konkretne pytanie gracza: gdzie traci zasoby, co ulepszyć teraz i czy jest gotowy na KvK, Bear Trap lub SvS. Pokazuj werdykt i następny krok przed szczegółami.
 - **Bezwzględna brama Playwright:** przed otwarciem PR uruchom E2E dla 390×844 i 1280×800. Napraw każdy wykryty błąd układu, ucięty przycisk, nieprzetłumaczony lub błędny tekst, stary element UI i niedziałający kalkulator; PR otwieraj dopiero po zielonych testach.
+
+## AAA visual system
+
+- Treat `#090d16` as the obsidian canvas and elevated surfaces as translucent dark-tactical glass: `rgba(18, 26, 43, 0.82)`, `backdrop-filter: blur(12px)`, and a crisp `1px solid rgba(255, 255, 255, 0.08)` border.
+- Reserve semantic rarity accents for Mythic red `#ff4d4f`, Legendary gold `#f5b041`, Epic purple `#a855f7`, and Rare blue `#3b82f6`. Keep contrast accessible and use rarity color as a cue, not as the only label.
+- Use tabular numerals for counters, timers, resource totals, and deltas. Keep helper copy to two lines; favor concise labels, badges, and progress indicators over explanatory paragraphs.
+- Give each screen one visually dominant gold/cyan-gradient primary action, with a subtle `scale(0.98)` press state. Use smooth progress fills and clear color-coded “Ready to Upgrade”, “Bottleneck”, and “Optimal” statuses.
+- Maintain at least `16px` card padding and `12px` vertical rhythm. Keep mobile navigation fixed to the bottom with a thumb-friendly target and a restrained active-state glow; verify layouts at `390x844` and `1280x800`.
+- Preserve the project's data-integrity and localization rules: do not invent player or game data, and route all user-facing copy through all 14 locale files.
