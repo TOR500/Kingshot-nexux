@@ -1,4 +1,4 @@
-const ASSET_VERSION = "8";
+const ASSET_VERSION = "9";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -281,7 +281,26 @@ async function doLogin() {
   }
 }
 
+// Blokada sesji po 30 minutach bezczynności (czyści tylko sessionStorage, nie ustawienia gracza)
+const INACTIVITY_LIMIT_MS = 30 * 60 * 1000;
+let inactivityTimer = null;
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+  inactivityTimer = setTimeout(lockSession, INACTIVITY_LIMIT_MS);
+}
+["pointerdown", "keydown", "input", "touchstart", "scroll"].forEach(name => {
+  window.addEventListener(name, () => {
+    if (sessionStorage.getItem(MEMBER_SESSION_KEY)) resetInactivityTimer();
+  }, { capture: true, passive: true });
+});
+
+function lockSession() {
+  if (!sessionStorage.getItem(MEMBER_SESSION_KEY)) return;
+  logout();
+}
+
 function logout() {
+  saveFullPlayerState();
   sessionStorage.removeItem(MEMBER_SESSION_KEY);
   const appScreen = document.getElementById("appScreen");
   appScreen.replaceChildren();
@@ -290,6 +309,7 @@ function logout() {
   appScreen.classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
   document.getElementById("saveProfileBtn").classList.add("hidden");
+  document.getElementById("stateTools").classList.add("hidden");
   document.getElementById("loginScreen").classList.remove("hidden");
 }
 
@@ -311,12 +331,15 @@ async function showApp() {
     throw new Error("Member authentication expired");
   }
   if (!sharedProfileLoaded) loadSavedProfile();
+  restorePlayerState();
   applyConfigToUI();
   await setLang(currentLang);
   document.getElementById("loginScreen").classList.add("hidden");
   appScreen.classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("saveProfileBtn").classList.remove("hidden");
+  document.getElementById("stateTools").classList.remove("hidden");
+  resetInactivityTimer();
   openTab("audit");
 }
 
@@ -385,6 +408,102 @@ function loadSavedProfile() {
     }
   } catch (e) {}
 }
+
+const PLAYER_STATE_KEY = "doa_nexus_player_state_v2";
+let playerStateTimer = null;
+let playerStateRestoring = false;
+
+function isStateField(el) {
+  return el.id && el.closest("#appScreen") && !el.readOnly && !el.disabled &&
+    !["file", "password", "button", "submit"].includes(el.type);
+}
+
+function collectPlayerState() {
+  const fields = {};
+  document.querySelectorAll("#appScreen input, #appScreen select, #appScreen textarea").forEach(el => {
+    if (!isStateField(el)) return;
+    fields[el.id] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value;
+  });
+  return { v: 2, lang: currentLang, fields };
+}
+
+function saveFullPlayerState() {
+  clearTimeout(playerStateTimer);
+  const appScreen = document.getElementById("appScreen");
+  if (playerStateRestoring || !appScreen || appScreen.dataset.protectedLoaded !== "true") return;
+  try {
+    localStorage.setItem(PLAYER_STATE_KEY, JSON.stringify(collectPlayerState()));
+  } catch (e) {}
+}
+
+function schedulePlayerStateSave(event) {
+  if (!event.target.closest || !event.target.closest("#appScreen")) return;
+  clearTimeout(playerStateTimer);
+  playerStateTimer = setTimeout(saveFullPlayerState, 250);
+}
+
+function applyPlayerState(state) {
+  if (!state || typeof state !== "object" || !state.fields || typeof state.fields !== "object") return false;
+  playerStateRestoring = true;
+  try {
+    Object.entries(state.fields).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (!el || !isStateField(el)) return;
+      if (el.type === "checkbox" || el.type === "radio") {
+        el.checked = value === true;
+      } else if (typeof value === "string" && value.length <= 4096) {
+        if (el.tagName === "SELECT" && !Array.from(el.options).some(o => o.value === value)) return;
+        el.value = value;
+      }
+    });
+    if (SUPPORTED_LANGUAGES.includes(state.lang)) currentLang = state.lang;
+  } finally {
+    playerStateRestoring = false;
+  }
+  return true;
+}
+
+function restorePlayerState() {
+  try {
+    applyPlayerState(JSON.parse(localStorage.getItem(PLAYER_STATE_KEY) || "null"));
+  } catch (e) {}
+}
+
+async function copyPlayerState() {
+  saveFullPlayerState();
+  const text = localStorage.getItem(PLAYER_STATE_KEY) || JSON.stringify(collectPlayerState());
+  try {
+    await navigator.clipboard.writeText(text);
+    window.alert(t("stateCopied"));
+  } catch (e) {
+    window.prompt(t("stateCopyPrompt"), text);
+  }
+}
+
+async function pastePlayerState() {
+  const raw = window.prompt(t("statePastePrompt"), "");
+  if (!raw) return;
+  let state = null;
+  try { state = JSON.parse(raw); } catch (e) {}
+  if (!applyPlayerState(state)) return window.alert(t("statePasteInvalid"));
+  saveFullPlayerState();
+  await setLang(currentLang);
+  document.querySelectorAll("#appScreen input, #appScreen select").forEach(el => {
+    if (isStateField(el)) el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  window.alert(t("statePasted"));
+}
+
+function resetPlayerState() {
+  if (!window.confirm(t("stateResetConfirm"))) return;
+  clearTimeout(playerStateTimer);
+  localStorage.removeItem(PLAYER_STATE_KEY);
+  localStorage.removeItem("doa_player_profile_v7");
+  window.location.reload();
+}
+
+document.addEventListener("input", schedulePlayerStateSave, true);
+document.addEventListener("change", schedulePlayerStateSave, true);
 
 function applySharedProfileFields(fields) {
   if (!fields || typeof fields !== "object" || Array.isArray(fields)) return 0;

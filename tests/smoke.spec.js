@@ -91,6 +91,31 @@ test.describe("Smoke", () => {
     await expect(page.locator("#tab-scanner")).toHaveCount(0);
   });
 
+  test("ustawienia gracza przeżywają reload oraz wylogowanie i logowanie", async ({ page }) => {
+    await preparePage(page);
+    await loginAs(page, MEMBER_PASSWORD);
+    await page.evaluate(() => {
+      const el = document.getElementById("trCount");
+      el.value = "4321";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(400);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toContain("4321");
+
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+    await page.evaluate(memberHash => { appConfig = { ...appConfig, memberPassHash: memberHash }; }, hash(MEMBER_PASSWORD));
+    await loginAs(page, MEMBER_PASSWORD);
+    await expect(page.locator("#trCount")).toHaveValue("4321");
+
+    await page.click("#logoutBtn");
+    await expect(page.locator("#loginScreen")).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem("doa_member_authenticated"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toContain("4321");
+    await loginAs(page, MEMBER_PASSWORD);
+    await expect(page.locator("#trCount")).toHaveValue("4321");
+  });
+
   test("przełączanie wszystkich 14 języków bez surowych kluczy i i18n-loading", async ({ page }) => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
