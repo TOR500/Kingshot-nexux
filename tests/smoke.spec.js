@@ -32,15 +32,10 @@ async function preparePage(page) {
   });
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
+    message: "Aplikacja powinna zakończyć bootstrap przed podmianą hashy testowych"
+  }).toBe(true);
   await page.evaluate(async ({ adminHash, r4Hash, memberHash }) => {
-    const waitConfigReady = async () => {
-      try {
-        await Promise.resolve(configReady);
-      } catch (error) {}
-    };
-    await waitConfigReady();
-    await new Promise(resolve => setTimeout(resolve, 0));
-    await waitConfigReady();
     appConfig = {
       ...appConfig,
       rolePassHashes: {

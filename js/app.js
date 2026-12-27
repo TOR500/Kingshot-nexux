@@ -3,6 +3,7 @@ const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
 let partialsReady = Promise.resolve(false);
+const LOGIN_INIT_TIMEOUT_MS = 3000;
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -218,10 +219,22 @@ function togglePass() {
   inp.type = (inp.type === "password") ? "text" : "password";
 }
 
-async function doLogin() {
+function waitWithTimeout(promise, timeoutMs) {
+  return Promise.race([
+    Promise.resolve(promise).catch(() => false),
+    new Promise(resolve => setTimeout(resolve, timeoutMs))
+  ]);
+}
+
+async function waitForLoginReadiness() {
   await Promise.resolve(partialsReady).catch(() => false);
-  if (!(await Promise.resolve(configReady).catch(() => false))) return;
-  await bootstrapReady;
+  if (window.__appReady !== true) {
+    await waitWithTimeout(configReady, LOGIN_INIT_TIMEOUT_MS);
+  }
+}
+
+async function doLogin() {
+  await waitForLoginReadiness();
   const passInput = document.getElementById("passInput");
   const err = document.getElementById("loginErr");
   if (!passInput || !err) return;
