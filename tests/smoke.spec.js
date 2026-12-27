@@ -146,10 +146,14 @@ test.describe("Smoke", () => {
 
     await page.locator("#stateSaveBtn").click();
     await expect(page.locator("#stateStatus")).toBeVisible();
-    const downloadPromise = page.waitForEvent("download");
+    const downloads = [];
+    page.on("download", download => downloads.push(download));
     await page.locator("#stateExportBtn").click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe("doa-nexus-player-state.json");
+    await page.locator("#stateExportBtn").click();
+    await expect.poll(() => downloads.length).toBe(1);
+    await page.waitForTimeout(550);
+    expect(downloads).toHaveLength(1);
+    expect(downloads[0].suggestedFilename()).toBe("doa-nexus-player-state.json");
 
     const importedState = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
     importedState.fields.audNick.value = "Imported Warrior";
