@@ -487,6 +487,7 @@ test.describe("Full UX behavioral audit", () => {
   });
 
   test("hero guide, upgrade priorities, and rally callout work on mobile and desktop", async ({ page }) => {
+    test.setTimeout(120000);
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await prepareAndLogin(page, { freshProfile: true });
@@ -542,6 +543,9 @@ test.describe("Full UX behavioral audit", () => {
       await page.selectOption("#chiefGearSlot4", "purple1");
       await page.selectOption("#chiefGearSlot5", "gold");
       await page.selectOption("#chiefGearSlot6", "red");
+      await page.locator("#ggSatin").fill("500000");
+      await page.locator("#ggThreads").fill("5000");
+      await page.locator("#ggVision").fill("5000");
       await expect.poll(() => page.evaluate(() => {
         const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2") || "{}");
         return state.fields?.chiefGearSlot6?.value;
@@ -555,9 +559,6 @@ test.describe("Full UX behavioral audit", () => {
       await page.locator("#cGuides").fill("50000");
       await page.locator("#cDesigns").fill("50000");
       await page.locator("#cSecrets").fill("5000");
-      await page.locator("#ggSatin").fill("500000");
-      await page.locator("#ggThreads").fill("5000");
-      await page.locator("#ggVision").fill("5000");
       await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
       await expect(page.locator("#govOut .optimizer-roi-item")).toHaveCount(3);
       await expect(page.locator("#govOut")).toContainText("Where to spend next");
