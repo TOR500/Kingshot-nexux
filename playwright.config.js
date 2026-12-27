@@ -16,6 +16,13 @@ module.exports = defineConfig({
   },
   projects: [
     {
+      name: "mobile-small",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 375, height: 812 }
+      }
+    },
+    {
       name: "mobile",
       use: {
         browserName: "chromium",

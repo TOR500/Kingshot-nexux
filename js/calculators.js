@@ -317,7 +317,14 @@ function calcWarAcademy() {
   output.classList.remove("hidden", "danger");
   const rows = Array.from(document.querySelectorAll(".tech-row"));
   const customScale = Math.max(0.1, cReadFloat("academyCustomScale", 100, 10, 500) / 100);
-  const totals = { dust: 0, food: 0, wood: 0, stone: 0, iron: 0, hours: 0, levels: 0 };
+  const totals = { dust: 0, gold: 0, tg: 0, hours: 0, levels: 0 };
+  const groupLevels = [0, 0, 0];
+  const maxLevelsPerGroup = 10 * 30;
+  const hardCosts = {
+    oneType: { dust: 13421, gold: 3974000, tg: 10324 },
+    threeTypes: { dust: 40263, gold: 11922000, tg: 30972 },
+    full: { dust: 82122, gold: 24120000, tg: 63171 }
+  };
   for (const row of rows) {
     const index = Number(row.dataset.index);
     const from = Number(row.querySelector(".tech-from").value);
@@ -326,26 +333,46 @@ function calcWarAcademy() {
       showCalcError(output, t("academyInvalidLevels"));
       return;
     }
+    const upgradedLevels = Math.max(0, to - from);
+    totals.levels += upgradedLevels;
+    groupLevels[Math.floor(index / 10)] += upgradedLevels;
+
+    // Czas badań zostaje estymacją do planowania.
     for (let level = from + 1; level <= to; level++) {
-      const scale = Math.pow(1.12, level - 1) * (1 + index * 0.025);
-      totals.dust += Math.round((120 + index * 18) * scale * customScale);
-      totals.food += Math.round((25000 + index * 3500) * Math.pow(1.10, level - 1) * customScale);
-      totals.wood += Math.round((22000 + index * 3200) * Math.pow(1.10, level - 1) * customScale);
-      totals.stone += Math.round((9000 + index * 1700) * Math.pow(1.10, level - 1) * customScale);
-      totals.iron += Math.round((5000 + index * 1200) * Math.pow(1.10, level - 1) * customScale);
       totals.hours += (1.5 + index * 0.18) * Math.pow(1.11, level - 1) * customScale;
-      totals.levels++;
     }
   }
+  const activeGroups = groupLevels.filter(levels => levels > 0).length;
+  const groupProgress = groupLevels.map(levels => Math.min(1, levels / maxLevelsPerGroup));
+  const averageProgress = activeGroups > 0
+    ? groupProgress.reduce((sum, progress) => sum + progress, 0) / activeGroups
+    : 0;
+  const oneTypeProgressSum = groupProgress.reduce((sum, progress) => sum + progress, 0);
+
+  totals.dust = Math.round(hardCosts.oneType.dust * oneTypeProgressSum);
+  totals.gold = Math.round(hardCosts.oneType.gold * oneTypeProgressSum);
+  totals.tg = Math.round(hardCosts.oneType.tg * oneTypeProgressSum);
+
+  if (activeGroups === 3) {
+    const extraDust = hardCosts.full.dust - hardCosts.threeTypes.dust;
+    const extraGold = hardCosts.full.gold - hardCosts.threeTypes.gold;
+    const extraTg = hardCosts.full.tg - hardCosts.threeTypes.tg;
+    totals.dust += Math.round(extraDust * averageProgress * customScale);
+    totals.gold += Math.round(extraGold * averageProgress * customScale);
+    totals.tg += Math.round(extraTg * averageProgress * customScale);
+  }
+
+  totals.dust = Math.max(0, Math.round(totals.dust * customScale));
+  totals.gold = Math.max(0, Math.round(totals.gold * customScale));
+  totals.tg = Math.max(0, Math.round(totals.tg * customScale));
+
   output.classList.remove("danger");
   output.innerHTML = '<div><strong>' + t("academyTotalTitle") + " " + totals.levels + " " + t("academyLevels") +
     " • " + t("calcMultiplierLabel") + ": " + Math.round(customScale * 100) + "%</strong></div>" +
     '<div class="result-summary-block">' +
     formatSummaryLine(t("academyDust"), 0, totals.dust) +
-    formatSummaryLine(t("academyFood"), 0, totals.food) +
-    formatSummaryLine(t("academyWood"), 0, totals.wood) +
-    formatSummaryLine(t("academyStone"), 0, totals.stone) +
-    formatSummaryLine(t("academyIron"), 0, totals.iron) +
+    formatSummaryLine("Gold", 0, totals.gold) +
+    formatSummaryLine(t("pointsTg"), 0, totals.tg) +
     formatSummaryLine(t("academyTime"), 0, totals.hours, value => value.toFixed(1) + "h") +
     "</div>";
 }
@@ -611,6 +638,7 @@ function calcGovGear() {
    TROOPS, BATCH HEALING, KVK TRIAGE (90%), TIMERS & STOREHOUSE
    ========================================================================== */
 function formatSeconds(sec) {
+  if (!Number.isFinite(sec)) return "0m 0s";
   sec = Math.max(0, Math.round(sec));
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
@@ -711,16 +739,17 @@ function calcHeal() {
 
   const batches = Math.ceil(wounded / batch);
   const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
-  const helpReduction = Math.max(rawBatchSec * (helps * 0.015), helps * 180);
-  const finalBatchSec = Math.max(0, rawBatchSec - helpReduction);
+  const embassyHelpSeconds = 97;
+  const instantHealSec = helps * embassyHelpSeconds;
+  const finalBatchSec = Math.max(0, rawBatchSec - instantHealSec);
   const targetSec = autoHelpWindow * 60;
   let low = 0;
   let high = Math.max(1, wounded);
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
     const rawSec = (mid * 3.2) / (1 + hSpeed / 100);
-    const reductionSec = Math.max(rawSec * (helps * 0.015), helps * 180);
-    if (Math.max(0, rawSec - reductionSec) <= targetSec) low = mid;
+    const instantMidSec = helps * embassyHelpSeconds;
+    if (Math.max(0, rawSec - instantMidSec) <= targetSec) low = mid;
     else high = mid - 1;
   }
   const recommendedBatch = low;
@@ -737,8 +766,8 @@ function calcHeal() {
   let html =
     '<div><strong>🏥 ' + t("healBatchCount") + ':</strong> ' + batches + ' ' + t("healBatchUnit") + ' (' + batch.toLocaleString() + ' ' + t("healBatchSize") + ')</div>' +
     '<div class="result-summary-block">' +
-    formatSummaryLine("Czas 1 paczki (s)", autoWindowSec, finalBatchSec, value => Math.round(value).toLocaleString()) +
-    formatSummaryLine("Ranni", wounded, wounded) +
+    formatSummaryLine(t("healTimeOneBatch"), autoWindowSec, finalBatchSec, value => Math.round(value).toLocaleString() + "s") +
+    formatSummaryLine(t("healWoundedLabel"), wounded, wounded) +
     "</div>" +
     '<div style="margin-top:8px"><strong>⏱️ ' + t("healTimeOneBatch") + ' ' + helps + 'x ' + t("healAllianceHelp") + ':</strong> ' +
     (finalBatchSec === 0 ? '<span style="color:var(--ok)">' + t("healInstant") + '</span>' :
@@ -774,7 +803,7 @@ function calcBuild() {
   out.innerHTML =
     '<div><strong>' + tf("buildActualTime", { bonus: bonus, helps: helps }) + '</strong> ' + formatSeconds(afterHelpSec) + '</div>' +
     '<div class="result-summary-block">' +
-    formatSummaryLine("Przyspieszenia (h)", speedupsH, needSpeedupsH, value => Number(value).toFixed(1)) +
+    formatSummaryLine(t("buildSpeedupsHours"), speedupsH, needSpeedupsH, value => Number(value).toFixed(1)) +
     "</div>" +
     '<div><strong>' + t("buildRemaining") + '</strong> ' + (remSec === 0 ? '<span style="color:var(--ok)">' + t("buildInstant") + '</span>' : '<span style="color:var(--accent)">' + formatSeconds(remSec) + '</span> ' + tf("buildShortfall", { hours: (remSec / 3600).toFixed(1) })) + '</div>';
 }
@@ -963,8 +992,8 @@ function calcTruegold() {
   out.classList.remove("danger");
   out.innerHTML = '<div><strong>🔥 ' + tf("truegoldNeed", { from: cur, to: tar }) + '</strong></div>' +
     '<div class="result-summary-block">' +
-    formatSummaryLine("Truegold", ownTg, reqTg) +
-    (reqTtg > 0 ? formatSummaryLine("Tempered Truegold", ownTtg, reqTtg) : "") +
+    formatSummaryLine(t("pointsTg"), ownTg, reqTg) +
+    (reqTtg > 0 ? formatSummaryLine(t("ownedTemperedTg"), ownTtg, reqTtg) : "") +
     "</div>" +
     '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 ' + t("kvkDayOnePoints") + ":</strong> " + kvkPts.toLocaleString() + " " + t("pointsUnit") + "</div>";
 }
