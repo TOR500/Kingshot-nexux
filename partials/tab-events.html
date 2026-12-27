@@ -1,4 +1,4 @@
-<div id="tab-events" class="sec hidden">
+<div id="tab-events" class="sec hidden" data-tab="events">
     <div class="subtabs">
       <button class="subtab active" onclick="openEventSub('ev-kvk', this)" data-i18n="tabKvkPrep">🏆 KvK Prep & Punkty</button>
       <button class="subtab" onclick="openEventSub('ev-tg', this)" data-i18n="tabTruegold">🔥 Truegold (TG1–TG8)</button>
@@ -35,7 +35,7 @@
           <p id="kModeHint" class="info-box" data-i18n="pointsModeHint">Stawki KvK/HoG są wstępnie wypełnione. Stawki pozostałych wydarzeń różnią się zależnie od misji/fazy — uzupełnij je na podstawie aktywnego wydarzenia.</p>
         </div>
         <div class="grid3">
-          <div><label data-i18n="pointsSpeed">Przyspieszenia (min):</label><input type="number" id="kSpeed" value="4500" min="0"></div>
+          <div><label data-i18n="pointsSpeed">Przyspieszenia (min):</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="kSpeed" value="4500" min="0"></div>
           <div><label data-i18n="pointsTg">Truegold:</label><input type="number" id="kTg" value="150" min="0"></div>
           <div><label data-i18n="pointsTtg">Tempered Truegold:</label><input type="number" id="kTtg" value="5" min="0"></div>
           <div><label data-i18n="pointsDust">Truegold Dust:</label><input type="number" id="kDust" value="120" min="0"></div>
@@ -101,7 +101,7 @@
           </div>
         </div>
         <div class="grid2">
-          <div><label data-i18n="ownedTruegold">Posiadany Truegold:</label><input type="number" id="tgOwned" value="850" min="0"></div>
+          <div><label data-i18n="ownedTruegold">Posiadany Truegold:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="tgOwned" value="850" min="0"></div>
           <div><label data-i18n="ownedTemperedTg">Posiadany Tempered TG:</label><input type="number" id="ttgOwned" value="15" min="0"></div>
         </div>
         <button class="btn" onclick="calcTruegold()" data-i18n="truegoldCalcBtn">Oblicz zapotrzebowanie Truegold</button>
@@ -183,7 +183,7 @@
       <div class="card">
         <h2 data-i18n="petsCalcTitle">🐺 Kalkulator Zwierzaków (Pet Advancement & KvK Day 3)</h2>
         <div class="grid3">
-          <div><label data-i18n="petFoodLabel">Pet Food w plecaku:</label><input type="number" id="petFood" value="18000" min="0"></div>
+          <div><label data-i18n="petFoodLabel">Pet Food w plecaku:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="petFood" value="18000" min="0"></div>
           <div><label data-i18n="petMarksLabel">Taming Marks (1,000 pkt KvK):</label><input type="number" id="petMarks" value="140" min="0"></div>
           <div><label data-i18n="petMedalsLabel">Advancement Medallions (15,000 pkt):</label><input type="number" id="petMedals" value="25" min="0"></div>
         </div>

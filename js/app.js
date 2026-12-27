@@ -1,4 +1,4 @@
-const ASSET_VERSION = "7";
+const ASSET_VERSION = "8";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -317,14 +317,16 @@ async function showApp() {
   appScreen.classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("saveProfileBtn").classList.remove("hidden");
+  openTab("audit");
 }
 
 function openTab(tabId, btn) {
-  document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll(".sec").forEach(section => {
+    section.classList.toggle("hidden", section.dataset.tab !== tabId);
+  });
   document.querySelectorAll(".tab, .mobile-nav-btn").forEach(button => {
     button.classList.toggle("active", button.dataset.section === tabId);
   });
-  document.getElementById("tab-" + tabId).classList.remove("hidden");
   if (tabId === "audit" && typeof runFullAudit === "function") runFullAudit();
 }
 
@@ -539,7 +541,7 @@ function runSafeInitStep(stepName, step) {
 async function bootstrapApp() {
   window.__appReady = false;
   document.documentElement.classList.add("i18n-loading");
-  partialsReady = loadPartials("#loginMount, #legalMount");
+  partialsReady = loadPartials("#loginMount");
   await partialsReady;
   configReady = loadRemoteConfig();
   await configReady;

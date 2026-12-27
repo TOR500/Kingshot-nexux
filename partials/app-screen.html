@@ -4,25 +4,21 @@
 </div>
 
 <div class="tabs">
-  <button class="tab active" data-section="scanner" onclick="openTab('scanner', this)" data-i18n="tabScanner">📸 AI Multi-Scanner</button>
-  <button class="tab" data-section="audit" onclick="openTab('audit', this)" data-i18n="auditTab">📊 Audyt Konta & Błędy</button>
-  <button class="tab" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n="tabOptimizer">🛡️ Gear & Charms PRO</button>
-  <button class="tab" data-section="tactics" onclick="openTab('tactics', this)" data-i18n="tabTactics">🐻 Taktyka & Symulator</button>
-  <button class="tab" data-section="troops" onclick="openTab('troops', this)" data-i18n="tabTroops">⚔️ Wojsko & Leczenie</button>
-  <button class="tab" data-section="events" onclick="openTab('events', this)" data-i18n="tabEvents">🏆 KvK, Truegold & Pets</button>
+  <button class="tab active" data-section="audit" onclick="openTab('audit', this)" data-i18n="navAuditStart">📊 Audyt / Start</button>
+  <button class="tab" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n="navGearHeroes">🛡️ Gear & Bohaterowie</button>
+  <button class="tab" data-section="tactics" onclick="openTab('tactics', this)" data-i18n="navTroopsTactics">⚔️ Wojsko & Taktyka</button>
+  <button class="tab" data-section="events" onclick="openTab('events', this)" data-i18n="navEvents">🏆 Eventy</button>
 </div>
 <nav class="mobile-nav" data-i18n-aria-label="mobileNavLabel" aria-label="Nawigacja główna">
-  <button class="mobile-nav-btn active" data-section="scanner" onclick="openTab('scanner', this)" data-i18n-aria-label="mobileScanner"><span>📸</span><span data-i18n="mobileScanner">Skaner</span></button>
-  <button class="mobile-nav-btn" data-section="audit" onclick="openTab('audit', this)" data-i18n-aria-label="mobileAudit"><span>📊</span><span data-i18n="mobileAudit">Audyt</span></button>
-  <button class="mobile-nav-btn" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n-aria-label="mobileOptimizer"><span>🛡️</span><span data-i18n="mobileOptimizer">Gear</span></button>
-  <button class="mobile-nav-btn" data-section="tactics" onclick="openTab('tactics', this)" data-i18n-aria-label="mobileTactics"><span>🐻</span><span data-i18n="mobileTactics">Taktyka</span></button>
-  <button class="mobile-nav-btn" data-section="troops" onclick="openTab('troops', this)" data-i18n-aria-label="mobileTroops"><span>⚔️</span><span data-i18n="mobileTroops">Wojsko</span></button>
-  <button class="mobile-nav-btn" data-section="events" onclick="openTab('events', this)" data-i18n-aria-label="mobileEvents"><span>🏆</span><span data-i18n="mobileEvents">Eventy</span></button>
+  <button class="mobile-nav-btn active" data-section="audit" onclick="openTab('audit', this)" data-i18n-aria-label="navAuditStart"><span>📊</span><span data-i18n="navAuditStart">Audyt / Start</span></button>
+  <button class="mobile-nav-btn" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n-aria-label="navGearHeroes"><span>🛡️</span><span data-i18n="navGearHeroes">Gear & Bohaterowie</span></button>
+  <button class="mobile-nav-btn" data-section="tactics" onclick="openTab('tactics', this)" data-i18n-aria-label="navTroopsTactics"><span>⚔️</span><span data-i18n="navTroopsTactics">Wojsko & Taktyka</span></button>
+  <button class="mobile-nav-btn" data-section="events" onclick="openTab('events', this)" data-i18n-aria-label="navEvents"><span>🏆</span><span data-i18n="navEvents">Eventy</span></button>
 </nav>
 
 <div id="tabScannerMount" data-partial="partials/tab-scanner.html"></div>
 <div id="tabAuditMount" data-partial="partials/tab-audit.html"></div>
 <div id="tabOptimizerMount" data-partial="partials/tab-optimizer.html"></div>
-<div id="tabTacticsMount" data-partial="partials/tab-tactics.html"></div>
 <div id="tabTroopsMount" data-partial="partials/tab-troops.html"></div>
+<div id="tabTacticsMount" data-partial="partials/tab-tactics.html"></div>
 <div id="tabEventsMount" data-partial="partials/tab-events.html"></div>
