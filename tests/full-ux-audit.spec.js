@@ -452,4 +452,21 @@ test.describe("Full UX behavioral audit", () => {
       });
     }
   });
+  test("OCR maps Polish march capacity into the march calculator", async ({ page }) => {
+    await prepareAndLogin(page);
+    await page.evaluate(() => {
+      window.Tesseract = {
+        createWorker: async () => ({
+          recognize: async () => ({ data: { text: "Dostępne wysłanie oddziałów 156 360" } }),
+          terminate: async () => {}
+        })
+      };
+    });
+    await page.setInputFiles("#multiImgInput", {
+      name: "march-capacity.png",
+      mimeType: "image/png",
+      buffer: pngSampleBuffer()
+    });
+    await expect(page.locator("#mCap")).toHaveValue("156360");
+  });
 });
