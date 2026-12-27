@@ -638,5 +638,16 @@
   "navAuditStart": "Audyt / Start",
   "navGearHeroes": "Ekwipunek i bohaterowie",
   "navTroopsTactics": "Wojsko i taktyka",
-  "navEvents": "Eventy"
+  "navEvents": "Eventy",
+  "stateSave": "Zapisz stan",
+  "stateExport": "Eksportuj JSON",
+  "stateImport": "Importuj JSON",
+  "stateReset": "Resetuj stan",
+  "stateSaved": "Zapisano stan.",
+  "stateExported": "Wyeksportowano JSON.",
+  "stateImported": "Zaimportowano JSON.",
+  "stateResetConfirm": "Usunąć zapisane dane gracza i przywrócić wartości domyślne?",
+  "stateResetDone": "Zresetowano stan gracza.",
+  "stateImportError": "Nie udało się zaimportować tego pliku stanu gracza.",
+  "stateSaveError": "Nie udało się zapisać stanu gracza."
 }

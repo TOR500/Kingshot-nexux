@@ -290,8 +290,8 @@ function renderWarAcademyRows() {
     row.className = "tech-row";
     row.dataset.index = tech.index;
     row.innerHTML = '<span>' + escapeHtml(names[tech.index]) + '</span>' +
-      '<label><span class="hidden">' + escapeHtml(t("academyStartLevel")) + '</span><input class="tech-from" type="number" min="0" max="30" value="' + escapeHtml(values[0]) + '" aria-label="' + escapeHtml(t("academyStartLevel")) + '"></label>' +
-      '<label><span class="hidden">' + escapeHtml(t("academyTargetLevel")) + '</span><input class="tech-to" type="number" min="0" max="30" value="' + escapeHtml(values[1]) + '" aria-label="' + escapeHtml(t("academyTargetLevel")) + '"></label>';
+      '<label><span class="hidden">' + escapeHtml(t("academyStartLevel")) + '</span><input id="academyFrom' + tech.index + '" class="tech-from" type="number" min="0" max="30" value="' + escapeHtml(values[0]) + '" aria-label="' + escapeHtml(t("academyStartLevel")) + '"></label>' +
+      '<label><span class="hidden">' + escapeHtml(t("academyTargetLevel")) + '</span><input id="academyTo' + tech.index + '" class="tech-to" type="number" min="0" max="30" value="' + escapeHtml(values[1]) + '" aria-label="' + escapeHtml(t("academyTargetLevel")) + '"></label>';
     container.appendChild(row);
   });
 }

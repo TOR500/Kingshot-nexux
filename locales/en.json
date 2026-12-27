@@ -638,5 +638,16 @@
   "navAuditStart": "Audit / Start",
   "navGearHeroes": "Gear & Heroes",
   "navTroopsTactics": "Troops & Tactics",
-  "navEvents": "Events"
+  "navEvents": "Events",
+  "stateSave": "Save state",
+  "stateExport": "Export JSON",
+  "stateImport": "Import JSON",
+  "stateReset": "Reset state",
+  "stateSaved": "State saved.",
+  "stateExported": "JSON exported.",
+  "stateImported": "JSON imported.",
+  "stateResetConfirm": "Reset all saved player data and restore defaults?",
+  "stateResetDone": "Player state reset.",
+  "stateImportError": "Could not import this player state file.",
+  "stateSaveError": "Could not save player state."
 }

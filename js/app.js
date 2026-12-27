@@ -1,10 +1,16 @@
-const ASSET_VERSION = "8";
+const ASSET_VERSION = "9";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
 let partialsReady = Promise.resolve(false);
 const LOGIN_INIT_TIMEOUT_MS = 3000;
 const MEMBER_SESSION_KEY = "doa_member_authenticated";
+const MEMBER_ACTIVITY_KEY = "doa_member_last_activity";
+const PLAYER_STATE_KEY = "doa_nexus_player_state_v2";
+const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const PLAYER_STATE_MAX_BYTES = 1000000;
+const PLAYER_STATE_MAX_FIELD_LENGTH = 10000;
+const EVENT_RATE_MODES = ["kvk", "mobilization", "governor"];
 const PROTECTED_MODULES = [
   "js/ocr.js",
   "js/battle.js",
@@ -13,6 +19,13 @@ const PROTECTED_MODULES = [
   "js/calculators.js"
 ];
 let protectedModulesPromise = null;
+let inactivityTimer = null;
+let lastActivityAt = 0;
+let lastActivityStoredAt = 0;
+let activityListenersReady = false;
+let playerStateSaveTimer = null;
+let playerStateStatusTimer = null;
+let playerStatePersistenceReady = false;
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -77,6 +90,63 @@ async function normalizeAuthConfig(rawConfig) {
 function isMemberAuthenticated() {
   return Boolean(appConfig.memberPassHash) &&
     sessionStorage.getItem(MEMBER_SESSION_KEY) === appConfig.memberPassHash;
+}
+
+function scheduleSessionLock() {
+  clearTimeout(inactivityTimer);
+  if (!isMemberAuthenticated() || !lastActivityAt) return;
+  const remaining = Math.max(0, SESSION_IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt));
+  inactivityTimer = setTimeout(enforceSessionInactivity, remaining);
+}
+
+function enforceSessionInactivity() {
+  if (!isMemberAuthenticated()) return;
+  const remaining = SESSION_IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt);
+  if (remaining <= 0) {
+    logout();
+    return;
+  }
+  scheduleSessionLock();
+}
+
+function recordSessionActivity() {
+  if (!isMemberAuthenticated()) return;
+  const now = Date.now();
+  lastActivityAt = now;
+  if (now - lastActivityStoredAt >= 1000) {
+    sessionStorage.setItem(MEMBER_ACTIVITY_KEY, String(now));
+    lastActivityStoredAt = now;
+  }
+  scheduleSessionLock();
+}
+
+function startSessionInactivityLock() {
+  if (!isMemberAuthenticated()) return false;
+  const now = Date.now();
+  const storedActivity = Number(sessionStorage.getItem(MEMBER_ACTIVITY_KEY));
+  if (Number.isFinite(storedActivity) && storedActivity > 0) {
+    lastActivityAt = storedActivity;
+    lastActivityStoredAt = storedActivity;
+  } else {
+    lastActivityAt = now;
+    lastActivityStoredAt = now;
+    sessionStorage.setItem(MEMBER_ACTIVITY_KEY, String(now));
+  }
+  if (now - lastActivityAt >= SESSION_IDLE_TIMEOUT_MS) {
+    logout();
+    return false;
+  }
+  if (!activityListenersReady) {
+    ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"].forEach(eventName => {
+      document.addEventListener(eventName, recordSessionActivity, { capture: true, passive: true });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") enforceSessionInactivity();
+    });
+    activityListenersReady = true;
+  }
+  scheduleSessionLock();
+  return true;
 }
 
 async function loadProtectedModules() {
@@ -186,6 +256,7 @@ async function setLang(lang) {
     currentLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
     activeLangPack = await loadLocalePack(currentLang);
     localStorage.setItem("doa_lang", currentLang);
+    if (isMemberAuthenticated()) schedulePlayerStateSave();
     document.documentElement.lang = currentLang;
     const direction = currentLang === "ar" ? "rtl" : "ltr";
     document.documentElement.dir = direction;
@@ -263,6 +334,7 @@ async function doLogin() {
   }
   try {
     sessionStorage.setItem(MEMBER_SESSION_KEY, enteredHash);
+    sessionStorage.setItem(MEMBER_ACTIVITY_KEY, String(Date.now()));
     if (!isMemberAuthenticated()) throw new Error("Member session validation failed");
     err.classList.add("hidden");
     await showApp();
@@ -282,19 +354,29 @@ async function doLogin() {
 }
 
 function logout() {
+  clearTimeout(inactivityTimer);
+  lastActivityAt = 0;
+  lastActivityStoredAt = 0;
   sessionStorage.removeItem(MEMBER_SESSION_KEY);
+  sessionStorage.removeItem(MEMBER_ACTIVITY_KEY);
   const appScreen = document.getElementById("appScreen");
   appScreen.replaceChildren();
   delete appScreen.dataset.protectedLoaded;
-  document.getElementById("passInput").value = "";
+  const passInput = document.getElementById("passInput");
+  if (passInput) passInput.value = "";
   appScreen.classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
   document.getElementById("saveProfileBtn").classList.add("hidden");
+  ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn", "stateStatus"].forEach(id => {
+    const control = document.getElementById(id);
+    if (control) control.classList.add("hidden");
+  });
   document.getElementById("loginScreen").classList.remove("hidden");
 }
 
 async function showApp() {
   if (!isMemberAuthenticated()) throw new Error("Member authentication required");
+  if (!startSessionInactivityLock()) return;
   const appScreen = document.getElementById("appScreen");
   if (appScreen.dataset.protectedLoaded !== "true") {
     await loadProtectedModules();
@@ -310,13 +392,18 @@ async function showApp() {
     delete appScreen.dataset.protectedLoaded;
     throw new Error("Member authentication expired");
   }
+  initializePlayerStatePersistence();
   if (!sharedProfileLoaded) loadSavedProfile();
+  restorePlayerState();
   applyConfigToUI();
   await setLang(currentLang);
   document.getElementById("loginScreen").classList.add("hidden");
   appScreen.classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   document.getElementById("saveProfileBtn").classList.remove("hidden");
+  ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn"].forEach(id => {
+    document.getElementById(id).classList.remove("hidden");
+  });
   openTab("audit");
 }
 
@@ -359,6 +446,247 @@ const PERSIST_IDS = [
   "petFood","petMarks","petMedals","vipCur","vipTar","vipOwned"
 ];
 
+function getPlayerStateControls() {
+  const appScreen = document.getElementById("appScreen");
+  const controls = appScreen ? Array.from(appScreen.querySelectorAll("input, select, textarea")) : [];
+  const language = document.getElementById("langSelect");
+  if (language) controls.push(language);
+  return controls.filter(control => control.id &&
+    !["file", "password", "button", "submit", "reset", "image"].includes(control.type) &&
+    !control.readOnly && control.id !== "playerStateImportInput");
+}
+
+function getControlStateType(control) {
+  if (control.tagName === "SELECT") return "select";
+  if (control.type === "checkbox" || control.type === "radio") return control.type;
+  return "value";
+}
+
+function getEventRatePreferences() {
+  const eventRates = {};
+  EVENT_RATE_MODES.forEach(mode => {
+    const stored = localStorage.getItem("doa_event_rates_" + mode);
+    if (!stored) return;
+    try {
+      const rates = JSON.parse(stored);
+      if (!rates || typeof rates !== "object" || Array.isArray(rates)) return;
+      const safeRates = {};
+      Object.entries(rates).forEach(([key, value]) => {
+        const number = Number(value);
+        if (Number.isFinite(number) && number >= 0) safeRates[key] = number;
+      });
+      eventRates[mode] = safeRates;
+    } catch (error) {
+      console.warn("Could not include saved event rates in player state:", error);
+    }
+  });
+  return eventRates;
+}
+
+function capturePlayerState() {
+  const fields = {};
+  getPlayerStateControls().forEach(control => {
+    const type = getControlStateType(control);
+    const value = type === "checkbox" || type === "radio" ? control.checked :
+      (control.tagName === "SELECT" && control.multiple ?
+        Array.from(control.selectedOptions, option => option.value) : control.value);
+    if (typeof value === "string" && value.length > PLAYER_STATE_MAX_FIELD_LENGTH) return;
+    fields[control.id] = { type, value };
+  });
+  return {
+    version: 2,
+    savedAt: new Date().toISOString(),
+    fields,
+    preferences: { eventRates: getEventRatePreferences() }
+  };
+}
+
+function setPlayerStateStatus(key) {
+  const status = document.getElementById("stateStatus");
+  if (!status) return;
+  clearTimeout(playerStateStatusTimer);
+  status.textContent = t(key);
+  status.classList.remove("hidden");
+  playerStateStatusTimer = setTimeout(() => status.classList.add("hidden"), 3000);
+}
+
+function savePlayerState(silent = true) {
+  try {
+    localStorage.setItem(PLAYER_STATE_KEY, JSON.stringify(capturePlayerState()));
+    if (!silent) setPlayerStateStatus("stateSaved");
+    return true;
+  } catch (error) {
+    console.error("Could not save player state:", error);
+    if (!silent) setPlayerStateStatus("stateSaveError");
+    return false;
+  }
+}
+
+function schedulePlayerStateSave() {
+  if (!isMemberAuthenticated()) return;
+  clearTimeout(playerStateSaveTimer);
+  playerStateSaveTimer = setTimeout(() => savePlayerState(true), 250);
+}
+
+function initializePlayerStatePersistence() {
+  if (playerStatePersistenceReady) return;
+  const saveOnChange = event => {
+    if (event.target instanceof Element &&
+        event.target.closest("#appScreen, #langSelect")) schedulePlayerStateSave();
+  };
+  document.addEventListener("input", saveOnChange);
+  document.addEventListener("change", saveOnChange);
+  window.addEventListener("beforeunload", () => {
+    if (isMemberAuthenticated()) savePlayerState(true);
+  });
+  playerStatePersistenceReady = true;
+}
+
+function restorePlayerStateFields(fields) {
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) return 0;
+  const controls = new Map(getPlayerStateControls().map(control => [control.id, control]));
+  let restored = 0;
+  Object.entries(fields).forEach(([id, field]) => {
+    const control = controls.get(id);
+    if (!control || !field || typeof field !== "object" ||
+        field.type !== getControlStateType(control)) return;
+    if (field.type === "checkbox" || field.type === "radio") {
+      if (typeof field.value !== "boolean") return;
+      control.checked = field.value;
+    } else if (field.type === "select") {
+      const values = control.multiple ? field.value : [field.value];
+      if (!Array.isArray(values) || values.some(value =>
+        typeof value !== "string" ||
+        !Array.from(control.options).some(option => option.value === value))) return;
+      if (control.multiple) {
+        Array.from(control.options).forEach(option => { option.selected = values.includes(option.value); });
+      } else {
+        control.value = values[0];
+      }
+    } else {
+      if (typeof field.value !== "string" || field.value.length > PLAYER_STATE_MAX_FIELD_LENGTH) return;
+      if (control.type === "number" && field.value !== "") {
+        const number = Number(field.value);
+        const min = control.min === "" ? -Infinity : Number(control.min);
+        const max = control.max === "" ? Infinity : Number(control.max);
+        if (!Number.isFinite(number) || number < min || number > max) return;
+      }
+      control.value = field.value;
+    }
+    restored++;
+  });
+  return restored;
+}
+
+function restoreEventRatePreferences(preferences) {
+  if (!preferences || typeof preferences !== "object" || !preferences.eventRates ||
+      typeof preferences.eventRates !== "object" || Array.isArray(preferences.eventRates)) return false;
+  let restored = false;
+  EVENT_RATE_MODES.forEach(mode => {
+    const rates = preferences.eventRates[mode];
+    if (!rates || typeof rates !== "object" || Array.isArray(rates)) return;
+    const safeRates = {};
+    Object.entries(rates).forEach(([key, value]) => {
+      const number = Number(value);
+      if (Number.isFinite(number) && number >= 0) safeRates[key] = number;
+    });
+    localStorage.setItem("doa_event_rates_" + mode, JSON.stringify(safeRates));
+    restored = true;
+  });
+  return restored;
+}
+
+function applyPlayerState(data) {
+  if (!data || data.version !== 2 || !data.fields || typeof data.fields !== "object" ||
+      Array.isArray(data.fields)) return 0;
+  const restored = restorePlayerStateFields(data.fields);
+  const lang = data.fields.langSelect;
+  if (lang && lang.type === "select" && SUPPORTED_LANGUAGES.includes(lang.value)) currentLang = lang.value;
+  const ratesRestored = restoreEventRatePreferences(data.preferences);
+  const mode = document.getElementById("kMode");
+  if (mode && EVENT_RATE_MODES.includes(mode.value)) {
+    localStorage.setItem("doa_event_mode", mode.value);
+    if (ratesRestored && typeof loadKvkRates === "function") loadKvkRates();
+  }
+  return restored;
+}
+
+function restorePlayerState() {
+  const stored = localStorage.getItem(PLAYER_STATE_KEY);
+  if (!stored) return false;
+  if (stored.length > PLAYER_STATE_MAX_BYTES) {
+    console.error("Saved player state exceeds the supported size limit.");
+    return false;
+  }
+  try {
+    if (applyPlayerState(JSON.parse(stored)) === 0) {
+      console.warn("Saved player state has no supported fields.");
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Could not restore player state:", error);
+    return false;
+  }
+}
+
+function exportPlayerState() {
+  const contents = JSON.stringify(capturePlayerState(), null, 2);
+  const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "doa-nexus-player-state.json";
+  document.body.appendChild(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setPlayerStateStatus("stateExported");
+}
+
+async function importPlayerState(files) {
+  const input = document.getElementById("playerStateImportInput");
+  try {
+    if (!files || files.length !== 1 || files[0].size > PLAYER_STATE_MAX_BYTES) {
+      throw new Error("Unsupported player state file.");
+    }
+    const state = JSON.parse(await files[0].text());
+    const restored = applyPlayerState(state);
+    if (restored === 0) throw new Error("Player state contains no supported fields.");
+    await setLang(currentLang);
+    savePlayerState(true);
+    setPlayerStateStatus("stateImported");
+  } catch (error) {
+    console.error("Could not import player state:", error);
+    setPlayerStateStatus("stateImportError");
+  } finally {
+    if (input) input.value = "";
+  }
+}
+
+function resetPlayerState() {
+  if (!window.confirm(t("stateResetConfirm"))) return;
+  localStorage.removeItem(PLAYER_STATE_KEY);
+  localStorage.removeItem("doa_player_profile_v7");
+  EVENT_RATE_MODES.forEach(mode => localStorage.removeItem("doa_event_rates_" + mode));
+  localStorage.removeItem("doa_event_mode");
+  getPlayerStateControls().forEach(control => {
+    if (control.tagName === "SELECT") {
+      Array.from(control.options).forEach(option => { option.selected = option.defaultSelected; });
+      if (!control.multiple && control.selectedIndex < 0 && control.options.length) control.selectedIndex = 0;
+    } else if (control.type === "checkbox" || control.type === "radio") {
+      control.checked = control.defaultChecked;
+    } else {
+      control.value = control.defaultValue;
+    }
+  });
+  if (typeof loadKvkRates === "function") loadKvkRates();
+  EVENT_RATE_MODES.forEach(mode => localStorage.removeItem("doa_event_rates_" + mode));
+  localStorage.removeItem("doa_event_mode");
+  sharedProfileLoaded = false;
+  refreshLocalizedOutputs();
+  setPlayerStateStatus("stateResetDone");
+}
+
 function saveProfileManual(silent) {
   const data = {};
   PERSIST_IDS.forEach(id => {
@@ -366,6 +694,7 @@ function saveProfileManual(silent) {
     if (el) data[id] = el.value;
   });
   localStorage.setItem("doa_player_profile_v7", JSON.stringify(data));
+  savePlayerState(true);
   if (!silent) {
     const btn = document.getElementById("saveProfileBtn");
     const orig = btn.textContent;

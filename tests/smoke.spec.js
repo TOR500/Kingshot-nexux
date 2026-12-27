@@ -8,7 +8,11 @@ const I18N_KEYS_TO_GUARD = [
   "navAuditStart",
   "navGearHeroes",
   "navTroopsTactics",
-  "navEvents"
+  "navEvents",
+  "stateSave",
+  "stateExport",
+  "stateImport",
+  "stateReset"
 ];
 
 function hash(value) {
@@ -89,6 +93,81 @@ test.describe("Smoke", () => {
     await page.click("#logoutBtn");
     await expect(page.locator("#loginScreen")).toBeVisible();
     await expect(page.locator("#tab-scanner")).toHaveCount(0);
+  });
+
+  test("stan gracza zapisuje się, odtwarza i obsługuje import/eksport/reset", async ({ page }) => {
+    await preparePage(page);
+    await loginAs(page, MEMBER_PASSWORD);
+
+    await page.locator("#audNick").fill("Persistent Warrior");
+    await page.evaluate(() => openTab("optimizer"));
+    await page.locator("#infC").fill("77");
+    await page.evaluate(() => {
+      openTab("events");
+      openEventSub("ev-academy");
+    });
+    await page.locator("#academyTechRows .tech-row").first().locator(".tech-to").fill("9");
+    await expect.poll(async () => page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
+      return state && [
+        state.fields.audNick.value,
+        state.fields.infC.value,
+        state.fields.academyTo0.value
+      ];
+    })).toEqual(["Persistent Warrior", "77", "9"]);
+
+    await page.reload();
+    await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
+    await page.evaluate(memberHash => {
+      appConfig = { ...appConfig, memberPassHash: memberHash };
+      sessionStorage.setItem("doa_member_authenticated", memberHash);
+      sessionStorage.setItem("doa_member_last_activity", String(Date.now()));
+    }, hash(MEMBER_PASSWORD));
+    await page.evaluate(() => showApp());
+    await expect(page.locator("#audNick")).toHaveValue("Persistent Warrior");
+    await expect(page.locator("#infC")).toHaveValue("77");
+    await expect(page.locator("#academyTo0")).toHaveValue("9");
+
+    await page.locator("#stateSaveBtn").click();
+    await expect(page.locator("#stateStatus")).toBeVisible();
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#stateExportBtn").click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("doa-nexus-player-state.json");
+
+    const importedState = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
+    importedState.fields.audNick.value = "Imported Warrior";
+    await page.locator("#playerStateImportInput").setInputFiles({
+      name: "player-state.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(importedState))
+    });
+    await expect(page.locator("#audNick")).toHaveValue("Imported Warrior");
+
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#stateResetBtn").click();
+    await expect(page.locator("#audNick")).toHaveValue("DOA_Warrior");
+    expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBeNull();
+  });
+
+  test("blokuje skróty view-source i wylogowuje nieaktywną sesję", async ({ page }) => {
+    await preparePage(page);
+    await loginAs(page, MEMBER_PASSWORD);
+    const shortcutsBlocked = await page.evaluate(() => [
+      new KeyboardEvent("keydown", { key: "u", ctrlKey: true, cancelable: true }),
+      new KeyboardEvent("keydown", { key: "u", metaKey: true, altKey: true, cancelable: true })
+    ].map(event => {
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    }));
+    expect(shortcutsBlocked).toEqual([true, true]);
+
+    await page.evaluate(async () => {
+      sessionStorage.setItem("doa_member_last_activity", String(Date.now() - 31 * 60 * 1000));
+      await showApp();
+    });
+    await expect(page.locator("#loginScreen")).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem("doa_member_authenticated"))).toBeNull();
   });
 
   test("przełączanie wszystkich 14 języków bez surowych kluczy i i18n-loading", async ({ page }) => {

@@ -638,5 +638,16 @@
   "navAuditStart": "Denetim / Başlangıç",
   "navGearHeroes": "Ekipman ve Kahramanlar",
   "navTroopsTactics": "Birlikler ve Taktik",
-  "navEvents": "Etkinlikler"
+  "navEvents": "Etkinlikler",
+  "stateSave": "Durumu kaydet",
+  "stateExport": "JSON dışa aktar",
+  "stateImport": "JSON içe aktar",
+  "stateReset": "Durumu sıfırla",
+  "stateSaved": "Durum kaydedildi.",
+  "stateExported": "JSON dışa aktarıldı.",
+  "stateImported": "JSON içe aktarıldı.",
+  "stateResetConfirm": "Kayıtlı tüm oyuncu verileri silinip varsayılan değerler yüklensin mi?",
+  "stateResetDone": "Oyuncu durumu sıfırlandı.",
+  "stateImportError": "Bu oyuncu durumu dosyası içe aktarılamadı.",
+  "stateSaveError": "Oyuncu durumu kaydedilemedi."
 }

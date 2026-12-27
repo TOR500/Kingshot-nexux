@@ -638,5 +638,16 @@
   "navAuditStart": "Audit / Start",
   "navGearHeroes": "Ausrüstung & Helden",
   "navTroopsTactics": "Truppen & Taktik",
-  "navEvents": "Events"
+  "navEvents": "Events",
+  "stateSave": "Spielstand speichern",
+  "stateExport": "JSON exportieren",
+  "stateImport": "JSON importieren",
+  "stateReset": "Spielstand zurücksetzen",
+  "stateSaved": "Spielstand gespeichert.",
+  "stateExported": "JSON exportiert.",
+  "stateImported": "JSON importiert.",
+  "stateResetConfirm": "Alle gespeicherten Spielerdaten löschen und Standardwerte wiederherstellen?",
+  "stateResetDone": "Spielerstatus zurückgesetzt.",
+  "stateImportError": "Diese Spielstanddatei konnte nicht importiert werden.",
+  "stateSaveError": "Der Spielerstatus konnte nicht gespeichert werden."
 }

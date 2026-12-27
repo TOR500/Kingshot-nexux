@@ -638,5 +638,16 @@
   "navAuditStart": "監査 / スタート",
   "navGearHeroes": "装備と英雄",
   "navTroopsTactics": "部隊と戦術",
-  "navEvents": "イベント"
+  "navEvents": "イベント",
+  "stateSave": "状態を保存",
+  "stateExport": "JSONを書き出す",
+  "stateImport": "JSONを読み込む",
+  "stateReset": "状態をリセット",
+  "stateSaved": "状態を保存しました。",
+  "stateExported": "JSONを書き出しました。",
+  "stateImported": "JSONを読み込みました。",
+  "stateResetConfirm": "保存したプレイヤーデータをすべて削除して初期値に戻しますか？",
+  "stateResetDone": "プレイヤー状態をリセットしました。",
+  "stateImportError": "このプレイヤー状態ファイルを読み込めませんでした。",
+  "stateSaveError": "プレイヤー状態を保存できませんでした。"
 }

@@ -638,5 +638,16 @@
   "navAuditStart": "Auditoria / Início",
   "navGearHeroes": "Equipamento e heróis",
   "navTroopsTactics": "Tropas e tática",
-  "navEvents": "Eventos"
+  "navEvents": "Eventos",
+  "stateSave": "Salvar estado",
+  "stateExport": "Exportar JSON",
+  "stateImport": "Importar JSON",
+  "stateReset": "Redefinir estado",
+  "stateSaved": "Estado salvo.",
+  "stateExported": "JSON exportado.",
+  "stateImported": "JSON importado.",
+  "stateResetConfirm": "Apagar todos os dados salvos do jogador e restaurar os valores padrão?",
+  "stateResetDone": "Estado do jogador redefinido.",
+  "stateImportError": "Não foi possível importar este arquivo de estado do jogador.",
+  "stateSaveError": "Não foi possível salvar o estado do jogador."
 }

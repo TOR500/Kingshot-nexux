@@ -638,5 +638,16 @@
   "navAuditStart": "التدقيق / البداية",
   "navGearHeroes": "العتاد والأبطال",
   "navTroopsTactics": "القوات والتكتيك",
-  "navEvents": "الفعاليات"
+  "navEvents": "الفعاليات",
+  "stateSave": "حفظ الحالة",
+  "stateExport": "تصدير JSON",
+  "stateImport": "استيراد JSON",
+  "stateReset": "إعادة ضبط الحالة",
+  "stateSaved": "تم حفظ الحالة.",
+  "stateExported": "تم تصدير JSON.",
+  "stateImported": "تم استيراد JSON.",
+  "stateResetConfirm": "هل تريد حذف جميع بيانات اللاعب المحفوظة واستعادة القيم الافتراضية؟",
+  "stateResetDone": "تمت إعادة ضبط حالة اللاعب.",
+  "stateImportError": "تعذر استيراد ملف حالة اللاعب هذا.",
+  "stateSaveError": "تعذر حفظ حالة اللاعب."
 }
