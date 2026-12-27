@@ -63,6 +63,13 @@ async function preparePage(page) {
 }
 
 async function loginAs(page, password) {
+  await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#passInput")).toBeVisible();
+  await expect(page.locator("#passInput")).toBeEditable();
+  await expect(page.locator("button[data-i18n='loginBtn']")).toBeVisible();
+  await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
+    message: "Aplikacja powinna zakończyć bootstrap przed logowaniem"
+  }).toBe(true);
   await page.fill("#passInput", password);
   await page.click(".eye-btn");
   await page.click("button[data-i18n='loginBtn']");

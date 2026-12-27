@@ -1,7 +1,8 @@
-const ASSET_VERSION = "5";
+const ASSET_VERSION = "6";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
+let partialsReady = Promise.resolve(false);
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -218,8 +219,9 @@ function togglePass() {
 }
 
 async function doLogin() {
+  await Promise.resolve(partialsReady).catch(() => false);
+  if (!(await Promise.resolve(configReady).catch(() => false))) return;
   await bootstrapReady;
-  if (!(await configReady)) return;
   const passInput = document.getElementById("passInput");
   const err = document.getElementById("loginErr");
   if (!passInput || !err) return;
@@ -663,19 +665,23 @@ function runSafeInitStep(stepName, step) {
 }
 
 async function bootstrapApp() {
+  window.__appReady = false;
   document.documentElement.classList.add("i18n-loading");
-  await loadPartials();
+  partialsReady = loadPartials();
+  await partialsReady;
   configReady = loadRemoteConfig();
   await setLang(currentLang);
   runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
   runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
   runSafeInitStep("compareHeroes", () => compareHeroes());
-  await configReady;
+  const configLoaded = await configReady;
+  window.__appReady = Boolean(configLoaded);
 }
 
 window.getCurrentLangPack = getCurrentLangPack;
 bootstrapReady = bootstrapApp().catch(error => {
   console.error("App bootstrap failed:", error);
+  window.__appReady = false;
   document.documentElement.classList.remove("i18n-loading");
   return false;
 });
