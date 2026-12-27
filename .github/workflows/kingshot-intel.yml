@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "0 6 * * 1"
 
+concurrency:
+  group: kingshot-intel-auto-issue
+  cancel-in-progress: false
+
 permissions:
   contents: read
   issues: write
@@ -12,6 +16,7 @@ permissions:
 jobs:
   player-forum-intel:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -28,7 +33,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ISSUE_NUMBER="$(gh issue list --state open --label auto-intel --json number --jq '.[0].number')"
+          ISSUE_NUMBER="$(gh issue list --state open --label auto-intel --limit 1 --json number --jq '.[0].number // empty')"
           ISSUE_TITLE="$(cat .intel-issue-title.txt)"
           if [ -n "$ISSUE_NUMBER" ]; then
             gh issue edit "$ISSUE_NUMBER" --title "$ISSUE_TITLE" --add-label auto-intel --body-file .intel-issue-body.md

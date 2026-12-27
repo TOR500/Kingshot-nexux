@@ -63,8 +63,10 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
    - uruchomić lokalny serwer HTTP dla repozytorium,
    - uruchomić testy Playwright (`npx playwright test`),
    - uruchomić i zaliczyć pełny test behawioralny `tests/full-ux-audit.spec.js`,
+   - zaliczyć test ikony pomocy `?` oraz test E2E z symulacją wolnego LTE,
+   - zaliczyć kontrolę spójności wszystkich 14 języków (`node scripts/i18n-sync.js --check`),
    - potwierdzić brak regresji w widoku mobilnym `390x844` i desktopowym `1280x800`.
-  PR bez przejścia tego zestawu testów jest niedopuszczalny.
+  Żadna zmiana nie może zostać oddana bez przejścia 100% tego zestawu testów E2E i kontroli języków.
 
 10. **Rozszerzanie audytu behawioralnego:** Każdy nowy przycisk, kontrolka stanu, akcja OCR, przepływ eksportu/importu, zakładka lub funkcja UX musi dostać nową asercję w `tests/full-ux-audit.spec.js` w tym samym PR. Zmiana funkcjonalności bez aktualizacji audytu behawioralnego jest niedopuszczalna.
 
