@@ -471,7 +471,7 @@ function extractAllLevels(text, minVal, maxVal) {
 
 function parseKingshotScreenshot(raw, item) {
   const txt = raw.split("\n").join(" ");
-  const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l");
   const low = normalized.toLowerCase();
   const statLabels = {
     InfantryHealth: ["infantry health", "infantry hp", "zdrowie piechoty"],
@@ -483,6 +483,7 @@ function parseKingshotScreenshot(raw, item) {
     TeamAttack: ["team attack", "troop attack", "attack team", "atak druzyny"]
   };
   detectedStats = { ...detectedStats, ...extractLabeledStats(normalized, statLabels) };
+  if (detectedStats.AvailableMarches !== undefined) detectedData.mCap = Math.round(detectedStats.AvailableMarches);
   if (detectedStats.HealingSpeed !== undefined) detectedData.hSpeed = detectedStats.HealingSpeed;
   if (detectedStats.TrainingSpeed !== undefined) detectedData.trSpeed = detectedStats.TrainingSpeed;
 
@@ -691,6 +692,7 @@ function applyDetectedData() {
   if (typeof calcTruegold === "function") calcTruegold();
   if (typeof calcTroops === "function") calcTroops();
   if (typeof calcHeal === "function") calcHeal();
+  if (typeof calcMarch === "function") calcMarch();
   if (typeof runFullAudit === "function") runFullAudit();
   if (typeof saveProfileManual === "function") saveProfileManual();
   const status = document.getElementById("ocrStatusText");
