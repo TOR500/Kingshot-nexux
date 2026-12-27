@@ -601,7 +601,7 @@ function buildCharmUpgradeRecommendations(slots) {
     const select = cGet("chiefGearSlot" + (index + 1));
     const value = select?.selectedOptions?.[0]?.textContent?.trim() || t("optimizerChooseRank");
     return '<div><span>' + t("optimizerChiefSlot") + " " + (index + 1) +
-      '</span><span>' + value + "</span></div>";
+      '</span><span>' + escapeHtml(value) + "</span></div>";
   }).join("");
 
   let html = '<section class="optimizer-roi"><h3>' + t("optimizerNextUpTitle") + '</h3><p class="optimizer-roi-detail">' +
