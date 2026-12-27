@@ -80,6 +80,20 @@ async function loginAs(page, password) {
 }
 
 test.describe("Smoke", () => {
+  test("pierwsza wizyta domyślnie ładuje język angielski", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "languages", { get: () => ["pl-PL"] });
+      Object.defineProperty(navigator, "language", { get: () => "pl-PL" });
+    });
+    await preparePage(page);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#langSelect")).toHaveValue("en");
+    await expect(page.locator("#loginScreen [data-i18n='loginTitle']")).toHaveText("DOA Alliance Authorization");
+    await expect(page.locator("details.legal-compact summary")).toHaveText("Legal Disclaimer");
+    expect(await page.evaluate(() => localStorage.getItem("doa_lang"))).toBe("en");
+  });
+
   test("brak błędów konsoli/pageerror przy ładowaniu", async ({ page }) => {
     const errors = await preparePage(page);
     await expect.poll(() => errors.consoleErrors, { message: "console.error nie powinien wystąpić" }).toEqual([]);
@@ -89,6 +103,8 @@ test.describe("Smoke", () => {
   test("logowanie członka działa przez SHA-256", async ({ page }) => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
+    await expect(page.locator("#saveProfileBtn")).toHaveCount(0);
+    await expect(page.locator("#stateSaveBtn, #stateExportBtn, #stateImportBtn, #stateResetBtn")).toHaveCount(4);
     await expect(page.locator("#tab-scanner")).toBeAttached();
     await page.click("#logoutBtn");
     await expect(page.locator("#loginScreen")).toBeVisible();

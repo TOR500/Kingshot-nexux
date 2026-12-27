@@ -19,11 +19,10 @@
   <div class="topbar">
     <div class="brand">
       <h1>⚔️ DOA • Kingshot Nexus Pro</h1>
-      <p data-i18n="subTitle">Kingdom 1820 • Alliance Tactical Hub, Account Auditor & Optimizer Engine</p>
+      <p data-i18n="subTitle">Kingdom 1820 • Community tools for account planning</p>
     </div>
     <div class="top-controls">
       <div id="utcClock" class="utc-pill">UTC 00:00:00</div>
-      <button id="saveProfileBtn" class="btn-sm ok hidden" onclick="saveProfileManual(false)" data-i18n="saveProfile">💾 Zapisz profil</button>
       <button id="stateSaveBtn" class="btn-sm ok hidden" onclick="savePlayerState(false)" data-i18n="stateSave">Save state</button>
       <button id="stateExportBtn" class="btn-sm hidden" onclick="exportPlayerState()" data-i18n="stateExport">Export JSON</button>
       <button id="stateImportBtn" class="btn-sm hidden" onclick="document.getElementById('playerStateImportInput').click()" data-i18n="stateImport">Import JSON</button>
@@ -38,19 +37,19 @@
         <option value="ar">🇸🇦 العربية</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ko">🇰🇷 한국어</option>
         <option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option>
       </select>
-      <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Wyloguj</button>
+      <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Logout</button>
     </div>
   </div>
 
-  <div id="loginMount" data-partial="partials/login-screen.html"></div>
+  <div id="loginMount" class="hidden" data-partial="partials/login-screen.html"></div>
   <div id="appScreen" class="hidden" aria-live="polite"></div>
   <details class="legal-compact">
-    <summary data-i18n="legalDisclaimerTitle">Nota prawna</summary>
-    <p data-i18n="legalDisclaimerText">Kingshot Nexus to niezależne, niekomercyjne narzędzie stworzone przez fanów na potrzeby społeczności i sojuszy. Projekt nie jest powiązany z Century Games Pte. Ltd. ani twórcami Kingshot, nie jest przez nich popierany, sponsorowany ani oficjalnie zatwierdzony. Kingshot, nazwy bohaterów, mechaniki gry oraz wszystkie powiązane znaki towarowe i zasoby należą wyłącznie do ich właścicieli i są wykorzystywane wyłącznie w celach informacyjnych i edukacyjnych. Wszystkie obliczenia i ustawienia są przetwarzane lokalnie w przeglądarce; dane osobowe nie są gromadzone na zewnętrznych serwerach.</p>
+    <summary data-i18n="legalDisclaimerTitle">Legal Disclaimer</summary>
+    <p data-i18n="legalDisclaimerText">Kingshot Nexus is an independent, non-commercial fan-made utility created for community and alliance purposes. This project is not affiliated with, endorsed, sponsored, or specifically approved by Century Games Pte. Ltd. or the creators of Kingshot. Kingshot, hero names, game mechanics, and all related trademarks and assets belong exclusively to their respective owners and are used strictly for informational and educational purposes. All calculations and settings run locally in your browser without collecting personal data on external servers.</p>
 </details>
 </div>
 
 <script src="js/data.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>
