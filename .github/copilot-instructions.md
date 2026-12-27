@@ -61,8 +61,25 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 9. **Brama PR — testy obowiązkowe:** Przed otwarciem KAŻDEGO Pull Requesta agent MUSI:
    - uruchomić lokalny serwer HTTP dla repozytorium,
    - uruchomić testy Playwright (`npx playwright test`),
+   - uruchomić i zaliczyć pełny test behawioralny `tests/full-ux-audit.spec.js`,
    - potwierdzić brak regresji w widoku mobilnym `390x844` i desktopowym `1280x800`.
   PR bez przejścia tego zestawu testów jest niedopuszczalny.
+
+10. **Rozszerzanie audytu behawioralnego:** Każdy nowy przycisk, kontrolka stanu, akcja OCR, przepływ eksportu/importu, zakładka lub funkcja UX musi dostać nową asercję w `tests/full-ux-audit.spec.js` w tym samym PR. Zmiana funkcjonalności bez aktualizacji audytu behawioralnego jest niedopuszczalna.
+
+## Controlled Self-Healing Feedback Loop
+
+Każda zmiana kodu musi przejść tę pętlę w podanej kolejności:
+
+1. **Implement** — wprowadź zmianę i dodaj/zmodyfikuj testy behawioralne dla zmienionego zachowania.
+2. **Run checks** — uruchom `npx playwright test` (w tym `tests/full-ux-audit.spec.js`) oraz `node scripts/i18n-sync.js --check`.
+3. **Diagnose failures** — odczytaj konkretne komunikaty błędów i ustal ich przyczynę.
+4. **Self-fix** — popraw wyłącznie problemy wynikające z bieżącej zmiany.
+5. **Re-verify** — po każdej poprawce ponownie uruchom oba checki.
+
+**Hard Credit Circuit Breaker:** `MAX_RETRIES = 2`. Po pierwszym nieudanym uruchomieniu wolno wykonać najwyżej dwie próby samodzielnej poprawki. Jeśli check nadal nie przechodzi po drugiej próbie, natychmiast przerwij pętlę; nie ponawiaj bez końca. W opisie PR podaj dokładne diagnostyki: nazwę nieudanego checka, komunikat błędu i istotny kontekst.
+
+**Brak automatycznych pętli CI:** `.github/workflows/kingshot-intel.yml` może wyłącznie tworzyć lub aktualizować GitHub Issues z etykietą `auto-intel`. Nie może automatycznie uruchamiać implementacji ani workflow prowadzących do kolejnych wywołań CI. Implementację propozycji intel rozpoczyna wyłącznie człowiek po jawnym przypisaniu.
 
 ## CREDIT & TOKEN CONSERVATION RULES (STRICT)
 

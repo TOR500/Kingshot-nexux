@@ -1,4 +1,4 @@
-name: Kingshot Intel Scout
+name: Kingshot Autonomous Intel
 
 on:
   workflow_dispatch:
@@ -7,9 +7,10 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
-  scout:
+  player-forum-intel:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -20,8 +21,213 @@ jobs:
         with:
           node-version: 20
 
-      - name: Run public intel scan
-        run: node scripts/kingshot-intel.js
+      - name: Run community researcher intel scan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const SOURCES = [
+            { name: "Reddit r/Kingshot (new)", url: "https://www.reddit.com/r/Kingshot/new.json?limit=30", type: "json" },
+            { name: "Official news", url: "https://playkingshot.com/news", type: "html" },
+            { name: "Community guide search", url: "https://www.reddit.com/r/Kingshot/search.json?q=guide&restrict_sr=1&sort=new&limit=20", type: "json" },
+            { name: "Meta spreadsheet search", url: "https://www.reddit.com/r/Kingshot/search.json?q=spreadsheet&restrict_sr=1&sort=new&limit=20", type: "json" }
+          ];
+
+          const SIGNALS = [
+            {
+              key: "heroes",
+              title: "Nowi bohaterowie / zmiany hero",
+              keywords: [/hero/i, /heroes/i, /new unit/i, /commander/i],
+              proposal: "- **Kalkulator Hero ROI**: dodać szybki moduł porównujący wartość inwestycji dla nowych bohaterów i widgetów."
+            },
+            {
+              key: "events",
+              title: "Nowe eventy / zmiany eventowe",
+              keywords: [/event/i, /hall of governors/i, /strongest governor/i, /mobilization/i, /svs/i],
+              proposal: "- **Event Planner**: dodać gotowe presety punktacji dla aktualnych eventów i checklistę dzienną."
+            },
+            {
+              key: "t11_wa",
+              title: "T11 / War Academy",
+              keywords: [/t11/i, /war academy/i, /helios/i, /research/i],
+              proposal: "- **War Academy Accuracy Pass**: priorytet na aktualizację kosztów T11/War Academy oraz porównanie delta względem obecnego modelu."
+            },
+            {
+              key: "bear_pvp",
+              title: "Bear Hunt / PvP meta",
+              keywords: [/bear/i, /bear hunt/i, /pvp/i, /rally/i, /garrison/i, /meta/i],
+              proposal: "- **Meta Rotation Cards**: dołożyć rekomendacje zestawów taktycznych Bear/PvP zależnie od roli gracza."
+            },
+            {
+              key: "pain_points",
+              title: "Pain points graczy (UX/quality)",
+              keywords: [/bug/i, /broken/i, /confus/i, /hard to/i, /pain/i, /issue/i, /error/i],
+              proposal: "- **UX Fix Sprint**: poprawić najczęstsze problemy wejść/tooltipów i dodać walidację z komunikatami krok-po-kroku."
+            }
+          ];
+
+          function sanitize(text) {
+            return String(text || "").replace(/\s+/g, " ").trim();
+          }
+
+          function timeoutSignal(ms) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), ms);
+            return { signal: controller.signal, clear: () => clearTimeout(timeout) };
+          }
+
+          async function fetchSource(source) {
+            const { signal, clear } = timeoutSignal(20000);
+            try {
+              const response = await fetch(source.url, {
+                headers: { "user-agent": "kingshot-intel-bot/1.0" },
+                signal
+              });
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              const body = await response.text();
+              if (source.type === "json") {
+                const payload = JSON.parse(body);
+                const children = payload?.data?.children || [];
+                return children.map(item => {
+                  const data = item?.data || {};
+                  return {
+                    title: sanitize(data.title),
+                    url: data.url ? String(data.url) : `https://reddit.com${data.permalink || ""}`,
+                    text: sanitize(`${data.title || ""} ${data.selftext || ""}`),
+                    createdUtc: data.created_utc || null
+                  };
+                }).filter(item => item.title);
+              }
+              const snippets = [];
+              const regex = /<(h1|h2|h3|p|li)[^>]*>([\s\S]*?)<\/\1>/gi;
+              let match;
+              while ((match = regex.exec(body)) !== null) {
+                const plain = sanitize(match[2].replace(/<[^>]+>/g, " "));
+                if (plain.length > 12) snippets.push(plain);
+                if (snippets.length >= 40) break;
+              }
+              return snippets.map((text, index) => ({
+                title: text.slice(0, 120),
+                url: source.url,
+                text,
+                createdUtc: null,
+                rank: index + 1
+              }));
+            } catch (error) {
+              return [{ title: `SOURCE_ERROR: ${source.name}`, url: source.url, text: `Could not read source: ${error.message}` }];
+            } finally {
+              clear();
+            }
+          }
+
+          function collectSignals(entries) {
+            const result = {};
+            SIGNALS.forEach(signal => {
+              result[signal.key] = {
+                ...signal,
+                matches: []
+              };
+            });
+            entries.forEach(entry => {
+              Object.values(result).forEach(signal => {
+                if (signal.keywords.some(regex => regex.test(entry.text))) {
+                  signal.matches.push(entry);
+                }
+              });
+            });
+            return result;
+          }
+
+          function scorePriority(signal) {
+            const count = signal.matches.length;
+            if (count >= 8) return "P1";
+            if (count >= 4) return "P2";
+            if (count >= 2) return "P3";
+            return "P4";
+          }
+
+          (async () => {
+            const nowIso = new Date().toISOString();
+            const sourceEntries = [];
+            for (const source of SOURCES) {
+              const entries = await fetchSource(source);
+              entries.forEach(entry => {
+                sourceEntries.push({
+                  ...entry,
+                  sourceName: source.name,
+                  sourceUrl: source.url
+                });
+              });
+            }
+
+            const signals = collectSignals(sourceEntries);
+            const sourceSummary = SOURCES.map(source => `  - Source checked: ${source.url}`).join("\n");
+            const signalRows = Object.values(signals).map(signal => {
+              const priority = scorePriority(signal);
+              const topLinks = signal.matches
+                .slice(0, 3)
+                .map(item => `    - ${item.title || item.text.slice(0, 100)} (${item.url || item.sourceUrl})`)
+                .join("\n");
+              return [
+                `- **${signal.title}** [${priority}] — sygnałów: ${signal.matches.length}`,
+                topLinks || "    - Brak nowych sygnałów w tym skanie."
+              ].join("\n");
+            }).join("\n");
+
+            const recommendationList = Object.values(signals)
+              .sort((a, b) => scorePriority(a).localeCompare(scorePriority(b)))
+              .map(signal => `${signal.proposal} **(${scorePriority(signal)}, sygnałów: ${signal.matches.length})**`)
+              .join("\n");
+
+            const header = "# Kingshot Live Intel\n\nAutomatyczny dziennik skanów źródeł publicznych (aktualizacje, patche, eventy i zmiany mechanik).\n\n";
+            const scanSection = [
+              `## Scan ${nowIso}`,
+              "- **Autonomous player-forum scan (community-researcher)**",
+              sourceSummary,
+              "",
+              "### Priorytetowe sygnały z forów i community",
+              signalRows,
+              ""
+            ].join("\n");
+
+            const docPath = path.join(process.cwd(), "docs", "live-intel.md");
+            const existing = fs.existsSync(docPath) ? fs.readFileSync(docPath, "utf8") : "";
+            const existingScans = existing.split("\n## Scan ").slice(1).map(block => `## Scan ${block}`);
+            const trimmedScans = existingScans.slice(0, 11).join("\n");
+            const nextDoc = `${header}${scanSection}${trimmedScans ? `\n${trimmedScans}` : ""}`.trimEnd() + "\n";
+            fs.writeFileSync(docPath, nextDoc, "utf8");
+
+            const issueTitle = `🤖 Auto Intel: Priorytety graczy (${nowIso.slice(0, 10)})`;
+            const issueBody = [
+              "## Autonomous Kingshot player intel",
+              "",
+              `Skan wykonany: **${nowIso}**`,
+              "",
+              "### Priorytety i sygnały",
+              signalRows,
+              "",
+              "### Gotowe propozycje do wdrożenia (calculator + UX)",
+              recommendationList,
+              "",
+              "### Ready-to-implement checklist",
+              "- [ ] Uzgodnić zakres P1/P2 i przypisać ownerów.",
+              "- [ ] Dodać/aktualizować kalkulatory zgodnie z sygnałami graczy.",
+              "- [ ] Dodać testy behawioralne dla nowych flow.",
+              "- [ ] Zaktualizować docs/live-intel.md i changelog zmian.",
+              "",
+              "_Issue aktualizowany automatycznie przez workflow `.github/workflows/kingshot-intel.yml`._"
+            ].join("\n");
+
+            fs.writeFileSync(path.join(process.cwd(), ".intel-issue-title.txt"), issueTitle, "utf8");
+            fs.writeFileSync(path.join(process.cwd(), ".intel-issue-body.md"), issueBody, "utf8");
+          })().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
 
       - name: Commit intel update
         run: |
@@ -34,3 +240,16 @@ jobs:
           git add docs/live-intel.md
           git commit -m "docs: update kingshot live intel"
           git push
+
+      - name: Create or update auto-intel issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create auto-intel --color "5319e7" --description "Automatyczne priorytety z tygodniowego skanu community" || true
+          ISSUE_NUMBER="$(gh issue list --state open --label auto-intel --json number --jq '.[0].number')"
+          ISSUE_TITLE="$(cat .intel-issue-title.txt)"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue edit "$ISSUE_NUMBER" --title "$ISSUE_TITLE" --add-label auto-intel --body-file .intel-issue-body.md
+          else
+            gh issue create --title "$ISSUE_TITLE" --label auto-intel --body-file .intel-issue-body.md
+          fi
