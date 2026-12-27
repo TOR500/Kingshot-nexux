@@ -1,9 +1,18 @@
-const ASSET_VERSION = "6";
+const ASSET_VERSION = "7";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
 let partialsReady = Promise.resolve(false);
 const LOGIN_INIT_TIMEOUT_MS = 3000;
+const MEMBER_SESSION_KEY = "doa_member_authenticated";
+const PROTECTED_MODULES = [
+  "js/ocr.js",
+  "js/battle.js",
+  "js/calc-configs.js",
+  "js/calc-engine.js",
+  "js/calculators.js"
+];
+let protectedModulesPromise = null;
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -19,14 +28,17 @@ async function loadLocalePack(lang) {
   return data;
 }
 
-async function loadPartials() {
-  const mounts = Array.from(document.querySelectorAll("[data-partial]"));
+async function loadPartialInto(mount, partialPath) {
+  const response = await fetch(partialPath + "?v=" + ASSET_VERSION, { cache: "no-store" });
+  if (!response.ok) throw new Error("Cannot load partial: " + partialPath);
+  mount.innerHTML = await response.text();
+}
+
+async function loadPartials(selector) {
+  const mounts = Array.from(document.querySelectorAll(selector));
   await Promise.all(mounts.map(async mount => {
     const partialPath = mount.getAttribute("data-partial");
-    if (!partialPath) return;
-    const response = await fetch(partialPath + "?v=" + ASSET_VERSION, { cache: "no-store" });
-    if (!response.ok) throw new Error("Cannot load partial: " + partialPath);
-    mount.innerHTML = await response.text();
+    if (partialPath) await loadPartialInto(mount, partialPath);
   }));
 }
 
@@ -39,7 +51,6 @@ function detectInitialLanguage() {
 }
 let currentLang = detectInitialLanguage();
 let appConfig = DEFAULT_CONFIG;
-let currentRole = null;
 let currentKvkDay = 1;
 let sharedProfileLoaded = false;
 let bootstrapReady = Promise.resolve();
@@ -53,38 +64,40 @@ async function sha256Hex(value) {
 
 async function normalizeAuthConfig(rawConfig) {
   const config = rawConfig && typeof rawConfig === "object" ? { ...rawConfig } : {};
-  const {
-    memberPass: _legacyMemberPass,
-    adminPasses: _legacyAdminPasses,
-    adminPassHashes: _legacyAdminPassHashes,
-    ...rest
-  } = config;
-  const hashes = config.rolePassHashes && typeof config.rolePassHashes === "object"
-    ? config.rolePassHashes
-    : {};
   const normalizeHash = value => {
     const hash = typeof value === "string" ? value.trim().toLowerCase() : "";
     return /^[a-f0-9]{64}$/.test(hash) ? hash : "";
   };
   return {
-    ...rest,
-    rolePassHashes: {
-      admin: normalizeHash(hashes.admin),
-      r4: normalizeHash(hashes.r4),
-      member: normalizeHash(hashes.member)
-    }
+    ...config,
+    memberPassHash: normalizeHash(config.memberPassHash)
   };
 }
 
-function getRoleForHash(hash, rolePassHashes) {
-  if (rolePassHashes.admin && hash === rolePassHashes.admin) return "admin";
-  if (rolePassHashes.r4 && hash === rolePassHashes.r4) return "r4";
-  if (rolePassHashes.member && hash === rolePassHashes.member) return "member";
-  return null;
+function isMemberAuthenticated() {
+  return Boolean(appConfig.memberPassHash) &&
+    sessionStorage.getItem(MEMBER_SESSION_KEY) === appConfig.memberPassHash;
 }
 
-function hasAdminAccess() {
-  return currentRole === "admin" || currentRole === "r4";
+async function loadProtectedModules() {
+  if (protectedModulesPromise) return protectedModulesPromise;
+  protectedModulesPromise = (async () => {
+    for (const modulePath of PROTECTED_MODULES) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = modulePath + "?v=" + ASSET_VERSION;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Cannot load protected module: " + modulePath));
+        document.body.appendChild(script);
+      });
+    }
+  })();
+  try {
+    await protectedModulesPromise;
+  } catch (error) {
+    protectedModulesPromise = null;
+    throw error;
+  }
 }
 
 function t(key) {
@@ -244,44 +257,66 @@ async function doLogin() {
     return;
   }
   const enteredHash = await sha256Hex(val);
-  const role = getRoleForHash(enteredHash, appConfig.rolePassHashes || {});
-  if (!role) {
-    currentRole = null;
+  if (!appConfig.memberPassHash || enteredHash !== appConfig.memberPassHash) {
     err.classList.remove("hidden");
     return;
   }
-  currentRole = role;
-  err.classList.add("hidden");
-  showApp();
+  try {
+    sessionStorage.setItem(MEMBER_SESSION_KEY, enteredHash);
+    if (!isMemberAuthenticated()) throw new Error("Member session validation failed");
+    err.classList.add("hidden");
+    await showApp();
+  } catch (error) {
+    sessionStorage.removeItem(MEMBER_SESSION_KEY);
+    const appScreen = document.getElementById("appScreen");
+    appScreen.replaceChildren();
+    delete appScreen.dataset.protectedLoaded;
+    appScreen.classList.add("hidden");
+    const status = document.getElementById("configLoadStatus");
+    if (status) {
+      status.textContent = tf("configLoadError", { error: error.message || "unknown" });
+      status.classList.remove("hidden");
+    }
+    console.error("Could not initialize the member application:", error);
+  }
 }
 
 function logout() {
-  currentRole = null;
+  sessionStorage.removeItem(MEMBER_SESSION_KEY);
+  const appScreen = document.getElementById("appScreen");
+  appScreen.replaceChildren();
+  delete appScreen.dataset.protectedLoaded;
   document.getElementById("passInput").value = "";
-  document.getElementById("appScreen").classList.add("hidden");
+  appScreen.classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
   document.getElementById("saveProfileBtn").classList.add("hidden");
   document.getElementById("loginScreen").classList.remove("hidden");
 }
 
-function showApp() {
-  document.getElementById("loginScreen").classList.add("hidden");
-  document.getElementById("appScreen").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-  document.getElementById("saveProfileBtn").classList.remove("hidden");
-  if (hasAdminAccess()) {
-    document.getElementById("adminTabBtn").classList.remove("hidden");
-    document.getElementById("adminMobileNavBtn").classList.remove("hidden");
-    document.querySelector(".mobile-nav").classList.add("has-admin");
-    loadAdminFields();
-  } else {
-    document.getElementById("adminTabBtn").classList.add("hidden");
-    document.getElementById("adminMobileNavBtn").classList.add("hidden");
-    document.querySelector(".mobile-nav").classList.remove("has-admin");
+async function showApp() {
+  if (!isMemberAuthenticated()) throw new Error("Member authentication required");
+  const appScreen = document.getElementById("appScreen");
+  if (appScreen.dataset.protectedLoaded !== "true") {
+    await loadProtectedModules();
+    await loadPartialInto(appScreen, "partials/app-screen.html");
+    await loadPartials("#appScreen [data-partial]");
+    appScreen.dataset.protectedLoaded = "true";
+    runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
+    runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
+    runSafeInitStep("compareHeroes", () => compareHeroes());
+  }
+  if (!isMemberAuthenticated()) {
+    appScreen.replaceChildren();
+    delete appScreen.dataset.protectedLoaded;
+    throw new Error("Member authentication expired");
   }
   if (!sharedProfileLoaded) loadSavedProfile();
   applyConfigToUI();
-  setLang(currentLang);
+  await setLang(currentLang);
+  document.getElementById("loginScreen").classList.add("hidden");
+  appScreen.classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  document.getElementById("saveProfileBtn").classList.remove("hidden");
 }
 
 function openTab(tabId, btn) {
@@ -437,9 +472,6 @@ async function sharePlayerProfile() {
   }
 }
 
-/* ==========================================================================
-   CODES & GITHUB-BACKED ADMIN PANEL
-   ========================================================================== */
 async function loadRemoteConfig() {
   try {
     const response = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
@@ -496,179 +528,6 @@ function renderCodes() {
   });
 }
 
-function loadAdminFields() {
-  document.getElementById("admBanner").value = appConfig.banner;
-  document.getElementById("admSched").value = appConfig.schedule;
-  document.getElementById("admRules").value = appConfig.rules;
-  document.getElementById("admCodes").value = appConfig.codes.join(", ");
-  document.getElementById("githubToken").value = localStorage.getItem("doa_github_token") || "";
-  document.getElementById("discordWebhookUrl").value = localStorage.getItem("doa_discord_webhook") || "";
-}
-
-function readAdminFields() {
-  return {
-    banner: document.getElementById("admBanner").value.trim(),
-    schedule: document.getElementById("admSched").value.trim(),
-    rules: document.getElementById("admRules").value.trim(),
-    codes: document.getElementById("admCodes").value.split(",").map(s => s.trim()).filter(Boolean)
-  };
-}
-
-function saveAdminLocal() {
-  appConfig = { ...appConfig, ...readAdminFields() };
-  applyConfigToUI();
-  const msg = document.getElementById("adminMsg");
-  msg.classList.remove("hidden");
-  msg.textContent = t("previewSaved");
-}
-
-function isValidDiscordWebhook(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" &&
-      ["discord.com", "discordapp.com"].includes(url.hostname) &&
-      !url.username && !url.password && !url.port &&
-      /^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname) &&
-      !url.search && !url.hash;
-  } catch (error) {
-    return false;
-  }
-}
-
-function saveDiscordWebhook() {
-  const message = document.getElementById("adminMsg");
-  message.classList.remove("hidden", "danger");
-  if (!hasAdminAccess()) {
-    message.textContent = t("adminOnly");
-    message.classList.add("danger");
-    return;
-  }
-  const value = document.getElementById("discordWebhookUrl").value.trim();
-  if (!isValidDiscordWebhook(value)) {
-    message.textContent = t("webhookInvalid");
-    message.classList.add("danger");
-    return;
-  }
-  if (persistDiscordWebhook(value, message)) message.textContent = t("webhookSaved");
-}
-
-function limitDiscordText(value, maxLength) {
-  const text = String(value || "").trim();
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength - 1) + "…";
-}
-
-function persistDiscordWebhook(value, message) {
-  try {
-    localStorage.setItem("doa_discord_webhook", value);
-    return true;
-  } catch (error) {
-    message.textContent = t("webhookSaveFailed");
-    message.classList.add("danger");
-    console.error("Could not store the Discord webhook URL:", error);
-    return false;
-  }
-}
-
-function createDiscordAnnouncementEmbed(config) {
-  return {
-    title: limitDiscordText(t("discordEmbedTitle"), 256),
-    description: limitDiscordText(config.banner || "—", 2048),
-    color: 0xf59e0b,
-    fields: [
-      { name: limitDiscordText(t("discordCodesField"), 128), value: limitDiscordText(config.codes.join("\n") || t("discordNoCodes"), 900), inline: false },
-      { name: limitDiscordText(t("discordScheduleField"), 128), value: limitDiscordText(config.schedule || "—", 900), inline: false },
-      { name: limitDiscordText(t("discordRulesField"), 128), value: limitDiscordText(config.rules || "—", 900), inline: false }
-    ],
-    timestamp: new Date().toISOString()
-  };
-}
-
-async function sendDiscordAnnouncement() {
-  const message = document.getElementById("adminMsg");
-  const button = document.getElementById("sendDiscordBtn");
-  message.classList.remove("hidden", "danger");
-  if (!hasAdminAccess()) {
-    message.textContent = t("adminOnly");
-    message.classList.add("danger");
-    return;
-  }
-  const webhook = document.getElementById("discordWebhookUrl").value.trim();
-  if (!isValidDiscordWebhook(webhook)) {
-    message.textContent = webhook ? t("webhookInvalid") : t("discordWebhookMissing");
-    message.classList.add("danger");
-    return;
-  }
-  if (!persistDiscordWebhook(webhook, message)) return;
-  const embed = createDiscordAnnouncementEmbed(readAdminFields());
-  button.disabled = true;
-  try {
-    const response = await fetch(webhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      body: JSON.stringify({ embeds: [embed] })
-    });
-    if (!response.ok) throw new Error("Discord HTTP " + response.status);
-    message.textContent = t("discordSendSuccess");
-  } catch (error) {
-    message.textContent = t("discordSendFailed");
-    message.classList.add("danger");
-    console.error("Discord webhook delivery failed:", error.message);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function saveAdminToGitHub() {
-  const msg = document.getElementById("adminMsg");
-  msg.classList.remove("hidden");
-  try {
-    if (!hasAdminAccess()) throw new Error(t("adminOnly"));
-    const token = document.getElementById("githubToken").value.trim();
-    if (!token) throw new Error(t("githubTokenMissing"));
-
-    localStorage.setItem("doa_github_token", token);
-    const apiUrl = "https://api.github.com/repos/TOR500/Kingshot-nexux/contents/data.json";
-    const headers = {
-      "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + token,
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
-    const currentResponse = await fetch(apiUrl + "?ref=main", { headers });
-    const current = await currentResponse.json();
-    if (!currentResponse.ok) {
-      throw new Error(current.message || tf("githubFetchFailed", { status: currentResponse.status }));
-    }
-
-    const config = readAdminFields();
-    const bytes = new TextEncoder().encode(JSON.stringify(config, null, 2) + "\n");
-    const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
-    const updateResponse = await fetch(apiUrl, {
-      method: "PUT",
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: "Update alliance announcements and rules",
-        content,
-        sha: current.sha,
-        branch: "main"
-      })
-    });
-    const result = await updateResponse.json();
-    if (!updateResponse.ok) {
-      throw new Error(result.message || tf("githubFileSaveFailed", { status: updateResponse.status }));
-    }
-
-    appConfig = { ...appConfig, ...config };
-    applyConfigToUI();
-    msg.textContent = t("githubSaved");
-  } catch (error) {
-    msg.textContent = tf("githubSaveError", { error: error.message });
-    console.error(t("githubSaveConsoleError"), error);
-  }
-}
-
 function runSafeInitStep(stepName, step) {
   try {
     step();
@@ -680,15 +539,13 @@ function runSafeInitStep(stepName, step) {
 async function bootstrapApp() {
   window.__appReady = false;
   document.documentElement.classList.add("i18n-loading");
-  partialsReady = loadPartials();
+  partialsReady = loadPartials("#loginMount, #legalMount");
   await partialsReady;
   configReady = loadRemoteConfig();
+  await configReady;
   await setLang(currentLang);
-  runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
-  runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
-  runSafeInitStep("compareHeroes", () => compareHeroes());
-  const configLoaded = await configReady;
-  window.__appReady = Boolean(configLoaded);
+  if (isMemberAuthenticated()) await showApp();
+  window.__appReady = true;
 }
 
 window.getCurrentLangPack = getCurrentLangPack;

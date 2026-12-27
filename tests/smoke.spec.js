@@ -2,14 +2,9 @@ const { test, expect } = require("@playwright/test");
 const { createHash } = require("node:crypto");
 
 const LANGUAGES = ["pl", "en", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
-const ROLE_PASSWORDS = {
-  admin: "test-admin-pass",
-  r4: "test-r4-pass",
-  member: "test-member-pass"
-};
+const MEMBER_PASSWORD = "test-member-pass";
 const I18N_KEYS_TO_GUARD = [
   "loginTitle",
-  "loginDesc",
   "tabScanner",
   "tabOptimizer",
   "tabTactics",
@@ -24,39 +19,43 @@ function hash(value) {
 async function preparePage(page) {
   const consoleErrors = [];
   const pageErrors = [];
+  const protectedRequests = [];
   page.on("console", message => {
-    if (message.type() === "error") consoleErrors.push(message.text());
+    const text = message.text();
+    if (message.type() === "error" &&
+        !text.startsWith("X-Frame-Options may only be set via an HTTP header")) {
+      consoleErrors.push(text);
+    }
   });
   page.on("pageerror", error => {
     pageErrors.push(error.message || String(error));
+  });
+  page.on("request", request => {
+    if (/\/partials\/(app-screen|tab-)|\/js\/(ocr|battle|calc-configs|calc-engine|calculators)\.js/.test(request.url())) {
+      protectedRequests.push(request.url());
+    }
   });
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
     message: "Aplikacja powinna zakończyć bootstrap przed podmianą hashy testowych"
   }).toBe(true);
-  await page.evaluate(async ({ adminHash, r4Hash, memberHash }) => {
-    appConfig = {
-      ...appConfig,
-      rolePassHashes: {
-        ...appConfig.rolePassHashes,
-        admin: adminHash,
-        r4: r4Hash,
-        member: memberHash
-      }
-    };
-    configReady = Promise.resolve(true);
+  await page.evaluate(({ memberHash }) => {
+    appConfig = { ...appConfig, memberPassHash: memberHash };
     window.__appReady = true;
   }, {
-    adminHash: hash(ROLE_PASSWORDS.admin),
-    r4Hash: hash(ROLE_PASSWORDS.r4),
-    memberHash: hash(ROLE_PASSWORDS.member)
+    memberHash: hash(MEMBER_PASSWORD)
   });
   await expect(page.locator("#loginScreen")).toBeVisible();
-  await expect(page.locator("#tab-scanner")).toHaveCount(1);
-  await expect(page.locator("#tab-events")).toHaveCount(1);
+  await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(0);
+  await expect(page.locator("#appScreen")).toBeEmpty();
+  await page.locator("#appScreen").evaluate(element => element.classList.remove("hidden"));
+  await expect(page.locator("#appScreen")).toBeEmpty();
+  await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(0);
+  await page.locator("#appScreen").evaluate(element => element.classList.add("hidden"));
+  expect(protectedRequests).toEqual([]);
   await expect(page.locator("footer.legal-disclaimer")).toHaveCount(1);
-  return { consoleErrors, pageErrors };
+  return { consoleErrors, pageErrors, protectedRequests };
 }
 
 async function loginAs(page, password) {
@@ -83,25 +82,18 @@ test.describe("Smoke", () => {
     await expect.poll(() => errors.pageErrors, { message: "pageerror nie powinien wystąpić" }).toEqual([]);
   });
 
-  test("logowanie użytkownika i administratora działa przez SHA-256", async ({ page }) => {
+  test("logowanie członka działa przez SHA-256", async ({ page }) => {
     await preparePage(page);
-    await loginAs(page, ROLE_PASSWORDS.member);
-    await expect(page.locator("#adminTabBtn")).toHaveClass(/hidden/);
+    await loginAs(page, MEMBER_PASSWORD);
+    await expect(page.locator("#tab-scanner")).toBeAttached();
     await page.click("#logoutBtn");
     await expect(page.locator("#loginScreen")).toBeVisible();
-
-    await loginAs(page, ROLE_PASSWORDS.r4);
-    await expect(page.locator("#adminTabBtn")).not.toHaveClass(/hidden/);
-    await page.click("#logoutBtn");
-    await expect(page.locator("#loginScreen")).toBeVisible();
-
-    await loginAs(page, ROLE_PASSWORDS.admin);
-    await expect(page.locator("#adminTabBtn")).not.toHaveClass(/hidden/);
+    await expect(page.locator("#tab-scanner")).toHaveCount(0);
   });
 
   test("przełączanie wszystkich 14 języków bez surowych kluczy i i18n-loading", async ({ page }) => {
     await preparePage(page);
-    await loginAs(page, ROLE_PASSWORDS.member);
+    await loginAs(page, MEMBER_PASSWORD);
 
     for (const language of LANGUAGES) {
       await page.selectOption("#langSelect", language);
@@ -145,7 +137,7 @@ test.describe("Smoke", () => {
     });
 
     await preparePage(page);
-    await loginAs(page, ROLE_PASSWORDS.member);
+    await loginAs(page, MEMBER_PASSWORD);
     await page.selectOption("#langSelect", "en");
     await page.selectOption("#langSelect", "pl");
 
@@ -157,13 +149,33 @@ test.describe("Smoke", () => {
     await expect(page.locator("#tab-tactics")).toBeAttached();
     await expect(page.locator("#tab-troops")).toBeAttached();
     await expect(page.locator("#tab-events")).toBeAttached();
-    await expect(page.locator("#tab-admin")).toBeAttached();
+  });
+
+  test("logowanie członka działa na viewportach 375, 390 i 1280px", async ({ page }) => {
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 }
+    ]) {
+      await page.setViewportSize(viewport);
+      const errors = await preparePage(page);
+      await loginAs(page, MEMBER_PASSWORD);
+      await expect(page.locator("#appScreen")).toBeVisible();
+      const noHorizontalScroll = await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        return root.scrollWidth <= root.clientWidth;
+      });
+      expect(noHorizontalScroll, `Poziomy scroll przy szerokości ${viewport.width}px`).toBe(true);
+      await page.click("#logoutBtn");
+      await expect(page.locator("#loginScreen")).toBeVisible();
+      expect(errors.protectedRequests.length).toBeGreaterThan(0);
+    }
   });
 
   test("brak poziomego scrolla we wszystkich viewportach", async ({ page }) => {
     await preparePage(page);
-    await loginAs(page, ROLE_PASSWORDS.admin);
-    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events", "admin"];
+    await loginAs(page, MEMBER_PASSWORD);
+    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events"];
     for (const tab of tabs) {
       await page.locator(`.mobile-nav-btn[data-section=\"${tab}\"], .tab[data-section=\"${tab}\"]`).first().click();
       await expect(page.locator(`#tab-${tab}`)).toBeVisible();
@@ -178,9 +190,9 @@ test.describe("Smoke", () => {
   test("kalkulatory otwierają się poprawnie i brak poziomego scrolla na mobile", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "Ten test dotyczy tylko widoku mobilnego.");
     await preparePage(page);
-    await loginAs(page, ROLE_PASSWORDS.admin);
+    await loginAs(page, MEMBER_PASSWORD);
 
-    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events", "admin"];
+    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events"];
     for (const tab of tabs) {
       await page.locator(`.mobile-nav-btn[data-section="${tab}"]`).click();
       await expect(page.locator(`#tab-${tab}`)).toBeVisible();
@@ -229,7 +241,7 @@ test.describe("Smoke", () => {
   test("mobile touch targety mają minimum 44px", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "Ten test dotyczy tylko widoku mobilnego.");
     await preparePage(page);
-    await loginAs(page, ROLE_PASSWORDS.admin);
+    await loginAs(page, MEMBER_PASSWORD);
 
     const tooSmall = await page.evaluate(() => {
       const selectors = [".mobile-nav-btn", ".btn-sm", ".subtab", ".day-btn", ".eye-btn"];

@@ -132,7 +132,6 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   .subtabs { gap: 8px; }
   .subtab { font-size: 12.5px; padding: 9px 10px; }
   .mobile-nav { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 7px 5px calc(7px + env(safe-area-inset-bottom)); background: rgba(16, 24, 41, 0.97); border-top: 1px solid var(--border); backdrop-filter: blur(12px); }
-  .mobile-nav.has-admin { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .mobile-nav-btn { min-width: 44px; min-height: 44px; padding: 6px 2px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; }
   .mobile-nav-btn span { display: block; font-size: 18px; line-height: 1.2; margin-bottom: 2px; }
   .mobile-nav-btn.active { background: var(--card-3); border-color: var(--accent); color: var(--accent); }
