@@ -19,6 +19,13 @@ function hash(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+function pngSampleBuffer() {
+  return Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgAExxN8AAAAASUVORK5CYII=",
+    "base64"
+  );
+}
+
 async function preparePage(page) {
   const consoleErrors = [];
   const pageErrors = [];
@@ -411,9 +418,9 @@ test.describe("Smoke", () => {
       };
     });
     await page.locator("#multiImgInput").setInputFiles([
-      { name: "account-stats-gear.png", mimeType: "image/png", buffer: Buffer.from("test image") },
-      { name: "account-archer-gear.png", mimeType: "image/png", buffer: Buffer.from("test image") },
-      { name: "governor-charms.png", mimeType: "image/png", buffer: Buffer.from("test image") }
+      { name: "account-stats-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
+      { name: "account-archer-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
+      { name: "governor-charms.png", mimeType: "image/png", buffer: pngSampleBuffer() }
     ]);
 
     await expect(page.locator("#audPower")).toHaveValue("80.5");

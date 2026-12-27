@@ -114,16 +114,49 @@
         const mult = scope === "tc_only" ? this.thresholds.minMultiplier : (scope === "core" ? this.thresholds.coreMultiplier : this.thresholds.fullMultiplier);
         let reqTg = 0;
         let reqTtg = 0;
+        let remainingTg = values.ownTg;
+        let remainingTtg = values.ownTtg;
+        let affordableLevel = values.cur;
+        let nextTg = 0;
+        let nextTtg = 0;
         for (let i = values.cur; i < values.tar; i++) {
-          reqTg += Math.round(this.presets[i].tg * mult);
-          reqTtg += Math.round(this.presets[i].ttg * mult);
+          const levelTg = Math.round(this.presets[i].tg * mult);
+          const levelTtg = Math.round(this.presets[i].ttg * mult);
+          reqTg += levelTg;
+          reqTtg += levelTtg;
+          if (remainingTg >= levelTg && remainingTtg >= levelTtg) {
+            remainingTg -= levelTg;
+            remainingTtg -= levelTtg;
+            affordableLevel = i + 1;
+          } else {
+            nextTg = levelTg;
+            nextTtg = levelTtg;
+            break;
+          }
         }
-        return { ...values, reqTg, reqTtg, kvkPts: reqTg * 2000 + reqTtg * 30000 };
+        return {
+          ...values, reqTg, reqTtg, affordableLevel,
+          nextTg, nextTtg,
+          missingNextTg: Math.max(0, nextTg - remainingTg),
+          missingNextTtg: Math.max(0, nextTtg - remainingTtg),
+          targetCovered: affordableLevel >= values.tar,
+          kvkPts: reqTg * 2000 + reqTtg * 30000
+        };
       },
       render(result) {
+        const affordableLabel = result.affordableLevel === 0 ? "TC 30" : "TG" + result.affordableLevel;
         return '<div><strong>🔥 ' + tf("truegoldNeed", { from: result.cur, to: result.tar }) + '</strong></div>' +
           '<div class="result-summary-block">' + formatSummaryLine(t("pointsTg"), result.ownTg, result.reqTg) +
           (result.reqTtg > 0 ? formatSummaryLine(t("ownedTemperedTg"), result.ownTtg, result.reqTtg) : "") + "</div>" +
+          '<div class="result-summary-block"><div class="info-box ' + (result.targetCovered ? "good-box" : "mistake-box") + '">' +
+          (result.targetCovered ? t("truegoldTargetCovered") :
+            tf("truegoldAffordableLevel", { level: affordableLabel }) + "<br>" +
+            tf("truegoldNextShortfall", {
+              tg: result.nextTg.toLocaleString(),
+              ttg: result.nextTtg.toLocaleString(),
+              missingTg: result.missingNextTg.toLocaleString(),
+              missingTtg: result.missingNextTtg.toLocaleString()
+            })) + "</div></div>" +
           '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 ' + t("kvkDayOnePoints") + ":</strong> " + result.kvkPts.toLocaleString() + " " + t("pointsUnit") + "</div>";
       }
     },
