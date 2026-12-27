@@ -29,6 +29,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 - Każdy kalkulator projektuj tak, aby był zrozumiały dla zwykłego gracza.
 - Przy każdym polu wejściowym dodaj krótki opis, podpowiedź, tooltip lub placeholder wyjaśniający, co wpisać i gdzie znaleźć tę wartość w Kingshot.
 - Wyniki przedstawiaj czytelnie, prostym językiem i z wyraźnym wyróżnieniem podsumowania.
+- Przy każdej zmianie UI lub kalkulatora stosuj automatycznie standardy i zakres audytu `.github/agents/product-designer.md` (Product Designer & Market Benchmark Critic), bez wymagania dodatkowych wskazówek od użytkownika.
 
 ## Walidacja danych
 
