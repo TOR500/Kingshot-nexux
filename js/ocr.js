@@ -24,6 +24,7 @@ const OCR_LANG_PATHS = [
 ];
 let ocrWorker = null;
 let ocrRetryBtn = null;
+let isOcrRunning = false;
 
 function getOcrText(key) {
   return t(key);
@@ -136,6 +137,20 @@ async function initOcrWorker() {
     }
   }
   throw lastError || new Error("WORKER_INIT_FAILED");
+}
+
+async function resetOcrWorker() {
+  if (!ocrWorker || typeof ocrWorker.terminate !== "function") {
+    ocrWorker = null;
+    return;
+  }
+  try {
+    await ocrWorker.terminate();
+  } catch (error) {
+    console.warn("OCR worker reset error:", error);
+  } finally {
+    ocrWorker = null;
+  }
 }
 
 function blobFromCanvas(canvas, type, quality) {
@@ -316,9 +331,11 @@ function clearScanQueue() {
   if (progress) progress.classList.add("hidden");
   if (applyBtn) applyBtn.disabled = true;
   hideOcrRetryButton();
+  resetOcrWorker();
 }
 
 async function runMultiOCR() {
+  if (isOcrRunning) return;
   if (scanQueue.length === 0) {
     alert(t("scanNoImages"));
     return;
@@ -329,60 +346,67 @@ async function runMultiOCR() {
   const pctTxt = document.getElementById("ocrPctText");
   const applyBtn = document.getElementById("applyScanBtn");
   if (!progWrap || !progFill || !statusTxt || !pctTxt) return;
-  if (applyBtn) applyBtn.disabled = true;
-  progWrap.classList.remove("hidden");
-  hideOcrRetryButton();
-  progFill.style.width = "0%";
-  statusTxt.textContent = t("scanConnecting");
-  pctTxt.textContent = "5%";
-
+  isOcrRunning = true;
   try {
-    await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
-  } catch (e) {
-    showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
-    return;
-  }
+    if (applyBtn) applyBtn.disabled = true;
+    progWrap.classList.remove("hidden");
+    hideOcrRetryButton();
+    progFill.style.width = "0%";
+    statusTxt.textContent = t("scanConnecting");
+    pctTxt.textContent = "5%";
 
-  detectedData = {};
-  let fullRawText = "";
-
-  for (let i = 0; i < scanQueue.length; i++) {
-    const item = scanQueue[i];
-    statusTxt.textContent = tf("scanProcessing", {
-      current: i + 1,
-      total: scanQueue.length,
-      name: item.name
-    });
     try {
-      const processedImg = await preprocessImageForOCR(item.file);
-      const recognizePromise = ocrWorker.recognize(processedImg);
-      const result = await withTimeout(recognizePromise, OCR_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
-      const overall = Math.round(((i + 1) / scanQueue.length) * 100);
-      progFill.style.width = overall + "%";
-      pctTxt.textContent = overall + "%";
-      const txt = (result && result.data && result.data.text) ? result.data.text : "";
-      fullRawText += "=== " + t("scanCaptureHeader") + " #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
-      parseKingshotScreenshot(txt, item);
-    } catch (err) {
-      if (err && err.message && err.message.includes("TIMEOUT")) {
-        showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
-        return;
-      }
-      item.type = t("scanReadError");
-      fullRawText += "=== " + t("scanErrorHeader") + " #" + (i + 1) + ": " + err.message + " ===\n";
+      await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
+    } catch (e) {
+      await resetOcrWorker();
+      showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
+      return;
     }
-  }
 
-  progFill.style.width = "100%";
-  pctTxt.textContent = "100%";
-  statusTxt.textContent = t("scanFinished");
-  renderScanGallery();
-  const rawOutput = document.getElementById("rawOcrOutput");
-  if (rawOutput) rawOutput.textContent = fullRawText;
-  renderDetectedFields();
-  const summary = document.getElementById("scanSummaryBox");
-  if (summary) summary.classList.remove("hidden");
-  if (applyBtn) applyBtn.disabled = false;
+    detectedData = {};
+    let fullRawText = "";
+
+    for (let i = 0; i < scanQueue.length; i++) {
+      const item = scanQueue[i];
+      statusTxt.textContent = tf("scanProcessing", {
+        current: i + 1,
+        total: scanQueue.length,
+        name: item.name
+      });
+      try {
+        const processedImg = await preprocessImageForOCR(item.file);
+        const recognizePromise = ocrWorker.recognize(processedImg);
+        const result = await withTimeout(recognizePromise, OCR_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
+        const overall = Math.round(((i + 1) / scanQueue.length) * 100);
+        progFill.style.width = overall + "%";
+        pctTxt.textContent = overall + "%";
+        const txt = (result && result.data && result.data.text) ? result.data.text : "";
+        fullRawText += "=== " + t("scanCaptureHeader") + " #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
+        parseKingshotScreenshot(txt, item);
+      } catch (err) {
+        if (err && err.message && err.message.includes("TIMEOUT")) {
+          await resetOcrWorker();
+          showOcrErrorWithRetry(tf("scanTimeout", { time: "15s" }));
+          return;
+        }
+        item.type = t("scanReadError");
+        fullRawText += "=== " + t("scanErrorHeader") + " #" + (i + 1) + ": " + err.message + " ===\n";
+      }
+    }
+
+    progFill.style.width = "100%";
+    pctTxt.textContent = "100%";
+    statusTxt.textContent = t("scanFinished");
+    renderScanGallery();
+    const rawOutput = document.getElementById("rawOcrOutput");
+    if (rawOutput) rawOutput.textContent = fullRawText;
+    renderDetectedFields();
+    const summary = document.getElementById("scanSummaryBox");
+    if (summary) summary.classList.remove("hidden");
+    if (applyBtn) applyBtn.disabled = false;
+  } finally {
+    isOcrRunning = false;
+  }
 }
 
 function extractNumPattern(text, patterns) {

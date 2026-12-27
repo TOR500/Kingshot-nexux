@@ -57,44 +57,8 @@ jobs:
           console.log(`Verified ${references.length} linked CSS/JavaScript files.`);
           NODE
 
-      - name: Check translation keys in all 14 languages
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const vm = require('node:vm');
-
-          const expectedLanguages = ['en', 'pl', 'de', 'fr', 'es', 'pt', 'it', 'ru', 'tr', 'ar', 'id', 'ko', 'ja', 'zh'];
-          const source = fs.readFileSync('js/data.js', 'utf8');
-          const context = vm.createContext({});
-          const serializedPack = vm.runInContext(
-            `${source}\nJSON.stringify(Object.fromEntries(Object.entries(LANG_PACK).map(([language, values]) => [language, Object.keys(values)])))`,
-            context,
-            { filename: 'js/data.js' },
-          );
-          const languageKeys = JSON.parse(serializedPack);
-          const actualLanguages = Object.keys(languageKeys);
-          const unexpectedLanguages = actualLanguages.filter((language) => !expectedLanguages.includes(language));
-          const missingLanguages = expectedLanguages.filter((language) => !Object.hasOwn(languageKeys, language));
-
-          if (unexpectedLanguages.length || missingLanguages.length) {
-            console.error(`Expected languages: ${expectedLanguages.join(', ')}`);
-            console.error(`Unexpected languages: ${unexpectedLanguages.join(', ') || 'none'}`);
-            console.error(`Missing languages: ${missingLanguages.join(', ') || 'none'}`);
-            process.exit(1);
-          }
-
-          const allKeys = new Set(Object.values(languageKeys).flat());
-          const missingKeys = Object.entries(languageKeys).flatMap(([language, keys]) => {
-            const ownKeys = new Set(keys);
-            return [...allKeys].filter((key) => !ownKeys.has(key)).map((key) => `${language}: ${key}`);
-          });
-
-          if (missingKeys.length) {
-            console.error(`Missing translation keys:\n${missingKeys.join('\n')}`);
-            process.exit(1);
-          }
-          console.log(`Verified ${allKeys.size} translation keys across ${actualLanguages.length} languages.`);
-          NODE
+      - name: Check translation keys and i18n usage parity
+        run: node scripts/check-i18n-parity.js
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

@@ -271,13 +271,34 @@ function runBattleSim() {
     return;
   }
 
-  // Obliczenie przewagi kontr (Inf > Cav > Arc > Inf)
+  // Kontry formacji (Inf > Cav > Arc > Inf) jako SkillMod.
   const [ai, ac, aa] = aForm.map(x => x / 100);
   const [di, dc, da] = dForm.map(x => x / 100);
+  const attCounterBonus = Math.max(0.75, 1 + ((ai * dc + ac * da + aa * di) - (di * ac + dc * aa + da * ai)) * 0.45);
+  const defCounterBonus = Math.max(0.75, 1 + ((di * ac + dc * aa + da * ai) - (ai * dc + ac * da + aa * di)) * 0.45);
 
-  const attCounterBonus = 1 + ((ai * dc + ac * da + aa * di) - (di * ac + dc * aa + da * ai)) * 0.45;
-  const attEffective = aCnt * aTier * (1 + aStat / 100) * Math.max(0.75, attCounterBonus);
-  const defEffective = dCnt * dTier * (1 + dStat / 100) * 1.05; // Lekki bonus obrony garnizonu
+  // Referencyjny model: sqrt(Troops) * ((Attack*Lethality)/(EnemyDefense*EnemyHealth)) * SkillMod
+  const attAttack = aTier * (1 + aStat / 100);
+  const attLethality = 1 + aStat / 100;
+  const defDefense = dTier * (1 + dStat / 100);
+  const defHealth = 1 + dStat / 100;
+
+  const defAttack = dTier * (1 + dStat / 100);
+  const defLethality = 1 + dStat / 100;
+  const attDefense = aTier * (1 + aStat / 100);
+  const attHealth = 1 + aStat / 100;
+
+  const denomAtt = Math.max(1e-9, defDefense * defHealth);
+  const denomDef = Math.max(1e-9, attDefense * attHealth);
+  const attEffective = Math.sqrt(aCnt) * ((attAttack * attLethality) / denomAtt) * attCounterBonus;
+  const defEffective = Math.sqrt(dCnt) * ((defAttack * defLethality) / denomDef) * defCounterBonus * 1.05; // Lekki bonus garnizonu
+
+  if (!Number.isFinite(attEffective) || !Number.isFinite(defEffective) || attEffective < 0 || defEffective < 0) {
+    out.classList.remove("hidden");
+    out.classList.add("danger");
+    out.textContent = t("simFormationInvalid");
+    return;
+  }
 
   const ratio = defEffective > 0 ? attEffective / defEffective : 0;
   const winProb = Math.min(98, Math.max(2, Math.round(50 + (ratio - 1) * 110)));

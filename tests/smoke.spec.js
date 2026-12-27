@@ -4,6 +4,7 @@ const { createHash } = require("node:crypto");
 const LANGUAGES = ["pl", "en", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const ROLE_PASSWORDS = {
   admin: "test-admin-pass",
+  r4: "test-r4-pass",
   member: "test-member-pass"
 };
 const I18N_KEYS_TO_GUARD = [
@@ -31,17 +32,19 @@ async function preparePage(page) {
   });
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(({ adminHash, memberHash }) => {
+  await page.evaluate(({ adminHash, r4Hash, memberHash }) => {
     appConfig = {
       ...appConfig,
       rolePassHashes: {
         ...appConfig.rolePassHashes,
         admin: adminHash,
+        r4: r4Hash,
         member: memberHash
       }
     };
   }, {
     adminHash: hash(ROLE_PASSWORDS.admin),
+    r4Hash: hash(ROLE_PASSWORDS.r4),
     memberHash: hash(ROLE_PASSWORDS.member)
   });
   await expect(page.locator("#loginScreen")).toBeVisible();
@@ -66,6 +69,11 @@ test.describe("Smoke", () => {
     await preparePage(page);
     await loginAs(page, ROLE_PASSWORDS.member);
     await expect(page.locator("#adminTabBtn")).toHaveClass(/hidden/);
+    await page.click("#logoutBtn");
+    await expect(page.locator("#loginScreen")).toBeVisible();
+
+    await loginAs(page, ROLE_PASSWORDS.r4);
+    await expect(page.locator("#adminTabBtn")).not.toHaveClass(/hidden/);
     await page.click("#logoutBtn");
     await expect(page.locator("#loginScreen")).toBeVisible();
 
@@ -111,7 +119,7 @@ test.describe("Smoke", () => {
   });
 
   test("kalkulatory otwierają się poprawnie i brak poziomego scrolla na mobile", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile", "Ten test dotyczy tylko widoku mobilnego.");
+    test.skip(!testInfo.project.name.startsWith("mobile"), "Ten test dotyczy tylko widoku mobilnego.");
     await preparePage(page);
     await loginAs(page, ROLE_PASSWORDS.admin);
 
@@ -125,5 +133,67 @@ test.describe("Smoke", () => {
       });
       expect(noHorizontalScroll, `Poziomy scroll wykryty po otwarciu zakładki ${tab}`).toBe(true);
     }
+
+    await page.locator(".mobile-nav-btn[data-section='optimizer']").click();
+    const optimizerSubtabs = page.locator("#tab-optimizer .subtab");
+    for (let i = 0; i < await optimizerSubtabs.count(); i++) {
+      await optimizerSubtabs.nth(i).click();
+      const noHorizontalScroll = await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        return root.scrollWidth <= root.clientWidth;
+      });
+      expect(noHorizontalScroll, `Poziomy scroll wykryty po optimizer subtab #${i + 1}`).toBe(true);
+    }
+
+    await page.locator(".mobile-nav-btn[data-section='events']").click();
+    const eventSubtabs = page.locator("#tab-events .subtab");
+    for (let i = 0; i < await eventSubtabs.count(); i++) {
+      await eventSubtabs.nth(i).click();
+      const noHorizontalScroll = await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        return root.scrollWidth <= root.clientWidth;
+      });
+      expect(noHorizontalScroll, `Poziomy scroll wykryty po events subtab #${i + 1}`).toBe(true);
+    }
+
+    await eventSubtabs.first().click();
+    await page.locator("#tab-events .day-btn").first().click();
+    const dayButtons = page.locator("#tab-events .day-btn");
+    for (let i = 0; i < await dayButtons.count(); i++) {
+      await dayButtons.nth(i).click();
+      const noHorizontalScroll = await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        return root.scrollWidth <= root.clientWidth;
+      });
+      expect(noHorizontalScroll, `Poziomy scroll wykryty po przełączeniu dnia KvK #${i + 1}`).toBe(true);
+    }
+  });
+
+  test("mobile touch targety mają minimum 44px", async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("mobile"), "Ten test dotyczy tylko widoku mobilnego.");
+    await preparePage(page);
+    await loginAs(page, ROLE_PASSWORDS.admin);
+
+    const tooSmall = await page.evaluate(() => {
+      const selectors = [".mobile-nav-btn", ".btn-sm", ".subtab", ".day-btn", ".eye-btn"];
+      const failing = [];
+      selectors.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => {
+          const style = window.getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") return;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 44 || rect.height < 44) {
+            failing.push({
+              selector,
+              width: Math.round(rect.width * 10) / 10,
+              height: Math.round(rect.height * 10) / 10,
+              text: (el.textContent || "").trim().slice(0, 40)
+            });
+          }
+        });
+      });
+      return failing;
+    });
+    expect(tooSmall, `Wykryto touch targety <44px: ${JSON.stringify(tooSmall)}`).toEqual([]);
   });
 });
