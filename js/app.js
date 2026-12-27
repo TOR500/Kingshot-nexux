@@ -1,4 +1,4 @@
-const ASSET_VERSION = "9";
+const ASSET_VERSION = "10";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -58,9 +58,7 @@ async function loadPartials(selector) {
 function detectInitialLanguage() {
   const saved = localStorage.getItem("doa_lang");
   if (SUPPORTED_LANGUAGES.includes(saved)) return saved;
-  const browser = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
-  const base = browser.toLowerCase().split("-")[0];
-  return SUPPORTED_LANGUAGES.includes(base) ? base : "en";
+  return "en";
 }
 let currentLang = detectInitialLanguage();
 let appConfig = DEFAULT_CONFIG;
@@ -366,7 +364,6 @@ function logout() {
   if (passInput) passInput.value = "";
   appScreen.classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
-  document.getElementById("saveProfileBtn").classList.add("hidden");
   ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn", "stateStatus"].forEach(id => {
     const control = document.getElementById(id);
     if (control) control.classList.add("hidden");
@@ -400,7 +397,6 @@ async function showApp() {
   document.getElementById("loginScreen").classList.add("hidden");
   appScreen.classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
-  document.getElementById("saveProfileBtn").classList.remove("hidden");
   ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn"].forEach(id => {
     document.getElementById(id).classList.remove("hidden");
   });
@@ -687,7 +683,7 @@ function resetPlayerState() {
   setPlayerStateStatus("stateResetDone");
 }
 
-function saveProfileManual(silent) {
+function saveProfileManual() {
   const data = {};
   PERSIST_IDS.forEach(id => {
     const el = document.getElementById(id);
@@ -695,12 +691,6 @@ function saveProfileManual(silent) {
   });
   localStorage.setItem("doa_player_profile_v7", JSON.stringify(data));
   savePlayerState(true);
-  if (!silent) {
-    const btn = document.getElementById("saveProfileBtn");
-    const orig = btn.textContent;
-    btn.textContent = t("profileSaved");
-    setTimeout(() => { btn.textContent = orig; }, 1500);
-  }
 }
 
 function loadSavedProfile() {
@@ -771,7 +761,7 @@ function loadSharedProfileFromHash() {
 }
 
 async function sharePlayerProfile() {
-  saveProfileManual(true);
+  saveProfileManual();
   const fields = {};
   PERSIST_IDS.forEach(id => {
     const el = document.getElementById(id);
@@ -872,9 +862,10 @@ async function bootstrapApp() {
   document.documentElement.classList.add("i18n-loading");
   partialsReady = loadPartials("#loginMount");
   await partialsReady;
+  await setLang(currentLang);
+  document.getElementById("loginMount").classList.remove("hidden");
   configReady = loadRemoteConfig();
   await configReady;
-  await setLang(currentLang);
   if (isMemberAuthenticated()) await showApp();
   window.__appReady = true;
 }
