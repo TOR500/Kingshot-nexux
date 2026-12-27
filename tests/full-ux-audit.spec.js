@@ -59,9 +59,16 @@ async function assertNoNaNOrUndefined(page, context) {
   expect(bodyText.includes("undefined"), `${context}: znaleziono undefined`).toBe(false);
 }
 
-async function prepareAndLogin(page) {
+async function prepareAndLogin(page, { freshProfile = false } = {}) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
+  if (freshProfile) {
+    await page.selectOption("#langSelect", "en");
+    await page.evaluate(() => {
+      localStorage.removeItem("doa_nexus_player_state_v2");
+      localStorage.removeItem("doa_player_profile_v7");
+    });
+  }
   await page.evaluate(memberHash => {
     appConfig = { ...appConfig, memberPassHash: memberHash };
     window.__appReady = true;
@@ -482,7 +489,7 @@ test.describe("Full UX behavioral audit", () => {
   test("empty profile stays empty until demo is explicitly loaded", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await prepareAndLogin(page);
+      await prepareAndLogin(page, { freshProfile: true });
 
       await expect(page.locator(".tabs .tab")).toHaveCount(4);
       await expect(page.locator("#profileModeBadge")).toHaveText("No player profile");
@@ -611,7 +618,7 @@ test.describe("Full UX behavioral audit", () => {
       page.on("pageerror", error => pageErrors.push(error.message || String(error)));
 
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await prepareAndLogin(page);
+      await prepareAndLogin(page, { freshProfile: true });
       await expect(page.locator(".tabs .tab")).toHaveCount(4);
       await expect(page.locator("#profileModeBadge")).toHaveText("No player profile");
       await expect(page.locator("#audNick")).toHaveValue("");
