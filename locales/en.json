@@ -708,5 +708,20 @@
   "advisorGear": "Check your actual gear and combat stats in game, then use Gear & Heroes to compare them. The mechanics reference does not establish a universal best upgrade, so no personalized priority is inferred.",
   "advisorHealingMissing": "No personalized estimate yet: enter and save wounded, healing speed and alliance helps in Army & Rally → healing. Confirm each value; default examples are not player data.",
   "advisorHealingResult": "Saved values: {wounded} wounded, {speed}% healing speed, {helps} helps. Estimated free batch: up to {batch} troops; approximately {count} batches. Assumes 97 seconds per help and 3.2 seconds per troop, all helps received; verify in game.",
-  "advisorKeywords": "formation=formation|pvp|svs|garrison|what is the pvp formation|what is the svs formation;joiners=joiners|joiner|rally joiners|how do i join a rally;ocr=ocr|scanner|how do i scan;healing=healing|heal|how do i heal;gear=gear|equipment|what gear should i upgrade;t11=t11|truegold|how much truegold do i need"
+  "advisorKeywords": "formation=formation|pvp|svs|garrison|what is the pvp formation|what is the svs formation;joiners=joiners|joiner|rally joiners|how do i join a rally;ocr=ocr|scanner|how do i scan;healing=healing|heal|how do i heal;gear=gear|equipment|what gear should i upgrade;t11=t11|truegold|how much truegold do i need",
+  "tgTroopTypesLabel": "T11 troop types for dust estimate:",
+  "tgHoursPerLevelLabel": "Verified time gain per TG level (hours):",
+  "tgPowerPerLevelLabel": "Verified power gain per TG level:",
+  "tgEstimateHint": "Totals multiply your per-level values by selected levels. Enter values verified in game; blank inputs are not estimated.",
+  "tgTimeResult": "Verified time gain: {value} h",
+  "tgPowerResult": "Verified power gain: {value}",
+  "kvkTrackerTitle": "🧭 KvK preparation command tracker",
+  "kvkDayPointsLabel": "Planned points",
+  "kvkTrackerSummary": "{completed}/5 days complete · planned points: {points}",
+  "kvkTrackerDay1": "Day 1: Construction",
+  "kvkTrackerDay2": "Day 2: Research",
+  "kvkTrackerDay3": "Day 3: Heroes & pets",
+  "kvkTrackerDay4": "Day 4: Troop training",
+  "kvkTrackerDay5": "Day 5: Gear & clean-up",
+  "tgDustIncomplete": "Truegold Dust is still short of the T11 reference cost."
 }

@@ -708,5 +708,20 @@
   "advisorGear": "Sprawdź swój ekwipunek i statystyki bojowe w grze, a następnie porównaj je w Ekwipunek i bohaterowie. Dokument mechanik nie wskazuje uniwersalnego najlepszego ulepszenia, więc nie wyznaczamy osobistego priorytetu.",
   "advisorHealingMissing": "Brak osobistej estymacji: wpisz i zapisz rannych, szybkość leczenia i pomoc sojuszu w Armia i rajdy → leczenie. Potwierdź każdą wartość; domyślne przykłady nie są danymi gracza.",
   "advisorHealingResult": "Zapisane dane: rannych {wounded}, szybkość leczenia {speed}%, pomocy {helps}. Szacowana darmowa paczka: do {batch} żołnierzy; około {count} paczek. Założenia: 97 sekund na pomoc, 3,2 sekundy na żołnierza i otrzymanie wszystkich pomocy; sprawdź w grze.",
-  "advisorKeywords": "formation=formacja|pvp|svs|garnizon|jaka formacja na pvp|jaka formacja na svs;joiners=joinerzy|joiner|dołączanie do rajdu|jak dołączyć do rajdu;ocr=ocr|skaner|jak skanować;healing=leczenie|jak leczyć;gear=ekwipunek|sprzęt|co ulepszyć;t11=t11|truegold|ile truegold potrzebuję"
+  "advisorKeywords": "formation=formacja|pvp|svs|garnizon|jaka formacja na pvp|jaka formacja na svs;joiners=joinerzy|joiner|dołączanie do rajdu|jak dołączyć do rajdu;ocr=ocr|skaner|jak skanować;healing=leczenie|jak leczyć;gear=ekwipunek|sprzęt|co ulepszyć;t11=t11|truegold|ile truegold potrzebuję",
+  "tgTroopTypesLabel": "Typy wojsk dla szacunku pyłu T11:",
+  "tgHoursPerLevelLabel": "Potwierdzony zysk czasu na poziom TG (godz.):",
+  "tgPowerPerLevelLabel": "Potwierdzony przyrost mocy na poziom TG:",
+  "tgEstimateHint": "Sumy mnożą wartości na poziom przez liczbę poziomów. Wpisz wartości sprawdzone w grze; puste pola nie są szacowane.",
+  "tgTimeResult": "Potwierdzony zysk czasu: {value} godz.",
+  "tgPowerResult": "Potwierdzony przyrost mocy: {value}",
+  "kvkTrackerTitle": "🧭 Centrum dowodzenia przygotowaniami KvK",
+  "kvkDayPointsLabel": "Planowane punkty",
+  "kvkTrackerSummary": "Ukończono dni: {completed}/5 · planowane punkty: {points}",
+  "kvkTrackerDay1": "Dzień 1: Budowa",
+  "kvkTrackerDay2": "Dzień 2: Badania",
+  "kvkTrackerDay3": "Dzień 3: Bohaterowie i zwierzaki",
+  "kvkTrackerDay4": "Dzień 4: Szkolenie wojsk",
+  "kvkTrackerDay5": "Dzień 5: Ekwipunek i porządki",
+  "tgDustIncomplete": "Brakuje jeszcze Truegold Dust do kosztu referencyjnego T11."
 }

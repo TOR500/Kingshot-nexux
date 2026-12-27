@@ -708,5 +708,20 @@
   "advisorGear": "Periksa perlengkapan dan statistik tempur di game, lalu bandingkan di Perlengkapan & Pahlawan. Referensi mekanik tidak menetapkan peningkatan terbaik universal, jadi tidak ada prioritas pribadi yang disimpulkan.",
   "advisorHealingMissing": "Belum ada estimasi pribadi: masukkan dan simpan jumlah terluka, kecepatan penyembuhan, dan bantuan aliansi di Pasukan & Rally → penyembuhan. Konfirmasi setiap nilai; contoh bawaan bukan data pemain.",
   "advisorHealingResult": "Nilai tersimpan: {wounded} terluka, kecepatan penyembuhan {speed}%, {helps} bantuan. Estimasi batch gratis: hingga {batch} pasukan; sekitar {count} batch. Asumsi 97 detik per bantuan, 3,2 detik per pasukan, dan semua bantuan diterima; periksa di game.",
-  "advisorKeywords": "formation=formasi|pvp|svs|garnisun|apa formasi pvp|apa formasi svs;joiners=peserta|peserta rally|bagaimana bergabung rally;ocr=ocr|pemindai|cara memindai;healing=penyembuhan|cara menyembuhkan;gear=perlengkapan|perlengkapan apa yang ditingkatkan;t11=t11|truegold|berapa truegold yang dibutuhkan"
+  "advisorKeywords": "formation=formasi|pvp|svs|garnisun|apa formasi pvp|apa formasi svs;joiners=peserta|peserta rally|bagaimana bergabung rally;ocr=ocr|pemindai|cara memindai;healing=penyembuhan|cara menyembuhkan;gear=perlengkapan|perlengkapan apa yang ditingkatkan;t11=t11|truegold|berapa truegold yang dibutuhkan",
+  "tgTroopTypesLabel": "Jenis pasukan untuk estimasi Debu T11:",
+  "tgHoursPerLevelLabel": "Penghematan waktu terverifikasi per level TG (jam):",
+  "tgPowerPerLevelLabel": "Kenaikan power terverifikasi per level TG:",
+  "tgEstimateHint": "Total mengalikan nilai per level dengan jumlah level yang dipilih. Masukkan nilai yang sudah dipastikan di game; kolom kosong tidak ditaksir.",
+  "tgTimeResult": "Penghematan waktu terverifikasi: {value} jam",
+  "tgPowerResult": "Kenaikan power terverifikasi: {value}",
+  "kvkTrackerTitle": "🧭 Pelacak persiapan KvK",
+  "kvkDayPointsLabel": "Poin rencana",
+  "kvkTrackerSummary": "Hari selesai: {completed}/5 · poin rencana: {points}",
+  "kvkTrackerDay1": "Hari 1: Konstruksi",
+  "kvkTrackerDay2": "Hari 2: Riset",
+  "kvkTrackerDay3": "Hari 3: Hero & peliharaan",
+  "kvkTrackerDay4": "Hari 4: Latih pasukan",
+  "kvkTrackerDay5": "Hari 5: Perlengkapan & penyelesaian",
+  "tgDustIncomplete": "Truegold Dust masih kurang dari biaya acuan T11."
 }

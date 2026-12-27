@@ -779,11 +779,15 @@ function calcHeal() {
   const dead = Math.max(0, cReadInt("kvkDead", 0, 0));
   const gemBonus = cReadInt("triageGems", 0, 0);
 
-  const batches = Math.ceil(wounded / batch);
+  const healingBatches = window.DoaGameMath?.healingBatches(wounded, batch) ||
+    { count: Math.ceil(wounded / batch), lastBatch: wounded % batch || batch };
+  const batches = healingBatches.count;
   const embassyHelpSeconds = 97;
   const freeBatchSize = Math.max(1, Math.floor((helps * embassyHelpSeconds * (1 + hSpeed / 100)) / 3.2));
-  const freeBatchCount = Math.ceil(wounded / freeBatchSize);
-  const finalFreeBatch = wounded % freeBatchSize || freeBatchSize;
+  const freeHealingBatches = window.DoaGameMath?.healingBatches(wounded, freeBatchSize) ||
+    { count: Math.ceil(wounded / freeBatchSize), lastBatch: wounded % freeBatchSize || freeBatchSize };
+  const freeBatchCount = freeHealingBatches.count;
+  const finalFreeBatch = freeHealingBatches.lastBatch;
   const rawBatchSec = (batch * 3.2) / (1 + hSpeed / 100);
   const instantHealSec = helps * embassyHelpSeconds;
   const finalBatchSec = Math.max(0, rawBatchSec - instantHealSec);
@@ -901,6 +905,22 @@ function showKvkDay(day, btn) {
   if (el) el.innerHTML = t("kvkDay" + selectedDay);
 }
 
+function updateKvkPrepTracker() {
+  const summary = cGet("kvkTrackerSummary");
+  if (!summary) return;
+  let completed = 0;
+  let points = 0;
+  for (let day = 1; day <= 5; day++) {
+    if (cGet("kvkPlanDone" + day)?.checked) completed++;
+    const raw = Number(cReadText("kvkPlanPoints" + day, "0"));
+    if (Number.isFinite(raw) && raw > 0) points += raw;
+  }
+  summary.textContent = tf("kvkTrackerSummary", {
+    completed,
+    points: Number.isFinite(points) ? points.toLocaleString() : "0"
+  });
+}
+
 function calcBag() {
   if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("bag")) return;
   const m1 = Math.max(0, cReadInt("sp1m", 0, 0));
@@ -910,7 +930,9 @@ function calcBag() {
   const h8 = Math.max(0, cReadInt("sp8h", 0, 0));
   const h24 = Math.max(0, cReadInt("sp24h", 0, 0));
 
-  const totalMins = m1 * 1 + m5 * 5 + h1 * 60 + h3 * 180 + h8 * 480 + h24 * 1440;
+  const totalMins = window.DoaGameMath ?
+    window.DoaGameMath.speedupMinutes({ m1, m5, h1, h3, h8, h24 }) :
+    m1 * 1 + m5 * 5 + h1 * 60 + h3 * 180 + h8 * 480 + h24 * 1440;
   const totalHours = (totalMins / 60).toFixed(1);
   const totalDays = (totalMins / 1440).toFixed(2);
   const kvkPts = totalMins * 30;
@@ -1143,6 +1165,11 @@ function initializeTacticalTools() {
     lastKvkMode = savedMode;
   }
   loadKvkRates();
+  updateKvkPrepTracker();
+  document.querySelectorAll("[id^='kvkPlanDone'], [id^='kvkPlanPoints']").forEach(control => {
+    control.addEventListener("input", updateKvkPrepTracker);
+    control.addEventListener("change", updateKvkPrepTracker);
+  });
   Object.values(EVENT_RATE_FIELDS).forEach(id => {
     const input = cGet(id);
     if (input) input.addEventListener("change", () => {

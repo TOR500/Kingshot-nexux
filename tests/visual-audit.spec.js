@@ -1,0 +1,99 @@
+const { test, expect } = require("@playwright/test");
+const { createHash } = require("node:crypto");
+
+const PASSWORD = "test-member-pass";
+const MEMBER_HASH = createHash("sha256").update(PASSWORD).digest("hex");
+
+async function signIn(page) {
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  await page.evaluate(hash => {
+    appConfig = { ...appConfig, memberPassHash: hash };
+  }, MEMBER_HASH);
+  await page.fill("#passInput", PASSWORD);
+  await page.click("button[data-i18n='loginBtn']");
+  await expect(page.locator("#appScreen")).toBeVisible();
+}
+
+async function assertLayout(page, label) {
+  const result = await page.evaluate(() => {
+    const root = document.scrollingElement || document.documentElement;
+    const smallTargets = Array.from(document.querySelectorAll(
+      "button, a[href], input:not([type='hidden']):not([type='file']), select, textarea"
+    )).filter(element => {
+      if (!element.getClientRects().length || element.disabled) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.width < 40 || rect.height < 40;
+    }).map(element => ({
+      id: element.id || element.className || element.tagName,
+      width: Math.round(element.getBoundingClientRect().width),
+      height: Math.round(element.getBoundingClientRect().height)
+    }));
+    return {
+      viewport: window.innerWidth,
+      document: root.scrollWidth,
+      smallTargets
+    };
+  });
+  expect(result.document, `${label}: horizontal overflow`).toBeLessThanOrEqual(result.viewport);
+  expect(result.smallTargets, `${label}: touch targets smaller than 40px`).toEqual([]);
+}
+
+test("mobile and desktop visual, offline, and lazy OCR audit", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Viewport audits run once in Chromium.");
+  test.setTimeout(120000);
+
+  const consoleErrors = [];
+  const pageErrors = [];
+  const ocrRequests = [];
+  page.on("console", message => {
+    if (message.type() === "error" && !message.text().startsWith("X-Frame-Options may only be set via an HTTP header")) {
+      consoleErrors.push(message.text());
+    }
+  });
+  page.on("pageerror", error => pageErrors.push(error.message || String(error)));
+  await page.route("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", async route => {
+    ocrRequests.push(route.request().url());
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: "window.Tesseract={createWorker:async()=>({recognize:async()=>({data:{text:''}}),terminate:async()=>{}})};"
+    });
+  });
+  page.on("request", request => {
+    if (/tesseract(?:\.js|-core)|tessdata/i.test(request.url())) ocrRequests.push(request.url());
+  });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    await signIn(page);
+    await assertLayout(page, `${viewport.width}x${viewport.height}`);
+    expect(await page.locator("script[src*='tesseract']").count()).toBe(0);
+    expect(ocrRequests, "Tesseract must not load before a scan").toEqual([]);
+    await page.setInputFiles("#multiImgInput", {
+      name: "scan.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgAExxN8AAAAASUVORK5CYII=", "base64")
+    });
+    await expect.poll(() => ocrRequests.length).toBeGreaterThan(0);
+    expect(ocrRequests.some(url => /tesseract\.js@5\/dist\/tesseract\.min\.js/.test(url))).toBe(true);
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 50)));
+    expect(consoleErrors, `${viewport.width}x${viewport.height}: console errors`).toEqual([]);
+    expect(pageErrors, `${viewport.width}x${viewport.height}: page errors`).toEqual([]);
+    ocrRequests.length = 0;
+    await page.click("#logoutBtn");
+    await expect(page.locator("#loginScreen")).toBeVisible();
+  }
+
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#langSelect")).toBeVisible();
+  await expect(page.locator("link[rel='manifest']")).toHaveAttribute("href", "manifest.json");
+  await page.context().setOffline(false);
+  expect(consoleErrors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});

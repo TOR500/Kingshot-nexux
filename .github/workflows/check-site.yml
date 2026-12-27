@@ -60,8 +60,11 @@ jobs:
       - name: Check translation keys and i18n usage parity
         run: node scripts/i18n-sync.js --check
 
+      - name: Validate documented game math
+        run: node scripts/validate-game-math.js
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright smoke + full UX behavioral audit
-        run: npx playwright test tests/smoke.spec.js tests/full-ux-audit.spec.js
+      - name: Run Playwright smoke, behavioral, and visual audits
+        run: npx playwright test tests/smoke.spec.js tests/full-ux-audit.spec.js tests/visual-audit.spec.js

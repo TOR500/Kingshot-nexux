@@ -708,5 +708,20 @@
   "advisorGear": "Confira seu equipamento e atributos de combate no jogo e compare em Equipamento e Heróis. A referência não define uma melhoria universal, então não inferimos uma prioridade pessoal.",
   "advisorHealingMissing": "Ainda não há estimativa pessoal: informe e salve feridos, velocidade de cura e ajudas em Exército e Rally → cura. Confirme cada valor; exemplos padrão não são dados do jogador.",
   "advisorHealingResult": "Dados salvos: {wounded} feridos, velocidade de cura {speed}%, {helps} ajudas. Lote gratuito estimado: até {batch} soldados; cerca de {count} lotes. Supõe 97 segundos por ajuda, 3,2 por soldado e todas as ajudas recebidas; confira no jogo.",
-  "advisorKeywords": "formation=formação|pvp|svs|guarnição|qual formação para pvp|qual formação para svs;joiners=participantes|participantes do rally|como entrar em um rally;ocr=ocr|scanner|como escanear;healing=cura|como curar;gear=equipamento|qual equipamento melhorar;t11=t11|truegold|quanto truegold preciso"
+  "advisorKeywords": "formation=formação|pvp|svs|guarnição|qual formação para pvp|qual formação para svs;joiners=participantes|participantes do rally|como entrar em um rally;ocr=ocr|scanner|como escanear;healing=cura|como curar;gear=equipamento|qual equipamento melhorar;t11=t11|truegold|quanto truegold preciso",
+  "tgTroopTypesLabel": "Tipos de tropas para estimativa de pó T11:",
+  "tgHoursPerLevelLabel": "Ganho de tempo confirmado por nível TG (h):",
+  "tgPowerPerLevelLabel": "Ganho de poder confirmado por nível TG:",
+  "tgEstimateHint": "Os totais multiplicam seus valores por nível pelos níveis escolhidos. Informe valores confirmados no jogo; campos vazios não são estimados.",
+  "tgTimeResult": "Ganho de tempo confirmado: {value} h",
+  "tgPowerResult": "Ganho de poder confirmado: {value}",
+  "kvkTrackerTitle": "🧭 Rastreador de preparação KvK",
+  "kvkDayPointsLabel": "Pontos planejados",
+  "kvkTrackerSummary": "{completed}/5 dias concluídos · pontos planejados: {points}",
+  "kvkTrackerDay1": "Dia 1: Construção",
+  "kvkTrackerDay2": "Dia 2: Pesquisa",
+  "kvkTrackerDay3": "Dia 3: Heróis e mascotes",
+  "kvkTrackerDay4": "Dia 4: Treinamento de tropas",
+  "kvkTrackerDay5": "Dia 5: Equipamento e finalização",
+  "tgDustIncomplete": "Ainda falta pó de Truegold para o custo de referência T11."
 }

@@ -708,5 +708,20 @@
   "advisorGear": "Prüfe deine Ausrüstung und Kampfwerte im Spiel und vergleiche sie unter Ausrüstung & Helden. Die Mechanikreferenz nennt kein allgemein bestes Upgrade; daher wird keine persönliche Priorität abgeleitet.",
   "advisorHealingMissing": "Noch keine persönliche Schätzung: Gib Verwundete, Heilungstempo und Allianz-Hilfen unter Armee & Rally → Heilung ein und speichere sie. Bestätige jeden Wert; Standardbeispiele sind keine Spielerdaten.",
   "advisorHealingResult": "Gespeichert: {wounded} Verwundete, {speed}% Heilungstempo, {helps} Hilfen. Geschätzte kostenlose Gruppe: bis {batch} Einheiten; etwa {count} Gruppen. Annahmen: 97 Sekunden pro Hilfe, 3,2 Sekunden pro Einheit und alle Hilfen; im Spiel prüfen.",
-  "advisorKeywords": "formation=formation|pvp|svs|garnison|welche formation für pvp|welche formation für svs;joiners=teilnehmer|rally teilnehmer|wie trete ich einer rally bei;ocr=ocr|scanner|wie scanne ich;healing=heilung|wie heile ich;gear=ausrüstung|welche ausrüstung verbessern;t11=t11|truegold|wie viel truegold brauche ich"
+  "advisorKeywords": "formation=formation|pvp|svs|garnison|welche formation für pvp|welche formation für svs;joiners=teilnehmer|rally teilnehmer|wie trete ich einer rally bei;ocr=ocr|scanner|wie scanne ich;healing=heilung|wie heile ich;gear=ausrüstung|welche ausrüstung verbessern;t11=t11|truegold|wie viel truegold brauche ich",
+  "tgTroopTypesLabel": "Truppentypen für die T11-Staubschätzung:",
+  "tgHoursPerLevelLabel": "Bestätigter Zeitgewinn je TG-Stufe (Std.):",
+  "tgPowerPerLevelLabel": "Bestätigter Machtzuwachs je TG-Stufe:",
+  "tgEstimateHint": "Summen multiplizieren deine Werte je Stufe mit den ausgewählten Stufen. Trage im Spiel überprüfte Werte ein; leere Felder werden nicht geschätzt.",
+  "tgTimeResult": "Bestätigter Zeitgewinn: {value} Std.",
+  "tgPowerResult": "Bestätigter Machtzuwachs: {value}",
+  "kvkTrackerTitle": "🧭 KvK-Vorbereitungsplan",
+  "kvkDayPointsLabel": "Geplante Punkte",
+  "kvkTrackerSummary": "{completed}/5 Tage erledigt · geplante Punkte: {points}",
+  "kvkTrackerDay1": "Tag 1: Bau",
+  "kvkTrackerDay2": "Tag 2: Forschung",
+  "kvkTrackerDay3": "Tag 3: Helden & Begleiter",
+  "kvkTrackerDay4": "Tag 4: Truppenausbildung",
+  "kvkTrackerDay5": "Tag 5: Ausrüstung & Abschluss",
+  "tgDustIncomplete": "Es fehlt noch Truegold-Staub für die T11-Referenzkosten."
 }

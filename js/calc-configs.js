@@ -56,8 +56,10 @@
       },
       multipliers: { m1: 1, m5: 5, h1: 60, h3: 180, h8: 480, h24: 1440, kvkPerMinute: 30 },
       compute(values) {
-        const totalMins = values.m1 * this.multipliers.m1 + values.m5 * this.multipliers.m5 + values.h1 * this.multipliers.h1 +
-          values.h3 * this.multipliers.h3 + values.h8 * this.multipliers.h8 + values.h24 * this.multipliers.h24;
+        const totalMins = window.DoaGameMath ?
+          window.DoaGameMath.speedupMinutes(values) :
+          values.m1 * this.multipliers.m1 + values.m5 * this.multipliers.m5 + values.h1 * this.multipliers.h1 +
+            values.h3 * this.multipliers.h3 + values.h8 * this.multipliers.h8 + values.h24 * this.multipliers.h24;
         const totalHours = (totalMins / 60).toFixed(1);
         const totalDays = (totalMins / 1440).toFixed(2);
         const kvkPts = totalMins * this.multipliers.kvkPerMinute;
@@ -103,7 +105,11 @@
         cur: { id: "tgCur", min: 0, max: 7 },
         tar: { id: "tgTar", min: 0, max: 8 },
         ownTg: { id: "tgOwned", min: 0 },
-        ownTtg: { id: "ttgOwned", min: 0 }
+        ownTtg: { id: "ttgOwned", min: 0 },
+        ownDust: { id: "tgDustOwned", min: 0 },
+        troopTypes: { id: "tgTroopTypes", min: 1, max: 3 },
+        hoursPerLevel: { id: "tgHoursPerLevel", min: 0 },
+        powerPerLevel: { id: "tgPowerPerLevel", min: 0 }
       },
       presets: TRUEGOLD_LEVELS,
       thresholds: { minMultiplier: 1, coreMultiplier: 2.45, fullMultiplier: 2.85 },
@@ -111,6 +117,8 @@
         const scope = document.getElementById("tgScope")?.value || "full";
         if (values.tar <= values.cur) return { error: t("invalidTargetLevel") };
         if (values.cur >= this.presets.length || values.tar > this.presets.length) return { error: t("invalidTargetLevel") };
+        if (![values.ownTg, values.ownTtg, values.ownDust, values.troopTypes, values.hoursPerLevel, values.powerPerLevel]
+          .every(value => Number.isFinite(value) && value >= 0)) return { error: t("invalidTargetLevel") };
         const mult = scope === "tc_only" ? this.thresholds.minMultiplier : (scope === "core" ? this.thresholds.coreMultiplier : this.thresholds.fullMultiplier);
         let reqTg = 0;
         let reqTtg = 0;
@@ -134,11 +142,28 @@
             break;
           }
         }
+        const tgShortage = window.DoaGameMath?.resourceShortage(0, reqTg, values.ownTg) ||
+          { missing: Math.max(0, reqTg - values.ownTg), remaining: Math.min(reqTg, values.ownTg) };
+        const ttgShortage = window.DoaGameMath?.resourceShortage(0, reqTtg, values.ownTtg) ||
+          { missing: Math.max(0, reqTtg - values.ownTtg) };
+        const dustNeed = Math.floor(values.troopTypes) * 13421;
+        const dustShortage = window.DoaGameMath?.resourceShortage(0, dustNeed, values.ownDust) ||
+          { missing: Math.max(0, dustNeed - values.ownDust) };
+        const timeField = document.getElementById("tgHoursPerLevel");
+        const powerField = document.getElementById("tgPowerPerLevel");
         return {
           ...values, reqTg, reqTtg, affordableLevel,
           nextTg, nextTtg,
           missingNextTg: Math.max(0, nextTg - remainingTg),
           missingNextTtg: Math.max(0, nextTtg - remainingTtg),
+          missingTg: tgShortage.missing,
+          missingTtg: ttgShortage.missing,
+          dustNeed,
+          missingDust: dustShortage.missing,
+          timeKnown: Boolean(timeField?.value.trim()),
+          powerKnown: Boolean(powerField?.value.trim()),
+          timeGain: (values.tar - values.cur) * values.hoursPerLevel,
+          powerGain: (values.tar - values.cur) * values.powerPerLevel,
           targetCovered: affordableLevel >= values.tar,
           kvkPts: reqTg * 2000 + reqTtg * 30000
         };
@@ -147,9 +172,11 @@
         const affordableLabel = result.affordableLevel === 0 ? "TC 30" : "TG" + result.affordableLevel;
         return '<div><strong>🔥 ' + tf("truegoldNeed", { from: result.cur, to: result.tar }) + '</strong></div>' +
           '<div class="result-summary-block">' + formatSummaryLine(t("pointsTg"), result.ownTg, result.reqTg) +
-          (result.reqTtg > 0 ? formatSummaryLine(t("ownedTemperedTg"), result.ownTtg, result.reqTtg) : "") + "</div>" +
+          (result.reqTtg > 0 ? formatSummaryLine(t("ownedTemperedTg"), result.ownTtg, result.reqTtg) : "") +
+          formatSummaryLine(t("academyDust"), result.ownDust, result.dustNeed) + "</div>" +
           '<div class="result-summary-block"><div class="info-box ' + (result.targetCovered ? "good-box" : "mistake-box") + '">' +
-          (result.targetCovered ? t("truegoldTargetCovered") :
+          (result.targetCovered ?
+            (result.missingDust > 0 ? t("tgDustIncomplete") : t("truegoldTargetCovered")) :
             tf("truegoldAffordableLevel", { level: affordableLabel }) + "<br>" +
             tf("truegoldNextShortfall", {
               tg: result.nextTg.toLocaleString(),
@@ -157,6 +184,8 @@
               missingTg: result.missingNextTg.toLocaleString(),
               missingTtg: result.missingNextTtg.toLocaleString()
             })) + "</div></div>" +
+          (result.timeKnown ? '<div>' + tf("tgTimeResult", { value: result.timeGain.toLocaleString() }) + "</div>" : "") +
+          (result.powerKnown ? '<div>' + tf("tgPowerResult", { value: result.powerGain.toLocaleString() }) + "</div>" : "") +
           '<div style="margin-top:6px;color:var(--ok)"><strong>🏆 ' + t("kvkDayOnePoints") + ":</strong> " + result.kvkPts.toLocaleString() + " " + t("pointsUnit") + "</div>";
       }
     },

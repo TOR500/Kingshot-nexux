@@ -708,5 +708,20 @@
   "advisorGear": "请在游戏中查看实际装备和战斗属性，再到装备与英雄中比较。机制文档未确定通用的最佳升级，因此不会推断个人升级优先级。",
   "advisorHealingMissing": "尚无个人估算：请在军队与集结 → 治疗中输入并保存伤兵数、治疗速度和联盟帮助次数。请确认每个数值；默认示例不是玩家数据。",
   "advisorHealingResult": "保存的数据：伤兵 {wounded}、治疗速度 {speed}%、帮助 {helps} 次。预计免费批次：每批最多 {batch} 人，约 {count} 批。假设每次帮助97秒、每人3.2秒且收到全部帮助；请在游戏中核实。",
-  "advisorKeywords": "formation=阵型|pvp|svs|驻防|pvp阵型是什么|svs阵型是什么;joiners=参与者|集结参与者|如何加入集结;ocr=ocr|扫描|如何扫描;healing=治疗|如何治疗;gear=装备|应该升级什么装备;t11=t11|truegold|需要多少truegold"
+  "advisorKeywords": "formation=阵型|pvp|svs|驻防|pvp阵型是什么|svs阵型是什么;joiners=参与者|集结参与者|如何加入集结;ocr=ocr|扫描|如何扫描;healing=治疗|如何治疗;gear=装备|应该升级什么装备;t11=t11|truegold|需要多少truegold",
+  "tgTroopTypesLabel": "T11 粉尘估算的兵种：",
+  "tgHoursPerLevelLabel": "每级 TG 已验证的时间收益（小时）：",
+  "tgPowerPerLevelLabel": "每级 TG 已验证的战力提升：",
+  "tgEstimateHint": "总计按所选等级数量乘以每级数值。请输入在游戏中核实的数值；空白项不会估算。",
+  "tgTimeResult": "已验证的时间收益：{value} 小时",
+  "tgPowerResult": "已验证的战力提升：{value}",
+  "kvkTrackerTitle": "🧭 KvK 备战指挥追踪器",
+  "kvkDayPointsLabel": "计划积分",
+  "kvkTrackerSummary": "已完成天数：{completed}/5 · 计划积分：{points}",
+  "kvkTrackerDay1": "第 1 天：建筑",
+  "kvkTrackerDay2": "第 2 天：研究",
+  "kvkTrackerDay3": "第 3 天：英雄与宠物",
+  "kvkTrackerDay4": "第 4 天：训练士兵",
+  "kvkTrackerDay5": "第 5 天：装备与收尾",
+  "tgDustIncomplete": "Truegold Dust 仍未达到 T11 参考成本。"
 }

@@ -290,8 +290,12 @@ function runBattleSim() {
 
   const denomAtt = Math.max(1e-9, defDefense * defHealth);
   const denomDef = Math.max(1e-9, attDefense * attHealth);
-  const attEffective = Math.sqrt(aCnt) * ((attAttack * attLethality) / denomAtt) * attCounterBonus;
-  const defEffective = Math.sqrt(dCnt) * ((defAttack * defLethality) / denomDef) * defCounterBonus * 1.05; // Lekki bonus garnizonu
+  const attEffective = window.DoaGameMath ?
+    window.DoaGameMath.battleKills(aCnt, attAttack, attLethality, defDefense, defHealth, attCounterBonus) :
+    Math.sqrt(aCnt) * ((attAttack * attLethality) / denomAtt) * attCounterBonus;
+  const defEffective = window.DoaGameMath ?
+    window.DoaGameMath.battleKills(dCnt, defAttack, defLethality, attDefense, attHealth, defCounterBonus * 1.05) :
+    Math.sqrt(dCnt) * ((defAttack * defLethality) / denomDef) * defCounterBonus * 1.05;
 
   if (!Number.isFinite(attEffective) || !Number.isFinite(defEffective) || attEffective < 0 || defEffective < 0) {
     out.classList.remove("hidden");
