@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "최고사령관 장비 — 현재 6개 슬롯",
   "optimizerChiefSlot": "장비 슬롯",
   "optimizerChooseRank": "현재 등급 선택",
-  "optimizerNextUpTitle": "최고의 부적 업그레이드 3개",
+  "optimizerNextUpTitle": "다음 업그레이드 우선순위",
   "optimizerRoiHint": "총 재료 단위당 모델링된 능력치 증가량으로 정렬합니다. 12레벨 초과는 기존 추정치를 사용합니다.",
   "optimizerRoiStat": "능력치 +{gain}% · 재료당 {ratio}",
   "optimizerRoiCost": "가이드 {guides} · 설계도 {designs} · 비밀 {secrets}",
   "optimizerReady": "업그레이드 가능",
   "optimizerBottleneck": "부족 재료",
   "optimizerMaxed": "모든 부적 슬롯이 현재 최대 레벨입니다.",
-  "optimizerMissingLevels": "업그레이드 순위를 매기기 전에 부적 18개의 현재 레벨(1~22)을 모두 입력하세요."
+  "optimizerMissingLevels": "업그레이드 순위를 매기기 전에 부적 18개의 현재 레벨(1~22)을 모두 입력하세요.",
+  "optimizerCharmRoiTitle": "부적 효율 · 능력치 증가",
+  "optimizerChiefGearRoiTitle": "최고 장비 효율 · KvK 점수",
+  "optimizerChiefGearRoiHint": "기존 모델의 총 재료 단위당 KvK 점수를 사용하며 부적 능력치 증가와 직접 비교할 수 없습니다.",
+  "optimizerChiefGearRanksMissing": "업그레이드 순위를 보려면 장비 6개 슬롯의 현재 등급을 선택하세요.",
+  "optimizerChiefGearRoi": "KvK +{points}점 · 재료당 {ratio}점",
+  "optimizerChiefGearCost": "{satin} 새틴 · {threads} 금실 · {vision} 장인의 통찰"
 }

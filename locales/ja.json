@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "総督装備 — 現在の6スロット",
   "optimizerChiefSlot": "装備スロット",
   "optimizerChooseRank": "現在のランクを選択",
-  "optimizerNextUpTitle": "おすすめチャーム強化3選",
+  "optimizerNextUpTitle": "次に強化する項目",
   "optimizerRoiHint": "素材総数あたりの推定ステータス上昇量で順位付けします。レベル12超は既存の推定値を使用します。",
   "optimizerRoiStat": "ステータス +{gain}% · 素材あたり {ratio}",
   "optimizerRoiCost": "ガイド {guides} · 設計図 {designs} · 秘密 {secrets}",
   "optimizerReady": "強化可能",
   "optimizerBottleneck": "不足素材",
   "optimizerMaxed": "すべてのチャーム枠が現在の最大レベルです。",
-  "optimizerMissingLevels": "強化を順位付けする前に、18個すべてのチャームの現在レベル（1～22）を入力してください。"
+  "optimizerMissingLevels": "強化を順位付けする前に、18個すべてのチャームの現在レベル（1～22）を入力してください。",
+  "optimizerCharmRoiTitle": "チャーム効率 · ステータス上昇",
+  "optimizerChiefGearRoiTitle": "領主装備効率 · KvKポイント",
+  "optimizerChiefGearRoiHint": "既存の総素材単位あたりKvKポイントを使用。チャームのステータス上昇とは直接比較できません。",
+  "optimizerChiefGearRanksMissing": "強化候補を表示するには、6枠の現在ランクを選択してください。",
+  "optimizerChiefGearRoi": "KvK +{points}ポイント · 素材あたり{ratio}ポイント",
+  "optimizerChiefGearCost": "{satin} サテン · {threads} 金糸 · {vision} 職人のビジョン"
 }

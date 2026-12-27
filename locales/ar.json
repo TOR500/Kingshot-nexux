@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "معدات الرئيس — الخانات الست الحالية",
   "optimizerChiefSlot": "خانة المعدات",
   "optimizerChooseRank": "اختر الرتبة الحالية",
-  "optimizerNextUpTitle": "أفضل 3 ترقيات للتعاويذ",
+  "optimizerNextUpTitle": "أين تنفق بعد ذلك",
   "optimizerRoiHint": "الترتيب حسب زيادة الإحصاءات المقدرة لكل وحدة مواد إجمالية. تُستخدم التقديرات الحالية للمستويات فوق 12.",
   "optimizerRoiStat": "+{gain}% إحصاءات · {ratio} لكل مادة",
   "optimizerRoiCost": "{guides} أدلة · {designs} تصاميم · {secrets} أسرار",
   "optimizerReady": "جاهز للترقية",
   "optimizerBottleneck": "عنق الزجاجة",
   "optimizerMaxed": "وصلت كل خانات التعويذات إلى الحد الأقصى الحالي.",
-  "optimizerMissingLevels": "أدخل المستوى الحالي من 1 إلى 22 لكل التعويذات الثمانية عشر قبل ترتيب الترقيات."
+  "optimizerMissingLevels": "أدخل المستوى الحالي من 1 إلى 22 لكل التعويذات الثمانية عشر قبل ترتيب الترقيات.",
+  "optimizerCharmRoiTitle": "ROI jimat · peningkatan stat",
+  "optimizerChiefGearRoiTitle": "ROI perlengkapan kepala · poin KvK",
+  "optimizerChiefGearRoiHint": "Menggunakan poin KvK yang dimodelkan per total unit bahan; tidak dapat dibandingkan langsung dengan kenaikan stat jimat.",
+  "optimizerChiefGearRanksMissing": "أدخل الرتب الحالية لقطع العتاد الست لترتيب الترقيات.",
+  "optimizerChiefGearRoi": "+{points} poin KvK · {ratio} per bahan",
+  "optimizerChiefGearCost": "{satin} satin · {threads} benang berlapis emas · {vision} visi perajin"
 }

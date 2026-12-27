@@ -573,6 +573,20 @@ const CHARM_COSTS = {
   9: { g: 720, d: 720, s: 0, stat: 5.5, score: 7200 }, 10: { g: 920, d: 920, s: 0, stat: 6.0, score: 9000 },
   11: { g: 1150, d: 1150, s: 10, stat: 6.5, score: 11000 }, 12: { g: 1400, d: 1400, s: 20, stat: 7.0, score: 13500 }
 };
+const CHIEF_GEAR_TIERS = ["green", "blue", "purple", "purple1", "purple2", "purple3", "gold", "gold1", "gold2", "gold3", "red", "red3"];
+const CHIEF_GEAR_STEP_COSTS = [
+  { s: 1500, t: 15, v: 0, score: 1200 }, { s: 4500, t: 45, v: 0, score: 2500 },
+  { s: 8000, t: 80, v: 0, score: 3800 }, { s: 12000, t: 120, v: 0, score: 5000 },
+  { s: 16000, t: 160, v: 0, score: 6500 }, { s: 22000, t: 220, v: 15, score: 9000 },
+  { s: 28000, t: 280, v: 30, score: 12000 }, { s: 35000, t: 350, v: 50, score: 15500 },
+  { s: 42000, t: 420, v: 75, score: 19500 }, { s: 55000, t: 550, v: 110, score: 26000 },
+  { s: 180000, t: 1800, v: 360, score: 85000 }
+];
+const CHIEF_GEAR_TIER_KEYS = [
+  "optTierGreen", "optTierBlue", "optTierPurple", "optTierPurple1", "optTierPurple2",
+  "optTierPurple3", "optTierGold", "optTierGold1", "optTierGold2", "optTierGold3",
+  "optTierRed", "optTierRed3"
+];
 
 function getCharmStepCost(lvl) {
   if (CHARM_COSTS[lvl]) return CHARM_COSTS[lvl];
@@ -605,30 +619,84 @@ function buildCharmUpgradeRecommendations(slots) {
   }).join("");
 
   let html = '<section class="optimizer-roi"><h3>' + t("optimizerNextUpTitle") + '</h3><p class="optimizer-roi-detail">' +
-    t("optimizerRoiHint") + '</p><div class="chief-gear-snapshot">' + gearSnapshot + '</div>';
+    t("optimizerRoiHint") + '</p><h4>' + t("optimizerCharmRoiTitle") + '</h4><div class="chief-gear-snapshot">' +
+    gearSnapshot + '</div>';
   if (recommendations.length === 0) {
-    return html + '<p class="badge optimal">' + t("optimizerMaxed") + "</p></section>";
+    html += '<p class="badge optimal">' + t("optimizerMaxed") + "</p>";
+  } else {
+    html += '<div class="optimizer-roi-list">' + recommendations.map((item, index) => {
+      const status = item.missing.length === 0 ? "ready" : "bottleneck";
+      const statusText = item.missing.length === 0 ? t("optimizerReady") :
+        t("optimizerBottleneck") + ": " + item.missing.map(material =>
+          t(material.key) + " −" + material.amount.toLocaleString()
+        ).join(", ");
+      return '<article class="optimizer-roi-item"><strong>' + (index + 1) + ". " + escapeHtml(item.label) +
+        " · " + item.lvl + " → " + (item.lvl + 1) + '</strong><span class="badge info">' +
+        tf("optimizerRoiStat", {
+          gain: item.cost.stat.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+          ratio: item.ratio.toLocaleString(undefined, { maximumFractionDigits: 4 })
+        }) + '</span><span class="optimizer-roi-detail">' +
+        tf("optimizerRoiCost", {
+          guides: item.cost.g.toLocaleString(),
+          designs: item.cost.d.toLocaleString(),
+          secrets: item.cost.s.toLocaleString()
+        }) + '</span><span class="badge ' + status + '">' + statusText + "</span></article>";
+    }).join("") + "</div>";
   }
 
-  html += '<div class="optimizer-roi-list">' + recommendations.map((item, index) => {
-    const status = item.missing.length === 0 ? "ready" : "bottleneck";
-    const statusText = item.missing.length === 0 ? t("optimizerReady") :
-      t("optimizerBottleneck") + ": " + item.missing.map(material =>
-        t(material.key) + " −" + material.amount.toLocaleString()
-      ).join(", ");
-    return '<article class="optimizer-roi-item"><strong>' + (index + 1) + ". " + item.label +
-      " · " + item.lvl + " → " + (item.lvl + 1) + '</strong><span class="badge info">' +
-      tf("optimizerRoiStat", {
-        gain: item.cost.stat.toLocaleString(undefined, { maximumFractionDigits: 1 }),
-        ratio: item.ratio.toLocaleString(undefined, { maximumFractionDigits: 4 })
-      }) + '</span><span class="optimizer-roi-detail">' +
-      tf("optimizerRoiCost", {
-        guides: item.cost.g.toLocaleString(),
-        designs: item.cost.d.toLocaleString(),
-        secrets: item.cost.s.toLocaleString()
-      }) + '</span><span class="badge ' + status + '">' + statusText + "</span></article>";
-  }).join("") + "</div></section>";
-  return html;
+  const availableGear = {
+    satin: Math.max(0, cReadInt("ggSatin", 0, 0)),
+    threads: Math.max(0, cReadInt("ggThreads", 0, 0)),
+    vision: Math.max(0, cReadInt("ggVision", 0, 0))
+  };
+  const gearRecommendations = Array.from({ length: 6 }, (_, index) => {
+    const slot = index + 1;
+    const rank = cReadText("chiefGearSlot" + slot);
+    const rankIndex = CHIEF_GEAR_TIERS.indexOf(rank);
+    if (rankIndex < 0 || rankIndex >= CHIEF_GEAR_STEP_COSTS.length) return null;
+    const cost = CHIEF_GEAR_STEP_COSTS[rankIndex];
+    const totalCost = cost.s + cost.t + cost.v;
+    return {
+      slot,
+      rankIndex,
+      cost,
+      score: cost.score * 36,
+      ratio: totalCost > 0 ? (cost.score * 36) / totalCost : 0,
+      missing: [
+        { key: "optOwnedSatin", amount: Math.max(0, cost.s - availableGear.satin) },
+        { key: "optOwnedThreads", amount: Math.max(0, cost.t - availableGear.threads) },
+        { key: "optOwnedVision", amount: Math.max(0, cost.v - availableGear.vision) }
+      ].filter(item => item.amount > 0)
+    };
+  }).filter(Boolean).sort((a, b) => b.ratio - a.ratio || a.slot - b.slot).slice(0, 3);
+
+  html += '<h4>' + t("optimizerChiefGearRoiTitle") + '</h4><p class="optimizer-roi-detail">' +
+    t("optimizerChiefGearRoiHint") + '</p>';
+  if (gearRecommendations.length === 0) {
+    html += '<p class="badge optimal">' + t("optimizerChiefGearRanksMissing") + "</p>";
+  } else {
+    html += '<div class="optimizer-roi-list">' + gearRecommendations.map((item, index) => {
+      const status = item.missing.length === 0 ? "ready" : "bottleneck";
+      const statusText = item.missing.length === 0 ? t("optimizerReady") :
+        t("optimizerBottleneck") + ": " + item.missing.map(material =>
+          t(material.key) + " −" + material.amount.toLocaleString()
+        ).join(", ");
+      return '<article class="optimizer-roi-item gear-roi-item"><strong>' + (index + 1) + ". " +
+        escapeHtml(t("optimizerChiefSlot") + " " + item.slot) + " · " +
+        escapeHtml(t(CHIEF_GEAR_TIER_KEYS[item.rankIndex])) + " → " +
+        escapeHtml(t(CHIEF_GEAR_TIER_KEYS[item.rankIndex + 1])) +
+        '</strong><span class="badge info">' + tf("optimizerChiefGearRoi", {
+          points: item.score.toLocaleString(),
+          ratio: item.ratio.toLocaleString(undefined, { maximumFractionDigits: 2 })
+        }) + '</span><span class="optimizer-roi-detail">' +
+        tf("optimizerChiefGearCost", {
+          satin: item.cost.s.toLocaleString(),
+          threads: item.cost.t.toLocaleString(),
+          vision: item.cost.v.toLocaleString()
+        }) + '</span><span class="badge ' + status + '">' + statusText + "</span></article>";
+    }).join("") + "</div>";
+  }
+  return html + "</section>";
 }
 
 function calcGovCharms() {
@@ -706,17 +774,8 @@ function calcGovCharms() {
 }
 
 function calcGovGear() {
-  const tiers = ["green","blue","purple","purple1","purple2","purple3","gold","gold1","gold2","gold3","red","red3"];
-  const stepCosts = [
-    { s: 1500, t: 15, v: 0, score: 1200 }, { s: 4500, t: 45, v: 0, score: 2500 },
-    { s: 8000, t: 80, v: 0, score: 3800 }, { s: 12000, t: 120, v: 0, score: 5000 },
-    { s: 16000, t: 160, v: 0, score: 6500 }, { s: 22000, t: 220, v: 15, score: 9000 },
-    { s: 28000, t: 280, v: 30, score: 12000 }, { s: 35000, t: 350, v: 50, score: 15500 },
-    { s: 42000, t: 420, v: 75, score: 19500 }, { s: 55000, t: 550, v: 110, score: 26000 },
-    { s: 180000, t: 1800, v: 360, score: 85000 }
-  ];
-  const cIdx = tiers.indexOf(cReadText("ggCur"));
-  const tIdx = tiers.indexOf(cReadText("ggTar"));
+  const cIdx = CHIEF_GEAR_TIERS.indexOf(cReadText("ggCur"));
+  const tIdx = CHIEF_GEAR_TIERS.indexOf(cReadText("ggTar"));
   const pieces = Math.max(1, Math.min(6, cReadInt("ggPieces", 1, 1)));
   const ownS = cReadInt("ggSatin", 0, 0);
   const ownT = cReadInt("ggThreads", 0, 0);
@@ -725,14 +784,14 @@ function calcGovGear() {
   const out = cGet("ggOut");
   if (!out) return;
   out.classList.remove("hidden");
-  if (cIdx < 0 || tIdx < 0 || tIdx <= cIdx || tIdx > stepCosts.length) {
+  if (cIdx < 0 || tIdx < 0 || tIdx <= cIdx || tIdx > CHIEF_GEAR_STEP_COSTS.length) {
     showCalcError(out, t("invalidTargetRank"));
     return;
   }
   let reqS = 0, reqT = 0, reqV = 0, gainScore = 0;
   for (let i = cIdx; i < tIdx; i++) {
-    reqS += stepCosts[i].s * pieces; reqT += stepCosts[i].t * pieces;
-    reqV += stepCosts[i].v * pieces; gainScore += stepCosts[i].score * pieces;
+    reqS += CHIEF_GEAR_STEP_COSTS[i].s * pieces; reqT += CHIEF_GEAR_STEP_COSTS[i].t * pieces;
+    reqV += CHIEF_GEAR_STEP_COSTS[i].v * pieces; gainScore += CHIEF_GEAR_STEP_COSTS[i].score * pieces;
   }
   out.classList.remove("danger");
   out.innerHTML = '<div><strong>' + tf("govGearCost", { count: pieces }) + '</strong></div>' +

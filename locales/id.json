@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Perlengkapan Kepala — enam slot saat ini",
   "optimizerChiefSlot": "Slot perlengkapan",
   "optimizerChooseRank": "Pilih peringkat saat ini",
-  "optimizerNextUpTitle": "3 peningkatan charm terbaik",
+  "optimizerNextUpTitle": "Prioritas peningkatan berikutnya",
   "optimizerRoiHint": "Diurutkan berdasarkan kenaikan stat model per total unit material. Level di atas 12 memakai estimasi yang ada.",
   "optimizerRoiStat": "+{gain}% stat · {ratio} per material",
   "optimizerRoiCost": "{guides} panduan · {designs} desain · {secrets} rahasia",
   "optimizerReady": "Siap ditingkatkan",
   "optimizerBottleneck": "Kendala",
   "optimizerMaxed": "Semua slot charm mencapai level maksimum saat ini.",
-  "optimizerMissingLevels": "Masukkan level saat ini 1–22 untuk semua 18 charm sebelum mengurutkan peningkatan."
+  "optimizerMissingLevels": "Masukkan level saat ini 1–22 untuk semua 18 charm sebelum mengurutkan peningkatan.",
+  "optimizerCharmRoiTitle": "ROI pesona · kenaikan statistik",
+  "optimizerChiefGearRoiTitle": "ROI perlengkapan Kepala · poin KvK",
+  "optimizerChiefGearRoiHint": "Menggunakan poin KvK berdasarkan total unit material; tidak sebanding langsung dengan kenaikan stat pesona.",
+  "optimizerChiefGearRanksMissing": "Pilih peringkat saat ini untuk enam slot agar dapat mengurutkan peningkatan.",
+  "optimizerChiefGearRoi": "+{points} poin KvK · {ratio} per material",
+  "optimizerChiefGearCost": "{satin} Satin · {threads} Benang Berlapis Emas · {vision} Visi Pengrajin"
 }

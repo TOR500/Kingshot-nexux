@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "总督装备 — 六个当前槽位",
   "optimizerChiefSlot": "装备槽位",
   "optimizerChooseRank": "选择当前等级",
-  "optimizerNextUpTitle": "最佳护符升级前三",
+  "optimizerNextUpTitle": "下一步升级建议",
   "optimizerRoiHint": "按每单位总材料的模型属性增益排序。12级以上使用现有估算值。",
   "optimizerRoiStat": "属性 +{gain}% · 每单位材料 {ratio}",
   "optimizerRoiCost": "指南 {guides} · 设计图 {designs} · 秘密 {secrets}",
   "optimizerReady": "可升级",
   "optimizerBottleneck": "瓶颈材料",
   "optimizerMaxed": "所有护符槽位均已达到当前最高等级。",
-  "optimizerMissingLevels": "排名升级前，请输入全部18个护符的当前等级（1–22）。"
+  "optimizerMissingLevels": "排名升级前，请输入全部18个护符的当前等级（1–22）。",
+  "optimizerCharmRoiTitle": "护符收益 · 属性提升",
+  "optimizerChiefGearRoiTitle": "首领装备收益 · KvK 积分",
+  "optimizerChiefGearRoiHint": "按现有模型的每单位材料 KvK 积分排序；不能与护符属性提升直接比较。",
+  "optimizerChiefGearRanksMissing": "选择六个装备槽的当前等级以排列升级建议。",
+  "optimizerChiefGearRoi": "KvK +{points} 积分 · 每单位材料 {ratio} 积分",
+  "optimizerChiefGearCost": "{satin} 缎料 · {threads} 镀金线 · {vision} 工匠之视"
 }

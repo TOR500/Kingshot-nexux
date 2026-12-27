@@ -526,7 +526,7 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#rallyCalloutText")).toHaveValue(/Joiner 4/);
       await page.locator(".rally-coordinator button[onclick='copyRallyCallout()']").click();
       await expect.poll(() => page.evaluate(() => window.__copiedRallyCallout)).toContain("North Gate · Wave 2");
-      await expect(page.locator("body")).toContainText("Callout copied");
+      await expect(page.locator("#toastRegion")).toContainText(/callout copied/i);
       await page.locator("#rallyImpact").fill("");
       await page.locator(".rally-coordinator button[onclick='generateRallyCallout()']").click();
       await expect(page.locator("#rallyCalloutText")).toHaveClass(/danger/);
@@ -555,12 +555,16 @@ test.describe("Full UX behavioral audit", () => {
       await page.locator("#cGuides").fill("50000");
       await page.locator("#cDesigns").fill("50000");
       await page.locator("#cSecrets").fill("5000");
+      await page.locator("#ggSatin").fill("500000");
+      await page.locator("#ggThreads").fill("5000");
+      await page.locator("#ggVision").fill("5000");
       await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
       await expect(page.locator("#govOut .optimizer-roi-item")).toHaveCount(3);
-      await expect(page.locator("#govOut")).toContainText("Top 3 charm upgrades");
+      await expect(page.locator("#govOut")).toContainText("Where to spend next");
+      await expect(page.locator("#govOut .optimizer-roi-item.gear-roi-item")).toHaveCount(3);
       await expect(page.locator("#govOut .chief-gear-snapshot > div")).toHaveCount(6);
       await expect(page.locator("#govOut .chief-gear-snapshot")).toContainText("Red");
-      await expect(page.locator("#govOut")).toContainText("Ready to upgrade");
+      await expect(page.locator("#govOut .optimizer-roi-item.gear-roi-item")).toContainText("Ready to upgrade");
       await page.locator("#ch_inf_1").fill("");
       await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
       await expect(page.locator("#govOut")).toHaveText(

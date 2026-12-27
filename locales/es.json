@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Equipo del jefe — seis espacios actuales",
   "optimizerChiefSlot": "Espacio de equipo",
   "optimizerChooseRank": "Elige el rango actual",
-  "optimizerNextUpTitle": "3 mejores mejoras de amuletos",
+  "optimizerNextUpTitle": "Próxima mejora recomendada",
   "optimizerRoiHint": "Ordenado por ganancia de estadísticas modelada por unidad total de material. Sobre el nivel 12 se usa la estimación existente.",
   "optimizerRoiStat": "+{gain}% de estadísticas · {ratio} por material",
   "optimizerRoiCost": "{guides} guías · {designs} diseños · {secrets} secretos",
   "optimizerReady": "Listo para mejorar",
   "optimizerBottleneck": "Cuello de botella",
   "optimizerMaxed": "Todos los espacios de amuleto alcanzaron el nivel máximo actual.",
-  "optimizerMissingLevels": "Introduce el nivel actual (1–22) de los 18 amuletos antes de ordenar las mejoras."
+  "optimizerMissingLevels": "Introduce el nivel actual (1–22) de los 18 amuletos antes de ordenar las mejoras.",
+  "optimizerCharmRoiTitle": "ROI de amuletos · mejora de estadísticas",
+  "optimizerChiefGearRoiTitle": "ROI del equipo del jefe · puntos KvK",
+  "optimizerChiefGearRoiHint": "Usa los puntos KvK modelados por unidad total de material; no se compara directamente con las estadísticas de amuletos.",
+  "optimizerChiefGearRanksMissing": "Selecciona el rango actual de las seis piezas para ordenar las mejoras.",
+  "optimizerChiefGearRoi": "+{points} puntos KvK · {ratio} por material",
+  "optimizerChiefGearCost": "{satin} satén · {threads} hilos dorados · {vision} visión artesanal"
 }

@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Equipamento do Chefe — seis espaços atuais",
   "optimizerChiefSlot": "Espaço de equipamento",
   "optimizerChooseRank": "Escolha a patente atual",
-  "optimizerNextUpTitle": "3 melhores melhorias de amuletos",
+  "optimizerNextUpTitle": "Próxima melhoria recomendada",
   "optimizerRoiHint": "Ordenado pelo ganho de atributos estimado por unidade total de material. Acima do nível 12, usa-se a estimativa existente.",
   "optimizerRoiStat": "+{gain}% de atributos · {ratio} por material",
   "optimizerRoiCost": "{guides} guias · {designs} projetos · {secrets} segredos",
   "optimizerReady": "Pronto para melhorar",
   "optimizerBottleneck": "Gargalo",
   "optimizerMaxed": "Todos os espaços de amuleto atingiram o nível máximo atual.",
-  "optimizerMissingLevels": "Informe o nível atual (1–22) dos 18 amuletos antes de classificar as melhorias."
+  "optimizerMissingLevels": "Informe o nível atual (1–22) dos 18 amuletos antes de classificar as melhorias.",
+  "optimizerCharmRoiTitle": "ROI dos amuletos · ganho de atributos",
+  "optimizerChiefGearRoiTitle": "ROI do equipamento do chefe · pontos KvK",
+  "optimizerChiefGearRoiHint": "Usa os pontos KvK modelados por unidade total de material; não é diretamente comparável aos atributos dos amuletos.",
+  "optimizerChiefGearRanksMissing": "Escolha as patentes atuais das seis peças para ordenar as melhorias.",
+  "optimizerChiefGearRoi": "+{points} pontos KvK · {ratio} por material",
+  "optimizerChiefGearCost": "{satin} cetim · {threads} fios dourados · {vision} visão artesanal"
 }

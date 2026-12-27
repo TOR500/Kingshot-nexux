@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Şef Teçhizatı — mevcut altı yuva",
   "optimizerChiefSlot": "Teçhizat yuvası",
   "optimizerChooseRank": "Mevcut rütbeyi seçin",
-  "optimizerNextUpTitle": "En iyi 3 tılsım yükseltmesi",
+  "optimizerNextUpTitle": "Sıradaki en iyi yükseltme",
   "optimizerRoiHint": "Toplam malzeme birimi başına modellenen özellik artışına göre sıralanır. 12. seviyenin üstünde mevcut tahmin kullanılır.",
   "optimizerRoiStat": "+{gain}% özellik · malzeme başına {ratio}",
   "optimizerRoiCost": "{guides} kılavuz · {designs} tasarım · {secrets} sır",
   "optimizerReady": "Yükseltmeye hazır",
   "optimizerBottleneck": "Darboğaz",
   "optimizerMaxed": "Tüm tılsım yuvaları mevcut en yüksek seviyede.",
-  "optimizerMissingLevels": "Yükseltmeleri sıralamadan önce 18 tılsımın tamamı için 1–22 arasında mevcut seviye girin."
+  "optimizerMissingLevels": "Yükseltmeleri sıralamadan önce 18 tılsımın tamamı için 1–22 arasında mevcut seviye girin.",
+  "optimizerCharmRoiTitle": "Tılsım getirisi · istatistik artışı",
+  "optimizerChiefGearRoiTitle": "Şef Teçhizatı getirisi · KvK puanı",
+  "optimizerChiefGearRoiHint": "Mevcut modellenmiş toplam malzeme başına KvK puanını kullanır; tılsım istatistik artışıyla doğrudan karşılaştırılamaz.",
+  "optimizerChiefGearRanksMissing": "Yükseltmeleri sıralamak için altı parçanın mevcut rütbesini seçin.",
+  "optimizerChiefGearRoi": "+{points} KvK puanı · malzeme başına {ratio}",
+  "optimizerChiefGearCost": "{satin} saten · {threads} yaldızlı iplik · {vision} zanaatkâr görüşü"
 }

@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Ausrüstung des Oberhaupts — sechs aktuelle Plätze",
   "optimizerChiefSlot": "Ausrüstungsplatz",
   "optimizerChooseRank": "Aktuellen Rang wählen",
-  "optimizerNextUpTitle": "Top 3 Amulett-Upgrades",
+  "optimizerNextUpTitle": "Nächste sinnvolle Aufwertung",
   "optimizerRoiHint": "Sortiert nach modelliertem Stat-Zuwachs pro Materialeinheit. Ab Stufe 13 wird die vorhandene Schätzung genutzt.",
   "optimizerRoiStat": "+{gain}% Werte · {ratio} Werte je Material",
   "optimizerRoiCost": "{guides} Anleitungen · {designs} Entwürfe · {secrets} Geheimnisse",
   "optimizerReady": "Bereit zum Aufwerten",
   "optimizerBottleneck": "Engpass",
   "optimizerMaxed": "Alle Amulettplätze haben die aktuelle Höchststufe erreicht.",
-  "optimizerMissingLevels": "Gib vor der Rangliste für alle 18 Amulette eine aktuelle Stufe von 1 bis 22 ein."
+  "optimizerMissingLevels": "Gib vor der Rangliste für alle 18 Amulette eine aktuelle Stufe von 1 bis 22 ein.",
+  "optimizerCharmRoiTitle": "Amulett-ROI · Wertebonus",
+  "optimizerChiefGearRoiTitle": "Chief-Gear-ROI · KvK-Punkte",
+  "optimizerChiefGearRoiHint": "Basiert auf vorhandenen KvK-Punkten pro Materialeinheit; nicht direkt mit Amulett-Attributen vergleichbar.",
+  "optimizerChiefGearRanksMissing": "Wähle die aktuellen Ränge der sechs Ausrüstungsteile.",
+  "optimizerChiefGearRoi": "KvK +{points} Punkte · {ratio} Punkte pro Material",
+  "optimizerChiefGearCost": "{satin} Satin · {threads} vergoldete Fäden · {vision} Handwerkervision"
 }

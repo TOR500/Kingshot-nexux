@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Chief Gear — six current slots",
   "optimizerChiefSlot": "Gear slot",
   "optimizerChooseRank": "Choose current rank",
-  "optimizerNextUpTitle": "Top 3 charm upgrades",
+  "optimizerNextUpTitle": "Where to spend next",
   "optimizerRoiHint": "Ranked by modeled stat gain per total material unit. Levels above 12 use the existing estimate.",
   "optimizerRoiStat": "+{gain}% stat · {ratio} stat per material",
   "optimizerRoiCost": "{guides} guides · {designs} designs · {secrets} secrets",
   "optimizerReady": "Ready to upgrade",
   "optimizerBottleneck": "Bottleneck",
   "optimizerMaxed": "All charm slots are at the current maximum level.",
-  "optimizerMissingLevels": "Enter a current level from 1 to 22 for all 18 charms before ranking upgrades."
+  "optimizerMissingLevels": "Enter a current level from 1 to 22 for all 18 charms before ranking upgrades.",
+  "optimizerCharmRoiTitle": "Charm ROI · stat gain",
+  "optimizerChiefGearRoiTitle": "Chief Gear ROI · KvK points",
+  "optimizerChiefGearRoiHint": "Uses existing modeled KvK points per total material unit; this is not directly comparable to Charm stat gain.",
+  "optimizerChiefGearRanksMissing": "Enter current ranks for Chief Gear slots to rank upgrades.",
+  "optimizerChiefGearRoi": "KvK +{points} points · {ratio} points per material",
+  "optimizerChiefGearCost": "{satin} Satin · {threads} Gilded Threads · {vision} Artisan Vision"
 }

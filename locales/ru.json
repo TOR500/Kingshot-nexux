@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Снаряжение главы — шесть текущих ячеек",
   "optimizerChiefSlot": "Ячейка снаряжения",
   "optimizerChooseRank": "Выберите текущий ранг",
-  "optimizerNextUpTitle": "Топ-3 улучшения чармов",
+  "optimizerNextUpTitle": "Что улучшить дальше",
   "optimizerRoiHint": "Рейтинг по расчетному приросту характеристик на единицу материалов. Для уровней выше 12 используется текущая оценка.",
   "optimizerRoiStat": "+{gain}% характеристик · {ratio} на материал",
   "optimizerRoiCost": "{guides} руководств · {designs} чертежей · {secrets} секретов",
   "optimizerReady": "Готово к улучшению",
   "optimizerBottleneck": "Нехватка",
   "optimizerMaxed": "Все ячейки чармов достигли текущего максимального уровня.",
-  "optimizerMissingLevels": "Перед ранжированием укажите текущий уровень (1–22) всех 18 чармов."
+  "optimizerMissingLevels": "Перед ранжированием укажите текущий уровень (1–22) всех 18 чармов.",
+  "optimizerCharmRoiTitle": "Окупаемость чармов · прирост характеристик",
+  "optimizerChiefGearRoiTitle": "Окупаемость снаряжения главы · очки KvK",
+  "optimizerChiefGearRoiHint": "Расчёт по имеющимся очкам KvK на общую единицу материалов; напрямую с приростом характеристик чармов не сравнивается.",
+  "optimizerChiefGearRanksMissing": "Укажите текущие ранги шести предметов, чтобы ранжировать улучшения.",
+  "optimizerChiefGearRoi": "+{points} очков KvK · {ratio} на единицу материала",
+  "optimizerChiefGearCost": "{satin} сатина · {threads} позолоченных нитей · {vision} ремесленных видений"
 }

@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Équipement du chef — six emplacements actuels",
   "optimizerChiefSlot": "Emplacement",
   "optimizerChooseRank": "Choisir le rang actuel",
-  "optimizerNextUpTitle": "Top 3 des améliorations de charmes",
+  "optimizerNextUpTitle": "Prochaine amélioration à privilégier",
   "optimizerRoiHint": "Classé selon le gain de statistiques modélisé par unité totale de matériau. Au-delà du niveau 12, l’estimation existante s’applique.",
   "optimizerRoiStat": "+{gain}% de stats · {ratio} par matériau",
   "optimizerRoiCost": "{guides} guides · {designs} plans · {secrets} secrets",
   "optimizerReady": "Prêt à améliorer",
   "optimizerBottleneck": "Ressource bloquante",
   "optimizerMaxed": "Tous les emplacements de charme ont atteint le niveau maximal actuel.",
-  "optimizerMissingLevels": "Saisissez le niveau actuel (1 à 22) des 18 charmes avant de classer les améliorations."
+  "optimizerMissingLevels": "Saisissez le niveau actuel (1 à 22) des 18 charmes avant de classer les améliorations.",
+  "optimizerCharmRoiTitle": "ROI des charmes · gain de stats",
+  "optimizerChiefGearRoiTitle": "ROI de l’équipement du chef · points KvK",
+  "optimizerChiefGearRoiHint": "Basé sur les points KvK modélisés par unité totale de matériaux ; non comparable directement au gain des charmes.",
+  "optimizerChiefGearRanksMissing": "Saisissez les rangs actuels des six pièces pour classer les améliorations.",
+  "optimizerChiefGearRoi": "+{points} points KvK · {ratio} points par matériau",
+  "optimizerChiefGearCost": "{satin} satins · {threads} fils dorés · {vision} visions d’artisan"
 }

@@ -755,12 +755,18 @@
   "optimizerChiefGearSlots": "Wyposażenie Szefa — sześć aktualnych slotów",
   "optimizerChiefSlot": "Slot wyposażenia",
   "optimizerChooseRank": "Wybierz aktualną rangę",
-  "optimizerNextUpTitle": "3 najlepsze ulepszenia klejnotów",
+  "optimizerNextUpTitle": "Gdzie ulepszyć w następnej kolejności",
   "optimizerRoiHint": "Ranking według modelowanego przyrostu statystyk na łączną jednostkę materiału. Poziomy powyżej 12 są szacunkowe.",
   "optimizerRoiStat": "+{gain}% statystyk · {ratio} statystyk na materiał",
   "optimizerRoiCost": "{guides} przewodników · {designs} projektów · {secrets} sekretów",
   "optimizerReady": "Gotowe do ulepszenia",
   "optimizerBottleneck": "Wąskie gardło",
   "optimizerMaxed": "Wszystkie klejnoty osiągnęły obecny maksymalny poziom.",
-  "optimizerMissingLevels": "Przed rankingiem podaj aktualny poziom 1–22 dla wszystkich 18 klejnotów."
+  "optimizerMissingLevels": "Przed rankingiem podaj aktualny poziom 1–22 dla wszystkich 18 klejnotów.",
+  "optimizerCharmRoiTitle": "ROI amuletów · wzrost statystyk",
+  "optimizerChiefGearRoiTitle": "ROI wyposażenia Szefa · punkty KvK",
+  "optimizerChiefGearRoiHint": "Na podstawie istniejących punktów KvK na łączną jednostkę materiału; nie porównuj bezpośrednio ze statystykami amuletów.",
+  "optimizerChiefGearRanksMissing": "Wybierz obecne rangi 6 elementów wyposażenia, aby uszeregować ulepszenia.",
+  "optimizerChiefGearRoi": "KvK +{points} pkt · {ratio} pkt na jednostkę materiału",
+  "optimizerChiefGearCost": "{satin} satyny · {threads} pozłacanych nici · {vision} wizji rzemieślnika"
 }
