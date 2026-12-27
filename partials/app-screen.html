@@ -16,6 +16,28 @@
   <button class="tab" data-section="events" onclick="openTab('events', this)" data-i18n="navEvents">Events & Vault</button>
 </nav>
 
+<button type="button" class="advisor-toggle" id="advisorToggle" aria-controls="miniAndrzej" aria-expanded="false" data-i18n-aria-label="advisorTitle" onclick="toggleMiniAndrzej()">?</button>
+<aside class="advisor-panel hidden" id="miniAndrzej" aria-labelledby="advisorTitle">
+    <button type="button" class="btn-sm advisor-close" onclick="toggleMiniAndrzej()" data-i18n="dialogClose"></button>
+    <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
+    <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
+    <p data-i18n="advisorIntro"></p>
+    <form onsubmit="routeAdvisorQuestion(event)">
+      <label for="advisorQuestion" data-i18n="advisorAskLabel"></label>
+      <input id="advisorQuestion" type="text" maxlength="300" autocomplete="off" data-i18n-placeholder="advisorAskLabel">
+      <button type="submit" class="btn-sm" data-i18n="advisorAskButton"></button>
+    </form>
+    <div class="advisor-topics">
+      <button type="button" class="btn-sm" onclick="showAdvisorTopic('formation')" data-i18n="battleFormation"></button>
+      <button type="button" class="btn-sm" onclick="showAdvisorTopic('joiners')" data-i18n="bearRoleJoiner"></button>
+      <button type="button" class="btn-sm" onclick="showAdvisorTopic('ocr')" data-i18n="scanTitle"></button>
+      <button type="button" class="btn-sm" onclick="showAdvisorTopic('healing')" data-i18n="healCalcTitle"></button>
+      <button type="button" class="btn-sm" onclick="showAdvisorTopic('gear')" data-i18n="navGearHeroes"></button>
+    </div>
+    <button type="button" class="btn" id="advisorCheck" onclick="runMiniAndrzej()" data-i18n="advisorCheck"></button>
+    <div id="advisorResult" class="res hidden" role="status" aria-live="polite"></div>
+    <a class="advisor-suggest" href="https://github.com/TOR500/Kingshot-nexux/issues/new?title=Advisor%20suggestion&amp;body=Suggestion%3A%0A%0AExpected%20benefit%3A" target="_blank" rel="noopener noreferrer" data-i18n="advisorSuggest"></a>
+</aside>
 <section class="sec command-center" data-tab="audit" data-i18n-aria-label="navAuditStart" aria-label="Command Center">
   <div id="tabScannerMount" data-partial="partials/tab-scanner.html"></div>
   <div id="tabAuditMount" data-partial="partials/tab-audit.html"></div>

@@ -662,6 +662,7 @@ function renderDetectedFields() {
       detectedData[k] = k === "audTier" ? inp.value : (Number.isFinite(parsedValue) ? parsedValue : 0);
       if (profileInput) profileInput.value = detectedData[k];
       setProfileMode("user");
+      if (typeof markAdvisorHealField === "function") markAdvisorHealField(k);
       if (typeof runFullAudit === "function") runFullAudit();
       if (typeof schedulePlayerStateSave === "function") schedulePlayerStateSave();
     });
@@ -683,6 +684,7 @@ function applyDetectedData() {
       document.getElementById("manualProfileEditor")?.classList.remove("hidden");
       setProfileMode("user");
     }
+    if (el && typeof markAdvisorHealField === "function") markAdvisorHealField(k);
   }
   if (typeof calcTop3Gear === "function") calcTop3Gear();
   if (typeof calcGovCharms === "function") calcGovCharms();

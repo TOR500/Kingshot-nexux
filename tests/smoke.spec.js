@@ -177,8 +177,10 @@ test.describe("Smoke", () => {
 
     await page.locator("#stateResetBtn").click();
     await expect(page.locator("#resetDialog")).toBeVisible();
+    await page.locator("#audNick").dispatchEvent("input");
     await page.locator("#resetDialog [data-i18n='resetConfirmProceed']").click();
     await expect(page.locator("#audNick")).toHaveValue("");
+    await page.waitForTimeout(300);
     expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBeNull();
   });
 
@@ -397,6 +399,14 @@ test.describe("Smoke", () => {
       return failing;
     });
     expect(tooSmall, `Wykryto touch targety <44px: ${JSON.stringify(tooSmall)}`).toEqual([]);
+    await page.locator("#advisorToggle").click();
+    const advisorTooSmall = await page.locator("#miniAndrzej .btn-sm").evaluateAll(buttons =>
+      buttons.filter(button => {
+        const rect = button.getBoundingClientRect();
+        return rect.width < 44 || rect.height < 44;
+      }).map(button => button.textContent.trim())
+    );
+    expect(advisorTooSmall).toEqual([]);
   });
 
   test("OCR automatycznie uzupełnia profil i uruchamia audyt po wyborze zdjęcia", async ({ page }) => {

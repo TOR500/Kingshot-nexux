@@ -279,6 +279,206 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("Mini-Andrzej uses entered stock and distinguishes demo data", async ({ page }) => {
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.evaluate(() => localStorage.clear()).catch(() => {});
+      await prepareAndLogin(page);
+      await page.click("#advisorToggle");
+      await expect(page.locator("#advisorToggle")).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("#advisorProfileMode")).toHaveText("No player profile");
+      const layout = await page.evaluate(() => {
+        const toggle = document.querySelector("#advisorToggle").getBoundingClientRect();
+        const nav = document.querySelector(".primary-nav").getBoundingClientRect();
+        const panel = document.querySelector("#miniAndrzej");
+        return { toggleBottom: toggle.bottom, navTop: nav.top, panelFits: panel.scrollWidth <= panel.clientWidth };
+      });
+      if (viewport.name === "mobile") expect(layout.toggleBottom).toBeLessThanOrEqual(layout.navTop);
+      expect(layout.panelFits).toBe(true);
+      for (const [topic, snippet] of [["formation", "10/10/80"], ["joiners", "four joiners"], ["ocr", "screenshots"], ["healing", "97 seconds"]]) {
+        await page.locator(`#miniAndrzej [onclick="showAdvisorTopic('${topic}')"]`).click();
+        await expect(page.locator("#advisorResult")).toContainText(snippet);
+      }
+      const suggestion = new URL(await page.locator(".advisor-suggest").getAttribute("href"));
+      expect(suggestion.searchParams.get("title")).toBe("Advisor suggestion");
+      expect(suggestion.searchParams.get("body")).toBe("Suggestion:\n\nExpected benefit:");
+      expect([...suggestion.searchParams.keys()].sort()).toEqual(["body", "title"]);
+      expect(suggestion.hash).toBe("");
+      await page.locator("#advisorCheck").click();
+      await expect(page.locator("#advisorResult")).toContainText("Enter a valid");
+      await page.click("#advisorToggle");
+      await page.click(".tabs .tab[data-section='events']");
+      await page.click("[data-i18n='tabTruegold']");
+      await page.locator("#tgOwned").fill("2000");
+      await page.click(".tabs .tab[data-section='audit']");
+      await page.click("#advisorToggle");
+      await expect(page.locator("#advisorResult")).toContainText("8,324");
+      await expect(page.locator("#advisorResult")).toContainText("collect the missing");
+      await page.click("#advisorToggle");
+      await page.click(".tabs .tab[data-section='events']");
+      await page.locator("#tgOwned").fill("10324");
+      await page.click(".tabs .tab[data-section='audit']");
+      await page.click("#advisorToggle");
+      await expect(page.locator("#advisorResult")).toContainText("missing 0");
+      await expect(page.locator("#advisorResult")).toContainText("prerequisites");
+      for (const lang of ["pl", "en", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]) {
+        await page.selectOption("#langSelect", lang);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        await expect(page.locator("#advisorResult")).not.toContainText("advisorResult");
+        await expect(page.locator("#advisorCheck")).not.toHaveText("advisorCheck");
+        await assertNoHorizontalOverflow(page, `advisor ${lang} ${viewport.name}`);
+        await assertNoNaNOrUndefined(page, `advisor ${lang}`);
+      }
+      await page.selectOption("#langSelect", "en");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await page.click("#advisorToggle");
+      await page.click("#profileWelcome [data-i18n='demoProfileLoad']");
+      await page.click("#advisorToggle");
+      await expect(page.locator("#advisorResult")).toContainText("Demo");
+      await expect(page.locator("#advisorProfileMode")).toContainText("Demo");
+      await page.click("#advisorToggle");
+      await page.click("#manualProfileShortcut");
+      await page.locator("#audPower").fill("42");
+      await page.click("#advisorToggle");
+      await expect(page.locator("#advisorProfileMode")).toHaveText("Player data · saved locally");
+      await page.click("#advisorToggle");
+      await page.click(".tabs .tab[data-section='events']");
+      await page.click("#stateResetBtn");
+      await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
+      await page.click(".tabs .tab[data-section='audit']");
+      await page.click("#advisorToggle");
+      await expect(page.locator("#advisorResult")).toContainText("Enter a valid");
+      await page.click("#advisorToggle");
+      await page.click("#logoutBtn");
+    }
+  });
+
+  test("Mini-Andrzej loads and responds under slow LTE", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium", "CDP network emulation requires Chromium");
+    test.setTimeout(120000);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false, latency: 150, downloadThroughput: 400 * 1024 / 8, uploadThroughput: 200 * 1024 / 8,
+      connectionType: "cellular4g"
+    });
+    await prepareAndLogin(page);
+    const requests = [];
+    page.on("request", request => requests.push(request.url()));
+    await page.click("#advisorToggle");
+    await page.click("#advisorCheck");
+    await expect(page.locator("#advisorResult")).toContainText("Enter a valid");
+    await page.click("#advisorToggle");
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("[data-i18n='tabTruegold']");
+    await page.locator("#tgOwned").fill("2000");
+    await page.click(".tabs .tab[data-section='audit']");
+    await page.click("#advisorToggle");
+    await page.click("#advisorCheck");
+    await expect(page.locator("#advisorResult")).toContainText("8,324");
+    expect(requests).toEqual([]);
+    await assertNoHorizontalOverflow(page, "slow LTE advisor");
+    await cdp.detach();
+  });
+
+  test("Mini-Andrzej routes local questions and estimates only confirmed saved healing data", async ({ page }) => {
+    test.setTimeout(90000);
+    await prepareAndLogin(page);
+    await page.click("#advisorToggle");
+    const questions = {
+      en: "How do I heal?", pl: "Jak leczyć?", de: "Wie heile ich?", fr: "Comment soigner ?",
+      es: "¿Cómo curar?", pt: "Como curar?", it: "Come curare?", ru: "Как лечить?",
+      tr: "Nasıl iyileştiririm?", ar: "كيف اعالج؟", id: "Cara menyembuhkan?",
+      ko: "어떻게 치료하나요?", ja: "治療方法", zh: "如何治疗"
+    };
+    for (const [lang, question] of Object.entries(questions)) {
+      await page.selectOption("#langSelect", lang);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await page.locator("#advisorQuestion").fill("xyz unsupported pvp xyz");
+      await page.locator("#advisorQuestion").press("Enter");
+      await expect(page.locator("#advisorResult")).toHaveText(await page.evaluate(() => t("advisorUnknown")));
+      await page.locator("#advisorQuestion").fill(question);
+      await page.locator("#advisorQuestion").press("Enter");
+      await expect.poll(() => page.evaluate(() => advisorTopic)).toBe("healing");
+      await expect(page.locator("#advisorResult")).toHaveText(await page.evaluate(() => t("advisorHealing") + " " + t("advisorHealingMissing")));
+      await assertNoHorizontalOverflow(page, `advisor question ${lang}`);
+    }
+    await page.selectOption("#langSelect", "en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.locator("#advisorQuestion").fill("What is the weather in PvP?");
+    await page.locator("#advisorQuestion").press("Enter");
+    await expect(page.locator("#advisorResult")).toHaveText(await page.evaluate(() => t("advisorUnknown")));
+    await page.locator("#advisorQuestion").fill("What is the SvS formation?");
+    await page.locator("#advisorQuestion").press("Enter");
+    await expect(page.locator("#advisorResult")).toContainText("50/20/30");
+    await expect(page.locator("#advisorResult")).toContainText("60/20/20");
+    await expect(page.locator("#advisorResult")).toContainText("no separate documented");
+    await page.locator("#advisorQuestion").fill("What gear should I upgrade?");
+    await page.locator("#advisorQuestion").press("Enter");
+    await expect(page.locator("#advisorResult")).toContainText("no personalized priority");
+    await page.click("#advisorToggle");
+    await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#wTotal").fill("10000");
+    await page.locator("#hSpeed").fill("100");
+    await page.locator("#hHelps").fill("20");
+    await expect.poll(() => page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2") || "{}");
+      return state.preferences?.advisorHealingConfirmed?.length;
+    })).toBe(3);
+    await prepareAndLogin(page);
+    expect(await page.locator("#advisorQuestion").inputValue()).toBe("");
+    await page.click("#advisorToggle");
+    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]").click();
+    await expect(page.locator("#advisorResult")).toContainText("10,000 wounded");
+    await expect(page.locator("#advisorResult")).toContainText("1,212 troops");
+    await expect(page.locator("#advisorResult")).toContainText("9 batches");
+    await expect(page.locator("#advisorResult")).toContainText("97 seconds");
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
+    expect(stored.fields.advisorQuestion).toBeUndefined();
+    await assertNoNaNOrUndefined(page, "advisor saved healing");
+    await page.click("#advisorToggle");
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
+      state.fields.hHelps.value = "10";
+      localStorage.setItem("doa_nexus_player_state_v2", JSON.stringify(state));
+      document.getElementById("hHelps").value = "10";
+    });
+    await page.click("#advisorToggle");
+    await expect(page.locator("#advisorResult")).toContainText("606 troops");
+    await page.click("#advisorToggle");
+    await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#hHelps").fill("0");
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")).fields.hHelps.value)).toBe("0");
+    await page.click("#advisorToggle");
+    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]").click();
+    await expect(page.locator("#advisorResult")).toContainText("No personalized estimate yet");
+    await page.click("#advisorToggle");
+    await page.click(".tabs .tab[data-section='audit']");
+    await page.click("#profileWelcome [data-i18n='demoProfileLoad']");
+    await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#wTotal").fill("4000");
+    await page.locator("#hSpeed").fill("150");
+    await page.locator("#hHelps").fill("15");
+    await expect.poll(() => page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
+      return state.profileMode === "demo" && state.preferences.advisorHealingConfirmed.length === 3;
+    })).toBe(true);
+    await prepareAndLogin(page);
+    await page.click("#advisorToggle");
+    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]").click();
+    await expect(page.locator("#advisorResult")).toContainText("Demo · sample data");
+    await expect(page.locator("#advisorResult")).toContainText("4,000 wounded");
+    await page.click("#advisorToggle");
+    await page.locator("#audPower").fill("42");
+    await expect.poll(() => page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
+      return state.profileMode === "user" && state.preferences.advisorHealingConfirmed.length === 0;
+    })).toBe(true);
+    await page.click("#advisorToggle");
+    await expect(page.locator("#advisorResult")).toContainText("No personalized estimate yet");
+  });
+
   test("empty profile stays empty until demo is explicitly loaded", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });

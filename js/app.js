@@ -1,4 +1,4 @@
-const ASSET_VERSION = "13";
+const ASSET_VERSION = "16";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -183,6 +183,110 @@ function tf(key, values) {
   );
 }
 
+let advisorTopic = "t11";
+const ADVISOR_HEAL_FIELDS = ["wTotal", "hSpeed", "hHelps"];
+let advisorConfirmedHealFields = new Set();
+
+function markAdvisorHealField(id) {
+  if (ADVISOR_HEAL_FIELDS.includes(id)) advisorConfirmedHealFields.add(id);
+}
+
+function routeAdvisorQuestion(event) {
+  event.preventDefault();
+  const normalize = value => value.normalize("NFKD").replace(/\p{M}/gu, "")
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+  const question = normalize(document.getElementById("advisorQuestion")?.value.trim() || "");
+  const routes = t("advisorKeywords").split(";");
+  for (const route of routes) {
+    const [topic, words] = route.split("=");
+    const matches = word => normalize(word) === question;
+    if (question && words && words.split("|").some(matches)) {
+      if (topic === "t11") runMiniAndrzej();
+      else showAdvisorTopic(topic);
+      return;
+    }
+  }
+  showAdvisorTopic("unknown");
+}
+
+function advisorHealingAdvice() {
+  let state;
+  try {
+    state = JSON.parse(localStorage.getItem(PLAYER_STATE_KEY));
+  } catch {
+    return t("advisorHealingMissing");
+  }
+  if (!state || state.version !== 2 || !state.fields || state.profileMode !== currentProfileMode) return t("advisorHealingMissing");
+  const confirmed = state.preferences?.advisorHealingConfirmed;
+  const values = ADVISOR_HEAL_FIELDS.map(id => {
+    const field = state.fields[id];
+    const control = document.getElementById(id);
+    if (!field || field.type !== "value" || typeof field.value !== "string" ||
+        !control || control.value !== field.value || !field.value.trim()) return NaN;
+    const explicitlyEntered = Array.isArray(confirmed) ? confirmed.includes(id) :
+      field.value !== control.defaultValue && state.profileMode !== "demo";
+    return explicitlyEntered ? window.parseCompactNumber(field.value) : NaN;
+  });
+  const [wounded, speed, helps] = values;
+  if (!Number.isSafeInteger(wounded) || wounded < 1 ||
+      !Number.isFinite(speed) || speed < 0 ||
+      !Number.isInteger(helps) || helps < 1 || helps > 40) return t("advisorHealingMissing");
+  const calculated = Math.floor(helps * 97 * (1 + speed / 100) / 3.2);
+  if (!Number.isSafeInteger(calculated) || calculated < 1) return t("advisorHealingMissing");
+  const batch = Math.min(wounded, calculated);
+  const format = value => value.toLocaleString(currentLang, { maximumFractionDigits: 2 });
+  const prefix = state.profileMode === "demo" ? t("profileModeDemo") + " — " : "";
+  return prefix + tf("advisorHealingResult", {
+    wounded: format(wounded), speed: format(speed), helps: format(helps),
+    batch: format(batch), count: format(Math.ceil(wounded / batch))
+  });
+}
+
+function toggleMiniAndrzej() {
+  const panel = document.getElementById("miniAndrzej");
+  const toggle = document.getElementById("advisorToggle");
+  if (!panel || !toggle) return;
+  const open = panel.classList.toggle("hidden") === false;
+  toggle.setAttribute("aria-expanded", String(open));
+  if (open && !document.getElementById("advisorResult")?.classList.contains("hidden")) {
+    if (advisorTopic === "t11") runMiniAndrzej();
+    else showAdvisorTopic(advisorTopic);
+  }
+}
+
+function showAdvisorTopic(topic) {
+  advisorTopic = topic;
+  const result = document.getElementById("advisorResult");
+  if (!result) return;
+  result.classList.remove("hidden");
+  if (topic === "formation") result.textContent = t("advisorFormation");
+  if (topic === "joiners") result.textContent = t("advisorJoiners");
+  if (topic === "ocr") result.textContent = t("scanDescription");
+  if (topic === "healing") result.textContent = t("advisorHealing") + " " + advisorHealingAdvice();
+  if (topic === "gear") result.textContent = t("advisorGear");
+  if (topic === "unknown") result.textContent = t("advisorUnknown");
+}
+
+function runMiniAndrzej() {
+  advisorTopic = "t11";
+  const result = document.getElementById("advisorResult");
+  if (!result) return;
+  const raw = document.getElementById("tgOwned")?.value.trim() || "";
+  const owned = raw ? window.parseCompactNumber(raw) : NaN;
+  result.classList.remove("hidden");
+  if (!Number.isSafeInteger(owned) || owned < 0) {
+    result.textContent = t("advisorMissing");
+    return;
+  }
+  const format = value => value.toLocaleString(currentLang);
+  const advice = tf("advisorResult", {
+    have: format(owned), need: format(10324), missing: format(Math.max(0, 10324 - owned)),
+    dust: format(13421), gold: format(3974000)
+  });
+  const next = t(owned < 10324 ? "advisorShort" : "advisorEnough");
+  result.textContent = (currentProfileMode === "demo" ? t("profileModeDemo") + " — " : "") + advice + " " + next;
+}
+
 function showToast(message, type = "info") {
   const region = document.getElementById("toastRegion");
   if (!region || !message) return;
@@ -196,8 +300,10 @@ function showToast(message, type = "info") {
 }
 
 function setProfileMode(mode) {
+  if (currentProfileMode === "demo" && mode === "user") advisorConfirmedHealFields.clear();
   currentProfileMode = ["demo", "user"].includes(mode) ? mode : "empty";
   const badge = document.getElementById("profileModeBadge");
+  const advisorBadge = document.getElementById("advisorProfileMode");
   const welcome = document.getElementById("profileWelcome");
   const editor = document.getElementById("manualProfileEditor");
   if (editor && currentProfileMode !== "empty") editor.classList.remove("hidden");
@@ -208,6 +314,10 @@ function setProfileMode(mode) {
     badge.classList.toggle("info", currentProfileMode === "empty");
     badge.classList.toggle("ok", currentProfileMode === "user");
     badge.classList.toggle("purple", currentProfileMode === "demo");
+  }
+  if (advisorBadge) {
+    advisorBadge.textContent = t(currentProfileMode === "demo" ? "profileModeDemo" :
+      currentProfileMode === "user" ? "profileModeUser" : "profileModeEmpty");
   }
   if (welcome) welcome.classList.toggle("hidden", currentProfileMode !== "empty");
 }
@@ -221,6 +331,7 @@ function openManualProfile() {
 }
 
 function loadDemoProfile() {
+  advisorConfirmedHealFields.clear();
   const demoFields = {
     audNick: "Demo Commander", audPower: "65.5", audVip: "8", audTier: "T10",
     infC: "60", infG: "58", infH: "40", infB: "40", infM: "6", infMi: "0",
@@ -284,6 +395,11 @@ setInterval(updateUtcClock, 1000);
 updateUtcClock();
 
 function refreshLocalizedOutputs() {
+  const advisorResult = document.getElementById("advisorResult");
+  if (advisorResult && !advisorResult.classList.contains("hidden")) {
+    if (advisorTopic === "t11") runMiniAndrzej();
+    else showAdvisorTopic(advisorTopic);
+  }
   if (typeof renderCodes === "function") renderCodes();
   if (typeof renderDetectedFields === "function") renderDetectedFields();
   if (typeof calcBear === "function") calcBear();
@@ -535,7 +651,7 @@ function getPlayerStateControls() {
   if (language) controls.push(language);
   return controls.filter(control => control.id &&
     !["file", "password", "button", "submit", "reset", "image"].includes(control.type) &&
-    !control.readOnly && control.id !== "playerStateImportInput");
+    !control.readOnly && !["playerStateImportInput", "advisorQuestion"].includes(control.id));
 }
 
 function getControlStateType(control) {
@@ -580,7 +696,7 @@ function capturePlayerState() {
     savedAt: new Date().toISOString(),
     profileMode: currentProfileMode,
     fields,
-    preferences: { eventRates: getEventRatePreferences() }
+    preferences: { eventRates: getEventRatePreferences(), advisorHealingConfirmed: [...advisorConfirmedHealFields] }
   };
 }
 
@@ -610,7 +726,7 @@ function schedulePlayerStateSave() {
   clearTimeout(playerStateSaveTimer);
   playerStateSaveTimer = setTimeout(() => {
     savePlayerState(true);
-    if (currentProfileMode !== "empty") refreshLocalizedOutputs();
+    if (currentProfileMode !== "empty" || advisorTopic === "healing") refreshLocalizedOutputs();
   }, 250);
 }
 
@@ -619,7 +735,10 @@ function initializePlayerStatePersistence() {
   const saveOnChange = event => {
     if (event.target instanceof Element &&
         event.target.closest("#appScreen, #langSelect")) {
+      if (event.target.id === "advisorQuestion") return;
       markProfileAsUserData(event.target);
+      markAdvisorHealField(event.target.id);
+      if (event.target.id === "tgOwned" && advisorTopic === "t11" && !document.getElementById("advisorResult")?.classList.contains("hidden")) runMiniAndrzej();
       if (PROFILE_SOURCE_IDS.has(event.target.id) && currentProfileMode !== "empty" &&
           typeof runFullAudit === "function") runFullAudit();
       schedulePlayerStateSave();
@@ -692,6 +811,11 @@ function applyPlayerState(data) {
       Array.isArray(data.fields)) return 0;
   const restored = restorePlayerStateFields(data.fields);
   if (["empty", "demo", "user"].includes(data.profileMode)) setProfileMode(data.profileMode);
+  const confirmed = data.preferences?.advisorHealingConfirmed;
+  advisorConfirmedHealFields = new Set(Array.isArray(confirmed) ?
+    confirmed.filter(id => ADVISOR_HEAL_FIELDS.includes(id)) :
+    ADVISOR_HEAL_FIELDS.filter(id => data.profileMode !== "demo" && data.fields[id]?.value &&
+      data.fields[id].value !== document.getElementById(id)?.defaultValue));
   const lang = data.fields.langSelect;
   if (lang && lang.type === "select" && SUPPORTED_LANGUAGES.includes(lang.value)) currentLang = lang.value;
   const ratesRestored = restoreEventRatePreferences(data.preferences);
@@ -770,6 +894,8 @@ function confirmResetPlayerState() {
 }
 
 function resetPlayerState() {
+  clearTimeout(playerStateSaveTimer);
+  advisorConfirmedHealFields.clear();
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;
   localStorage.removeItem(PLAYER_STATE_KEY);
