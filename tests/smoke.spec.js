@@ -5,11 +5,10 @@ const LANGUAGES = ["pl", "en", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "
 const MEMBER_PASSWORD = "test-member-pass";
 const I18N_KEYS_TO_GUARD = [
   "loginTitle",
-  "tabScanner",
-  "tabOptimizer",
-  "tabTactics",
-  "tabTroops",
-  "tabEvents"
+  "navAuditStart",
+  "navGearHeroes",
+  "navTroopsTactics",
+  "navEvents"
 ];
 
 function hash(value) {
@@ -54,7 +53,8 @@ async function preparePage(page) {
   await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(0);
   await page.locator("#appScreen").evaluate(element => element.classList.add("hidden"));
   expect(protectedRequests).toEqual([]);
-  await expect(page.locator("footer.legal-disclaimer")).toHaveCount(1);
+  await expect(page.locator("details.legal-compact")).toHaveCount(1);
+  await expect(page.locator("details.legal-compact")).not.toHaveAttribute("open");
   return { consoleErrors, pageErrors, protectedRequests };
 }
 
@@ -143,6 +143,8 @@ test.describe("Smoke", () => {
 
     await expect.poll(() => localeRequests.has("en")).toBe(true);
     await expect.poll(() => localeRequests.has("pl")).toBe(true);
+    await expect(page.locator(".tabs .tab")).toHaveCount(4);
+    await expect(page.locator(".mobile-nav .mobile-nav-btn")).toHaveCount(4);
     await expect(page.locator("#tab-scanner")).toBeAttached();
     await expect(page.locator("#tab-audit")).toBeAttached();
     await expect(page.locator("#tab-optimizer")).toBeAttached();
@@ -161,6 +163,17 @@ test.describe("Smoke", () => {
       const errors = await preparePage(page);
       await loginAs(page, MEMBER_PASSWORD);
       await expect(page.locator("#appScreen")).toBeVisible();
+      const navigation = await page.evaluate(() => ({
+        top: getComputedStyle(document.querySelector(".tabs")).display,
+        bottom: getComputedStyle(document.querySelector(".mobile-nav")).display
+      }));
+      if (viewport.width < 768) {
+        expect(navigation.top).toBe("none");
+        expect(navigation.bottom).not.toBe("none");
+      } else {
+        expect(navigation.top).not.toBe("none");
+        expect(navigation.bottom).toBe("none");
+      }
       const noHorizontalScroll = await page.evaluate(() => {
         const root = document.scrollingElement || document.documentElement;
         return root.scrollWidth <= root.clientWidth;
@@ -175,15 +188,21 @@ test.describe("Smoke", () => {
   test("brak poziomego scrolla we wszystkich viewportach", async ({ page }) => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
-    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events"];
+    const tabs = [
+      { id: "audit", sections: ["scanner", "audit"] },
+      { id: "optimizer", sections: ["optimizer"] },
+      { id: "tactics", sections: ["troops", "tactics"] },
+      { id: "events", sections: ["events"] }
+    ];
+    const navSelector = page.viewportSize().width < 768 ? ".mobile-nav-btn" : ".tab";
     for (const tab of tabs) {
-      await page.locator(`.mobile-nav-btn[data-section=\"${tab}\"], .tab[data-section=\"${tab}\"]`).first().click();
-      await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+      await page.locator(`${navSelector}[data-section="${tab.id}"]`).click();
+      for (const section of tab.sections) await expect(page.locator(`#tab-${section}`)).toBeVisible();
       const noHorizontalScroll = await page.evaluate(() => {
         const root = document.scrollingElement || document.documentElement;
         return root.scrollWidth <= root.clientWidth;
       });
-      expect(noHorizontalScroll, `Poziomy scroll wykryty po otwarciu zakładki ${tab}`).toBe(true);
+      expect(noHorizontalScroll, `Poziomy scroll wykryty po otwarciu zakładki ${tab.id}`).toBe(true);
     }
   });
 
@@ -192,10 +211,15 @@ test.describe("Smoke", () => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
 
-    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events"];
+    const tabs = [
+      { id: "audit", sections: ["scanner", "audit"] },
+      { id: "optimizer", sections: ["optimizer"] },
+      { id: "tactics", sections: ["troops", "tactics"] },
+      { id: "events", sections: ["events"] }
+    ];
     for (const tab of tabs) {
-      await page.locator(`.mobile-nav-btn[data-section="${tab}"]`).click();
-      await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+      await page.locator(`.mobile-nav-btn[data-section="${tab.id}"]`).click();
+      for (const section of tab.sections) await expect(page.locator(`#tab-${section}`)).toBeVisible();
       const noHorizontalScroll = await page.evaluate(() => {
         const root = document.scrollingElement || document.documentElement;
         return root.scrollWidth <= root.clientWidth;
@@ -264,5 +288,53 @@ test.describe("Smoke", () => {
       return failing;
     });
     expect(tooSmall, `Wykryto touch targety <44px: ${JSON.stringify(tooSmall)}`).toEqual([]);
+  });
+
+  test("OCR automatycznie uzupełnia profil i uruchamia audyt po wyborze zdjęcia", async ({ page }) => {
+    await preparePage(page);
+    await loginAs(page, MEMBER_PASSWORD);
+    await page.evaluate(() => {
+      window.Tesseract = {
+        createWorker: async () => ({
+          recognize: async () => ({
+            data: { text: "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000" }
+          }),
+          terminate: async () => {}
+        })
+      };
+    });
+    await page.locator("#multiImgInput").setInputFiles({
+      name: "account.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("test image")
+    });
+
+    await expect(page.locator("#audPower")).toHaveValue("80.5");
+    await expect(page.locator("#audVip")).toHaveValue("9");
+    await expect(page.locator("#audTier")).toHaveValue("T11");
+    await expect(page.locator("#trCount")).toHaveValue("15000");
+    await expect(page.locator("#wTotal")).toHaveValue("1500000");
+    await expect(page.locator("#auditDashboard")).toBeVisible();
+    const savedProfile = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_player_profile_v7")));
+    expect(savedProfile.audVip).toBe("9");
+  });
+
+  test("duże liczby obsługują skróty i szybkie przyrosty", async ({ page }) => {
+    await preparePage(page);
+    await loginAs(page, MEMBER_PASSWORD);
+    expect(await page.evaluate(() => [
+      window.parseCompactNumber("15k"),
+      window.parseCompactNumber("1.5m")
+    ])).toEqual([15000, 1500000]);
+
+    const navSelector = page.viewportSize().width < 768 ? ".mobile-nav-btn" : ".tab";
+    await page.locator(`${navSelector}[data-section='tactics']`).click();
+    await expect(page.locator("#trCount + .quick-increment-chips button")).toHaveCount(3);
+    await page.locator("#trCount + .quick-increment-chips button").first().click();
+    await expect(page.locator("#trCount")).toHaveValue("16000");
+    await page.locator("#wTotal").fill("1.5m");
+    await page.locator("#tab-troops button[onclick='calcHeal()']").click();
+    await expect(page.locator("#wTotal")).toHaveValue("1500000");
+    await expect(page.locator("#healOut")).toBeVisible();
   });
 });

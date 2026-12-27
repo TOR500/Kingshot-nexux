@@ -1,4 +1,4 @@
-<div id="tab-tactics" class="sec hidden">
+<div id="tab-tactics" class="sec hidden" data-tab="tactics">
     <div class="card">
       <h2><span data-i18n="bearSimTitle">🐻 Symulator Bear Trap i Rajdów (Gen 1–7)</span> <span class="badge">MAX DMG</span></h2>
       <div class="grid2">
@@ -74,7 +74,7 @@
         <div class="info-box" style="border-left:3px solid var(--ok)">
           <strong data-i18n="battleAttacker" style="color:var(--ok)">🟢 Atakujący (Twój Marsz / Rajd)</strong>
           <div class="grid2" style="margin-top:6px">
-            <div><label data-i18n="battleTroopCount">Liczba wojsk:</label><input type="number" id="simAttCnt" value="150000" min="1000"></div>
+            <div><label data-i18n="battleTroopCount">Liczba wojsk:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="simAttCnt" value="150000" min="1000"></div>
             <div><label data-i18n="battleTier">Tier:</label><select id="simAttTier"><option value="1.0">T8</option><option value="1.22">T9</option><option value="1.50" selected>T10</option><option value="1.85">T11 (Helios)</option></select></div>
             <div><label data-i18n="battleFormation">Formacja (% Inf/Cav/Arc):</label><select id="simAttForm"><option value="50,20,30" selected>50 / 20 / 30 (PvP Rally)</option><option value="60,20,20">60 / 20 / 20 (Tanky)</option><option value="10,10,80">10 / 10 / 80 (Glass Cannon)</option></select></div>
             <div><label data-i18n="battleAttackBonus">Bonus Atak+Lethality (%):</label><input type="number" id="simAttStat" value="420" min="0"></div>
@@ -83,7 +83,7 @@
         <div class="info-box" style="border-left:3px solid var(--err)">
           <strong data-i18n="battleDefender" style="color:var(--err)">🔴 Obrońca (Garnizon / Wróg)</strong>
           <div class="grid2" style="margin-top:6px">
-            <div><label data-i18n="battleTroopCount">Liczba wojsk:</label><input type="number" id="simDefCnt" value="160000" min="1000"></div>
+            <div><label data-i18n="battleTroopCount">Liczba wojsk:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="simDefCnt" value="160000" min="1000"></div>
             <div><label data-i18n="battleTier">Tier:</label><select id="simDefTier"><option value="1.0">T8</option><option value="1.22">T9</option><option value="1.50" selected>T10</option><option value="1.85">T11 (Helios)</option></select></div>
             <div><label data-i18n="battleFormation">Formacja (% Inf/Cav/Arc):</label><select id="simDefForm"><option value="60,20,20" selected>60 / 20 / 20 (Garrison)</option><option value="50,20,30">50 / 20 / 30 (Balanced)</option><option value="80,20,0">80 / 20 / 0 (Anti-Cav)</option></select></div>
             <div><label data-i18n="battleDefenseBonus">Bonus Obrona+Health (%):</label><input type="number" id="simDefStat" value="410" min="0"></div>
@@ -127,7 +127,7 @@ Player 3, 600</textarea></div>
     <div class="card">
       <h2 data-i18n="marchTitle">📐 Kalkulator Podziału Marszu</h2>
       <div class="grid3">
-        <div><label data-i18n="marchCapacity">Pojemność Marszu:</label><input type="number" id="mCap" value="140000" oninput="calcMarch()"></div>
+        <div><label data-i18n="marchCapacity">Pojemność Marszu:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="mCap" value="140000" oninput="calcMarch()"></div>
         <div>
           <label data-i18n="marchMode">Tryb Walki:</label>
           <select id="mMode" onchange="calcMarch()">

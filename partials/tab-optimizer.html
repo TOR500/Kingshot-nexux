@@ -1,4 +1,4 @@
-<div id="tab-optimizer" class="sec hidden">
+<div id="tab-optimizer" class="sec hidden" data-tab="optimizer">
     <div class="subtabs">
       <button class="subtab active" onclick="openSubTab('opt-heroes', this)" data-i18n="optTabHeroes">⚔️ Expedition Hero Gear PRO</button>
       <button class="subtab" onclick="openSubTab('opt-widgets', this)" data-i18n="optTabWidgets">🗡️ Exclusive Weapons (+1..+10)</button>
@@ -9,7 +9,7 @@
     <!-- SUBTAB 2A: TOP 3 HERO GEAR -->
     <div id="opt-heroes" class="subsec">
       <div class="card">
-        <h2><span data-i18n="optHeroGearTitle">Optymalizator Top 3 Bohaterów Ekspedycji</span> <span class="badge">ENGINE v7</span></h2>
+        <h2><span data-i18n="optHeroGearTitle">Optymalizator Top 3 Bohaterów Ekspedycji</span></h2>
         <p data-i18n="optHeroGearHint" style="font-size:12.5px;color:var(--muted);margin-top:0">Priorytety: Piechota Klatka/Rękawice (PŻ), Łucznicy i Kawaleria Hełm/Buty (Lethality).</p>
 
         <div class="info-box" style="border-left:3px solid var(--accent)">
@@ -132,8 +132,8 @@
           </div>
         </div>
         <div class="grid3">
-          <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="number" id="cGuides" value="650" min="0"></div>
-          <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="number" id="cDesigns" value="580" min="0"></div>
+          <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cGuides" value="650" min="0"></div>
+          <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cDesigns" value="580" min="0"></div>
           <div><label data-i18n="optCharmSecrets">Charm Secrets (Lv 12+):</label><input type="number" id="cSecrets" value="0" min="0"></div>
         </div>
         <button class="btn" onclick="calcGovCharms()" data-i18n="optCalcCharmQueue">Oblicz kolejkę ulepszeń</button>
@@ -170,7 +170,7 @@
           <div><label data-i18n="optGearPieces">Liczba elementów (1–6):</label><input type="number" id="ggPieces" value="2" min="1" max="6"></div>
         </div>
         <div class="grid3">
-          <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="number" id="ggSatin" value="25000" min="0"></div>
+          <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="ggSatin" value="25000" min="0"></div>
           <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" id="ggThreads" value="350" min="0"></div>
           <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" id="ggVision" value="40" min="0"></div>
         </div>

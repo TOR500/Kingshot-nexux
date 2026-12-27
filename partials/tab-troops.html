@@ -1,4 +1,4 @@
-<div id="tab-troops" class="sec hidden">
+<div id="tab-troops" class="sec hidden" data-tab="tactics">
     <div class="card">
       <h2 data-i18n="troopCalculatorTitle">⚔️ Kalkulator Szkolenia i Promocji Wojsk (T6–T11)</h2>
       <div class="grid3">
@@ -25,7 +25,7 @@
         </div>
       </div>
       <div class="grid3">
-        <div><label data-i18n="troopCount">Liczba jednostek:</label><input type="number" id="trCount" value="15000" min="1"></div>
+        <div><label data-i18n="troopCount">Liczba jednostek:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="trCount" value="15000" min="1"></div>
         <div><label data-i18n="troopSpeedBonus">Bonus szybkości (%):</label><input type="number" id="trSpeed" value="110" min="0"></div>
         <div>
           <label data-i18n="troopMinisterBuff">Buff Ministra:</label>
@@ -43,14 +43,14 @@
     <div class="card">
       <h2 data-i18n="healCalcTitle">🏥 Batch Healing & KvK Field Triage (90%) Calculator</h2>
       <div class="grid4">
-        <div><label data-i18n="healWoundedLabel">Liczba rannych:</label><input type="number" id="wTotal" value="120000" min="1"></div>
-        <div><label data-i18n="healBatchSizeLabel">Rozmiar 1 paczki:</label><input type="number" id="wBatch" value="2800" min="100"></div>
+        <div><label data-i18n="healWoundedLabel">Liczba rannych:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="wTotal" value="120000" min="1"></div>
+        <div><label data-i18n="healBatchSizeLabel">Rozmiar 1 paczki:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="wBatch" value="2800" min="100"></div>
         <div><label data-i18n="healBonusLabel">Bonus leczenia (%):</label><input type="number" id="hSpeed" value="95" min="0"></div>
         <div><label data-i18n="healAllianceHelp">Pomoc sojuszu (Help):</label><input type="number" id="hHelps" value="28" min="1" max="40"></div>
         <div><label data-i18n="healAutoHelpWindow">Docelowy czas 1 paczki pod Auto-Help (min):</label><input type="number" id="healAutoWindow" value="30" min="1" max="1440" step="1"></div>
       </div>
       <div class="grid2">
-        <div>        <label data-i18n="healCasualties">Polegli w KvK (Dead Troops):</label><input type="number" id="kvkDead" value="100000" min="0"></div>
+        <div>        <label data-i18n="healCasualties">Polegli w KvK (Dead Troops):</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="kvkDead" value="100000" min="0"></div>
         <div>
           <label data-i18n="triageBuyoutLabel">Wykup za gemy (+10%):</label>
           <select id="triageGems">

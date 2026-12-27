@@ -11,13 +11,16 @@ function cReadText(id, fallback = "") {
 }
 
 function cReadInt(id, fallback = 0, min = -Infinity, max = Infinity) {
-  const value = Number.parseInt(cReadText(id, String(fallback)), 10);
+  const parsed = window.parseCompactNumber ? window.parseCompactNumber(cReadText(id, String(fallback))) :
+    Number.parseFloat(cReadText(id, String(fallback)));
+  const value = Math.trunc(parsed);
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, value));
 }
 
 function cReadFloat(id, fallback = 0, min = -Infinity, max = Infinity) {
-  const value = Number.parseFloat(cReadText(id, String(fallback)));
+  const value = window.parseCompactNumber ? window.parseCompactNumber(cReadText(id, String(fallback))) :
+    Number.parseFloat(cReadText(id, String(fallback)));
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, value));
 }

@@ -257,14 +257,15 @@ document.addEventListener("paste", e => {
   }
   if (files.length > 0) {
     handleMultiFiles(files);
-    const scannerTab = document.querySelector(".tab");
+    const scannerTab = document.querySelector(".tab[data-section='audit']");
     if (scannerTab && !document.getElementById("appScreen").classList.contains("hidden")) {
-      openTab("scanner", scannerTab);
+      openTab("audit", scannerTab);
     }
   }
 });
 
 function handleMultiFiles(fileList) {
+  let added = false;
   Array.from(fileList).forEach(file => {
     if (!file || !file.type.startsWith("image/")) return;
     const url = URL.createObjectURL(file);
@@ -274,8 +275,12 @@ function handleMultiFiles(fileList) {
       name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + 1) + ".png"),
       type: t("scanTypeReady")
     });
+    added = true;
   });
   renderScanGallery();
+  const input = document.getElementById("multiImgInput");
+  if (input) input.value = "";
+  if (added) runMultiOCR();
 }
 
 function renderScanGallery() {
@@ -325,11 +330,11 @@ function clearScanQueue() {
   const gallery = document.getElementById("scanGallery");
   const summary = document.getElementById("scanSummaryBox");
   const progress = document.getElementById("ocrProgressWrap");
-  const applyBtn = document.getElementById("applyScanBtn");
+  const input = document.getElementById("multiImgInput");
   if (gallery) gallery.innerHTML = "";
   if (summary) summary.classList.add("hidden");
   if (progress) progress.classList.add("hidden");
-  if (applyBtn) applyBtn.disabled = true;
+  if (input) input.value = "";
   hideOcrRetryButton();
   resetOcrWorker();
 }
@@ -344,11 +349,9 @@ async function runMultiOCR() {
   const progFill = document.getElementById("ocrProgressFill");
   const statusTxt = document.getElementById("ocrStatusText");
   const pctTxt = document.getElementById("ocrPctText");
-  const applyBtn = document.getElementById("applyScanBtn");
   if (!progWrap || !progFill || !statusTxt || !pctTxt) return;
   isOcrRunning = true;
   try {
-    if (applyBtn) applyBtn.disabled = true;
     progWrap.classList.remove("hidden");
     hideOcrRetryButton();
     progFill.style.width = "0%";
@@ -403,7 +406,7 @@ async function runMultiOCR() {
     renderDetectedFields();
     const summary = document.getElementById("scanSummaryBox");
     if (summary) summary.classList.remove("hidden");
-    if (applyBtn) applyBtn.disabled = false;
+    applyDetectedData();
   } finally {
     isOcrRunning = false;
   }
@@ -417,6 +420,19 @@ function extractNumPattern(text, patterns) {
       const clean = parseInt(m[1].replace(/[^0-9]/g, ""), 10);
       if (!isNaN(clean)) return clean;
     }
+  }
+  return null;
+}
+
+function extractDecimalPattern(text, patterns) {
+  for (const pattern of patterns) {
+    const match = text.match(new RegExp(pattern, "i"));
+    if (!match || !match[1]) continue;
+    const raw = match[1];
+    const normalized = !raw.includes(".") && /,\d{1,2}$/.test(raw) ?
+      raw.replace(",", ".") : raw.replace(/,/g, "");
+    const value = Number.parseFloat(normalized);
+    if (Number.isFinite(value)) return value;
   }
   return null;
 }
@@ -435,6 +451,18 @@ function extractAllLevels(text, minVal, maxVal) {
 function parseKingshotScreenshot(raw, item) {
   const txt = raw.split("\n").join(" ");
   const low = txt.toLowerCase();
+
+  const power = extractDecimalPattern(txt, ["(?:power|might)[^0-9]{0,15}(\\d[\\d,.]*)\\s*m?"]);
+  const vip = extractNumPattern(txt, ["vip[^0-9]{0,8}(\\d{1,2})"]);
+  const troopCount = extractNumPattern(txt, ["(?:troops?(?!\\s+tier)|units|soldiers)[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const wounded = extractNumPattern(txt, ["wounded[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const tier = txt.match(/(?:main\s+)?(?:troop\s+)?tier[^0-9]{0,8}(?:t)?(8|9|10|11)\b/i) ||
+    txt.match(/\bt(?:8|9|10|11)\b/i);
+  if (power !== null) detectedData.audPower = power;
+  if (vip !== null && vip <= 12) detectedData.audVip = vip;
+  if (troopCount !== null) detectedData.trCount = troopCount;
+  if (wounded !== null) detectedData.wTotal = wounded;
+  if (tier) detectedData.audTier = "T" + (tier[1] || tier[0].slice(1));
 
   // 1. Governor Charms / Governor Gear
   if (low.includes("charm") || low.includes("governor") || low.includes("guide") || low.includes("design") || low.includes("satin")) {
@@ -517,15 +545,18 @@ function parseKingshotScreenshot(raw, item) {
 }
 
 const DETECTED_FIELD_KEYS = new Set([
-  "infC", "infG", "infM",
-  "arcH", "arcB", "arcM",
-  "cavH", "cavB", "cavM",
+  "audPower", "audVip", "audTier", "trCount", "wTotal",
+  "infC", "infG", "infH", "infB", "infM", "infMi",
+  "arcH", "arcB", "arcC", "arcG", "arcM", "arcMi",
+  "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi",
   "budHam", "budMit",
-  "ch_inf_1", "ch_arc_1", "ch_cav_1",
-  "cGuides", "cDesigns",
+  "ch_inf_1", "ch_inf_2", "ch_inf_3", "ch_inf_4", "ch_inf_5", "ch_inf_6",
+  "ch_arc_1", "ch_arc_2", "ch_arc_3", "ch_arc_4", "ch_arc_5", "ch_arc_6",
+  "ch_cav_1", "ch_cav_2", "ch_cav_3", "ch_cav_4", "ch_cav_5", "ch_cav_6",
+  "cGuides", "cDesigns", "cSecrets",
   "ggSatin", "ggThreads", "ggVision",
   "sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h",
-  "tgOwned", "kEssence", "shOwned"
+  "tgOwned", "ttgOwned", "kEssence", "shOwned", "petFood", "petMarks", "petMedals"
 ]);
 
 function getDetectedFieldLabel(fieldId) {
@@ -570,11 +601,15 @@ function applyDetectedData() {
   }
   if (typeof calcTop3Gear === "function") calcTop3Gear();
   if (typeof calcGovCharms === "function") calcGovCharms();
+  if (typeof calcGovGear === "function") calcGovGear();
   if (typeof calcBag === "function") calcBag();
   if (typeof calcKvk === "function") calcKvk();
   if (typeof calcTruegold === "function") calcTruegold();
+  if (typeof calcTroops === "function") calcTroops();
+  if (typeof calcHeal === "function") calcHeal();
   if (typeof runFullAudit === "function") runFullAudit();
   if (typeof saveProfileManual === "function") saveProfileManual(true);
-  alert(tf("scanApplied", { count }));
+  const status = document.getElementById("ocrStatusText");
+  if (status) status.textContent = tf("scanApplied", { count });
 }
 

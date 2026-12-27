@@ -87,6 +87,27 @@ function addKey(key, defaultValue = "") {
   console.log(`Added missing key "${key}" across ${expectedLanguages.length} locale files.`);
 }
 
+function setKeys(valuesPath) {
+  const updates = JSON.parse(fs.readFileSync(path.resolve(valuesPath), "utf8"));
+  if (!updates || typeof updates !== "object" || Array.isArray(updates)) fail("Translation updates must be a JSON object.");
+  const packs = Object.fromEntries(expectedLanguages.map(lang => [lang, readLocale(lang)]));
+  for (const [key, translations] of Object.entries(updates)) {
+    if (!/^[A-Za-z0-9._-]+$/.test(key) || !translations || typeof translations !== "object" || Array.isArray(translations)) {
+      fail(`Invalid translations for key "${key}".`);
+    }
+    for (const language of expectedLanguages) {
+      if (typeof translations[language] !== "string" || !translations[language].trim()) {
+        fail(`Missing translation for "${key}" in ${language}.`);
+      }
+    }
+  }
+  for (const language of expectedLanguages) {
+    for (const [key, translations] of Object.entries(updates)) packs[language][key] = translations[language];
+    writeLocale(language, packs[language]);
+  }
+  console.log(`Updated ${Object.keys(updates).length} translation keys across ${expectedLanguages.length} locale files.`);
+}
+
 const args = process.argv.slice(2);
 if (args.includes("--check")) {
   checkParity();
@@ -102,6 +123,15 @@ if (addIndex >= 0) {
   process.exit(0);
 }
 
+const setIndex = args.indexOf("--set-file");
+if (setIndex >= 0) {
+  const filePath = args[setIndex + 1];
+  if (!filePath) fail("Provide --set-file <jsonFile> with complete translations for all languages.");
+  setKeys(filePath);
+  process.exit(0);
+}
+
 console.log("Usage:");
 console.log("  node scripts/i18n-sync.js --check");
 console.log("  node scripts/i18n-sync.js --add <key> [--default \"value\"]");
+console.log("  node scripts/i18n-sync.js --set-file <jsonFile>");
