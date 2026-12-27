@@ -1,4 +1,33 @@
-const SUPPORTED_LANGUAGES = Object.keys(LANG_PACK);
+const ASSET_VERSION = "5";
+const localeCache = new Map();
+let activeLangPack = {};
+let configReady = Promise.resolve(false);
+
+function getCurrentLangPack() {
+  return activeLangPack;
+}
+
+async function loadLocalePack(lang) {
+  if (localeCache.has(lang)) return localeCache.get(lang);
+  const response = await fetch("./locales/" + lang + ".json?v=" + ASSET_VERSION, { cache: "no-store" });
+  if (!response.ok) throw new Error("Missing locale file: " + lang);
+  const data = await response.json();
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid locale format: " + lang);
+  localeCache.set(lang, data);
+  return data;
+}
+
+async function loadPartials() {
+  const mounts = Array.from(document.querySelectorAll("[data-partial]"));
+  await Promise.all(mounts.map(async mount => {
+    const partialPath = mount.getAttribute("data-partial");
+    if (!partialPath) return;
+    const response = await fetch(partialPath + "?v=" + ASSET_VERSION, { cache: "no-store" });
+    if (!response.ok) throw new Error("Cannot load partial: " + partialPath);
+    mount.innerHTML = await response.text();
+  }));
+}
+
 function detectInitialLanguage() {
   const saved = localStorage.getItem("doa_lang");
   if (SUPPORTED_LANGUAGES.includes(saved)) return saved;
@@ -11,7 +40,7 @@ let appConfig = DEFAULT_CONFIG;
 let currentRole = null;
 let currentKvkDay = 1;
 let sharedProfileLoaded = false;
-const configReady = loadRemoteConfig();
+configReady = loadRemoteConfig();
 const loginEncoder = new TextEncoder();
 
 async function sha256Hex(value) {
@@ -57,7 +86,7 @@ function hasAdminAccess() {
 }
 
 function t(key) {
-  const pack = LANG_PACK[currentLang];
+  const pack = activeLangPack;
   if (!pack) return key;
   return pack[key] ?? key;
 }
@@ -88,9 +117,59 @@ function updateUtcClock() {
 setInterval(updateUtcClock, 1000);
 updateUtcClock();
 
-function setLang(lang) {
+function refreshLocalizedOutputs() {
+  if (typeof renderCodes === "function") renderCodes();
+  if (typeof calcBear === "function") calcBear();
+  if (typeof calcMarch === "function") calcMarch();
+  if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
+  if (typeof renderWarAcademyRows === "function") {
+    renderWarAcademyRows();
+    const academyOut = document.getElementById("academyOut");
+    if (academyOut && !academyOut.classList.contains("hidden")) calcWarAcademy();
+  }
+  const advancedOut = document.getElementById("advancedTgOut");
+  if (typeof calcAdvancedTruegold === "function" && advancedOut && !advancedOut.classList.contains("hidden")) calcAdvancedTruegold();
+  const raidOut = document.getElementById("raidSyncOut");
+  if (typeof calcRaidSync === "function" && raidOut && !raidOut.classList.contains("hidden")) calcRaidSync();
+  const ministryOut = document.getElementById("ministryOut");
+  if (typeof generateMinistrySchedule === "function" && ministryOut && !ministryOut.classList.contains("hidden")) generateMinistrySchedule();
+  const kvkOut = document.getElementById("kvkOut");
+  if (typeof calcKvk === "function" && kvkOut && !kvkOut.classList.contains("hidden")) calcKvk();
+  const tgOut = document.getElementById("tgOut");
+  if (typeof calcTruegold === "function" && tgOut && !tgOut.classList.contains("hidden")) calcTruegold();
+  const bagOut = document.getElementById("bagOut");
+  if (typeof calcBag === "function" && bagOut && !bagOut.classList.contains("hidden")) calcBag();
+  const shardOut = document.getElementById("shardOut");
+  if (typeof calcShards === "function" && shardOut && !shardOut.classList.contains("hidden")) calcShards();
+  const petOut = document.getElementById("petOut");
+  if (typeof calcPets === "function" && petOut && !petOut.classList.contains("hidden")) calcPets();
+  const vipOut = document.getElementById("vipOut");
+  if (typeof calcVip === "function" && vipOut && !vipOut.classList.contains("hidden")) calcVip();
+  const healOut = document.getElementById("healOut");
+  if (typeof calcHeal === "function" && healOut && !healOut.classList.contains("hidden")) calcHeal();
+  const top3Out = document.getElementById("top3Out");
+  if (typeof calcTop3Gear === "function" && top3Out && !top3Out.classList.contains("hidden")) calcTop3Gear();
+  const widgetOut = document.getElementById("widgetOut");
+  if (typeof calcWidgets === "function" && widgetOut && !widgetOut.classList.contains("hidden")) calcWidgets();
+  const govOut = document.getElementById("govOut");
+  if (typeof calcGovCharms === "function" && govOut && !govOut.classList.contains("hidden")) calcGovCharms();
+  const ggOut = document.getElementById("ggOut");
+  if (typeof calcGovGear === "function" && ggOut && !ggOut.classList.contains("hidden")) calcGovGear();
+  const troopOut = document.getElementById("troopOut");
+  if (typeof calcTroops === "function" && troopOut && !troopOut.classList.contains("hidden")) calcTroops();
+  const buildOut = document.getElementById("buildOut");
+  if (typeof calcBuild === "function" && buildOut && !buildOut.classList.contains("hidden")) calcBuild();
+  const stOut = document.getElementById("stOut");
+  if (typeof calcStorehouse === "function" && stOut && !stOut.classList.contains("hidden")) calcStorehouse();
+  if (typeof compareHeroes === "function") compareHeroes();
+  const auditDashboard = document.getElementById("auditDashboard");
+  if (auditDashboard && !auditDashboard.classList.contains("hidden")) runFullAudit();
+}
+
+async function setLang(lang) {
   try {
     currentLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
+    activeLangPack = await loadLocalePack(currentLang);
     localStorage.setItem("doa_lang", currentLang);
     document.documentElement.lang = currentLang;
     const direction = currentLang === "ar" ? "rtl" : "ltr";
@@ -119,35 +198,7 @@ function setLang(lang) {
       if (translated !== el.getAttribute("data-i18n-title")) el.title = translated;
     });
 
-    if (typeof renderCodes === "function") renderCodes();
-    if (typeof calcBear === "function") calcBear();
-    if (typeof calcMarch === "function") calcMarch();
-    if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
-    if (typeof renderWarAcademyRows === "function") {
-      renderWarAcademyRows();
-      if (!document.getElementById("academyOut").classList.contains("hidden")) calcWarAcademy();
-    }
-    if (typeof calcAdvancedTruegold === "function" &&
-        !document.getElementById("advancedTgOut").classList.contains("hidden")) calcAdvancedTruegold();
-    if (typeof calcRaidSync === "function" && !document.getElementById("raidSyncOut").classList.contains("hidden")) calcRaidSync();
-    if (typeof generateMinistrySchedule === "function" &&
-        !document.getElementById("ministryOut").classList.contains("hidden")) generateMinistrySchedule();
-    if (typeof calcKvk === "function" && !document.getElementById("kvkOut").classList.contains("hidden")) calcKvk();
-    if (typeof calcTruegold === "function" && !document.getElementById("tgOut").classList.contains("hidden")) calcTruegold();
-    if (typeof calcBag === "function" && !document.getElementById("bagOut").classList.contains("hidden")) calcBag();
-    if (typeof calcShards === "function" && !document.getElementById("shardOut").classList.contains("hidden")) calcShards();
-    if (typeof calcPets === "function" && !document.getElementById("petOut").classList.contains("hidden")) calcPets();
-    if (typeof calcVip === "function" && !document.getElementById("vipOut").classList.contains("hidden")) calcVip();
-    if (typeof calcHeal === "function" && !document.getElementById("healOut").classList.contains("hidden")) calcHeal();
-    if (typeof calcTop3Gear === "function" && !document.getElementById("top3Out").classList.contains("hidden")) calcTop3Gear();
-    if (typeof calcWidgets === "function" && !document.getElementById("widgetOut").classList.contains("hidden")) calcWidgets();
-    if (typeof calcGovCharms === "function" && !document.getElementById("govOut").classList.contains("hidden")) calcGovCharms();
-    if (typeof calcGovGear === "function" && !document.getElementById("ggOut").classList.contains("hidden")) calcGovGear();
-    if (typeof calcTroops === "function" && !document.getElementById("troopOut").classList.contains("hidden")) calcTroops();
-    if (typeof calcBuild === "function" && !document.getElementById("buildOut").classList.contains("hidden")) calcBuild();
-    if (typeof calcStorehouse === "function" && !document.getElementById("stOut").classList.contains("hidden")) calcStorehouse();
-    if (typeof compareHeroes === "function") compareHeroes();
-    if (!document.getElementById("auditDashboard").classList.contains("hidden")) runFullAudit();
+    refreshLocalizedOutputs();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
     currentLang = "en";
@@ -608,7 +659,19 @@ function runSafeInitStep(stepName, step) {
   }
 }
 
-runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
-runSafeInitStep("setLang", () => setLang(currentLang));
-runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
-runSafeInitStep("compareHeroes", () => compareHeroes());
+async function bootstrapApp() {
+  document.documentElement.classList.add("i18n-loading");
+  await loadPartials();
+  configReady = loadRemoteConfig();
+  await setLang(currentLang);
+  runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
+  runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
+  runSafeInitStep("compareHeroes", () => compareHeroes());
+  await configReady;
+}
+
+window.getCurrentLangPack = getCurrentLangPack;
+bootstrapApp().catch(error => {
+  console.error("App bootstrap failed:", error);
+  document.documentElement.classList.remove("i18n-loading");
+});

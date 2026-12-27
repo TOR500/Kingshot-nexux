@@ -48,6 +48,9 @@ async function preparePage(page) {
     memberHash: hash(ROLE_PASSWORDS.member)
   });
   await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#tab-scanner")).toHaveCount(1);
+  await expect(page.locator("#tab-events")).toHaveCount(1);
+  await expect(page.locator("footer.legal-disclaimer")).toHaveCount(1);
   return { consoleErrors, pageErrors };
 }
 
@@ -93,6 +96,45 @@ test.describe("Smoke", () => {
         const i18nRawKeyVisible = Array.from(document.querySelectorAll("[data-i18n]")).some(element => {
           const key = element.getAttribute("data-i18n");
           return key && element.textContent.trim() === key;
+        });
+
+        test("asynchroniczne partiale i dynamiczne locale JSON ładują się poprawnie", async ({ page }) => {
+          const localeRequests = new Set();
+          page.on("requestfinished", request => {
+            const url = request.url();
+            const match = /\/locales\/([a-z]{2})\.json/i.exec(url);
+            if (match) localeRequests.add(match[1]);
+          });
+
+          await preparePage(page);
+          await loginAs(page, ROLE_PASSWORDS.member);
+          await page.selectOption("#langSelect", "en");
+          await page.selectOption("#langSelect", "pl");
+
+          await expect.poll(() => localeRequests.has("en")).toBe(true);
+          await expect.poll(() => localeRequests.has("pl")).toBe(true);
+          await expect(page.locator("#tab-scanner")).toBeAttached();
+          await expect(page.locator("#tab-audit")).toBeAttached();
+          await expect(page.locator("#tab-optimizer")).toBeAttached();
+          await expect(page.locator("#tab-tactics")).toBeAttached();
+          await expect(page.locator("#tab-troops")).toBeAttached();
+          await expect(page.locator("#tab-events")).toBeAttached();
+          await expect(page.locator("#tab-admin")).toBeAttached();
+        });
+
+        test("brak poziomego scrolla we wszystkich viewportach", async ({ page }) => {
+          await preparePage(page);
+          await loginAs(page, ROLE_PASSWORDS.admin);
+          const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events", "admin"];
+          for (const tab of tabs) {
+            await page.locator(`.mobile-nav-btn[data-section=\"${tab}\"], .tab[data-section=\"${tab}\"]`).first().click();
+            await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+            const noHorizontalScroll = await page.evaluate(() => {
+              const root = document.scrollingElement || document.documentElement;
+              return root.scrollWidth <= root.clientWidth;
+            });
+            expect(noHorizontalScroll, `Poziomy scroll wykryty po otwarciu zakładki ${tab}`).toBe(true);
+          }
         });
         const placeholderRawKeyVisible = Array.from(document.querySelectorAll("[data-i18n-placeholder]")).some(element => {
           const key = element.getAttribute("data-i18n-placeholder");

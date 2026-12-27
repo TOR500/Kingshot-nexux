@@ -4,13 +4,18 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 
 ## Mapa architektury
 
-- `index.html` — jedyny dokument UI; zawiera layout ekranu logowania, zakładki kalkulatorów, nawigację mobilną i podpięcia wszystkich skryptów/styli.
+- `index.html` — lekka powłoka UI (topbar, nawigacja, mounty partiali, podpięcia skryptów/styli).
+- `partials/*.html` — modułowe sekcje UI ładowane asynchronicznie (`login`, zakładki, admin, disclaimer).
 - `css/style.css` — komplet stylów (mobile-first, responsywność, układ kart/zakładek, kolory, spacing, klasy pomocnicze `hidden`, `danger`, badge itp.).
-- `js/data.js` — źródło danych domenowych i lokalizacji: `DEFAULT_CONFIG`, pełny `LANG_PACK` (14 języków), statyczne tabele/presety wykorzystywane przez kalkulatory.
+- `js/data.js` — wyłącznie stałe domenowe (`DEFAULT_CONFIG`, lista wspieranych języków).
+- `locales/*.json` — 14 słowników i18n, ładowanych per aktywny język.
 - `js/ocr.js` — pipeline OCR (kolejka obrazów, preprocess canvas, ładowanie Tesseract z fallbackami CDN, ekstrakcja danych ze screenshotów).
 - `js/calculators.js` — logika kalkulatorów ekonomii/rozwoju konta (punkty, leczenie, budowa, VIP, truegold, war academy, magazyn itd.).
+- `js/calc-configs.js` — deklaratywne konfiguracje kalkulatorów (inputy, preset/mnożniki/progi, format wyniku).
+- `js/calc-engine.js` — lekki renderer/runner kalkulatorów oparty na konfiguracjach.
 - `js/battle.js` — logika kalkulatorów bojowych i taktycznych (symulacje starć, rally, porównania, narzędzia PvP/KvK).
-- `js/app.js` — bootstrap aplikacji i orkiestracja UI (logowanie SHA-256, i18n `setLang`, przełączanie zakładek, profil, panel admina, zapis/odczyt danych).
+- `js/app.js` — bootstrap aplikacji i orkiestracja UI (async partiale, i18n `setLang`, przełączanie zakładek, profil, panel admina, zapis/odczyt danych).
+- `scripts/i18n-sync.js` — CLI do parity-check i synchronicznego dodawania kluczy we wszystkich 14 locale.
 - `docs/kingshot-mechanics.md` — obowiązkowa dokumentacja referencyjna i jedyne źródło prawdy dla matematyki gry oraz mechanik kalkulatorów/symulatorów.
 - `.github/workflows/check-site.yml` — workflow CI uruchamiany na `push`/`pull_request`; szybkie kontrole integralności + automatyczne testy Playwright smoke.
 
@@ -49,7 +54,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 
 ## Żelazna zasada nr 7
 
-7. **100% Wielojęzyczności:** Każdy nowy tekst, przycisk, komunikat błędu czy opis musi być od razu dodany do systemu tłumaczeń i przetłumaczony na wszystkie 14 języków w `js/data.js`. Zabronione jest wpisywanie tekstów na sztywno po polsku lub angielsku w HTML/JS.
+7. **100% Wielojęzyczności:** Każdy nowy tekst, przycisk, komunikat błędu czy opis musi być od razu dodany do systemu tłumaczeń i przetłumaczony na wszystkie 14 języków w `locales/*.json`. Zabronione jest wpisywanie tekstów na sztywno po polsku lub angielsku w HTML/JS.
 
 8. **Wersjonowanie zasobów:** Przy każdej zmianie w plikach CSS lub JS podbijaj parametr wersji (`?v=...`) w `index.html`, aby przeglądarki na telefonach zawsze pobierały najnowszą wersję zamiast starej z pamięci podręcznej.
 
@@ -58,3 +63,11 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
    - uruchomić testy Playwright (`npx playwright test`),
    - potwierdzić brak regresji w widoku mobilnym `390x844` i desktopowym `1280x800`.
   PR bez przejścia tego zestawu testów jest niedopuszczalny.
+
+## CREDIT & TOKEN CONSERVATION RULES (STRICT)
+
+1. **Surgical Reads Only:** NIE czytaj całych folderów, wszystkich 14 plików `locales/*.json` ani niepowiązanych `partials/*.html`; czytaj tylko dokładnie wymagane pliki i zakresy.
+2. **Scripted i18n Edits:** NIE edytuj ręcznie wszystkich 14 locale; używaj `node scripts/i18n-sync.js` do parity i dodawania kluczy.
+3. **Config Over Boilerplate:** Nowe kalkulatory/presety dodawaj deklaratywnie w `js/calc-configs.js`, bez duplikowania HTML/JS.
+4. **Minimal Diffs & Concise Thinking:** Wprowadzaj małe, celowane diffy i nie przepisuj niezmienionych funkcji.
+5. **Single-Pass Verification:** Po zakończeniu zmian uruchamiaj `node scripts/i18n-sync.js --check` i testy Playwright jako pojedynczą bramę walidacji.

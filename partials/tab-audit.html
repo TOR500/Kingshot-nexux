@@ -1,0 +1,65 @@
+<div id="tab-audit" class="sec hidden">
+    <div class="card">
+      <h2>
+        <span data-i18n="auditTitle">📊 Audyt Konta, Statystyki i Wykrywacz Błędów Rozwoju</span>
+        <span class="badge purple" data-i18n="auditBadge">DIAGNOSTYKA PRO</span>
+      </h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="auditDescription">
+        System automatycznie analizuje dane z Twojego profilu (wprowadzone ręcznie lub zeskanowane ze zdjęć), wykrywa błędy w ulepszaniu ekwipunku/klejnotów/bohaterów i generuje kartę statystyk do wklejenia na Discordzie lub czacie sojuszu DOA.
+      </p>
+
+      <div class="grid4">
+        <div><label data-i18n="auditNickname">Twój Nick w grze:</label><input type="text" id="audNick" value="DOA_Warrior" data-i18n-placeholder="nicknamePlaceholder" placeholder="Wpisz nick..."></div>
+        <div><label data-i18n="auditPower">Moc całkowita (Power M):</label><input type="number" id="audPower" value="65.5" step="0.1" min="0"></div>
+        <div><label data-i18n="auditVip">Poziom VIP (1–12):</label><input type="number" id="audVip" value="8" min="1" max="12"></div>
+        <div><label data-i18n="auditTroopTier">Główny Tier Wojska:</label>
+          <select id="audTier">
+            <option value="T8">Tier 8 (T8)</option>
+            <option value="T9">Tier 9 (T9)</option>
+            <option value="T10" selected>Tier 10 (T10)</option>
+            <option value="T11">Tier 11 (Helios T11)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <button class="btn" onclick="runFullAudit()" data-i18n="auditRun">🩺 Wykonaj Pełny Audyt Konta i Statystyki</button>
+        <button class="btn ok" onclick="copyAuditReport()" data-i18n="auditCopy">📋 Kopiuj Kartę Statystyk na Czat / Discord</button>
+        <button class="btn info" onclick="sharePlayerProfile()" data-i18n="profileShare">🔗 Udostępnij profil linkiem</button>
+      </div>
+      <p class="info-box" data-i18n="profileSharePrivacy">Link zawiera zakodowane dane profilu i może być widoczny w historii przeglądarki. Base64 nie szyfruje danych.</p>
+      <div id="profileShareResult" class="hidden">
+        <label for="profileShareUrl" data-i18n="profileShareLinkLabel">Link do udostępnienia:</label>
+        <input type="url" id="profileShareUrl" readonly>
+        <div id="profileShareStatus" class="res hidden" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="auditDashboard" class="hidden" style="margin-top:14px">
+        <div class="grid4" style="margin-bottom:12px">
+          <div class="stat-card">
+            <div class="stat-lbl" data-i18n="auditScoreLabel">OCENA OPTYMALIZACJI</div>
+            <div class="stat-val" id="audScoreVal">0/100</div>
+            <div class="badge ok" id="audRankBadge" data-i18n="auditRankLabel">RANGA</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl" data-i18n="auditInfantryBalance">BALANS PIECHOTA (HP)</div>
+            <div class="stat-val" id="audInfIdx" style="color:var(--accent)">0%</div>
+            <div class="bar-bg"><div id="audInfBar" class="bar-fg" style="background:var(--accent);width:50%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl" data-i18n="auditArcherBalance">BALANS ŁUCZNICY (DPS)</div>
+            <div class="stat-val" id="audArcIdx" style="color:var(--ok)">0%</div>
+            <div class="bar-bg"><div id="audArcBar" class="bar-fg" style="background:var(--ok);width:50%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl" data-i18n="auditKvkReadiness">GOTOWOŚĆ DO KVK (ZAPASY)</div>
+            <div class="stat-val" id="audKvkReady" style="color:var(--info)">0 pkt</div>
+            <div class="stat-lbl" data-i18n="auditEstimatedPoints">Szac. punkty z plecaka</div>
+          </div>
+        </div>
+
+        <div id="auditFindings"></div>
+        <textarea id="auditShareText" readonly style="margin-top:10px;font-family:monospace;font-size:12px;min-height:110px"></textarea>
+      </div>
+    </div>
+  </div>

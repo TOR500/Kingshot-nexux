@@ -152,7 +152,7 @@ function calcBear() {
   if (role === "both" || role === "joiner") {
     html += '<div class="step-item"><span><strong>' + t("bearJoinerTitle") + '</strong> ' + escapeHtml(s.joiners || t("bearCustomEmpty")) + '</span><span class="badge ok">' + t("bearFirstSlotOnly") + '</span></div>';
   }
-  const pack = LANG_PACK[currentLang];
+  const pack = typeof getCurrentLangPack === "function" ? getCurrentLangPack() : null;
   if (!pack || !Array.isArray(pack.bearNotes)) return;
   const notes = pack.bearNotes;
   html += '<div style="margin-top:6px"><strong>' + t("bearFormation") + '</strong> ' + t("bearRatios") + '</div>';
@@ -215,7 +215,7 @@ function generateMinistrySchedule() {
     scheduleText.value = t("ministryInvalid");
     return;
   }
-  const pack = LANG_PACK[currentLang];
+  const pack = typeof getCurrentLangPack === "function" ? getCurrentLangPack() : null;
   if (!pack || !Array.isArray(pack.ministryRoles)) {
     scheduleText.value = t("ministryInvalid");
     return;

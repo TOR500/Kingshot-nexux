@@ -1,0 +1,181 @@
+<div id="tab-optimizer" class="sec hidden">
+    <div class="subtabs">
+      <button class="subtab active" onclick="openSubTab('opt-heroes', this)" data-i18n="optTabHeroes">⚔️ Expedition Hero Gear PRO</button>
+      <button class="subtab" onclick="openSubTab('opt-widgets', this)" data-i18n="optTabWidgets">🗡️ Exclusive Weapons (+1..+10)</button>
+      <button class="subtab" onclick="openSubTab('opt-charms', this)" data-i18n="optTabCharms">💎 18 Governor Charms</button>
+      <button class="subtab" onclick="openSubTab('opt-govgear', this)" data-i18n="optTabGovGear">👑 Governor Gear Infusion</button>
+    </div>
+
+    <!-- SUBTAB 2A: TOP 3 HERO GEAR -->
+    <div id="opt-heroes" class="subsec">
+      <div class="card">
+        <h2><span data-i18n="optHeroGearTitle">Optymalizator Top 3 Bohaterów Ekspedycji</span> <span class="badge">ENGINE v7</span></h2>
+        <p data-i18n="optHeroGearHint" style="font-size:12.5px;color:var(--muted);margin-top:0">Priorytety: Piechota Klatka/Rękawice (PŻ), Łucznicy i Kawaleria Hełm/Buty (Lethality).</p>
+
+        <div class="info-box" style="border-left:3px solid var(--accent)">
+          <strong data-i18n="optInfantryGear" style="color:var(--accent)">1. Bohater Piechoty (Klatka & Rękawice ★ → PŻ)</strong>
+          <div class="grid6" style="margin-top:6px">
+            <div><label data-i18n="optChestStar">Klatka ★</label><input type="number" id="infC" value="60" min="0" max="100"></div>
+            <div><label data-i18n="optGlovesStar">Rękawice ★</label><input type="number" id="infG" value="58" min="0" max="100"></div>
+            <div><label data-i18n="optHelmet">Hełm</label><input type="number" id="infH" value="40" min="0" max="100"></div>
+            <div><label data-i18n="optBoots">Buty</label><input type="number" id="infB" value="40" min="0" max="100"></div>
+            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="infM" value="6" min="0" max="20"></div>
+            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="infMi" value="0" min="0" max="100"></div>
+          </div>
+        </div>
+
+        <div class="info-box" style="border-left:3px solid var(--ok)">
+          <strong data-i18n="optArcherGear" style="color:var(--ok)">2. Bohater Łuczników (Hełm & Buty ★ → Lethality)</strong>
+          <div class="grid6" style="margin-top:6px">
+            <div><label data-i18n="optHelmetStar">Hełm ★</label><input type="number" id="arcH" value="65" min="0" max="100"></div>
+            <div><label data-i18n="optBootsStar">Buty ★</label><input type="number" id="arcB" value="65" min="0" max="100"></div>
+            <div><label data-i18n="optChest">Klatka</label><input type="number" id="arcC" value="45" min="0" max="100"></div>
+            <div><label data-i18n="optGloves">Rękawice</label><input type="number" id="arcG" value="45" min="0" max="100"></div>
+            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="arcM" value="7" min="0" max="20"></div>
+            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="arcMi" value="0" min="0" max="100"></div>
+          </div>
+        </div>
+
+        <div class="info-box" style="border-left:3px solid var(--info)">
+          <strong data-i18n="optCavalryGear" style="color:var(--info)">3. Bohater Kawalerii (Hełm & Buty ★ → Lethality)</strong>
+          <div class="grid6" style="margin-top:6px">
+            <div><label data-i18n="optHelmetStar">Hełm ★</label><input type="number" id="cavH" value="50" min="0" max="100"></div>
+            <div><label data-i18n="optBootsStar">Buty ★</label><input type="number" id="cavB" value="50" min="0" max="100"></div>
+            <div><label data-i18n="optChest">Klatka</label><input type="number" id="cavC" value="35" min="0" max="100"></div>
+            <div><label data-i18n="optGloves">Rękawice</label><input type="number" id="cavG" value="35" min="0" max="100"></div>
+            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="cavM" value="5" min="0" max="20"></div>
+            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="cavMi" value="0" min="0" max="100"></div>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div><label data-i18n="optAvailableHammers">Dostępne Forgehammers:</label><input type="number" id="budHam" value="120" min="0"></div>
+          <div><label data-i18n="optAvailableMithril">Dostępny Mithril:</label><input type="number" id="budMit" value="10" min="0"></div>
+          <div>
+            <label data-i18n="optGoal">Cel optymalizacji:</label>
+            <select id="heroOptGoal">
+              <option value="balanced" data-i18n="optGoalBalanced">Zbalansowany (Rajdy + Bear Trap)</option>
+              <option value="bear" data-i18n="optGoalBear">Maksymalny DMG na Bear Trap</option>
+              <option value="pvp" data-i18n="optGoalPvp">Obrona Garnizonu / PvP</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" onclick="calcTop3Gear()" data-i18n="optCalcUpgradePath">Oblicz ścieżkę ulepszeń</button>
+        <div id="top3Out" class="res hidden"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 2B: WIDGETS -->
+    <div id="opt-widgets" class="subsec hidden">
+      <div class="card">
+        <h2 data-i18n="optWidgetsTitle">🗡️ Hero Exclusive Weapon / Widget Calculator (+1 do +10)</h2>
+        <div class="grid3">
+          <div>
+            <label data-i18n="currentLevel">Aktualny poziom:</label>
+            <select id="widCur">
+              <option value="0">0</option><option value="1">+1</option><option value="2">+2</option>
+              <option value="3">+3</option><option value="4">+4</option><option value="5">+5</option>
+              <option value="6">+6</option><option value="7">+7</option><option value="8">+8</option><option value="9">+9</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="targetLevel">Docelowy poziom:</label>
+            <select id="widTar">
+              <option value="2">+2</option><option value="4">+4</option><option value="6" selected>+6</option>
+              <option value="8">+8</option><option value="10">+10 (MAX)</option>
+            </select>
+          </div>
+          <div><label data-i18n="optOwnedWidgets">Posiadane Widgety:</label><input type="number" id="widOwned" value="45" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcWidgets()" data-i18n="optCalcWidgets">Oblicz koszt Widgetów</button>
+        <div id="widgetOut" class="res hidden"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 2C: 18 CHARMS -->
+    <div id="opt-charms" class="subsec hidden">
+      <div class="card">
+        <h2><span data-i18n="optCharmsTitle">💎 Optymalizator 18 Klejnotów Szefa (Governor Charms)</span> <span class="badge ok">ROI</span></h2>
+        <div class="grid3">
+          <div class="info-box" style="border-left:3px solid var(--accent)">
+            <strong data-i18n="optInfantryCharms" style="color:var(--accent)">🛡️ Piechota (Coat & Pants — 6 slotów)</strong>
+            <div class="grid3" style="margin-top:6px">
+              <div><label>#1</label><input type="number" id="ch_inf_1" value="4" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_inf_2" value="4" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_inf_3" value="4" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_inf_4" value="4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_inf_5" value="3" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_inf_6" value="3" min="1" max="22"></div>
+            </div>
+          </div>
+          <div class="info-box" style="border-left:3px solid var(--ok)">
+            <strong data-i18n="optArcherCharms" style="color:var(--ok)">🏹 Łucznicy (Ring & Cane — 6 slotów)</strong>
+            <div class="grid3" style="margin-top:6px">
+              <div><label>#1</label><input type="number" id="ch_arc_1" value="5" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_arc_2" value="5" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_arc_3" value="5" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_arc_4" value="4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_arc_5" value="4" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_arc_6" value="4" min="1" max="22"></div>
+            </div>
+          </div>
+          <div class="info-box" style="border-left:3px solid var(--info)">
+            <strong data-i18n="optCavalryCharms" style="color:var(--info)">🐎 Kawaleria (Hat & Watch — 6 slotów)</strong>
+            <div class="grid3" style="margin-top:6px">
+              <div><label>#1</label><input type="number" id="ch_cav_1" value="3" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_cav_2" value="3" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_cav_3" value="3" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_cav_4" value="3" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_cav_5" value="3" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_cav_6" value="3" min="1" max="22"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid3">
+          <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="number" id="cGuides" value="650" min="0"></div>
+          <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="number" id="cDesigns" value="580" min="0"></div>
+          <div><label data-i18n="optCharmSecrets">Charm Secrets (Lv 12+):</label><input type="number" id="cSecrets" value="0" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcGovCharms()" data-i18n="optCalcCharmQueue">Oblicz kolejkę ulepszeń</button>
+        <div id="govOut" class="res hidden"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 2D: GOV GEAR -->
+    <div id="opt-govgear" class="subsec hidden">
+      <div class="card">
+        <h2 data-i18n="optGovGearTitle">👑 Governor Gear Infusion Calculator</h2>
+        <div class="grid3">
+          <div>
+            <label data-i18n="optCurrentRank">Aktualna ranga:</label>
+            <select id="ggCur">
+              <option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option>
+              <option value="purple" selected data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option>
+              <option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option>
+              <option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option>
+              <option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option>
+              <option value="red" data-i18n="optTierRed">Red</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="optTargetRank">Docelowa ranga:</label>
+            <select id="ggTar">
+              <option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option>
+              <option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" selected data-i18n="optTierGold">Gold</option>
+              <option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option>
+              <option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option>
+              <option value="red3" data-i18n="optTierRed3">Red ★3 (MAX)</option>
+            </select>
+          </div>
+          <div><label data-i18n="optGearPieces">Liczba elementów (1–6):</label><input type="number" id="ggPieces" value="2" min="1" max="6"></div>
+        </div>
+        <div class="grid3">
+          <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="number" id="ggSatin" value="25000" min="0"></div>
+          <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" id="ggThreads" value="350" min="0"></div>
+          <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" id="ggVision" value="40" min="0"></div>
+        </div>
+        <button class="btn" onclick="calcGovGear()" data-i18n="optCalcGovGear">Oblicz koszt Governor Gear</button>
+        <div id="ggOut" class="res hidden"></div>
+      </div>
+    </div>
+  </div>

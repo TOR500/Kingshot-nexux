@@ -266,7 +266,7 @@ function renderWarAcademyRows() {
     [row.querySelector(".tech-from").value, row.querySelector(".tech-to").value]
   ]));
   container.innerHTML = "";
-  const pack = LANG_PACK[currentLang];
+  const pack = typeof getCurrentLangPack === "function" ? getCurrentLangPack() : null;
   if (!pack || !Array.isArray(pack.academyTechNames) || !Array.isArray(pack.academyGroups)) return;
   const names = pack.academyTechNames;
   const groups = pack.academyGroups;
@@ -849,6 +849,7 @@ function showKvkDay(day, btn) {
 }
 
 function calcBag() {
+  if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("bag")) return;
   const m1 = Math.max(0, cReadInt("sp1m", 0, 0));
   const m5 = Math.max(0, cReadInt("sp5m", 0, 0));
   const h1 = Math.max(0, cReadInt("sp1h", 0, 0));
@@ -920,6 +921,7 @@ function loadKvkRates() {
 }
 
 function calcKvk() {
+  if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("kvk")) return;
   const mins = Math.max(0, cReadInt("kSpeed", 0, 0));
   const tg = Math.max(0, cReadInt("kTg", 0, 0));
   const ttg = Math.max(0, cReadInt("kTtg", 0, 0));
@@ -957,6 +959,7 @@ function calcKvk() {
 }
 
 function calcTruegold() {
+  if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("truegold")) return;
   const cur = cReadInt("tgCur", 0, 0, 7);
   const tar = cReadInt("tgTar", 0, 0, 8);
   const scope = cReadText("tgScope", "all");
@@ -999,6 +1002,7 @@ function calcTruegold() {
 }
 
 function calcShards() {
+  if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("shards")) return;
   const cur = cReadInt("shCur", 0, 0, 4);
   const tar = cReadInt("shTar", 0, 0, 5);
   const owned = Math.max(0, cReadInt("shOwned", 0, 0));
@@ -1029,6 +1033,7 @@ function calcShards() {
 }
 
 function calcPets() {
+  if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("pets")) return;
   const food = Math.max(0, cReadInt("petFood", 0, 0));
   const marks = Math.max(0, cReadInt("petMarks", 0, 0));
   const medals = Math.max(0, cReadInt("petMedals", 0, 0));
@@ -1045,6 +1050,7 @@ function calcPets() {
 }
 
 function calcVip() {
+  if (typeof runConfiguredCalculator === "function" && runConfiguredCalculator("vip")) return;
   const cur = cReadInt("vipCur", 5, 5, 12);
   const tar = cReadInt("vipTar", 9, 5, 12);
   const owned = Math.max(0, cReadInt("vipOwned", 0, 0));

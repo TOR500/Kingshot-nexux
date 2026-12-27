@@ -1,0 +1,16 @@
+<div id="loginScreen" class="login-wrap">
+  <div class="card">
+    <h2 data-i18n="loginTitle">Autoryzacja Sojuszu DOA</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="loginDesc">Wpisz hasło administratora R5, R4 lub członka sojuszu.</p>
+    <label data-i18n="passLabel">Hasło dostępu:</label>
+    <div class="pass-box">
+      <input type="text" id="passInput" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" data-i18n-placeholder="passPlaceholder" placeholder="Wpisz hasło..." onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" class="eye-btn" onclick="togglePass()">👁️</button>
+    </div>
+    <button class="btn" onclick="doLogin()" data-i18n="loginBtn">Zaloguj się</button>
+    <div id="loginErr" class="login-err hidden" data-i18n="loginErr">Nieprawidłowe hasło dostępu.</div>
+    <div id="sharedProfileStatus" class="login-err hidden" role="status" aria-live="polite"></div>
+    <div id="configLoadStatus" class="login-err hidden"></div>
+    <div class="ver-tag" data-i18n="versionTag">DOA Nexus v7.0 Titan • Multi-OCR + Account Audit + Battle Sim</div>
+  </div>
+</div>
