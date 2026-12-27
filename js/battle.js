@@ -290,8 +290,12 @@ function runBattleSim() {
 
   const denomAtt = Math.max(1e-9, defDefense * defHealth);
   const denomDef = Math.max(1e-9, attDefense * attHealth);
-  const attEffective = Math.sqrt(aCnt) * ((attAttack * attLethality) / denomAtt) * attCounterBonus;
-  const defEffective = Math.sqrt(dCnt) * ((defAttack * defLethality) / denomDef) * defCounterBonus * 1.05; // Lekki bonus garnizonu
+  const attEffective = window.DoaGameMath ?
+    window.DoaGameMath.battleKills(aCnt, attAttack, attLethality, defDefense, defHealth, attCounterBonus) :
+    Math.sqrt(aCnt) * ((attAttack * attLethality) / denomAtt) * attCounterBonus;
+  const defEffective = window.DoaGameMath ?
+    window.DoaGameMath.battleKills(dCnt, defAttack, defLethality, attDefense, attHealth, defCounterBonus * 1.05) :
+    Math.sqrt(dCnt) * ((defAttack * defLethality) / denomDef) * defCounterBonus * 1.05;
 
   if (!Number.isFinite(attEffective) || !Number.isFinite(defEffective) || attEffective < 0 || defEffective < 0) {
     out.classList.remove("hidden");
@@ -319,11 +323,12 @@ function calcMarch() {
   const out = getEl("marchOut");
   if (!custBox || !out) return;
 
+  const formations = window.DoaGameMath?.FORMATIONS;
   const ratios = {
-    bear: [0.10, 0.10, 0.80],
+    bear: formations ? formations.bear.map(value => value / 100) : [0.10, 0.10, 0.80],
     bear_pure: [0.05, 0.05, 0.90],
-    pvp: [0.50, 0.20, 0.30],
-    def: [0.60, 0.20, 0.20],
+    pvp: formations ? formations.pvp.map(value => value / 100) : [0.50, 0.20, 0.30],
+    def: formations ? formations.garrison.map(value => value / 100) : [0.60, 0.20, 0.20],
     cj: [0.80, 0.20, 0.00]
   };
 

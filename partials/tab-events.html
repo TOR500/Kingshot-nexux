@@ -20,6 +20,44 @@
 
     <!-- SUBTAB 5A: KVK PREP -->
     <div id="ev-kvk" class="evsub">
+      <div class="card kvk-prep-tracker">
+        <h2 data-i18n="kvkTrackerTitle">🧭 KvK preparation command tracker</h2>
+        <p class="info-box" data-i18n="kvkTrackerHint">Enter your planned points for each day. Use the estimator below with current inventory and active event rates, then copy the daily estimate here.</p>
+        <div class="kvk-plan-head">
+          <span class="sr-only" data-i18n="kvkTrackerTitle">KvK preparation command tracker</span>
+          <span data-i18n="kvkTrackerDone">Done</span>
+          <span id="kvkPlanPointsLabel" data-i18n="kvkDayPointsLabel">Planned points</span>
+        </div>
+        <div class="kvk-plan-grid">
+          <div class="kvk-plan-row">
+            <span id="kvkPlanDayLabel1" data-i18n="kvkTrackerDay1">Day 1: Construction</span>
+            <label class="kvk-plan-done" for="kvkPlanDone1"><input id="kvkPlanDone1" type="checkbox"><span data-i18n="kvkTrackerDone">Done</span></label>
+            <input id="kvkPlanPoints1" type="number" min="0" inputmode="numeric" aria-labelledby="kvkPlanDayLabel1 kvkPlanPointsLabel" data-i18n-title="kvkDayPointsLabel" title="Planned points">
+          </div>
+          <div class="kvk-plan-row">
+            <span id="kvkPlanDayLabel2" data-i18n="kvkTrackerDay2">Day 2: Research</span>
+            <label class="kvk-plan-done" for="kvkPlanDone2"><input id="kvkPlanDone2" type="checkbox"><span data-i18n="kvkTrackerDone">Done</span></label>
+            <input id="kvkPlanPoints2" type="number" min="0" inputmode="numeric" aria-labelledby="kvkPlanDayLabel2 kvkPlanPointsLabel" data-i18n-title="kvkDayPointsLabel" title="Planned points">
+          </div>
+          <div class="kvk-plan-row">
+            <span id="kvkPlanDayLabel3" data-i18n="kvkTrackerDay3">Day 3: Heroes & pets (beasts)</span>
+            <label class="kvk-plan-done" for="kvkPlanDone3"><input id="kvkPlanDone3" type="checkbox"><span data-i18n="kvkTrackerDone">Done</span></label>
+            <input id="kvkPlanPoints3" type="number" min="0" inputmode="numeric" aria-labelledby="kvkPlanDayLabel3 kvkPlanPointsLabel" data-i18n-title="kvkDayPointsLabel" title="Planned points">
+          </div>
+          <div class="kvk-plan-row">
+            <span id="kvkPlanDayLabel4" data-i18n="kvkTrackerDay4">Day 4: Troop training</span>
+            <label class="kvk-plan-done" for="kvkPlanDone4"><input id="kvkPlanDone4" type="checkbox"><span data-i18n="kvkTrackerDone">Done</span></label>
+            <input id="kvkPlanPoints4" type="number" min="0" inputmode="numeric" aria-labelledby="kvkPlanDayLabel4 kvkPlanPointsLabel" data-i18n-title="kvkDayPointsLabel" title="Planned points">
+          </div>
+          <div class="kvk-plan-row">
+            <span id="kvkPlanDayLabel5" data-i18n="kvkTrackerDay5">Day 5: Gear & clean-up</span>
+            <label class="kvk-plan-done" for="kvkPlanDone5"><input id="kvkPlanDone5" type="checkbox"><span data-i18n="kvkTrackerDone">Done</span></label>
+            <input id="kvkPlanPoints5" type="number" min="0" inputmode="numeric" aria-labelledby="kvkPlanDayLabel5 kvkPlanPointsLabel" data-i18n-title="kvkDayPointsLabel" title="Planned points">
+          </div>
+        </div>
+        <div id="kvkTrackerSummary" class="result-summary-block" role="status" aria-live="polite"></div>
+      </div>
+
       <div class="card">
         <h2 data-i18n="kvkWeekTitle">📅 Nawigator Tygodnia KvK (Dni 1–5)</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
@@ -112,9 +150,19 @@
           </div>
         </div>
         <div class="grid2">
-          <div><label data-i18n="ownedTruegold">Posiadany Truegold:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="tgOwned" min="0"></div>
-          <div><label data-i18n="ownedTemperedTg">Posiadany Tempered TG:</label><input type="number" id="ttgOwned" min="0"></div>
+          <div><label data-i18n="ownedTruegold">Posiadany Truegold:</label><input type="text" inputmode="decimal" data-quick-increment="10,100,1000" id="tgOwned" min="0"></div>
+          <div><label data-i18n="ownedTemperedTg">Posiadany Tempered TG:</label><input type="number" data-quick-increment="10,100,1000" id="ttgOwned" min="0"></div>
+          <div><label for="tgDustOwned" data-i18n="academyDust">Truegold Dust:</label><input type="text" inputmode="decimal" data-quick-increment="10,100,1000" id="tgDustOwned" min="0"></div>
+          <div>
+            <label for="tgTroopTypes" data-i18n="tgTroopTypesLabel">Troop types for T11 dust estimate:</label>
+            <select id="tgTroopTypes">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            </select>
+          </div>
+          <div><label for="tgHoursPerLevel" data-i18n="tgHoursPerLevelLabel">Observed time gain per TG level (hours):</label><input type="number" id="tgHoursPerLevel" min="0" step="any"></div>
+          <div><label for="tgPowerPerLevel" data-i18n="tgPowerPerLevelLabel">Observed power gain per TG level:</label><input type="number" id="tgPowerPerLevel" min="0" step="any"></div>
         </div>
+        <p class="info-box" data-i18n="tgEstimateHint">Time and power totals use only per-level values you verify in game; blank values are not estimated.</p>
         <button class="btn" onclick="calcTruegold()" data-i18n="truegoldCalcBtn">Oblicz zapotrzebowanie Truegold</button>
         <div id="tgOut" class="res hidden"></div>
       </div>

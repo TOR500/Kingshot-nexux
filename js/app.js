@@ -1,4 +1,4 @@
-const ASSET_VERSION = "16";
+const ASSET_VERSION = "18";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -13,6 +13,7 @@ const PLAYER_STATE_MAX_FIELD_LENGTH = 10000;
 const EVENT_RATE_MODES = ["kvk", "mobilization", "governor"];
 const PROTECTED_MODULES = [
   "js/ocr.js",
+  "js/game-math.js",
   "js/battle.js",
   "js/calc-configs.js",
   "js/calc-engine.js",
@@ -405,6 +406,7 @@ function refreshLocalizedOutputs() {
   if (typeof calcBear === "function") calcBear();
   if (typeof calcMarch === "function") calcMarch();
   if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
+  if (typeof updateKvkPrepTracker === "function") updateKvkPrepTracker();
   if (typeof renderWarAcademyRows === "function") {
     renderWarAcademyRows();
     const academyOut = document.getElementById("academyOut");
@@ -1109,7 +1111,15 @@ async function bootstrapApp() {
   window.__appReady = true;
 }
 
+function registerOfflineApp() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.register("./sw.js").catch(error => {
+    console.warn("Offline app support could not be registered:", error);
+  });
+}
+
 window.getCurrentLangPack = getCurrentLangPack;
+registerOfflineApp();
 bootstrapReady = bootstrapApp().catch(error => {
   console.error("App bootstrap failed:", error);
   window.__appReady = false;

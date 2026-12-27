@@ -669,4 +669,43 @@ test.describe("Full UX behavioral audit", () => {
     });
     await expect(page.locator("#mCap")).toHaveValue("156360");
   });
+
+  test("Truegold and KvK planners calculate and save real player inputs", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Planner behavior is exercised once in the Chromium audit.");
+    await prepareAndLogin(page);
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
+    await expect(page.locator("#tgOwned + .quick-increment-chips button")).toHaveCount(3);
+    await page.locator("#tgOwned + .quick-increment-chips button").last().click();
+    await expect(page.locator("#tgOwned")).toHaveValue("1000");
+    await page.selectOption("#tgCur", "4");
+    await page.selectOption("#tgTar", "6");
+    await page.selectOption("#tgScope", "tc_only");
+    await page.fill("#tgOwned", "5000");
+    await page.fill("#ttgOwned", "45");
+    await page.fill("#tgDustOwned", "13421");
+    await page.selectOption("#tgTroopTypes", "1");
+    await page.fill("#tgHoursPerLevel", "2.5");
+    await page.fill("#tgPowerPerLevel", "1000");
+    await page.click("#tab-events button[onclick='calcTruegold()']");
+    await expect(page.locator("#tgOut")).toContainText("3,525");
+    await expect(page.locator("#tgOut")).toContainText("13,421");
+    await expect(page.locator("#tgOut")).toContainText("5 h");
+    await expect(page.locator("#tgOut")).toContainText("2,000");
+
+    await page.click("#tab-events .subtab[onclick*=\"ev-kvk\"]");
+    await expect(page.locator("#kvkPlanPoints1")).toHaveAttribute("title", "Planned points");
+    await page.fill("#kvkPlanPoints1", "3000");
+    await page.fill("#kvkPlanPoints2", "5000");
+    await page.check("#kvkPlanDone1");
+    await page.check("#kvkPlanDone2");
+    await expect(page.locator("#kvkTrackerSummary")).toContainText("2/5");
+    await expect(page.locator("#kvkTrackerSummary")).toContainText("8,000");
+    await expect.poll(async () => page.evaluate(() => {
+      const fields = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"))?.fields;
+      return fields?.kvkPlanDone1?.value === true &&
+        fields?.kvkPlanPoints1?.value === "3000" &&
+        fields?.tgDustOwned?.value === "13421";
+    })).toBe(true);
+  });
 });

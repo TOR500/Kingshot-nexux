@@ -92,6 +92,11 @@ Każda zmiana kodu musi przejść tę pętlę w podanej kolejności:
 4. **Minimal Diffs & Concise Thinking:** Wprowadzaj małe, celowane diffy i nie przepisuj niezmienionych funkcji.
 5. **Single-Pass Verification:** Po zakończeniu zmian uruchamiaj `node scripts/i18n-sync.js --check` i testy Playwright jako pojedynczą bramę walidacji.
 
+## Specjalistyczne zasady inżynieryjne
+
+- **Audyt matematyki gry:** `docs/kingshot-mechanics.md` jest jedynym źródłem prawdy. Współdzielone wzory utrzymuj w `js/game-math.js`; zmiany walki, formacji, rajdów, leczenia, przyspieszeń i braków zasobów muszą mieć deterministyczne asercje w `scripts/validate-game-math.js`. Zabezpieczaj nieprawidłowe wejście przed `NaN`, `Infinity` i ujemnymi wynikami; nie dopisuj niezweryfikowanych kosztów ani bonusów.
+- **Wydajność i PWA:** cache’uj wyłącznie statyczne zasoby samej aplikacji i używaj wersjonowanego cache Service Workera. Nie cache’uj profili ani innych danych użytkownika; zewnętrzne silniki i dane OCR pozostają poza precache, a Tesseract jest ładowany dopiero po rozpoczęciu skanowania. Audytuj mobilny overflow, cele dotykowe (min. 40 px), błędy konsoli oraz działanie przy offline/LTE.
+
 ## Nienaruszalne standardy produktu DOA Nexus
 
 - **Design AAA, mobile-first:** buduj czyste hierarchie wizualne, zapewniaj oddech i spójną typografię oraz stosuj dopracowane karty dark-slate/glass. Unikaj ścian tekstu, systemowych `window.alert()` / `window.confirm()`, powielonych przycisków i zduplikowanych pasków nawigacji. Używaj dostępnych, lokalizowanych toastów i własnych dialogów.
