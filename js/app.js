@@ -26,6 +26,7 @@ let activityListenersReady = false;
 let playerStateSaveTimer = null;
 let playerStateStatusTimer = null;
 let playerStatePersistenceReady = false;
+let lastPlayerStateExportAt = 0;
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -627,6 +628,9 @@ function restorePlayerState() {
 }
 
 function exportPlayerState() {
+  const now = Date.now();
+  if (now - lastPlayerStateExportAt < 500) return;
+  lastPlayerStateExportAt = now;
   const contents = JSON.stringify(capturePlayerState(), null, 2);
   const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
   const download = document.createElement("a");
@@ -635,7 +639,7 @@ function exportPlayerState() {
   document.body.appendChild(download);
   download.click();
   download.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   setPlayerStateStatus("stateExported");
 }
 
