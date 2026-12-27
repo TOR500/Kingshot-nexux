@@ -638,5 +638,16 @@
   "navAuditStart": "审核 / 开始",
   "navGearHeroes": "装备与英雄",
   "navTroopsTactics": "部队与战术",
-  "navEvents": "活动"
+  "navEvents": "活动",
+  "stateSave": "保存状态",
+  "stateExport": "导出 JSON",
+  "stateImport": "导入 JSON",
+  "stateReset": "重置状态",
+  "stateSaved": "状态已保存。",
+  "stateExported": "JSON 已导出。",
+  "stateImported": "JSON 已导入。",
+  "stateResetConfirm": "删除所有已保存的玩家数据并恢复默认值？",
+  "stateResetDone": "玩家状态已重置。",
+  "stateImportError": "无法导入此玩家状态文件。",
+  "stateSaveError": "无法保存玩家状态。"
 }

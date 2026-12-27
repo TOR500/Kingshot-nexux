@@ -638,5 +638,16 @@
   "navAuditStart": "Аудит / Старт",
   "navGearHeroes": "Снаряжение и герои",
   "navTroopsTactics": "Войска и тактика",
-  "navEvents": "События"
+  "navEvents": "События",
+  "stateSave": "Сохранить состояние",
+  "stateExport": "Экспорт JSON",
+  "stateImport": "Импорт JSON",
+  "stateReset": "Сбросить состояние",
+  "stateSaved": "Состояние сохранено.",
+  "stateExported": "JSON экспортирован.",
+  "stateImported": "JSON импортирован.",
+  "stateResetConfirm": "Удалить все сохранённые данные игрока и восстановить значения по умолчанию?",
+  "stateResetDone": "Состояние игрока сброшено.",
+  "stateImportError": "Не удалось импортировать этот файл состояния игрока.",
+  "stateSaveError": "Не удалось сохранить состояние игрока."
 }

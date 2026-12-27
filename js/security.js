@@ -15,7 +15,7 @@ window.addEventListener("keydown", event => {
   const inspectShortcut = event.key === "F12" ||
     (command && event.shiftKey && ["i", "j", "c"].includes(key)) ||
     (command && key === "u") ||
-    (event.metaKey && event.altKey && key === "i");
+    (event.metaKey && event.altKey && ["i", "u"].includes(key));
   if (inspectShortcut) {
     event.preventDefault();
     event.stopPropagation();

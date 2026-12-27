@@ -638,5 +638,16 @@
   "navAuditStart": "Audit / Mulai",
   "navGearHeroes": "Perlengkapan & Hero",
   "navTroopsTactics": "Pasukan & Taktik",
-  "navEvents": "Event"
+  "navEvents": "Event",
+  "stateSave": "Simpan status",
+  "stateExport": "Ekspor JSON",
+  "stateImport": "Impor JSON",
+  "stateReset": "Atur ulang status",
+  "stateSaved": "Status tersimpan.",
+  "stateExported": "JSON diekspor.",
+  "stateImported": "JSON diimpor.",
+  "stateResetConfirm": "Hapus semua data pemain tersimpan dan pulihkan nilai default?",
+  "stateResetDone": "Status pemain diatur ulang.",
+  "stateImportError": "File status pemain ini tidak dapat diimpor.",
+  "stateSaveError": "Status pemain tidak dapat disimpan."
 }

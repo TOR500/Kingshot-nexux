@@ -47,6 +47,7 @@
         input.value = String(Math.max(min, Math.min(max, current + amount)));
         input.dispatchEvent(new Event("input", { bubbles: true }));
         input.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof window.savePlayerState === "function") window.savePlayerState(true);
       });
       controls.appendChild(button);
     });
