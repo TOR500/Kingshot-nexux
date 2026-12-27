@@ -32,7 +32,10 @@ async function preparePage(page) {
   });
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.evaluate(({ adminHash, r4Hash, memberHash }) => {
+  await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
+    message: "Aplikacja powinna zakończyć bootstrap przed podmianą hashy testowych"
+  }).toBe(true);
+  await page.evaluate(async ({ adminHash, r4Hash, memberHash }) => {
     appConfig = {
       ...appConfig,
       rolePassHashes: {
@@ -42,19 +45,34 @@ async function preparePage(page) {
         member: memberHash
       }
     };
+    configReady = Promise.resolve(true);
+    window.__appReady = true;
   }, {
     adminHash: hash(ROLE_PASSWORDS.admin),
     r4Hash: hash(ROLE_PASSWORDS.r4),
     memberHash: hash(ROLE_PASSWORDS.member)
   });
   await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#tab-scanner")).toHaveCount(1);
+  await expect(page.locator("#tab-events")).toHaveCount(1);
+  await expect(page.locator("footer.legal-disclaimer")).toHaveCount(1);
   return { consoleErrors, pageErrors };
 }
 
 async function loginAs(page, password) {
-  await page.fill("#passInput", password);
-  await page.click(".eye-btn");
-  await page.click("button[data-i18n='loginBtn']");
+  const loginScreen = page.locator("#loginScreen");
+  const passInput = loginScreen.locator("#passInput");
+  const loginButton = loginScreen.locator("button[data-i18n='loginBtn']").first();
+
+  await expect(loginScreen).toBeVisible();
+  await expect(passInput).toBeVisible();
+  await expect(passInput).toBeEditable();
+  await expect(loginButton).toBeVisible();
+  await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
+    message: "Aplikacja powinna zakończyć bootstrap przed logowaniem"
+  }).toBe(true);
+  await passInput.fill(password);
+  await loginButton.click();
   await expect(page.locator("#appScreen")).toBeVisible();
 }
 
@@ -115,6 +133,45 @@ test.describe("Smoke", () => {
       expect(state.placeholderRawKeyVisible, `Surowy klucz placeholder w języku ${language}`).toBe(false);
       expect(state.titleRawKeyVisible, `Surowy klucz title w języku ${language}`).toBe(false);
       expect(state.guardKeysVisible, `Widoczny surowy klucz w tekście strony dla ${language}`).toBe(false);
+    }
+  });
+
+  test("asynchroniczne partiale i dynamiczne locale JSON ładują się poprawnie", async ({ page }) => {
+    const localeRequests = new Set();
+    page.on("requestfinished", request => {
+      const url = request.url();
+      const match = /\/locales\/([a-z]{2})\.json/i.exec(url);
+      if (match) localeRequests.add(match[1]);
+    });
+
+    await preparePage(page);
+    await loginAs(page, ROLE_PASSWORDS.member);
+    await page.selectOption("#langSelect", "en");
+    await page.selectOption("#langSelect", "pl");
+
+    await expect.poll(() => localeRequests.has("en")).toBe(true);
+    await expect.poll(() => localeRequests.has("pl")).toBe(true);
+    await expect(page.locator("#tab-scanner")).toBeAttached();
+    await expect(page.locator("#tab-audit")).toBeAttached();
+    await expect(page.locator("#tab-optimizer")).toBeAttached();
+    await expect(page.locator("#tab-tactics")).toBeAttached();
+    await expect(page.locator("#tab-troops")).toBeAttached();
+    await expect(page.locator("#tab-events")).toBeAttached();
+    await expect(page.locator("#tab-admin")).toBeAttached();
+  });
+
+  test("brak poziomego scrolla we wszystkich viewportach", async ({ page }) => {
+    await preparePage(page);
+    await loginAs(page, ROLE_PASSWORDS.admin);
+    const tabs = ["scanner", "audit", "optimizer", "tactics", "troops", "events", "admin"];
+    for (const tab of tabs) {
+      await page.locator(`.mobile-nav-btn[data-section=\"${tab}\"], .tab[data-section=\"${tab}\"]`).first().click();
+      await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+      const noHorizontalScroll = await page.evaluate(() => {
+        const root = document.scrollingElement || document.documentElement;
+        return root.scrollWidth <= root.clientWidth;
+      });
+      expect(noHorizontalScroll, `Poziomy scroll wykryty po otwarciu zakładki ${tab}`).toBe(true);
     }
   });
 

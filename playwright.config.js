@@ -1,4 +1,5 @@
 const { defineConfig, devices } = require("@playwright/test");
+const systemChromiumPath = process.env.PLAYWRIGHT_CHROMIUM_PATH || "/usr/bin/google-chrome";
 
 module.exports = defineConfig({
   testDir: "./tests",
@@ -7,7 +8,10 @@ module.exports = defineConfig({
     timeout: 10000
   },
   use: {
-    baseURL: "http://127.0.0.1:4173"
+    baseURL: "http://127.0.0.1:4173",
+    launchOptions: {
+      executablePath: systemChromiumPath
+    }
   },
   webServer: {
     command: "python3 -m http.server 4173 --bind 127.0.0.1",
@@ -15,6 +19,13 @@ module.exports = defineConfig({
     reuseExistingServer: true
   },
   projects: [
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 1280, height: 800 }
+      }
+    },
     {
       name: "mobile-small",
       use: {

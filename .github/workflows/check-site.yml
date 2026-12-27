@@ -58,7 +58,7 @@ jobs:
           NODE
 
       - name: Check translation keys and i18n usage parity
-        run: node scripts/check-i18n-parity.js
+        run: node scripts/i18n-sync.js --check
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

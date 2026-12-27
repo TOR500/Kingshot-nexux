@@ -1,0 +1,162 @@
+<div id="tab-tactics" class="sec hidden">
+    <div class="card">
+      <h2><span data-i18n="bearSimTitle">🐻 Symulator Bear Trap i Rajdów (Gen 1–7)</span> <span class="badge">MAX DMG</span></h2>
+      <div class="grid2">
+        <div>
+          <label data-i18n="bearGenerationLabel">Generacja bohaterów:</label>
+          <select id="bearGen" onchange="calcBear()">
+            <option value="g1" data-i18n="bearGen1">Gen 1 (Jabel, Chenko, Yeonwoo)</option>
+            <option value="g2" data-i18n="bearGen2">Gen 2 (Hilde, Zoe, Marlin)</option>
+            <option value="g3" data-i18n="bearGen3">Gen 3 (Petra, Eric, Jaeger)</option>
+            <option value="g4" data-i18n="bearGen4">Gen 4 (Alcar, Rosa, Margot)</option>
+            <option value="g5" selected data-i18n="bearGen5">Gen 5 (Vivian, Thrud, Long Fei)</option>
+            <option value="g6" data-i18n="bearGen6">Gen 6 (custom roster)</option>
+            <option value="g7" data-i18n="bearGen7">Gen 7 (custom roster)</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="bearRoleLabel">Twoja rola:</label>
+          <select id="bearRole" onchange="calcBear()">
+            <option value="both" data-i18n="bearRoleBoth">Lider Rajdu + Dołączający</option>
+            <option value="leader" data-i18n="bearRoleLeader">Tylko Lider Rajdu</option>
+            <option value="joiner" data-i18n="bearRoleJoiner">Tylko Dołączający (1. Kapitan)</option>
+          </select>
+        </div>
+      </div>
+      <div id="bearCustomRoster" class="grid2 hidden">
+        <div><label data-i18n="bearLeaderRoster">Skład lidera Gen 6/7:</label><input id="bearCustomLeader" type="text" data-i18n-placeholder="bearLeaderPlaceholder" placeholder="Bohater 1 + Bohater 2 + Bohater 3" oninput="calcBear()"></div>
+        <div><label data-i18n="bearJoinerRoster">Kapitanowie dołączający Gen 6/7:</label><input id="bearCustomJoiners" type="text" data-i18n-placeholder="bearJoinersPlaceholder" placeholder="Bohater 1 / Bohater 2 / Bohater 3" oninput="calcBear()"></div>
+      </div>
+      <p id="bearCustomHint" class="info-box hidden" data-i18n="bearCustomHint">Wprowadź bohaterów Gen 6/7 zgodnie z aktualnym składem w grze. Nazwy są zapisywane tylko w tej przeglądarce.</p>
+      <div id="bearOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="heroCompareTitle">⚔️ Porównywarka Bohaterów — Gen 1–7</h2>
+      <p class="info-box" data-i18n="heroCompareHint">Porównaj dowolnych dwóch bohaterów. Wpisz nazwy i wartości bonusów ze swoich umiejętności w grze; efekty zależne od sytuacji nie są normalizowane.</p>
+      <div class="grid2">
+        <div class="hero-compare-card">
+          <h3 data-i18n="heroCompareA">Bohater A</h3>
+          <label data-i18n="heroNameLabel">Nazwa bohatera:</label><input id="heroAName" type="text" data-i18n-placeholder="heroNamePlaceholder" placeholder="Wpisz nazwę bohatera" oninput="compareHeroes()">
+          <div class="grid2">
+            <div><label data-i18n="heroGeneration">Generacja:</label><select id="heroAGen" onchange="compareHeroes()"><option value="1">Gen 1</option><option value="2">Gen 2</option><option value="3">Gen 3</option><option value="4">Gen 4</option><option value="5">Gen 5</option><option value="6">Gen 6</option><option value="7">Gen 7</option></select></div>
+            <div><label data-i18n="heroClass">Typ wojsk:</label><select id="heroAClass" onchange="compareHeroes()"><option value="" selected data-i18n="heroChooseClass">Wybierz typ</option><option value="infantry" data-i18n="heroInfantry">Piechota</option><option value="cavalry" data-i18n="heroCavalry">Kawaleria</option><option value="archer" data-i18n="heroArcher">Łucznicy</option></select></div>
+          </div>
+          <div class="grid3">
+            <div><label data-i18n="heroAttackBonus">Bonus ataku (%):</label><input id="heroAAttack" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroLethalityBonus">Bonus śmiertelności (%):</label><input id="heroALethality" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroDamageBonus">Bonus obrażeń (%):</label><input id="heroADamage" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+          </div>
+        </div>
+        <div class="hero-compare-card">
+          <h3 data-i18n="heroCompareB">Bohater B</h3>
+          <label data-i18n="heroNameLabel">Nazwa bohatera:</label><input id="heroBName" type="text" data-i18n-placeholder="heroNamePlaceholder" placeholder="Wpisz nazwę bohatera" oninput="compareHeroes()">
+          <div class="grid2">
+            <div><label data-i18n="heroGeneration">Generacja:</label><select id="heroBGen" onchange="compareHeroes()"><option value="1">Gen 1</option><option value="2" selected>Gen 2</option><option value="3">Gen 3</option><option value="4">Gen 4</option><option value="5">Gen 5</option><option value="6">Gen 6</option><option value="7">Gen 7</option></select></div>
+            <div><label data-i18n="heroClass">Typ wojsk:</label><select id="heroBClass" onchange="compareHeroes()"><option value="" selected data-i18n="heroChooseClass">Wybierz typ</option><option value="infantry" data-i18n="heroInfantry">Piechota</option><option value="cavalry" data-i18n="heroCavalry">Kawaleria</option><option value="archer" data-i18n="heroArcher">Łucznicy</option></select></div>
+          </div>
+          <div class="grid3">
+            <div><label data-i18n="heroAttackBonus">Bonus ataku (%):</label><input id="heroBAttack" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroLethalityBonus">Bonus śmiertelności (%):</label><input id="heroBLethality" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+            <div><label data-i18n="heroDamageBonus">Bonus obrażeń (%):</label><input id="heroBDamage" type="number" min="0" max="10000" value="0" oninput="compareHeroes()"></div>
+          </div>
+        </div>
+      </div>
+      <div id="heroCompareOut" class="res" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="battleTitle">⚔️ Symulator Starcia PvP / Obrony Zamku (Battle & Counter Sim)</span> <span class="badge purple">NEW</span></h2>
+      <p data-i18n="battleHint" style="font-size:12.5px;color:var(--muted);margin-top:0">
+        Porównaj dwa składy armii (Piechota kontruje Kawalerię, Kawaleria kontruje Łuczników, Łucznicy kontrują Piechotę) oraz wpływ tierów T8–T11 i statystyk Lethality/Health.
+      </p>
+      <div class="grid2">
+        <div class="info-box" style="border-left:3px solid var(--ok)">
+          <strong data-i18n="battleAttacker" style="color:var(--ok)">🟢 Atakujący (Twój Marsz / Rajd)</strong>
+          <div class="grid2" style="margin-top:6px">
+            <div><label data-i18n="battleTroopCount">Liczba wojsk:</label><input type="number" id="simAttCnt" value="150000" min="1000"></div>
+            <div><label data-i18n="battleTier">Tier:</label><select id="simAttTier"><option value="1.0">T8</option><option value="1.22">T9</option><option value="1.50" selected>T10</option><option value="1.85">T11 (Helios)</option></select></div>
+            <div><label data-i18n="battleFormation">Formacja (% Inf/Cav/Arc):</label><select id="simAttForm"><option value="50,20,30" selected>50 / 20 / 30 (PvP Rally)</option><option value="60,20,20">60 / 20 / 20 (Tanky)</option><option value="10,10,80">10 / 10 / 80 (Glass Cannon)</option></select></div>
+            <div><label data-i18n="battleAttackBonus">Bonus Atak+Lethality (%):</label><input type="number" id="simAttStat" value="420" min="0"></div>
+          </div>
+        </div>
+        <div class="info-box" style="border-left:3px solid var(--err)">
+          <strong data-i18n="battleDefender" style="color:var(--err)">🔴 Obrońca (Garnizon / Wróg)</strong>
+          <div class="grid2" style="margin-top:6px">
+            <div><label data-i18n="battleTroopCount">Liczba wojsk:</label><input type="number" id="simDefCnt" value="160000" min="1000"></div>
+            <div><label data-i18n="battleTier">Tier:</label><select id="simDefTier"><option value="1.0">T8</option><option value="1.22">T9</option><option value="1.50" selected>T10</option><option value="1.85">T11 (Helios)</option></select></div>
+            <div><label data-i18n="battleFormation">Formacja (% Inf/Cav/Arc):</label><select id="simDefForm"><option value="60,20,20" selected>60 / 20 / 20 (Garrison)</option><option value="50,20,30">50 / 20 / 30 (Balanced)</option><option value="80,20,0">80 / 20 / 0 (Anti-Cav)</option></select></div>
+            <div><label data-i18n="battleDefenseBonus">Bonus Obrona+Health (%):</label><input type="number" id="simDefStat" value="410" min="0"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn purple" onclick="runBattleSim()" data-i18n="simulateBattle">⚔️ Symuluj Wynik Bitwy</button>
+      <div id="simOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="raidSyncTitle">🕒 Koordynator Rajdów — March Sync Timer</h2>
+      <p class="info-box" data-i18n="raidSyncHint">Wpisz planowaną sekundę uderzenia UTC oraz czas marszu każdego gracza. Narzędzie obliczy osobną sekundę wymarszu, aby wszystkie marsze dotarły jednocześnie.</p>
+      <div class="grid2">
+        <div><label data-i18n="raidImpactLabel">Celowany czas uderzenia (UTC):</label><input type="datetime-local" id="raidImpact" step="1"></div>
+        <div><label data-i18n="raidPlayersLabel">Gracze — jedna linia na osobę: nick, czas marszu w sekundach</label><textarea id="raidPlayers" rows="4">Player 1, 300
+Player 2, 420
+Player 3, 600</textarea></div>
+      </div>
+      <button class="btn info" onclick="calcRaidSync()" data-i18n="raidCalcBtn">Wylicz dokładne czasy wymarszu</button>
+      <div id="raidSyncOut" class="res hidden" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="ministryTitle">👑 Grafik ról ministerialnych</h2>
+      <p class="info-box" data-i18n="ministryHint">Twórz sloty co 30 minut, rotując role i graczy. Harmonogram jest gotowy do skopiowania na Discorda.</p>
+      <div class="grid3">
+        <div><label data-i18n="ministryStartLabel">Początek grafiku (UTC):</label><input type="datetime-local" id="ministryStart" step="60"></div>
+        <div><label data-i18n="ministrySlotsLabel">Liczba slotów (30 min):</label><input type="number" id="ministrySlots" value="8" min="1" max="48"></div>
+        <div><label data-i18n="ministryPlayersLabel">Gracze (oddziel przecinkami):</label><input type="text" id="ministryPlayers" value="Player 1, Player 2, Player 3"></div>
+      </div>
+      <button class="btn" onclick="generateMinistrySchedule()" data-i18n="ministryGenerateBtn">Generuj grafik</button>
+      <div id="ministryOut" class="hidden" style="margin-top:10px">
+        <label for="ministryScheduleText" data-i18n="ministryOutputLabel">Grafik gotowy do wysłania na Discorda:</label>
+        <textarea id="ministryScheduleText" class="schedule-output" readonly></textarea>
+        <button class="btn ok" onclick="copyMinistrySchedule()" data-i18n="ministryCopyBtn">Kopiuj grafik na Discorda</button>
+        <div id="ministryCopyStatus" class="res hidden" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="marchTitle">📐 Kalkulator Podziału Marszu</h2>
+      <div class="grid3">
+        <div><label data-i18n="marchCapacity">Pojemność Marszu:</label><input type="number" id="mCap" value="140000" oninput="calcMarch()"></div>
+        <div>
+          <label data-i18n="marchMode">Tryb Walki:</label>
+          <select id="mMode" onchange="calcMarch()">
+            <option value="bear" data-i18n="marchModeBear">Bear Trap (10/10/80)</option>
+            <option value="bear_pure" data-i18n="marchModeBearHigh">Bear High Archer (5/5/90)</option>
+            <option value="pvp" data-i18n="marchModePvp">Atak PvP / Rajdy (50/20/30)</option>
+            <option value="def" data-i18n="marchModeDefense">Obrona Garnizonu (60/20/20)</option>
+            <option value="cj" data-i18n="marchModeCrazyJoe">Wsparcie Crazy Joe (80/20/0)</option>
+            <option value="custom" data-i18n="marchModeCustom">Własne proporcje (%)</option>
+          </select>
+        </div>
+        <div><label data-i18n="marchCount">Liczba marszów:</label><input type="number" id="mQueues" value="1" min="1" max="6" oninput="calcMarch()"></div>
+      </div>
+      <div id="customRatioBox" class="grid3 hidden">
+        <div><label data-i18n="marchInfantry">Piechota (%)</label><input type="number" id="custInf" value="50" oninput="calcMarch()"></div>
+        <div><label data-i18n="marchCavalry">Kawaleria (%)</label><input type="number" id="custCav" value="20" oninput="calcMarch()"></div>
+        <div><label data-i18n="marchArchers">Łucznicy (%)</label><input type="number" id="custArc" value="30" oninput="calcMarch()"></div>
+      </div>
+      <div id="marchOut" class="res"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Harmonogram & Zasady Sojuszu DOA</h2>
+      <div class="info-box" id="schedDisplay" style="white-space:pre-line"></div>
+      <div class="info-box" id="rulesDisplay" style="white-space:pre-line;border-left:3px solid var(--accent)"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎁 Aktywne Kody Prezentowe</h2>
+      <div id="codesDisplay"></div>
+    </div>
+  </div>

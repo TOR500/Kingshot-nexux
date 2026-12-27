@@ -1,0 +1,91 @@
+<div id="tab-troops" class="sec hidden">
+    <div class="card">
+      <h2 data-i18n="troopCalculatorTitle">⚔️ Kalkulator Szkolenia i Promocji Wojsk (T6–T11)</h2>
+      <div class="grid3">
+        <div>
+          <label data-i18n="troopActionType">Rodzaj akcji:</label>
+          <select id="trMode" onchange="togglePromoFrom()">
+            <option value="new" data-i18n="troopTrainNew">Szkolenie nowych jednostek</option>
+            <option value="promo" data-i18n="troopPromote">Promocja niższego tieru (np. T8 → T10)</option>
+          </select>
+        </div>
+        <div id="trFromWrap" class="hidden">
+          <label data-i18n="troopCurrentTier">Obecny Tier:</label>
+          <select id="trFromTier">
+            <option value="t6">T6</option><option value="t7">T7</option>
+            <option value="t8" selected>T8</option><option value="t9">T9</option><option value="t10">T10</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="troopTargetTier">Docelowy Tier:</label>
+          <select id="trTier">
+            <option value="t8">Tier 8 (T8)</option><option value="t9">Tier 9 (T9)</option>
+            <option value="t10" selected>Tier 10 (T10)</option><option value="t11">Tier 11 (Helios T11)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3">
+        <div><label data-i18n="troopCount">Liczba jednostek:</label><input type="number" id="trCount" value="15000" min="1"></div>
+        <div><label data-i18n="troopSpeedBonus">Bonus szybkości (%):</label><input type="number" id="trSpeed" value="110" min="0"></div>
+        <div>
+          <label data-i18n="troopMinisterBuff">Buff Ministra:</label>
+          <select id="trBuff">
+            <option value="0" data-i18n="troopNoBuff">Brak (+0%)</option>
+            <option value="50" data-i18n="troopMinisterBuff50">Minister (+50%)</option>
+            <option value="80" data-i18n="troopMinisterPetBuff80">Minister + Pet (+80%)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="calcTroops()" data-i18n="troopCalculateBtn">Oblicz czas, surowce i punkty KvK</button>
+      <div id="troopOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="healCalcTitle">🏥 Batch Healing & KvK Field Triage (90%) Calculator</h2>
+      <div class="grid4">
+        <div><label data-i18n="healWoundedLabel">Liczba rannych:</label><input type="number" id="wTotal" value="120000" min="1"></div>
+        <div><label data-i18n="healBatchSizeLabel">Rozmiar 1 paczki:</label><input type="number" id="wBatch" value="2800" min="100"></div>
+        <div><label data-i18n="healBonusLabel">Bonus leczenia (%):</label><input type="number" id="hSpeed" value="95" min="0"></div>
+        <div><label data-i18n="healAllianceHelp">Pomoc sojuszu (Help):</label><input type="number" id="hHelps" value="28" min="1" max="40"></div>
+        <div><label data-i18n="healAutoHelpWindow">Docelowy czas 1 paczki pod Auto-Help (min):</label><input type="number" id="healAutoWindow" value="30" min="1" max="1440" step="1"></div>
+      </div>
+      <div class="grid2">
+        <div>        <label data-i18n="healCasualties">Polegli w KvK (Dead Troops):</label><input type="number" id="kvkDead" value="100000" min="0"></div>
+        <div>
+          <label data-i18n="triageBuyoutLabel">Wykup za gemy (+10%):</label>
+          <select id="triageGems">
+            <option value="10" selected data-i18n="triageYes">Tak — 90% odzysku (30% + 10% + 50%)</option>
+            <option value="0" data-i18n="triageNo">Nie — 80% odzysku (30% + 50%)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="calcHeal()" data-i18n="calcHealBtn">Oblicz paczki i odzysk wojsk</button>
+      <div id="healOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="buildCalculatorTitle">⏱️ Kalkulator Budowy / Badań (z pomocą sojuszu)</h2>
+      <div class="grid4">
+        <div><label data-i18n="buildBaseHours">Czas bazowy (h):</label><input type="number" id="bH" value="120" min="0"></div>
+        <div><label data-i18n="troopSpeedBonus">Bonus szybkości (%):</label><input type="number" id="sB" value="85" min="0"></div>
+        <div><label data-i18n="buildAllianceHelp">Pomoc sojuszu (Help):</label><input type="number" id="bHelps" value="28" min="0" max="40"></div>
+        <div><label data-i18n="buildSpeedupsHours">Przyspieszenia (h):</label><input type="number" id="aS" value="36" min="0"></div>
+      </div>
+      <button class="btn" onclick="calcBuild()" data-i18n="buildCalculateBtn">Oblicz czas rzeczywisty</button>
+      <div id="buildOut" class="res hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="storehouseCalculatorTitle">🏰 Kalkulator Ochrony Magazynu (Safe vs Unprotected Resources)</span> <span class="badge">SVS SHIELD</span></h2>
+      <p data-i18n="storehouseDescription" style="font-size:12.5px;color:var(--muted);margin-top:0">
+        Sprawdź, ile surowców powyżej limitu Magazynu (Storehouse) możesz stracić podczas ataku na Twoje miasto w trakcie Kill Event / SvS.
+      </p>
+      <div class="grid3">
+        <div><label data-i18n="storehouseLimit">Limit ochrony Magazynu (M):</label><input type="number" id="stCap" value="25.0" step="0.5" min="0"></div>
+        <div><label data-i18n="storehouseBreadWood">Chleb / Drewno otwarte (M):</label><input type="number" id="stBw" value="85.0" step="0.5" min="0"></div>
+        <div><label data-i18n="storehouseStoneIron">Kamień / Żelazo otwarte (M):</label><input type="number" id="stSi" value="18.0" step="0.5" min="0"></div>
+      </div>
+      <button class="btn info" onclick="calcStorehouse()" data-i18n="storehouseCheckBtn">Sprawdź ryzyko grabieży</button>
+      <div id="stOut" class="res hidden"></div>
+    </div>
+  </div>

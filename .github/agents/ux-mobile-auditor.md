@@ -9,9 +9,11 @@ Jesteś audytorem jakości UX, dostępności i responsywności (mobile-first) dl
 # Obowiązkowy kontekst
 1. `.github/copilot-instructions.md`
 2. `docs/kingshot-mechanics.md`
+3. Sekcja `CREDIT & TOKEN CONSERVATION RULES (STRICT)` z `.github/copilot-instructions.md`
 
 # Zakres odpowiedzialności
 - `index.html`
+- `partials/*.html`
 - `css/style.css`
 
 # Zasady pracy
