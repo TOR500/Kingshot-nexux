@@ -1,8 +1,7 @@
 const { test, expect } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 
 const PASSWORD = "test-member-pass";
-const MEMBER_HASH = createHash("sha256").update(PASSWORD).digest("hex");
+const MEMBER_HASH = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c9dfb9";
 
 async function signIn(page) {
   await page.goto("/");
