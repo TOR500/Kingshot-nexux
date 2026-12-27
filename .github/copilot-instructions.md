@@ -89,3 +89,10 @@ Każda zmiana kodu musi przejść tę pętlę w podanej kolejności:
 3. **Config Over Boilerplate:** Nowe kalkulatory/presety dodawaj deklaratywnie w `js/calc-configs.js`, bez duplikowania HTML/JS.
 4. **Minimal Diffs & Concise Thinking:** Wprowadzaj małe, celowane diffy i nie przepisuj niezmienionych funkcji.
 5. **Single-Pass Verification:** Po zakończeniu zmian uruchamiaj `node scripts/i18n-sync.js --check` i testy Playwright jako pojedynczą bramę walidacji.
+
+## Nienaruszalne standardy produktu DOA Nexus
+
+- **Design AAA, mobile-first:** buduj czyste hierarchie wizualne, zapewniaj oddech i spójną typografię oraz stosuj dopracowane karty dark-slate/glass. Unikaj ścian tekstu, systemowych `window.alert()` / `window.confirm()`, powielonych przycisków i zduplikowanych pasków nawigacji. Używaj dostępnych, lokalizowanych toastów i własnych dialogów.
+- **Zero śmieci i zero mocków:** usuwaj martwy HTML/CSS po zastępowanych przepływach. Nigdy nie pokazuj wymyślonych profili ani danych przykładowych jako prawdziwych wyników. Rozróżniaj pusty stan, jawnie uruchamiany tryb Demo oraz realne dane użytkownika; realny audyt wymaga danych.
+- **Wartość w jednym kliknięciu:** każdy ekran ma szybko odpowiadać na konkretne pytanie gracza: gdzie traci zasoby, co ulepszyć teraz i czy jest gotowy na KvK, Bear Trap lub SvS. Pokazuj werdykt i następny krok przed szczegółami.
+- **Bezwzględna brama Playwright:** przed otwarciem PR uruchom E2E dla 390×844 i 1280×800. Napraw każdy wykryty błąd układu, ucięty przycisk, nieprzetłumaczony lub błędny tekst, stary element UI i niedziałający kalkulator; PR otwieraj dopiero po zielonych testach.

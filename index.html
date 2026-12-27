@@ -10,8 +10,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>DOA • Kingshot Nexus Pro</title>
-<script src="js/security.js?v=10"></script>
-<link rel="stylesheet" href="css/style.css?v=10">
+<script src="js/security.js?v=11"></script>
+<link rel="stylesheet" href="css/style.css?v=11">
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%230f172a"/%3E%3Ctext x="50%25" y="58%25" text-anchor="middle" font-size="38" fill="%23f59e0b"%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E'>
 </head>
 <body>
@@ -23,12 +23,6 @@
     </div>
     <div class="top-controls">
       <div id="utcClock" class="utc-pill">UTC 00:00:00</div>
-      <button id="stateSaveBtn" class="btn-sm ok hidden" onclick="savePlayerState(false)" data-i18n="stateSave">Save state</button>
-      <button id="stateExportBtn" class="btn-sm hidden" onclick="exportPlayerState()" data-i18n="stateExport">Export JSON</button>
-      <button id="stateImportBtn" class="btn-sm hidden" onclick="document.getElementById('playerStateImportInput').click()" data-i18n="stateImport">Import JSON</button>
-      <input id="playerStateImportInput" class="hidden" type="file" accept="application/json,.json" onchange="importPlayerState(this.files)">
-      <button id="stateResetBtn" class="btn-sm danger hidden" onclick="resetPlayerState()" data-i18n="stateReset">Reset state</button>
-      <span id="stateStatus" class="badge info hidden" role="status" aria-live="polite"></span>
       <label class="hidden" for="langSelect" data-i18n="languageLabel">Language</label>
       <select id="langSelect" class="lang-sel" aria-label="Language" data-i18n-aria-label="languageLabel" onchange="setLang(this.value)">
         <option value="pl">🇵🇱 Polski</option><option value="en">🇬🇧 English</option><option value="de">🇩🇪 Deutsch</option>
@@ -43,13 +37,31 @@
 
   <div id="loginMount" class="hidden" data-partial="partials/login-screen.html"></div>
   <div id="appScreen" class="hidden" aria-live="polite"></div>
-  <details class="legal-compact">
-    <summary data-i18n="legalDisclaimerTitle">Legal Disclaimer</summary>
-    <p data-i18n="legalDisclaimerText">Kingshot Nexus is an independent, non-commercial fan-made utility created for community and alliance purposes. This project is not affiliated with, endorsed, sponsored, or specifically approved by Century Games Pte. Ltd. or the creators of Kingshot. Kingshot, hero names, game mechanics, and all related trademarks and assets belong exclusively to their respective owners and are used strictly for informational and educational purposes. All calculations and settings run locally in your browser without collecting personal data on external servers.</p>
-</details>
+  <footer class="site-footer">
+    <button type="button" class="legal-link" data-i18n="legalNoticeLink" onclick="document.getElementById('legalDialog').showModal()">Legal Notice</button>
+  </footer>
 </div>
 
-<script src="js/data.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<dialog id="legalDialog" class="app-dialog" aria-labelledby="legalDialogTitle">
+  <div class="dialog-content">
+    <h2 id="legalDialogTitle" data-i18n="legalNoticeTitle">Legal Notice</h2>
+    <p data-i18n="legalDisclaimerText">Kingshot Nexus is an independent, non-commercial fan-made utility created for community and alliance purposes. This project is not affiliated with Century Games Pte. Ltd. or the creators of Kingshot.</p>
+    <button type="button" class="btn" onclick="document.getElementById('legalDialog').close()" data-i18n="dialogClose">Close</button>
+  </div>
+</dialog>
+<dialog id="resetDialog" class="app-dialog" aria-labelledby="resetDialogTitle">
+  <div class="dialog-content">
+    <h2 id="resetDialogTitle" data-i18n="resetConfirmTitle">Reset player data?</h2>
+    <p data-i18n="resetConfirmBody">This clears saved player data from this browser.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-sm" onclick="document.getElementById('resetDialog').close()" data-i18n="resetConfirmCancel">Cancel</button>
+      <button type="button" class="btn-sm danger" onclick="confirmResetPlayerState()" data-i18n="resetConfirmProceed">Reset</button>
+    </div>
+  </div>
+</dialog>
+<div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/data.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
