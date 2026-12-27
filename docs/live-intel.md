@@ -2,14 +2,24 @@
 
 Automatyczny dziennik skanów źródeł publicznych (aktualizacje, patche, eventy i zmiany mechanik).
 
-## Autonomous community-researcher protocol
+## Scan 2026-12-27T17:32:52.380Z
+- **Autonomous player-forum scan (community-researcher)**
+  - Source checked: https://www.reddit.com/r/Kingshot/new.json?limit=30
+  - Source checked: https://playkingshot.com/news
+  - Source checked: https://www.reddit.com/r/Kingshot/search.json?q=guide&restrict_sr=1&sort=new&limit=20
+  - Source checked: https://www.reddit.com/r/Kingshot/search.json?q=spreadsheet&restrict_sr=1&sort=new&limit=20
 
-- Workflow: `.github/workflows/kingshot-intel.yml` (weekly + `workflow_dispatch`)
-- Agent profile: `.github/agents/community-researcher.md`
-- Efekt każdej tury:
-  - aktualizacja tego pliku o nowy skan,
-  - utworzenie/aktualizacja otwartego Issue z etykietą `auto-intel`,
-  - priorytety P1..P4 z gotowymi propozycjami do wdrożenia (kalkulatory + UX).
+### Priorytetowe sygnały z forów i community
+- **Nowi bohaterowie / zmiany hero** [P4] — sygnałów: 0
+    - Brak nowych sygnałów w tym skanie.
+- **Nowe eventy / zmiany eventowe** [P4] — sygnałów: 0
+    - Brak nowych sygnałów w tym skanie.
+- **T11 / War Academy** [P4] — sygnałów: 0
+    - Brak nowych sygnałów w tym skanie.
+- **Bear Hunt / PvP meta** [P4] — sygnałów: 0
+    - Brak nowych sygnałów w tym skanie.
+- **Pain points graczy (UX/quality)** [P4] — sygnałów: 0
+    - Brak nowych sygnałów w tym skanie.
 
 ## Scan 2026-12-27T13:21:41.000Z
 - **Initial baseline scan**
