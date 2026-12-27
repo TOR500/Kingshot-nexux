@@ -1,4 +1,4 @@
-<div id="tab-audit" class="sec" data-tab="audit">
+<div id="tab-audit">
     <div class="card">
       <h2>
         <span data-i18n="auditTitle">📊 Audyt Konta, Statystyki i Wykrywacz Błędów Rozwoju</span>
@@ -8,15 +8,18 @@
         System automatycznie analizuje dane z Twojego profilu (wprowadzone ręcznie lub zeskanowane ze zdjęć), wykrywa błędy w ulepszaniu ekwipunku/klejnotów/bohaterów i generuje kartę statystyk do wklejenia na Discordzie lub czacie sojuszu DOA.
       </p>
 
+      <div id="manualProfileEditor" class="profile-editor hidden">
+      <h3 data-i18n="manualProfileTitle">Your account values</h3>
       <div class="grid4">
-        <div><label data-i18n="auditNickname">Twój Nick w grze:</label><input type="text" id="audNick" value="DOA_Warrior" data-i18n-placeholder="nicknamePlaceholder" placeholder="Wpisz nick..."></div>
-        <div><label data-i18n="auditPower">Moc całkowita (Power M):</label><input type="number" id="audPower" value="65.5" step="0.1" min="0"></div>
-        <div><label data-i18n="auditVip">Poziom VIP (1–12):</label><input type="number" id="audVip" value="8" min="1" max="12"></div>
+        <div><label data-i18n="auditNickname">In-game name:</label><input type="text" id="audNick" data-i18n-placeholder="nicknamePlaceholder" placeholder="Enter name..."></div>
+        <div><label data-i18n="auditPower">Total power (M):</label><input type="number" id="audPower" step="0.1" min="0"></div>
+        <div><label data-i18n="auditVip">VIP level (1–12):</label><input type="number" id="audVip" min="1" max="12"></div>
         <div><label data-i18n="auditTroopTier">Główny Tier Wojska:</label>
           <select id="audTier">
+            <option value="" selected disabled data-i18n="auditTierPlaceholder">Select your highest troop tier</option>
             <option value="T8">Tier 8 (T8)</option>
             <option value="T9">Tier 9 (T9)</option>
-            <option value="T10" selected>Tier 10 (T10)</option>
+            <option value="T10">Tier 10 (T10)</option>
             <option value="T11">Tier 11 (Helios T11)</option>
           </select>
         </div>
@@ -32,6 +35,7 @@
         <label for="profileShareUrl" data-i18n="profileShareLinkLabel">Link do udostępnienia:</label>
         <input type="url" id="profileShareUrl" readonly>
         <div id="profileShareStatus" class="res hidden" role="status" aria-live="polite"></div>
+      </div>
       </div>
 
       <div id="auditDashboard" class="hidden" style="margin-top:14px">

@@ -57,8 +57,8 @@ async function preparePage(page) {
   await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(0);
   await page.locator("#appScreen").evaluate(element => element.classList.add("hidden"));
   expect(protectedRequests).toEqual([]);
-  await expect(page.locator("details.legal-compact")).toHaveCount(1);
-  await expect(page.locator("details.legal-compact")).not.toHaveAttribute("open");
+  await expect(page.locator(".site-footer .legal-link")).toHaveCount(1);
+  await expect(page.locator("#legalDialog")).not.toHaveAttribute("open");
   return { consoleErrors, pageErrors, protectedRequests };
 }
 
@@ -90,7 +90,7 @@ test.describe("Smoke", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#langSelect")).toHaveValue("en");
     await expect(page.locator("#loginScreen [data-i18n='loginTitle']")).toHaveText("DOA Alliance Authorization");
-    await expect(page.locator("details.legal-compact summary")).toHaveText("Legal Disclaimer");
+    await expect(page.locator("#legalDialogTitle")).toHaveText("Legal Notice");
     expect(await page.evaluate(() => localStorage.getItem("doa_lang"))).toBe("en");
   });
 
@@ -105,6 +105,8 @@ test.describe("Smoke", () => {
     await loginAs(page, MEMBER_PASSWORD);
     await expect(page.locator("#saveProfileBtn")).toHaveCount(0);
     await expect(page.locator("#stateSaveBtn, #stateExportBtn, #stateImportBtn, #stateResetBtn")).toHaveCount(4);
+    await expect(page.locator(".tabs .tab")).toHaveCount(4);
+    await expect(page.locator(".mobile-nav")).toHaveCount(0);
     await expect(page.locator("#tab-scanner")).toBeAttached();
     await page.click("#logoutBtn");
     await expect(page.locator("#loginScreen")).toBeVisible();
@@ -115,6 +117,7 @@ test.describe("Smoke", () => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
 
+    await page.evaluate(() => openManualProfile());
     await page.locator("#audNick").fill("Persistent Warrior");
     await page.evaluate(() => openTab("optimizer"));
     await page.locator("#infC").fill("77");
@@ -144,6 +147,7 @@ test.describe("Smoke", () => {
     await expect(page.locator("#infC")).toHaveValue("77");
     await expect(page.locator("#academyTo0")).toHaveValue("9");
 
+    await page.evaluate(() => openTab("events"));
     await page.locator("#stateSaveBtn").click();
     await expect(page.locator("#stateStatus")).toBeVisible();
     const downloads = [];
@@ -164,9 +168,10 @@ test.describe("Smoke", () => {
     });
     await expect(page.locator("#audNick")).toHaveValue("Imported Warrior");
 
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#stateResetBtn").click();
-    await expect(page.locator("#audNick")).toHaveValue("DOA_Warrior");
+    await expect(page.locator("#resetDialog")).toBeVisible();
+    await page.locator("#resetDialog [data-i18n='resetConfirmProceed']").click();
+    await expect(page.locator("#audNick")).toHaveValue("");
     expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBeNull();
   });
 
@@ -243,7 +248,7 @@ test.describe("Smoke", () => {
     await expect.poll(() => localeRequests.has("en")).toBe(true);
     await expect.poll(() => localeRequests.has("pl")).toBe(true);
     await expect(page.locator(".tabs .tab")).toHaveCount(4);
-    await expect(page.locator(".mobile-nav .mobile-nav-btn")).toHaveCount(4);
+    await expect(page.locator(".mobile-nav")).toHaveCount(0);
     await expect(page.locator("#tab-scanner")).toBeAttached();
     await expect(page.locator("#tab-audit")).toBeAttached();
     await expect(page.locator("#tab-optimizer")).toBeAttached();
@@ -262,16 +267,13 @@ test.describe("Smoke", () => {
       const errors = await preparePage(page);
       await loginAs(page, MEMBER_PASSWORD);
       await expect(page.locator("#appScreen")).toBeVisible();
-      const navigation = await page.evaluate(() => ({
-        top: getComputedStyle(document.querySelector(".tabs")).display,
-        bottom: getComputedStyle(document.querySelector(".mobile-nav")).display
-      }));
+      const navigationPosition = await page.evaluate(() =>
+        getComputedStyle(document.querySelector(".tabs")).position
+      );
       if (viewport.width < 768) {
-        expect(navigation.top).toBe("none");
-        expect(navigation.bottom).not.toBe("none");
+        expect(navigationPosition).toBe("fixed");
       } else {
-        expect(navigation.top).not.toBe("none");
-        expect(navigation.bottom).toBe("none");
+        expect(navigationPosition).toBe("static");
       }
       const noHorizontalScroll = await page.evaluate(() => {
         const root = document.scrollingElement || document.documentElement;
@@ -293,7 +295,7 @@ test.describe("Smoke", () => {
       { id: "tactics", sections: ["troops", "tactics"] },
       { id: "events", sections: ["events"] }
     ];
-    const navSelector = page.viewportSize().width < 768 ? ".mobile-nav-btn" : ".tab";
+    const navSelector = ".tabs .tab";
     for (const tab of tabs) {
       await page.locator(`${navSelector}[data-section="${tab.id}"]`).click();
       for (const section of tab.sections) await expect(page.locator(`#tab-${section}`)).toBeVisible();
@@ -317,7 +319,7 @@ test.describe("Smoke", () => {
       { id: "events", sections: ["events"] }
     ];
     for (const tab of tabs) {
-      await page.locator(`.mobile-nav-btn[data-section="${tab.id}"]`).click();
+      await page.locator(`.tabs .tab[data-section="${tab.id}"]`).click();
       for (const section of tab.sections) await expect(page.locator(`#tab-${section}`)).toBeVisible();
       const noHorizontalScroll = await page.evaluate(() => {
         const root = document.scrollingElement || document.documentElement;
@@ -326,7 +328,7 @@ test.describe("Smoke", () => {
       expect(noHorizontalScroll, `Poziomy scroll wykryty po otwarciu zakładki ${tab}`).toBe(true);
     }
 
-    await page.locator(".mobile-nav-btn[data-section='optimizer']").click();
+    await page.locator(".tabs .tab[data-section='optimizer']").click();
     const optimizerSubtabs = page.locator("#tab-optimizer .subtab");
     for (let i = 0; i < await optimizerSubtabs.count(); i++) {
       await optimizerSubtabs.nth(i).click();
@@ -337,7 +339,7 @@ test.describe("Smoke", () => {
       expect(noHorizontalScroll, `Poziomy scroll wykryty po optimizer subtab #${i + 1}`).toBe(true);
     }
 
-    await page.locator(".mobile-nav-btn[data-section='events']").click();
+    await page.locator(".tabs .tab[data-section='events']").click();
     const eventSubtabs = page.locator("#tab-events .subtab");
     for (let i = 0; i < await eventSubtabs.count(); i++) {
       await eventSubtabs.nth(i).click();
@@ -367,11 +369,12 @@ test.describe("Smoke", () => {
     await loginAs(page, MEMBER_PASSWORD);
 
     const tooSmall = await page.evaluate(() => {
-      const selectors = [".mobile-nav-btn", ".btn-sm", ".subtab", ".day-btn", ".eye-btn"];
+      const selectors = [".tabs .tab", ".btn-sm", ".subtab", ".day-btn", ".eye-btn"];
       const failing = [];
       selectors.forEach(selector => {
         document.querySelectorAll(selector).forEach(el => {
           const style = window.getComputedStyle(el);
+          if (el.closest("dialog") && !el.closest("dialog").open) return;
           if (style.display === "none" || style.visibility === "hidden") return;
           const rect = el.getBoundingClientRect();
           if (rect.width < 44 || rect.height < 44) {
@@ -393,20 +396,25 @@ test.describe("Smoke", () => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
     await page.evaluate(() => {
+      let capture = 0;
+      const charmLevels = Array.from({ length: 18 }, () => "Charm Level 4").join(" ");
+      const texts = [
+        "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000 Infantry Chest Lv 60 Gloves Lv 58 Helmet Lv 40 Boots Lv 40 Mastery 6",
+        "Archer Helmet Lv 65 Boots Lv 65 Chest Lv 45 Gloves Lv 45 Mastery 7",
+        charmLevels
+      ];
       window.Tesseract = {
         createWorker: async () => ({
-          recognize: async () => ({
-            data: { text: "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000" }
-          }),
+          recognize: async () => ({ data: { text: texts[capture++] || "" } }),
           terminate: async () => {}
         })
       };
     });
-    await page.locator("#multiImgInput").setInputFiles({
-      name: "account.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("test image")
-    });
+    await page.locator("#multiImgInput").setInputFiles([
+      { name: "account-stats-gear.png", mimeType: "image/png", buffer: Buffer.from("test image") },
+      { name: "account-archer-gear.png", mimeType: "image/png", buffer: Buffer.from("test image") },
+      { name: "governor-charms.png", mimeType: "image/png", buffer: Buffer.from("test image") }
+    ]);
 
     await expect(page.locator("#audPower")).toHaveValue("80.5");
     await expect(page.locator("#audVip")).toHaveValue("9");
@@ -414,8 +422,8 @@ test.describe("Smoke", () => {
     await expect(page.locator("#trCount")).toHaveValue("15000");
     await expect(page.locator("#wTotal")).toHaveValue("1500000");
     await expect(page.locator("#auditDashboard")).toBeVisible();
-    const savedProfile = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_player_profile_v7")));
-    expect(savedProfile.audVip).toBe("9");
+    const savedProfile = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
+    expect(savedProfile.fields.audVip.value).toBe("9");
   });
 
   test("duże liczby obsługują skróty i szybkie przyrosty", async ({ page }) => {
@@ -426,7 +434,7 @@ test.describe("Smoke", () => {
       window.parseCompactNumber("1.5m")
     ])).toEqual([15000, 1500000]);
 
-    const navSelector = page.viewportSize().width < 768 ? ".mobile-nav-btn" : ".tab";
+    const navSelector = ".tabs .tab";
     await page.locator(`${navSelector}[data-section='tactics']`).click();
     await expect(page.locator("#trCount + .quick-increment-chips button")).toHaveCount(3);
     await page.locator("#trCount + .quick-increment-chips button").first().click();

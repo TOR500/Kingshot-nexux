@@ -1,6 +1,21 @@
-<div id="tab-scanner" class="sec" data-tab="audit">
+<div id="tab-scanner">
     <div class="card">
-      <h2><span data-i18n="scanTitle">📸 Dodaj zrzuty ekranu</span></h2>
+      <div class="command-heading">
+        <div>
+          <span class="eyebrow" data-i18n="commandEyebrow">DOA PLAYER INTELLIGENCE</span>
+          <h2 data-i18n="scanTitle">📸 Account scanner & audit</h2>
+        </div>
+        <span id="profileModeBadge" class="badge info" data-i18n="profileModeEmpty">No player profile</span>
+      </div>
+      <div id="profileWelcome" class="profile-welcome">
+        <div>
+          <h3 data-i18n="emptyProfileTitle">Start with your own account data</h3>
+          <p data-i18n="emptyProfileBody">Upload screenshots or enter a few values to see a real audit. Nothing is prefilled as your profile.</p>
+        </div>
+        <div class="welcome-actions">
+          <button type="button" class="btn" onclick="loadDemoProfile()" data-i18n="demoProfileLoad">Load Demo Profile</button>
+        </div>
+      </div>
       <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDescription">
         Wybierz z galerii zrzuty ekranu z ekwipunkiem Szefa, bohaterami lub plecakiem. Dane zostaną rozpoznane i użyte do uzupełnienia kalkulatorów oraz audytu.
       </p>
@@ -10,6 +25,7 @@
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </div>
+      <button type="button" id="manualProfileShortcut" class="btn-sm" onclick="openManualProfile()" data-i18n="manualProfileAction">Enter values manually</button>
       <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
       <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--info)">

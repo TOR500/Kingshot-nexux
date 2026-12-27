@@ -1,8 +1,10 @@
 const { test, expect } = require("@playwright/test");
 const { createHash } = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const MEMBER_PASSWORD = "test-member-pass";
-const RAW_I18N_GUARDS = ["stateSave", "stateExport", "stateImport", "stateReset", "navAuditStart", "loginTitle"];
+const RAW_I18N_GUARDS = ["stateSave", "stateExport", "stateImport", "stateReset", "navAuditStart", "loginTitle", "demoProfileLoad"];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 }
@@ -130,14 +132,14 @@ async function clickVisibleCalcButtons(page, scope) {
       if (!isVisible(button)) return;
       const onclick = button.getAttribute("onclick") || "";
       if (!onclick) return;
-      if (/sharePlayerProfile|copyAuditReport|document\.getElementById\('multiImgInput'\)/.test(onclick)) return;
+      if (/sharePlayerProfile|copyAuditReport|loadDemoProfile|openManualProfile|requestResetPlayerState|confirmResetPlayerState|savePlayerState|exportPlayerState|playerStateImportInput|document\.getElementById\('multiImgInput'\)/.test(onclick)) return;
       button.click();
     });
   }, scope);
 }
 
 async function walkTabsAndSubtabs(page, viewport) {
-  const navSelector = viewport.width < 768 ? ".mobile-nav-btn" : ".tab";
+  const navSelector = ".tabs .tab";
   const tabButtons = page.locator(`${navSelector}[data-section]`);
   const tabCount = await tabButtons.count();
   for (let i = 0; i < tabCount; i++) {
@@ -185,6 +187,7 @@ async function cycleLanguages(page) {
 }
 
 async function verifyStateControls(page) {
+  await page.click(".tabs .tab[data-section='events']");
   await page.click("#stateSaveBtn");
   await expect(page.locator("#stateStatus")).toBeVisible();
 
@@ -208,39 +211,123 @@ async function verifyStateControls(page) {
   });
   await expect(page.locator("#audNick")).toHaveValue("Imported_Warrior");
 
-  page.once("dialog", dialog => dialog.accept());
   await page.click("#stateResetBtn");
-  await expect(page.locator("#audNick")).toHaveValue("DOA_Warrior");
+  await expect(page.locator("#resetDialog")).toBeVisible();
+  await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
+  await expect(page.locator("#audNick")).toHaveValue("");
   expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBeNull();
 }
 
 async function verifyOcrFlow(page) {
   await page.evaluate(() => {
+    let capture = 0;
+    const charmLevels = Array.from({ length: 18 }, () => "Charm Level 4").join(" ");
+    const texts = [
+      "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000 Infantry Chest Lv 60 Gloves Lv 58 Helmet Lv 40 Boots Lv 40 Mastery 6",
+      "Archer Helmet Lv 65 Boots Lv 65 Chest Lv 45 Gloves Lv 45 Mastery 7",
+      charmLevels,
+      "Moc 80.5M Poziom VIP 9 Poziom wojsk T11 Wojska 15,000 Ranni 1,500,000 Mithril 12"
+    ];
     window.Tesseract = {
       createWorker: async () => ({
-        recognize: async () => ({
-          data: { text: "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000" }
-        }),
+        recognize: async () => ({ data: { text: texts[capture++] || "" } }),
         terminate: async () => {}
       })
     };
   });
-  await page.setInputFiles("#multiImgInput", {
-    name: "sample-account.png",
-    mimeType: "image/png",
-    buffer: pngSampleBuffer()
-  });
+  await page.setInputFiles("#multiImgInput", [
+    { name: "account-stats-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
+    { name: "account-archer-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
+    { name: "governor-charms.png", mimeType: "image/png", buffer: pngSampleBuffer() },
+    { name: "account-polish.png", mimeType: "image/png", buffer: pngSampleBuffer() }
+  ]);
   await expect(page.locator("#audPower")).toHaveValue("80.5");
   await expect(page.locator("#audVip")).toHaveValue("9");
   await expect(page.locator("#audTier")).toHaveValue("T11");
   await expect(page.locator("#trCount")).toHaveValue("15000");
   await expect(page.locator("#wTotal")).toHaveValue("1500000");
+  await expect(page.locator("#budMit")).toHaveValue("12");
+  await expect(page.locator("#infH")).toHaveValue("40");
+  await expect(page.locator("#arcC")).toHaveValue("45");
+  await expect(page.locator("#ch_cav_6")).toHaveValue("4");
   await expect(page.locator("#auditDashboard")).toBeVisible();
   await expect(page.locator("#auditShareText")).toBeVisible();
   await assertNoNaNOrUndefined(page, "po OCR");
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("empty profile stays empty until demo is explicitly loaded", async ({ page }) => {
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await prepareAndLogin(page);
+
+      await expect(page.locator(".tabs .tab")).toHaveCount(4);
+      await expect(page.locator("#profileModeBadge")).toHaveText("No player profile");
+      await expect(page.locator("#profileWelcome")).toBeVisible();
+      await expect(page.locator("#audNick")).toHaveValue("");
+      await expect(page.locator("#audPower")).toHaveValue("");
+      await expect(page.locator("#auditDashboard")).toBeHidden();
+      const sectionText = await page.locator("#appScreen .sec").allInnerTexts();
+      expect(sectionText.join(" ").toLowerCase()).not.toContain("legal notice");
+      expect(sectionText.join(" ").toLowerCase()).not.toContain("legal disclaimer");
+      expect(sectionText.join(" ")).not.toContain("DOA_Warrior");
+      await assertNoHorizontalOverflow(page, `empty ${viewport.name}`);
+
+      await page.click("#profileWelcome [data-i18n='demoProfileLoad']");
+      await expect(page.locator("#profileModeBadge")).toHaveText("Demo · sample data");
+      await expect(page.locator("#audNick")).toHaveValue("Demo Commander");
+      await expect(page.locator("#auditDashboard")).toBeVisible();
+      const savedMode = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")).profileMode
+      );
+      expect(savedMode).toBe("demo");
+      await page.evaluate(() => {
+        localStorage.clear();
+        sessionStorage.clear();
+      });
+    }
+  });
+
+  test("project source has no system alert calls", async () => {
+    const root = path.resolve(__dirname, "..");
+    const sourceFiles = [
+      path.join(root, "index.html"),
+      ...["js", "partials"].flatMap(folder =>
+        fs.readdirSync(path.join(root, folder))
+          .filter(file => /\.(?:js|html)$/.test(file))
+          .map(file => path.join(root, folder, file))
+      )
+    ];
+    const calls = sourceFiles.flatMap(file => {
+      const content = fs.readFileSync(file, "utf8");
+      return /\b(?:window\.)?alert\s*\(/.test(content) ? [path.relative(root, file)] : [];
+    });
+    expect(calls).toEqual([]);
+  });
+
+  test("OCR with no recognized values opens the manual editor and explains what to upload", async ({ page }) => {
+    await prepareAndLogin(page);
+    await page.evaluate(() => {
+      window.Tesseract = {
+        createWorker: async () => ({
+          recognize: async () => ({ data: { text: "A hero portrait with no visible numbers" } }),
+          terminate: async () => {}
+        })
+      };
+    });
+    await page.setInputFiles("#multiImgInput", {
+      name: "hero-portrait.png",
+      mimeType: "image/png",
+      buffer: pngSampleBuffer()
+    });
+    await expect(page.locator("#toastRegion")).toHaveText(
+      "No stats detected on these screenshots — upload a stats, gear, or backpack screen, or enter values manually"
+    );
+    await expect(page.locator("#manualProfileEditor")).toBeVisible();
+    await expect(page.locator("#profileModeBadge")).toHaveText("No player profile");
+    await expect(page.locator("#auditDashboard")).toBeHidden();
+  });
+
   test("player-driven full audit for mobile and desktop", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Ten audyt uruchamia scenariusze viewportów wewnątrz jednego projektu.");
     test.setTimeout(180000);
@@ -259,10 +346,32 @@ test.describe("Full UX behavioral audit", () => {
 
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await prepareAndLogin(page);
+      await expect(page.locator(".tabs .tab")).toHaveCount(4);
+      await expect(page.locator("#profileModeBadge")).toHaveText("No player profile");
+      await expect(page.locator("#audNick")).toHaveValue("");
+      await expect(page.locator("#auditDashboard")).toBeHidden();
+      await expect(page.locator("#appScreen .sec")).toHaveCount(4);
+      await expect(page.locator("#legalDialog")).not.toHaveAttribute("open");
+      await expect(page.locator("#appScreen .sec").filter({ hasText: /legal notice|legal disclaimer/i })).toHaveCount(0);
+      await assertNoHorizontalOverflow(page, `${viewport.name} first load`);
+      await page.click(".site-footer .legal-link");
+      await expect(page.locator("#legalDialog")).toBeVisible();
+      await page.click("#legalDialog [data-i18n='dialogClose']");
+      await expect(page.locator("#legalDialog")).not.toBeVisible();
+      await page.click("#manualProfileShortcut");
+      await page.locator("#audPower").fill("65.5");
+      await expect.poll(async () => page.evaluate(() =>
+        JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"))?.fields?.audPower?.value
+      )).toBe("65.5");
+      await page.click(".tabs .tab[data-section='events']");
+      await page.locator("#kSpeed").fill("15k");
+      await page.locator("#tab-events button[onclick='calcKvk()']").click();
+      await expect(page.locator("#kvkOut")).toBeVisible();
+      await assertNoNaNOrUndefined(page, `${viewport.name} event calculator`);
       await walkTabsAndSubtabs(page, viewport);
       await cycleLanguages(page);
       await verifyStateControls(page);
-      await page.click((viewport.width < 768 ? ".mobile-nav-btn" : ".tab") + "[data-section='audit']");
+      await page.click(".tabs .tab[data-section='audit']");
       await verifyOcrFlow(page);
       await assertNoRawI18nKeys(page, `${viewport.name} final`);
       await assertNoHorizontalOverflow(page, `${viewport.name} final`);

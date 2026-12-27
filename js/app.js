@@ -1,4 +1,4 @@
-const ASSET_VERSION = "10";
+const ASSET_VERSION = "11";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -27,6 +27,7 @@ let playerStateSaveTimer = null;
 let playerStateStatusTimer = null;
 let playerStatePersistenceReady = false;
 let lastPlayerStateExportAt = 0;
+let currentProfileMode = "empty";
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -182,6 +183,87 @@ function tf(key, values) {
   );
 }
 
+function showToast(message, type = "info") {
+  const region = document.getElementById("toastRegion");
+  if (!region || !message) return;
+  const toast = document.createElement("div");
+  toast.className = "toast" + (type === "error" ? " error" : "");
+  toast.textContent = message;
+  region.replaceChildren(toast);
+  window.setTimeout(() => {
+    if (toast.parentElement === region) toast.remove();
+  }, 4200);
+}
+
+function setProfileMode(mode) {
+  currentProfileMode = ["demo", "user"].includes(mode) ? mode : "empty";
+  const badge = document.getElementById("profileModeBadge");
+  const welcome = document.getElementById("profileWelcome");
+  const editor = document.getElementById("manualProfileEditor");
+  if (editor && currentProfileMode !== "empty") editor.classList.remove("hidden");
+  if (badge) {
+    const key = currentProfileMode === "demo" ? "profileModeDemo" :
+      currentProfileMode === "user" ? "profileModeUser" : "profileModeEmpty";
+    badge.textContent = t(key);
+    badge.classList.toggle("info", currentProfileMode === "empty");
+    badge.classList.toggle("ok", currentProfileMode === "user");
+    badge.classList.toggle("purple", currentProfileMode === "demo");
+  }
+  if (welcome) welcome.classList.toggle("hidden", currentProfileMode !== "empty");
+}
+
+function openManualProfile() {
+  const editor = document.getElementById("manualProfileEditor");
+  if (!editor) return;
+  editor.classList.remove("hidden");
+  editor.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("audPower")?.focus({ preventScroll: true });
+}
+
+function loadDemoProfile() {
+  const demoFields = {
+    audNick: "Demo Commander", audPower: "65.5", audVip: "8", audTier: "T10",
+    infC: "60", infG: "58", infH: "40", infB: "40", infM: "6", infMi: "0",
+    arcH: "65", arcB: "65", arcC: "45", arcG: "45", arcM: "7", arcMi: "0",
+    cavH: "50", cavB: "50", cavC: "35", cavG: "35", cavM: "5", cavMi: "0",
+    budHam: "120", budMit: "10", widOwned: "45",
+    ch_inf_1: "4", ch_inf_2: "4", ch_inf_3: "4", ch_inf_4: "4", ch_inf_5: "3", ch_inf_6: "3",
+    ch_arc_1: "5", ch_arc_2: "5", ch_arc_3: "5", ch_arc_4: "4", ch_arc_5: "4", ch_arc_6: "4",
+    ch_cav_1: "3", ch_cav_2: "3", ch_cav_3: "3", ch_cav_4: "3", ch_cav_5: "3", ch_cav_6: "3",
+    cGuides: "650", cDesigns: "580", cSecrets: "0", ggSatin: "25000", ggThreads: "350", ggVision: "40",
+    trCount: "15000", wTotal: "120000", kSpeed: "4500", kTg: "150", kTtg: "5", kDust: "120",
+    kMythic: "80", kEpic: "120", kEssence: "45", kHammer: "40", kMithril: "2", kWidget: "15",
+    kCharmPts: "400", kGearPts: "600", tgOwned: "850", ttgOwned: "15",
+    sp1m: "120", sp5m: "340", sp1h: "85", sp3h: "24", sp8h: "12", sp24h: "3",
+    shOwned: "280", petFood: "18000", petMarks: "140", petMedals: "25", vipOwned: "45000"
+  };
+  Object.entries(demoFields).forEach(([id, value]) => {
+    const control = document.getElementById(id);
+    if (control) control.value = value;
+  });
+  document.getElementById("manualProfileEditor")?.classList.remove("hidden");
+  setProfileMode("demo");
+  refreshLocalizedOutputs();
+  if (typeof runFullAudit === "function") runFullAudit();
+  savePlayerState(true);
+}
+
+const PROFILE_SOURCE_IDS = new Set([
+  "audNick", "audPower", "audVip", "audTier",
+  "infC", "infG", "infH", "infB", "infM", "infMi",
+  "arcH", "arcB", "arcC", "arcG", "arcM", "arcMi",
+  "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi",
+  "ch_inf_1", "ch_inf_2", "ch_inf_3", "ch_inf_4", "ch_inf_5", "ch_inf_6",
+  "ch_arc_1", "ch_arc_2", "ch_arc_3", "ch_arc_4", "ch_arc_5", "ch_arc_6",
+  "ch_cav_1", "ch_cav_2", "ch_cav_3", "ch_cav_4", "ch_cav_5", "ch_cav_6"
+]);
+
+function markProfileAsUserData(target) {
+  if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
+    if (PROFILE_SOURCE_IDS.has(target.id) && target.value.trim() !== "") setProfileMode("user");
+  }
+}
+
 /* Zegar UTC na żywo i odliczanie do resetu 00:00 UTC */
 function updateUtcClock() {
   const now = new Date();
@@ -283,6 +365,7 @@ async function setLang(lang) {
       if (translated !== el.getAttribute("data-i18n-title")) el.title = translated;
     });
 
+    setProfileMode(currentProfileMode);
     refreshLocalizedOutputs();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
@@ -391,27 +474,28 @@ async function showApp() {
     throw new Error("Member authentication expired");
   }
   initializePlayerStatePersistence();
-  if (!sharedProfileLoaded) loadSavedProfile();
   restorePlayerState();
+  setProfileMode(currentProfileMode);
   applyConfigToUI();
   await setLang(currentLang);
   document.getElementById("loginScreen").classList.add("hidden");
   appScreen.classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
   ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn"].forEach(id => {
-    document.getElementById(id).classList.remove("hidden");
+    const control = document.getElementById(id);
+    if (control) control.classList.remove("hidden");
   });
   openTab("audit");
 }
 
 function openTab(tabId, btn) {
-  document.querySelectorAll(".sec").forEach(section => {
+  document.querySelectorAll("#appScreen > .sec").forEach(section => {
     section.classList.toggle("hidden", section.dataset.tab !== tabId);
   });
-  document.querySelectorAll(".tab, .mobile-nav-btn").forEach(button => {
+  document.querySelectorAll(".tabs .tab").forEach(button => {
     button.classList.toggle("active", button.dataset.section === tabId);
   });
-  if (tabId === "audit" && typeof runFullAudit === "function") runFullAudit();
+  if (tabId === "audit" && typeof runFullAudit === "function" && currentProfileMode !== "empty") runFullAudit();
 }
 
 function openSubTab(subId, btn) {
@@ -493,6 +577,7 @@ function capturePlayerState() {
   return {
     version: 2,
     savedAt: new Date().toISOString(),
+    profileMode: currentProfileMode,
     fields,
     preferences: { eventRates: getEventRatePreferences() }
   };
@@ -522,14 +607,22 @@ function savePlayerState(silent = true) {
 function schedulePlayerStateSave() {
   if (!isMemberAuthenticated()) return;
   clearTimeout(playerStateSaveTimer);
-  playerStateSaveTimer = setTimeout(() => savePlayerState(true), 250);
+  playerStateSaveTimer = setTimeout(() => {
+    savePlayerState(true);
+    if (currentProfileMode !== "empty") refreshLocalizedOutputs();
+  }, 250);
 }
 
 function initializePlayerStatePersistence() {
   if (playerStatePersistenceReady) return;
   const saveOnChange = event => {
     if (event.target instanceof Element &&
-        event.target.closest("#appScreen, #langSelect")) schedulePlayerStateSave();
+        event.target.closest("#appScreen, #langSelect")) {
+      markProfileAsUserData(event.target);
+      if (PROFILE_SOURCE_IDS.has(event.target.id) && currentProfileMode !== "empty" &&
+          typeof runFullAudit === "function") runFullAudit();
+      schedulePlayerStateSave();
+    }
   };
   document.addEventListener("input", saveOnChange);
   document.addEventListener("change", saveOnChange);
@@ -597,6 +690,7 @@ function applyPlayerState(data) {
   if (!data || data.version !== 2 || !data.fields || typeof data.fields !== "object" ||
       Array.isArray(data.fields)) return 0;
   const restored = restorePlayerStateFields(data.fields);
+  if (["empty", "demo", "user"].includes(data.profileMode)) setProfileMode(data.profileMode);
   const lang = data.fields.langSelect;
   if (lang && lang.type === "select" && SUPPORTED_LANGUAGES.includes(lang.value)) currentLang = lang.value;
   const ratesRestored = restoreEventRatePreferences(data.preferences);
@@ -663,8 +757,20 @@ async function importPlayerState(files) {
   }
 }
 
+function requestResetPlayerState() {
+  const dialog = document.getElementById("resetDialog");
+  if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+}
+
+function confirmResetPlayerState() {
+  const dialog = document.getElementById("resetDialog");
+  if (dialog && dialog.open) dialog.close();
+  resetPlayerState();
+}
+
 function resetPlayerState() {
-  if (!window.confirm(t("stateResetConfirm"))) return;
+  const language = document.getElementById("langSelect");
+  const languageBeforeReset = language ? language.value : currentLang;
   localStorage.removeItem(PLAYER_STATE_KEY);
   localStorage.removeItem("doa_player_profile_v7");
   EVENT_RATE_MODES.forEach(mode => localStorage.removeItem("doa_event_rates_" + mode));
@@ -679,34 +785,27 @@ function resetPlayerState() {
       control.value = control.defaultValue;
     }
   });
+  if (language && SUPPORTED_LANGUAGES.includes(languageBeforeReset)) language.value = languageBeforeReset;
+  PROFILE_SOURCE_IDS.forEach(id => {
+    const control = document.getElementById(id);
+    if (!control) return;
+    if (control instanceof HTMLSelectElement) control.value = "";
+    else control.value = "";
+  });
   if (typeof loadKvkRates === "function") loadKvkRates();
   EVENT_RATE_MODES.forEach(mode => localStorage.removeItem("doa_event_rates_" + mode));
   localStorage.removeItem("doa_event_mode");
   sharedProfileLoaded = false;
+  setProfileMode("empty");
+  document.getElementById("manualProfileEditor")?.classList.add("hidden");
+  const dashboard = document.getElementById("auditDashboard");
+  if (dashboard) dashboard.classList.add("hidden");
   refreshLocalizedOutputs();
   setPlayerStateStatus("stateResetDone");
 }
 
 function saveProfileManual() {
-  const data = {};
-  PERSIST_IDS.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) data[id] = el.value;
-  });
-  localStorage.setItem("doa_player_profile_v7", JSON.stringify(data));
   savePlayerState(true);
-}
-
-function loadSavedProfile() {
-  const raw = localStorage.getItem("doa_player_profile_v7");
-  if (!raw) return;
-  try {
-    const data = JSON.parse(raw);
-    for (const [id, val] of Object.entries(data)) {
-      const el = document.getElementById(id);
-      if (el) el.value = val;
-    }
-  } catch (e) {}
 }
 
 function applySharedProfileFields(fields) {
@@ -731,6 +830,10 @@ function applySharedProfileFields(fields) {
     el.value = stringValue;
     applied++;
   });
+  if (applied > 0) {
+    document.getElementById("manualProfileEditor")?.classList.remove("hidden");
+    setProfileMode("user");
+  }
   return applied;
 }
 

@@ -93,7 +93,7 @@ function addCalculatorHelpSections() {
 
 function addInputTooltips() {
   document.querySelectorAll(".card input, .card select, .card textarea").forEach(field => {
-    if (field.closest("#tab-admin") || field.closest("#tab-audit") || field.closest("#tab-scanner")) return;
+    if (field.closest("#tab-admin") || field.closest("#tab-scanner")) return;
     if (field.title) return;
     const wrapper = field.closest("div");
     const label = wrapper ? wrapper.querySelector("label") : null;
@@ -107,7 +107,24 @@ function runFullAudit() {
   const findings = cGet("auditFindings");
   const share = cGet("auditShareText");
   if (!dashboard || !findings || !share) return;
-  const nick = cReadText("audNick", "DOA_Player") || "DOA_Player";
+  if (currentProfileMode === "empty") {
+    dashboard.classList.add("hidden");
+    openManualProfile();
+    showToast(t("profileAuditNeedsData"));
+    return;
+  }
+  const requiredGearFields = [
+    "infC", "infG", "infH", "infB", "arcH", "arcB", "arcC", "arcG",
+    ...Array.from({ length: 6 }, (_, index) => `ch_inf_${index + 1}`),
+    ...Array.from({ length: 6 }, (_, index) => `ch_arc_${index + 1}`),
+    ...Array.from({ length: 6 }, (_, index) => `ch_cav_${index + 1}`)
+  ];
+  if (requiredGearFields.some(id => cReadText(id) === "")) {
+    dashboard.classList.add("hidden");
+    showToast(t("profileAuditNeedsData"));
+    return;
+  }
+  const nick = cReadText("audNick", t("profileModeUser"));
   const power = cReadFloat("audPower", 0, 0);
   const vip = cReadInt("audVip", 1, 1);
   const tier = cReadText("audTier", "T9");
@@ -248,13 +265,18 @@ function runFullAudit() {
   share.value = shareTxt;
 }
 
-function copyAuditReport() {
+async function copyAuditReport() {
   const share = cGet("auditShareText");
   if (!share) return;
   const txt = share.value;
   if (!txt) return;
-  navigator.clipboard.writeText(txt);
-  alert(t("auditCopied"));
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast(t("auditCopied"));
+  } catch (error) {
+    console.error("Could not copy the account audit:", error);
+    showToast(t("clipboardCopyError"), "error");
+  }
 }
 const ACADEMY_TECHS = Array.from({ length: 30 }, (_, index) => ({
   index,

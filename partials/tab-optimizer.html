@@ -1,4 +1,4 @@
-<div id="tab-optimizer" class="sec hidden" data-tab="optimizer">
+<div id="tab-optimizer">
     <div class="subtabs">
       <button class="subtab active" onclick="openSubTab('opt-heroes', this)" data-i18n="optTabHeroes">⚔️ Expedition Hero Gear PRO</button>
       <button class="subtab" onclick="openSubTab('opt-widgets', this)" data-i18n="optTabWidgets">🗡️ Exclusive Weapons (+1..+10)</button>
@@ -15,42 +15,42 @@
         <div class="info-box" style="border-left:3px solid var(--accent)">
           <strong data-i18n="optInfantryGear" style="color:var(--accent)">1. Bohater Piechoty (Klatka & Rękawice ★ → PŻ)</strong>
           <div class="grid6" style="margin-top:6px">
-            <div><label data-i18n="optChestStar">Klatka ★</label><input type="number" id="infC" value="60" min="0" max="100"></div>
-            <div><label data-i18n="optGlovesStar">Rękawice ★</label><input type="number" id="infG" value="58" min="0" max="100"></div>
-            <div><label data-i18n="optHelmet">Hełm</label><input type="number" id="infH" value="40" min="0" max="100"></div>
-            <div><label data-i18n="optBoots">Buty</label><input type="number" id="infB" value="40" min="0" max="100"></div>
-            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="infM" value="6" min="0" max="20"></div>
-            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="infMi" value="0" min="0" max="100"></div>
+            <div><label data-i18n="optChestStar">Klatka ★</label><input type="number" id="infC" min="0" max="100"></div>
+            <div><label data-i18n="optGlovesStar">Rękawice ★</label><input type="number" id="infG" min="0" max="100"></div>
+            <div><label data-i18n="optHelmet">Hełm</label><input type="number" id="infH" min="0" max="100"></div>
+            <div><label data-i18n="optBoots">Buty</label><input type="number" id="infB" min="0" max="100"></div>
+            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="infM" min="0" max="20"></div>
+            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="infMi" min="0" max="100"></div>
           </div>
         </div>
 
         <div class="info-box" style="border-left:3px solid var(--ok)">
           <strong data-i18n="optArcherGear" style="color:var(--ok)">2. Bohater Łuczników (Hełm & Buty ★ → Lethality)</strong>
           <div class="grid6" style="margin-top:6px">
-            <div><label data-i18n="optHelmetStar">Hełm ★</label><input type="number" id="arcH" value="65" min="0" max="100"></div>
-            <div><label data-i18n="optBootsStar">Buty ★</label><input type="number" id="arcB" value="65" min="0" max="100"></div>
-            <div><label data-i18n="optChest">Klatka</label><input type="number" id="arcC" value="45" min="0" max="100"></div>
-            <div><label data-i18n="optGloves">Rękawice</label><input type="number" id="arcG" value="45" min="0" max="100"></div>
-            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="arcM" value="7" min="0" max="20"></div>
-            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="arcMi" value="0" min="0" max="100"></div>
+            <div><label data-i18n="optHelmetStar">Hełm ★</label><input type="number" id="arcH" min="0" max="100"></div>
+            <div><label data-i18n="optBootsStar">Buty ★</label><input type="number" id="arcB" min="0" max="100"></div>
+            <div><label data-i18n="optChest">Klatka</label><input type="number" id="arcC" min="0" max="100"></div>
+            <div><label data-i18n="optGloves">Rękawice</label><input type="number" id="arcG" min="0" max="100"></div>
+            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="arcM" min="0" max="20"></div>
+            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="arcMi" min="0" max="100"></div>
           </div>
         </div>
 
         <div class="info-box" style="border-left:3px solid var(--info)">
           <strong data-i18n="optCavalryGear" style="color:var(--info)">3. Bohater Kawalerii (Hełm & Buty ★ → Lethality)</strong>
           <div class="grid6" style="margin-top:6px">
-            <div><label data-i18n="optHelmetStar">Hełm ★</label><input type="number" id="cavH" value="50" min="0" max="100"></div>
-            <div><label data-i18n="optBootsStar">Buty ★</label><input type="number" id="cavB" value="50" min="0" max="100"></div>
-            <div><label data-i18n="optChest">Klatka</label><input type="number" id="cavC" value="35" min="0" max="100"></div>
-            <div><label data-i18n="optGloves">Rękawice</label><input type="number" id="cavG" value="35" min="0" max="100"></div>
-            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="cavM" value="5" min="0" max="20"></div>
-            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="cavMi" value="0" min="0" max="100"></div>
+            <div><label data-i18n="optHelmetStar">Hełm ★</label><input type="number" id="cavH" min="0" max="100"></div>
+            <div><label data-i18n="optBootsStar">Buty ★</label><input type="number" id="cavB" min="0" max="100"></div>
+            <div><label data-i18n="optChest">Klatka</label><input type="number" id="cavC" min="0" max="100"></div>
+            <div><label data-i18n="optGloves">Rękawice</label><input type="number" id="cavG" min="0" max="100"></div>
+            <div><label data-i18n="optMastery">Mastery</label><input type="number" id="cavM" min="0" max="20"></div>
+            <div><label data-i18n="optMithril">Mithril</label><input type="number" id="cavMi" min="0" max="100"></div>
           </div>
         </div>
 
         <div class="grid3">
-          <div><label data-i18n="optAvailableHammers">Dostępne Forgehammers:</label><input type="number" id="budHam" value="120" min="0"></div>
-          <div><label data-i18n="optAvailableMithril">Dostępny Mithril:</label><input type="number" id="budMit" value="10" min="0"></div>
+          <div><label data-i18n="optAvailableHammers">Dostępne Forgehammers:</label><input type="number" id="budHam" min="0"></div>
+          <div><label data-i18n="optAvailableMithril">Dostępny Mithril:</label><input type="number" id="budMit" min="0"></div>
           <div>
             <label data-i18n="optGoal">Cel optymalizacji:</label>
             <select id="heroOptGoal">
@@ -85,7 +85,7 @@
               <option value="8">+8</option><option value="10">+10 (MAX)</option>
             </select>
           </div>
-          <div><label data-i18n="optOwnedWidgets">Posiadane Widgety:</label><input type="number" id="widOwned" value="45" min="0"></div>
+          <div><label data-i18n="optOwnedWidgets">Posiadane Widgety:</label><input type="number" id="widOwned" min="0"></div>
         </div>
         <button class="btn" onclick="calcWidgets()" data-i18n="optCalcWidgets">Oblicz koszt Widgetów</button>
         <div id="widgetOut" class="res hidden"></div>
@@ -100,41 +100,41 @@
           <div class="info-box" style="border-left:3px solid var(--accent)">
             <strong data-i18n="optInfantryCharms" style="color:var(--accent)">🛡️ Piechota (Coat & Pants — 6 slotów)</strong>
             <div class="grid3" style="margin-top:6px">
-              <div><label>#1</label><input type="number" id="ch_inf_1" value="4" min="1" max="22"></div>
-              <div><label>#2</label><input type="number" id="ch_inf_2" value="4" min="1" max="22"></div>
-              <div><label>#3</label><input type="number" id="ch_inf_3" value="4" min="1" max="22"></div>
-              <div><label>#4</label><input type="number" id="ch_inf_4" value="4" min="1" max="22"></div>
-              <div><label>#5</label><input type="number" id="ch_inf_5" value="3" min="1" max="22"></div>
-              <div><label>#6</label><input type="number" id="ch_inf_6" value="3" min="1" max="22"></div>
+              <div><label>#1</label><input type="number" id="ch_inf_1" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_inf_2" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_inf_3" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_inf_4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_inf_5" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_inf_6" min="1" max="22"></div>
             </div>
           </div>
           <div class="info-box" style="border-left:3px solid var(--ok)">
             <strong data-i18n="optArcherCharms" style="color:var(--ok)">🏹 Łucznicy (Ring & Cane — 6 slotów)</strong>
             <div class="grid3" style="margin-top:6px">
-              <div><label>#1</label><input type="number" id="ch_arc_1" value="5" min="1" max="22"></div>
-              <div><label>#2</label><input type="number" id="ch_arc_2" value="5" min="1" max="22"></div>
-              <div><label>#3</label><input type="number" id="ch_arc_3" value="5" min="1" max="22"></div>
-              <div><label>#4</label><input type="number" id="ch_arc_4" value="4" min="1" max="22"></div>
-              <div><label>#5</label><input type="number" id="ch_arc_5" value="4" min="1" max="22"></div>
-              <div><label>#6</label><input type="number" id="ch_arc_6" value="4" min="1" max="22"></div>
+              <div><label>#1</label><input type="number" id="ch_arc_1" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_arc_2" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_arc_3" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_arc_4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_arc_5" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_arc_6" min="1" max="22"></div>
             </div>
           </div>
           <div class="info-box" style="border-left:3px solid var(--info)">
             <strong data-i18n="optCavalryCharms" style="color:var(--info)">🐎 Kawaleria (Hat & Watch — 6 slotów)</strong>
             <div class="grid3" style="margin-top:6px">
-              <div><label>#1</label><input type="number" id="ch_cav_1" value="3" min="1" max="22"></div>
-              <div><label>#2</label><input type="number" id="ch_cav_2" value="3" min="1" max="22"></div>
-              <div><label>#3</label><input type="number" id="ch_cav_3" value="3" min="1" max="22"></div>
-              <div><label>#4</label><input type="number" id="ch_cav_4" value="3" min="1" max="22"></div>
-              <div><label>#5</label><input type="number" id="ch_cav_5" value="3" min="1" max="22"></div>
-              <div><label>#6</label><input type="number" id="ch_cav_6" value="3" min="1" max="22"></div>
+              <div><label>#1</label><input type="number" id="ch_cav_1" min="1" max="22"></div>
+              <div><label>#2</label><input type="number" id="ch_cav_2" min="1" max="22"></div>
+              <div><label>#3</label><input type="number" id="ch_cav_3" min="1" max="22"></div>
+              <div><label>#4</label><input type="number" id="ch_cav_4" min="1" max="22"></div>
+              <div><label>#5</label><input type="number" id="ch_cav_5" min="1" max="22"></div>
+              <div><label>#6</label><input type="number" id="ch_cav_6" min="1" max="22"></div>
             </div>
           </div>
         </div>
         <div class="grid3">
-          <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cGuides" value="650" min="0"></div>
-          <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cDesigns" value="580" min="0"></div>
-          <div><label data-i18n="optCharmSecrets">Charm Secrets (Lv 12+):</label><input type="number" id="cSecrets" value="0" min="0"></div>
+          <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cGuides" min="0"></div>
+          <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cDesigns" min="0"></div>
+          <div><label data-i18n="optCharmSecrets">Charm Secrets (Lv 12+):</label><input type="number" id="cSecrets" min="0"></div>
         </div>
         <button class="btn" onclick="calcGovCharms()" data-i18n="optCalcCharmQueue">Oblicz kolejkę ulepszeń</button>
         <div id="govOut" class="res hidden"></div>
@@ -170,9 +170,9 @@
           <div><label data-i18n="optGearPieces">Liczba elementów (1–6):</label><input type="number" id="ggPieces" value="2" min="1" max="6"></div>
         </div>
         <div class="grid3">
-          <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="ggSatin" value="25000" min="0"></div>
-          <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" id="ggThreads" value="350" min="0"></div>
-          <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" id="ggVision" value="40" min="0"></div>
+          <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="ggSatin" min="0"></div>
+          <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" id="ggThreads" min="0"></div>
+          <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" id="ggVision" min="0"></div>
         </div>
         <button class="btn" onclick="calcGovGear()" data-i18n="optCalcGovGear">Oblicz koszt Governor Gear</button>
         <div id="ggOut" class="res hidden"></div>

@@ -18,10 +18,7 @@ const OCR_CORE_PATHS = [
   "https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js",
   "https://unpkg.com/tesseract.js-core@5/tesseract-core.wasm.js"
 ];
-const OCR_LANG_PATHS = [
-  "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/",
-  "https://tessdata.projectnaptha.com/4.0.0_best_int/"
-];
+const OCR_LANG_PATHS = ["https://tessdata.projectnaptha.com/4.0.0_best_int/"];
 let ocrWorker = null;
 let ocrRetryBtn = null;
 let isOcrRunning = false;
@@ -118,7 +115,7 @@ async function initOcrWorker() {
   let lastError = null;
   for (const options of attempts) {
     try {
-      const workerPromise = Tesseract.createWorker("eng", 1, {
+      const workerPromise = Tesseract.createWorker("eng+pol", 1, {
         ...options,
         logger: () => {}
       });
@@ -342,7 +339,7 @@ function clearScanQueue() {
 async function runMultiOCR() {
   if (isOcrRunning) return;
   if (scanQueue.length === 0) {
-    alert(t("scanNoImages"));
+    showToast(t("scanNoImages"), "error");
     return;
   }
   const progWrap = document.getElementById("ocrProgressWrap");
@@ -407,6 +404,10 @@ async function runMultiOCR() {
     const summary = document.getElementById("scanSummaryBox");
     if (summary) summary.classList.remove("hidden");
     applyDetectedData();
+    if (Object.keys(detectedData).filter(key => DETECTED_FIELD_KEYS.has(key)).length === 0) {
+      openManualProfile();
+      showToast(t("ocrNoStatsDetected"), "error");
+    }
   } finally {
     isOcrRunning = false;
   }
@@ -438,7 +439,7 @@ function extractDecimalPattern(text, patterns) {
 }
 
 function extractAllLevels(text, minVal, maxVal) {
-  const rx = new RegExp("(?:lv\\.?|lvl|level|\\+)\\s*(\\d{1,3})", "gi");
+  const rx = new RegExp("(?:lv\\.?|lvl|level|poziom|\\+)\\s*(\\d{1,3})", "gi");
   const out = [];
   let m;
   while ((m = rx.exec(text)) !== null) {
@@ -450,14 +451,16 @@ function extractAllLevels(text, minVal, maxVal) {
 
 function parseKingshotScreenshot(raw, item) {
   const txt = raw.split("\n").join(" ");
-  const low = txt.toLowerCase();
+  const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  const low = normalized.toLowerCase();
 
-  const power = extractDecimalPattern(txt, ["(?:power|might)[^0-9]{0,15}(\\d[\\d,.]*)\\s*m?"]);
-  const vip = extractNumPattern(txt, ["vip[^0-9]{0,8}(\\d{1,2})"]);
-  const troopCount = extractNumPattern(txt, ["(?:troops?(?!\\s+tier)|units|soldiers)[^0-9]{0,15}(\\d[\\d,.]*)"]);
-  const wounded = extractNumPattern(txt, ["wounded[^0-9]{0,15}(\\d[\\d,.]*)"]);
-  const tier = txt.match(/(?:main\s+)?(?:troop\s+)?tier[^0-9]{0,8}(?:t)?(8|9|10|11)\b/i) ||
-    txt.match(/\bt(?:8|9|10|11)\b/i);
+  const power = extractDecimalPattern(normalized, ["(?:power|might|potega|moc)[^0-9]{0,18}(\\d[\\d,.]*)\\s*m?"]);
+  const vip = extractNumPattern(normalized, ["(?:vip(?:\\s*(?:level|poziom))?|poziom\\s*vip)[^0-9]{0,10}(\\d{1,2})"]);
+  const troopCount = extractNumPattern(normalized, ["(?:troops?(?!\\s+tier)|units|soldiers|wojska|wojsko|jednostki|zolnierze)[^0-9]{0,18}(\\d[\\d,.]*)"]);
+  const wounded = extractNumPattern(normalized, ["(?:wounded|ranni|rannych)[^0-9]{0,18}(\\d[\\d,.]*)"]);
+  const tier = normalized.match(/(?:(?:main|glowny)\s+)?(?:troop\s+|unit\s+|wojska\s+)?tier[^0-9]{0,10}(?:t)?(8|9|10|11)\b/i) ||
+    normalized.match(/(?:poziom\s+wojsk|tier\s+wojsk)[^0-9]{0,10}(?:t)?(8|9|10|11)\b/i) ||
+    normalized.match(/\bt(?:8|9|10|11)\b/i);
   if (power !== null) detectedData.audPower = power;
   if (vip !== null && vip <= 12) detectedData.audVip = vip;
   if (troopCount !== null) detectedData.trCount = troopCount;
@@ -465,7 +468,9 @@ function parseKingshotScreenshot(raw, item) {
   if (tier) detectedData.audTier = "T" + (tier[1] || tier[0].slice(1));
 
   // 1. Governor Charms / Governor Gear
-  if (low.includes("charm") || low.includes("governor") || low.includes("guide") || low.includes("design") || low.includes("satin")) {
+  if (low.includes("charm") || low.includes("klejnot") || low.includes("talizman") ||
+      low.includes("governor") || low.includes("guide") || low.includes("design") ||
+      low.includes("satin") || low.includes("sekret")) {
     item.type = t("scanTypeGovernor");
     const lvls = extractAllLevels(txt, 1, 22);
     if (lvls.length > 0) {
@@ -478,11 +483,11 @@ function parseKingshotScreenshot(raw, item) {
         detectedData[id] = lvls[idx % lvls.length];
       });
     }
-    const guides = extractNumPattern(txt, ["charm\\s*guide[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "guide[s]?[^0-9]{0,10}(\\d[\\d,.]*)"]);
-    const designs = extractNumPattern(txt, ["charm\\s*design[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "design[s]?[^0-9]{0,10}(\\d[\\d,.]*)"]);
-    const satin = extractNumPattern(txt, ["satin[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const threads = extractNumPattern(txt, ["thread[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "gilded[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const vision = extractNumPattern(txt, ["vision[^0-9]{0,15}(\\d[\\d,.]*)", "artisan[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const guides = extractNumPattern(normalized, ["charm\\s*guide[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "guide[s]?[^0-9]{0,10}(\\d[\\d,.]*)", "przewodnik[iow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const designs = extractNumPattern(normalized, ["charm\\s*design[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "design[s]?[^0-9]{0,10}(\\d[\\d,.]*)", "projekt[yow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const satin = extractNumPattern(normalized, ["satin[^0-9]{0,15}(\\d[\\d,.]*)", "satyna[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const threads = extractNumPattern(normalized, ["thread[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "gilded[^0-9]{0,15}(\\d[\\d,.]*)", "nici[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const vision = extractNumPattern(normalized, ["vision[^0-9]{0,15}(\\d[\\d,.]*)", "artisan[^0-9]{0,15}(\\d[\\d,.]*)", "wizja[^0-9]{0,15}(\\d[\\d,.]*)"]);
     if (guides !== null) detectedData.cGuides = guides;
     if (designs !== null) detectedData.cDesigns = designs;
     if (satin !== null) detectedData.ggSatin = satin;
@@ -491,22 +496,30 @@ function parseKingshotScreenshot(raw, item) {
   }
 
   // 2. Hero Gear & Mastery
-  if (low.includes("mastery") || low.includes("forge") || low.includes("mithril") || low.includes("lethality") || low.includes("expedition") || low.includes("hero")) {
+  if (low.includes("mastery") || low.includes("mistrzostwo") || low.includes("forge") ||
+      low.includes("kowal") || low.includes("mithril") || low.includes("lethality") ||
+      low.includes("expedition") || low.includes("bohater") || low.includes("infantry") ||
+      low.includes("archer") || low.includes("cavalry") || low.includes("piechot") ||
+      low.includes("lucznik") || low.includes("kawaler")) {
     item.type = t("scanTypeHero");
     const gearLvls = extractAllLevels(txt, 10, 100);
-    const mastVal = extractNumPattern(txt, ["mastery[^0-9]{0,10}(\\d{1,2})"]);
-    const hammers = extractNumPattern(txt, ["hammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "forge[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const mastVal = extractNumPattern(normalized, ["(?:mastery|mistrzostwo)[^0-9]{0,10}(\\d{1,2})"]);
+    const hammers = extractNumPattern(normalized, ["hammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "forgehammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "mlot(?:ki)?[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const mithril = extractNumPattern(txt, ["mithril[^0-9]{0,15}(\\d[\\d,.]*)"]);
 
-    if (low.includes("infantry") || low.includes("jabel") || low.includes("zoe") || low.includes("eric") || low.includes("alcar") || low.includes("long fei")) {
+    if (low.includes("infantry") || low.includes("piechot") || low.includes("jabel") || low.includes("zoe") || low.includes("eric") || low.includes("alcar") || low.includes("long fei")) {
       if (gearLvls[0]) detectedData.infC = gearLvls[0];
       if (gearLvls[1]) detectedData.infG = gearLvls[1];
+      if (gearLvls[2]) detectedData.infH = gearLvls[2];
+      if (gearLvls[3]) detectedData.infB = gearLvls[3];
       if (mastVal) detectedData.infM = mastVal;
-    } else if (low.includes("archer") || low.includes("marlin") || low.includes("jaeger") || low.includes("rosa") || low.includes("vivian")) {
+    } else if (low.includes("archer") || low.includes("lucznik") || low.includes("marlin") || low.includes("jaeger") || low.includes("rosa") || low.includes("vivian")) {
       if (gearLvls[0]) detectedData.arcH = gearLvls[0];
       if (gearLvls[1]) detectedData.arcB = gearLvls[1];
+      if (gearLvls[2]) detectedData.arcC = gearLvls[2];
+      if (gearLvls[3]) detectedData.arcG = gearLvls[3];
       if (mastVal) detectedData.arcM = mastVal;
-    } else if (low.includes("cavalry") || low.includes("hilde") || low.includes("petra") || low.includes("margot") || low.includes("thrud")) {
+    } else if (low.includes("cavalry") || low.includes("kawaler") || low.includes("hilde") || low.includes("petra") || low.includes("margot") || low.includes("thrud")) {
       if (gearLvls[0]) detectedData.cavH = gearLvls[0];
       if (gearLvls[1]) detectedData.cavB = gearLvls[1];
       if (mastVal) detectedData.cavM = mastVal;
@@ -520,15 +533,15 @@ function parseKingshotScreenshot(raw, item) {
   }
 
   // 3. Backpack Speedups & Materials
-  const sp1m = extractNumPattern(txt, ["1\\s*m(?:in)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const sp5m = extractNumPattern(txt, ["5\\s*m(?:in)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const sp1h = extractNumPattern(txt, ["1\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const sp3h = extractNumPattern(txt, ["3\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const sp8h = extractNumPattern(txt, ["8\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const sp24h = extractNumPattern(txt, ["24\\s*h(?:our|r)?[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const tg = extractNumPattern(txt, ["truegold[^0-9]{0,15}(\\d[\\d,.]*)", "fire\\s*crystal[^0-9]{0,15}(\\d[\\d,.]*)"]);
-  const essence = extractNumPattern(txt, ["essence[^0-9]{0,15}(\\d[\\d,.]*)"]);
-  const shards = extractNumPattern(txt, ["mythic[^0-9]{0,15}(\\d[\\d,.]*)", "shard[s]?[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const sp1m = extractNumPattern(normalized, ["1\\s*(?:m(?:in)?|minut[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp5m = extractNumPattern(normalized, ["5\\s*(?:m(?:in)?|minut[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp1h = extractNumPattern(normalized, ["1\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp3h = extractNumPattern(normalized, ["3\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp8h = extractNumPattern(normalized, ["8\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const sp24h = extractNumPattern(normalized, ["24\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
+  const tg = extractNumPattern(normalized, ["truegold[^0-9]{0,15}(\\d[\\d,.]*)", "fire\\s*crystal[^0-9]{0,15}(\\d[\\d,.]*)", "truegold[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const essence = extractNumPattern(normalized, ["essence[^0-9]{0,15}(\\d[\\d,.]*)", "esencj[aei][^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const shards = extractNumPattern(normalized, ["mythic[^0-9]{0,15}(\\d[\\d,.]*)", "shard[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "odlamk[iy][^0-9]{0,15}(\\d[\\d,.]*)"]);
 
   if (sp1m !== null || sp5m !== null || sp1h !== null || sp3h !== null || sp8h !== null || sp24h !== null) {
     item.type = t("scanTypeBackpack");
@@ -579,10 +592,15 @@ function renderDetectedFields() {
     const lbl = document.createElement("label");
     lbl.textContent = getDetectedFieldLabel(k) + ":";
     const inp = document.createElement("input");
-    inp.type = "number";
+    inp.type = k === "audTier" ? "text" : "number";
     inp.value = detectedData[k];
     inp.addEventListener("input", () => {
-      detectedData[k] = parseInt(inp.value, 10) || 0;
+      const profileInput = document.getElementById(k);
+      detectedData[k] = k === "audTier" ? inp.value : (parseInt(inp.value, 10) || 0);
+      if (profileInput) profileInput.value = detectedData[k];
+      setProfileMode("user");
+      if (typeof runFullAudit === "function") runFullAudit();
+      if (typeof schedulePlayerStateSave === "function") schedulePlayerStateSave();
     });
     box.appendChild(lbl);
     box.appendChild(inp);
@@ -598,6 +616,10 @@ function applyDetectedData() {
       el.value = v;
       count++;
     }
+    if (count > 0) {
+      document.getElementById("manualProfileEditor")?.classList.remove("hidden");
+      setProfileMode("user");
+    }
   }
   if (typeof calcTop3Gear === "function") calcTop3Gear();
   if (typeof calcGovCharms === "function") calcGovCharms();
@@ -608,7 +630,7 @@ function applyDetectedData() {
   if (typeof calcTroops === "function") calcTroops();
   if (typeof calcHeal === "function") calcHeal();
   if (typeof runFullAudit === "function") runFullAudit();
-  if (typeof saveProfileManual === "function") saveProfileManual(true);
+  if (typeof saveProfileManual === "function") saveProfileManual();
   const status = document.getElementById("ocrStatusText");
   if (status) status.textContent = tf("scanApplied", { count });
 }
