@@ -98,6 +98,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .sec.hidden .btn-sm,
 .sec.hidden .subtab,
 .sec.hidden .day-btn,
+.advisor-panel.hidden .btn-sm,
 .login-wrap.hidden .eye-btn { display: none !important; }
 .login-wrap { max-width: 440px; margin: 40px auto; }
 .login-err { color: var(--err); font-size: 13px; margin-top: 8px; text-align: center; font-weight: 600; }

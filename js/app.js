@@ -1,4 +1,4 @@
-const ASSET_VERSION = "15";
+const ASSET_VERSION = "16";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -894,6 +894,7 @@ function confirmResetPlayerState() {
 }
 
 function resetPlayerState() {
+  clearTimeout(playerStateSaveTimer);
   advisorConfirmedHealFields.clear();
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;
