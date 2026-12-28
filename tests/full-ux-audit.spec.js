@@ -560,7 +560,7 @@ test.describe("Full UX behavioral audit", () => {
       await page.locator("#cDesigns").fill("50000");
       await page.locator("#cSecrets").fill("5000");
       await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
-      await expect(page.locator("#govOut .optimizer-roi-item")).toHaveCount(3);
+      await expect(page.locator("#govOut .optimizer-roi-item")).toHaveCount(6);
       await expect(page.locator("#govOut")).toContainText("Where to spend next");
       await expect(page.locator("#govOut .optimizer-roi-item.gear-roi-item")).toHaveCount(3);
       await expect(page.locator("#govOut .chief-gear-snapshot > div")).toHaveCount(6);
