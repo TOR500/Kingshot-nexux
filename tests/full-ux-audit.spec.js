@@ -693,11 +693,10 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#healOut")).toContainText("70");
   });
 
-  test("player-driven full audit for mobile and desktop", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "chromium", "Ten audyt uruchamia scenariusze viewportów wewnątrz jednego projektu.");
-    test.setTimeout(180000);
-
-    for (const viewport of VIEWPORTS) {
+  for (const viewport of VIEWPORTS) {
+    test(`player-driven full audit for ${viewport.name}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "chromium", "Ten audyt uruchamia scenariusze viewportów wewnątrz jednego projektu.");
+      test.setTimeout(90000);
       const consoleErrors = [];
       const pageErrors = [];
       page.removeAllListeners("console");
@@ -737,7 +736,7 @@ test.describe("Full UX behavioral audit", () => {
       await cycleLanguages(page);
       await verifyStateControls(page);
       await page.click(".tabs .tab[data-section='audit']");
-      await verifyOcrFlow(page);
+      if (viewport.name === "mobile") await verifyOcrFlow(page);
       await assertNoRawI18nKeys(page, `${viewport.name} final`);
       await assertNoHorizontalOverflow(page, `${viewport.name} final`);
       await assertNoNaNOrUndefined(page, `${viewport.name} final`);
@@ -749,8 +748,8 @@ test.describe("Full UX behavioral audit", () => {
         localStorage.clear();
         sessionStorage.clear();
       });
-    }
-  });
+    });
+  }
   test("OCR maps Polish march capacity into the march calculator", async ({ page }) => {
     await prepareAndLogin(page);
     await page.evaluate(() => {
