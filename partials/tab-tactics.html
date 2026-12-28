@@ -1,5 +1,5 @@
 <div id="tab-tactics">
-    <div class="card">
+    <div class="card" id="bearSimCard">
       <h2><span data-i18n="bearSimTitle">🐻 Symulator Bear Trap i Rajdów (Gen 1–7)</span> <span class="badge">MAX DMG</span></h2>
       <div class="grid2">
         <div>
@@ -105,6 +105,29 @@ Player 3, 600</textarea></div>
       </div>
       <button class="btn info" onclick="calcRaidSync()" data-i18n="raidCalcBtn">Wylicz dokładne czasy wymarszu</button>
       <div id="raidSyncOut" class="res hidden" aria-live="polite"></div>
+    </div>
+
+    <div class="card rally-coordinator">
+      <h2 data-i18n="rallyCoordinatorTitle">Alliance Rally &amp; Bear Trap Callout</h2>
+      <p class="info-box" data-i18n="rallyCoordinatorHint">Set the impact time and march duration to prepare one copy-ready alliance callout.</p>
+      <div class="grid2">
+        <div><label for="rallyTarget" data-i18n="rallyTargetLabel">Target / wave</label><input id="rallyTarget" type="text" maxlength="100" autocomplete="off"></div>
+        <div><label for="rallyImpact" data-i18n="raidImpactLabel">Target impact time (UTC)</label><input id="rallyImpact" type="datetime-local" step="1"></div>
+        <div><label for="rallyTravelSeconds" data-i18n="rallyMarchTimeLabel">March time (seconds)</label><input id="rallyTravelSeconds" type="number" min="1" max="86400" inputmode="numeric"></div>
+        <div><label for="rallyLeader" data-i18n="rallyLeaderLabel">Rally leader</label><input id="rallyLeader" type="text" maxlength="60" autocomplete="off"></div>
+      </div>
+      <div class="grid2 rally-joiners">
+        <div><label for="rallyJoiner1"><span data-i18n="rallyJoinerLabel">Joiner</span> 1</label><input id="rallyJoiner1" type="text" maxlength="60" autocomplete="off"></div>
+        <div><label for="rallyJoiner2"><span data-i18n="rallyJoinerLabel">Joiner</span> 2</label><input id="rallyJoiner2" type="text" maxlength="60" autocomplete="off"></div>
+        <div><label for="rallyJoiner3"><span data-i18n="rallyJoinerLabel">Joiner</span> 3</label><input id="rallyJoiner3" type="text" maxlength="60" autocomplete="off"></div>
+        <div><label for="rallyJoiner4"><span data-i18n="rallyJoinerLabel">Joiner</span> 4</label><input id="rallyJoiner4" type="text" maxlength="60" autocomplete="off"></div>
+      </div>
+      <button type="button" class="btn" onclick="generateRallyCallout()" data-i18n="rallyGenerateBtn">Build callout</button>
+      <div id="rallyCalloutOut" class="hidden" aria-live="polite">
+        <label for="rallyCalloutText" data-i18n="rallyCalloutLabel">Alliance message</label>
+        <textarea id="rallyCalloutText" class="schedule-output" readonly></textarea>
+        <button type="button" class="btn ok" onclick="copyRallyCallout()" data-i18n="rallyCopyBtn">Copy callout</button>
+      </div>
     </div>
 
     <div class="card">

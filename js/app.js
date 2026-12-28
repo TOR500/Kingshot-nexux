@@ -1,4 +1,4 @@
-const ASSET_VERSION = "18";
+const ASSET_VERSION = "19";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -367,7 +367,9 @@ const PROFILE_SOURCE_IDS = new Set([
   "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi",
   "ch_inf_1", "ch_inf_2", "ch_inf_3", "ch_inf_4", "ch_inf_5", "ch_inf_6",
   "ch_arc_1", "ch_arc_2", "ch_arc_3", "ch_arc_4", "ch_arc_5", "ch_arc_6",
-  "ch_cav_1", "ch_cav_2", "ch_cav_3", "ch_cav_4", "ch_cav_5", "ch_cav_6"
+  "ch_cav_1", "ch_cav_2", "ch_cav_3", "ch_cav_4", "ch_cav_5", "ch_cav_6",
+  "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3",
+  "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6"
 ]);
 
 function markProfileAsUserData(target) {
@@ -404,6 +406,7 @@ function refreshLocalizedOutputs() {
   if (typeof renderCodes === "function") renderCodes();
   if (typeof renderDetectedFields === "function") renderDetectedFields();
   if (typeof calcBear === "function") calcBear();
+  if (typeof renderHeroMetaGuide === "function") renderHeroMetaGuide();
   if (typeof calcMarch === "function") calcMarch();
   if (typeof showKvkDay === "function") showKvkDay(currentKvkDay);
   if (typeof updateKvkPrepTracker === "function") updateKvkPrepTracker();
