@@ -55,7 +55,7 @@
         h24: { id: "sp24h", min: 0 }
       },
       multipliers: { m1: 1, m5: 5, h1: 60, h3: 180, h8: 480, h24: 1440, kvkPerMinute: 30 },
-      compute(values) {
+      compute(values, options = {}) {
         const totalMins = window.DoaGameMath ?
           window.DoaGameMath.speedupMinutes(values) :
           values.m1 * this.multipliers.m1 + values.m5 * this.multipliers.m5 + values.h1 * this.multipliers.h1 +
@@ -64,7 +64,7 @@
         const totalDays = (totalMins / 1440).toFixed(2);
         const kvkPts = totalMins * this.multipliers.kvkPerMinute;
         const kSpeedEl = document.getElementById("kSpeed");
-        if (kSpeedEl) kSpeedEl.value = totalMins;
+        if (kSpeedEl && !options.demo) kSpeedEl.value = totalMins;
         return { totalMins, totalHours, totalDays, kvkPts };
       },
       render(result) {

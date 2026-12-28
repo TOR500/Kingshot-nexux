@@ -1,7 +1,10 @@
 name: Live Pages self-heal monitor
 
 on:
-  push:
+  # Branch-based Pages deployment; also fires after GITHUB_TOKEN merges, which emit no `push` workflows.
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
     branches: [main]
   schedule:
     - cron: "15 6 * * *"
@@ -11,6 +14,7 @@ permissions:
   contents: read
   deployments: read
   issues: write
+  actions: write
 
 concurrency:
   group: live-pages-monitor
@@ -18,12 +22,15 @@ concurrency:
 
 jobs:
   monitor:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       LIVE_SITE_URL: https://tor500.github.io/Kingshot-nexux/
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -43,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
-          TARGET_SHA: ${{ github.sha }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           node <<'NODE'
           const { execFileSync } = require("node:child_process");
@@ -56,7 +63,7 @@ jobs:
               const deployment = deployments[0];
               if (deployment) {
                 const status = api(`repos/${process.env.GITHUB_REPOSITORY}/deployments/${deployment.id}/statuses?per_page=1`)[0];
-                const matches = process.env.EVENT_NAME !== "push" || deployment.sha === process.env.TARGET_SHA;
+                const matches = process.env.EVENT_NAME !== "workflow_run" || deployment.sha === process.env.TARGET_SHA;
                 const publishedAt = Date.parse(status?.created_at || "");
                 const settled = Number.isFinite(publishedAt) && Date.now() - publishedAt >= 90000;
                 if (matches && status?.state === "success" && settled) {
@@ -159,17 +166,25 @@ jobs:
             if (failures.length) details = failures.join("\n\n");
           } catch (_) {}
           const run = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+          const repo = `repos/${process.env.GITHUB_REPOSITORY}`;
+          // REST reports the bot as `github-actions[bot]`; `gh issue list --json author` does not.
+          const openIssues = JSON.parse(gh(["api", `${repo}/issues?state=open&labels=auto-fix&sort=updated&per_page=100`]));
+          const issue = openIssues.find(item => !item.pull_request && item.user?.login === "github-actions[bot]" && item.body?.includes(marker));
+          const labels = ["auto-fix", "bug-live", "ready-for-copilot"];
           const body = `${marker}\nLive Pages mobile monitoring failed (390×844).\n\n- Site: ${process.env.LIVE_SITE_URL}\n- Deployment commit: ${process.env.DEPLOYED_SHA}\n- Run: ${run}\n\n### Failure details\n\`\`\`text\n${clean(details)}\n\`\`\`\n`;
           fs.writeFileSync("live-issue-body.md", body);
-          const label = spawnSync("gh", ["label", "create", "auto-fix", "--description", "Live site monitoring failures", "--color", "d73a4a"], { encoding: "utf8" });
-          if (label.status !== 0 && !gh(["label", "list", "--limit", "1000", "--json", "name"]).includes('"auto-fix"')) {
-            throw new Error("Could not ensure the auto-fix label exists.");
+          const existing = JSON.parse(gh(["label", "list", "--limit", "1000", "--json", "name"])).map(label => label.name);
+          for (const name of labels) {
+            if (existing.includes(name)) continue;
+            const created = spawnSync("gh", ["label", "create", name, "--description", "Live site monitoring", "--color", "d73a4a"], { encoding: "utf8" });
+            if (created.status !== 0) throw new Error(`Could not create the ${name} label.`);
           }
-          const issues = JSON.parse(gh(["issue", "list", "--state", "open", "--label", "auto-fix", "--limit", "100", "--json", "number,body,author"]));
-          const issue = issues.find(item => item.author?.login === "github-actions[bot]" && item.body?.includes(marker));
           const title = "Live Pages monitoring failure";
-          if (issue) gh(["issue", "edit", String(issue.number), "--title", title, "--body-file", "live-issue-body.md"]);
-          else gh(["issue", "create", "--title", title, "--label", "auto-fix", "--body-file", "live-issue-body.md"]);
+          if (issue) gh(["issue", "edit", String(issue.number), "--title", title, "--body-file", "live-issue-body.md", "--add-label", labels.join(",")]);
+          else gh(["issue", "create", "--title", title, "--label", labels.join(","), "--body-file", "live-issue-body.md"]);
+          // GITHUB_TOKEN issue events start no workflows; `workflow_dispatch` is the permitted exception.
+          const dispatched = spawnSync("gh", ["workflow", "run", "auto-dispatch-issues.yml"], { encoding: "utf8" });
+          if (dispatched.status !== 0) console.log("::warning::Dispatcher not started; its daily schedule will pick the issue up.");
           NODE
 
       - name: Fail job when live checks fail

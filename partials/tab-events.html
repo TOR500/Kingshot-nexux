@@ -159,10 +159,15 @@
               <option value="1">1</option><option value="2">2</option><option value="3">3</option>
             </select>
           </div>
-          <div><label for="tgHoursPerLevel" data-i18n="tgHoursPerLevelLabel">Observed time gain per TG level (hours):</label><input type="number" id="tgHoursPerLevel" min="0" step="any"></div>
-          <div><label for="tgPowerPerLevel" data-i18n="tgPowerPerLevelLabel">Observed power gain per TG level:</label><input type="number" id="tgPowerPerLevel" min="0" step="any"></div>
         </div>
-        <p class="info-box" data-i18n="tgEstimateHint">Time and power totals use only per-level values you verify in game; blank values are not estimated.</p>
+        <details class="calc-optional">
+          <summary data-i18n="calcOptionalEstimates">Optional: time and power estimates</summary>
+          <p class="info-box" data-i18n="tgEstimateHint">Time and power totals use only per-level values you verify in game; blank values are not estimated.</p>
+          <div class="grid2">
+            <div><label for="tgHoursPerLevel" data-i18n="tgHoursPerLevelLabel">Observed time gain per TG level (hours):</label><input type="number" id="tgHoursPerLevel" min="0" step="any"></div>
+            <div><label for="tgPowerPerLevel" data-i18n="tgPowerPerLevelLabel">Observed power gain per TG level:</label><input type="number" id="tgPowerPerLevel" min="0" step="any"></div>
+          </div>
+        </details>
         <button class="btn" onclick="calcTruegold()" data-i18n="truegoldCalcBtn">Oblicz zapotrzebowanie Truegold</button>
         <div id="tgOut" class="res hidden"></div>
       </div>
@@ -201,6 +206,7 @@
     <div id="ev-bag" class="evsub hidden">
       <div class="card">
         <h2 data-i18n="backpackTitle">🎒 Kalkulator Plecaka Przyspieszeń</h2>
+        <p class="calc-description" data-i18n="calcBagDescription">Enter the number of each speedup in your backpack.</p>
         <div class="grid6">
           <div><label>1m:</label><input type="number" id="sp1m" min="0"></div>
           <div><label>5m:</label><input type="number" id="sp5m" min="0"></div>
@@ -210,6 +216,21 @@
           <div><label>24h:</label><input type="number" id="sp24h" min="0"></div>
         </div>
         <button class="btn" onclick="calcBag()" data-i18n="backpackCalcBtn">Sumuj przyspieszenia</button>
+        <div class="calc-actions">
+          <button type="button" class="btn-sm" data-calc-action="demo" onclick="showBagDemo()" data-i18n="calcShowDemo">Show example</button>
+          <button type="button" class="btn-sm" data-calc-action="reset" onclick="clearBagResult()" data-i18n="calcClearResult">Clear result</button>
+        </div>
+        <div class="calc-demo-panel hidden" data-calc-demo-panel>
+          <p class="calc-demo-notice" data-i18n="calcDemoNotice">Example only — not your saved player data.</p>
+          <div class="grid6">
+            <label>1m: <input type="number" min="0" data-calc-demo-field="m1"></label>
+            <label>5m: <input type="number" min="0" data-calc-demo-field="m5"></label>
+            <label>1h: <input type="number" min="0" data-calc-demo-field="h1"></label>
+            <label>3h: <input type="number" min="0" data-calc-demo-field="h3"></label>
+            <label>8h: <input type="number" min="0" data-calc-demo-field="h8"></label>
+            <label>24h: <input type="number" min="0" data-calc-demo-field="h24"></label>
+          </div>
+        </div>
         <div id="bagOut" class="res hidden"></div>
       </div>
 

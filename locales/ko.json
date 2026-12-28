@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "기존 모델의 총 재료 단위당 KvK 점수를 사용하며 부적 능력치 증가와 직접 비교할 수 없습니다.",
   "optimizerChiefGearRanksMissing": "업그레이드 순위를 보려면 장비 6개 슬롯의 현재 등급을 선택하세요.",
   "optimizerChiefGearRoi": "KvK +{points}점 · 재료당 {ratio}점",
-  "optimizerChiefGearCost": "{satin} 새틴 · {threads} 금실 · {vision} 장인의 통찰"
+  "optimizerChiefGearCost": "{satin} 새틴 · {threads} 금실 · {vision} 장인의 통찰",
+  "calcCopyResult": "결과 복사",
+  "calcCopied": "결과를 복사했습니다.",
+  "calcCopyFailed": "복사하지 못했습니다. 결과를 선택해 직접 복사하세요.",
+  "calcShowDemo": "예시 보기",
+  "calcClearResult": "예시 및 결과 지우기",
+  "calcDemoNotice": "예시일 뿐 저장된 플레이어 데이터가 아닙니다.",
+  "calcBagDescription": "가방에 있는 각 가속 아이템의 수량을 입력하세요.",
+  "calcOptionalEstimates": "선택 사항: 시간 및 전투력 추정",
+  "calcEnterGameValues": "계산하려면 게임 내 수치를 입력하세요.",
+  "calcWidgetDescription": "무기 레벨과 보유 위젯을 입력해 부족량을 확인하세요.",
+  "calcCharmDescription": "각 참의 레벨과 보유 재료를 입력해 강화를 계획하세요.",
+  "calcGearDescription": "장비 등급과 재료를 입력해 강화를 계획하세요.",
+  "calcHealingDescription": "부상 병력과 연맹 지원을 입력해 분할 치료와 회복을 계획하세요."
 }

@@ -286,6 +286,68 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("calculator examples stay separate from saved inputs and results can be copied", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("button[onclick=\"openEventSub('ev-bag', this)\"]");
+    await page.locator("#sp1m").fill("37");
+    await page.locator("#kSpeed").evaluate(el => { el.value = "44"; });
+    await page.evaluate(() => savePlayerState(true));
+
+    await page.locator("#ev-bag [data-calc-action='demo']").click();
+    const example = page.locator("[data-calc-demo-panel]");
+    await expect(example).toBeVisible();
+    await expect(example.locator("[data-calc-demo-field='m1']")).toHaveValue("10");
+    await expect(page.locator("#bagOut [data-calc-demo-label]")).toBeVisible();
+    await page.waitForTimeout(300);
+    const beforeExampleEdit = await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"));
+    await example.locator("[data-calc-demo-field='m1']").fill("20");
+    await page.waitForTimeout(350);
+    expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBe(beforeExampleEdit);
+    await example.locator("[data-calc-demo-field='m5']").fill("");
+    await expect(page.locator("#bagOut")).toHaveClass(/danger/);
+    await expect(page.locator("#bagOut + .calc-copy-row")).toBeHidden();
+    await example.locator("[data-calc-demo-field='m5']").fill("5");
+    await page.selectOption("#langSelect", "pl");
+    await expect(example.locator("[data-calc-demo-field='m1']")).toHaveValue("20");
+    await expect(page.locator("#sp1m")).toHaveValue("37");
+    await expect(page.locator("#kSpeed")).toHaveValue("44");
+    await page.evaluate(() => savePlayerState(true));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
+    expect(saved.fields.sp1m.value).toBe("37");
+    expect(saved.fields.kSpeed.value).toBe("44");
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+        writeText: async text => { window.__copiedCalculatorResult = text; }
+      } });
+    });
+    await page.locator("#bagOut + .calc-copy-row [data-calc-action='copy']").click();
+    expect(await page.evaluate(() => window.__copiedCalculatorResult))
+      .toContain(await page.locator("#bagOut [data-calc-demo-label]").innerText());
+
+    await page.locator("#ev-bag [data-calc-action='reset']").click();
+    await expect(example).toBeHidden();
+    await expect(example.locator("[data-calc-demo-field='m1']")).toHaveValue("");
+    await expect(page.locator("#bagOut")).toBeHidden();
+    await expect(page.locator("#sp1m")).toHaveValue("37");
+    await expect(page.locator("#kSpeed")).toHaveValue("44");
+    await page.locator("#ev-bag button[onclick='calcBag()']").click();
+    await expect(page.locator("#bagOut [data-calc-demo-label]")).toHaveCount(0);
+    await expect(page.locator("#kSpeed")).toHaveValue("37");
+    await assertNoHorizontalOverflow(page, "calculator example");
+
+    await page.click("button[onclick=\"openEventSub('ev-tg', this)\"]");
+    const optional = page.locator("#ev-tg .calc-optional");
+    await optional.locator("summary").click();
+    await optional.locator("#tgHoursPerLevel").fill("2");
+    await optional.locator("summary").click();
+    await page.locator("#ev-tg button[onclick='calcTruegold()']").click();
+    await expect(page.locator("#tgOut")).toBeVisible();
+    await expect(optional.locator("#tgHoursPerLevel")).toHaveValue("2");
+    await expect(page.locator("#tgOut + .calc-copy-row [data-calc-action='copy']")).toBeVisible();
+  });
+
   test("tactical dock and KvK timeline retain their visual states", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -804,6 +866,7 @@ test.describe("Full UX behavioral audit", () => {
     await page.fill("#ttgOwned", "45");
     await page.fill("#tgDustOwned", "13421");
     await page.selectOption("#tgTroopTypes", "1");
+    await page.locator("#ev-tg .calc-optional summary").click();
     await page.fill("#tgHoursPerLevel", "2.5");
     await page.fill("#tgPowerPerLevel", "1000");
     await page.click("#tab-events button[onclick='calcTruegold()']");

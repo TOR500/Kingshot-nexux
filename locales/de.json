@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Basiert auf vorhandenen KvK-Punkten pro Materialeinheit; nicht direkt mit Amulett-Attributen vergleichbar.",
   "optimizerChiefGearRanksMissing": "Wähle die aktuellen Ränge der sechs Ausrüstungsteile.",
   "optimizerChiefGearRoi": "KvK +{points} Punkte · {ratio} Punkte pro Material",
-  "optimizerChiefGearCost": "{satin} Satin · {threads} vergoldete Fäden · {vision} Handwerkervision"
+  "optimizerChiefGearCost": "{satin} Satin · {threads} vergoldete Fäden · {vision} Handwerkervision",
+  "calcCopyResult": "Ergebnis kopieren",
+  "calcCopied": "Ergebnis kopiert.",
+  "calcCopyFailed": "Kopieren fehlgeschlagen. Markiere und kopiere das Ergebnis manuell.",
+  "calcShowDemo": "Beispiel anzeigen",
+  "calcClearResult": "Beispiel und Ergebnis löschen",
+  "calcDemoNotice": "Nur ein Beispiel – keine gespeicherten Spielerdaten.",
+  "calcBagDescription": "Gib die Anzahl jeder Beschleunigung aus deinem Rucksack ein.",
+  "calcOptionalEstimates": "Optional: Zeit- und Machtwerte",
+  "calcEnterGameValues": "Gib deine Spielwerte für die Berechnung ein.",
+  "calcWidgetDescription": "Gib Waffenstufen und vorhandene Widgets ein, um den Fehlbedarf zu sehen.",
+  "calcCharmDescription": "Gib die Stufen aller Talismane und deine Materialien für den Ausbau ein.",
+  "calcGearDescription": "Gib Ausrüstungsränge und Materialien ein, um eine Verstärkung zu planen.",
+  "calcHealingDescription": "Gib Verwundete und Allianz-Hilfe ein, um Heilung und Rückgewinnung zu planen."
 }

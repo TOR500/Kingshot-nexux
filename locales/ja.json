@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "既存の総素材単位あたりKvKポイントを使用。チャームのステータス上昇とは直接比較できません。",
   "optimizerChiefGearRanksMissing": "強化候補を表示するには、6枠の現在ランクを選択してください。",
   "optimizerChiefGearRoi": "KvK +{points}ポイント · 素材あたり{ratio}ポイント",
-  "optimizerChiefGearCost": "{satin} サテン · {threads} 金糸 · {vision} 職人のビジョン"
+  "optimizerChiefGearCost": "{satin} サテン · {threads} 金糸 · {vision} 職人のビジョン",
+  "calcCopyResult": "結果をコピー",
+  "calcCopied": "結果をコピーしました。",
+  "calcCopyFailed": "コピーできませんでした。結果を選択して手動でコピーしてください。",
+  "calcShowDemo": "例を表示",
+  "calcClearResult": "例と結果を消去",
+  "calcDemoNotice": "これは例であり、保存済みのプレイヤーデータではありません。",
+  "calcBagDescription": "バッグ内の各加速アイテムの数を入力してください。",
+  "calcOptionalEstimates": "任意：時間と戦力の推定",
+  "calcEnterGameValues": "計算するにはゲーム内の数値を入力してください。",
+  "calcWidgetDescription": "武器レベルと所持ウィジェットを入力して不足数を確認します。",
+  "calcCharmDescription": "各チャームのレベルと素材を入力して強化を計画します。",
+  "calcGearDescription": "装備のランクと素材を入力して注入を計画します。",
+  "calcHealingDescription": "負傷兵と同盟支援を入力して分割治療と回復を計画します。"
 }

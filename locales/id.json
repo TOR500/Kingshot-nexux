@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Menggunakan poin KvK berdasarkan total unit material; tidak sebanding langsung dengan kenaikan stat pesona.",
   "optimizerChiefGearRanksMissing": "Pilih peringkat saat ini untuk enam slot agar dapat mengurutkan peningkatan.",
   "optimizerChiefGearRoi": "+{points} poin KvK · {ratio} per material",
-  "optimizerChiefGearCost": "{satin} Satin · {threads} Benang Berlapis Emas · {vision} Visi Pengrajin"
+  "optimizerChiefGearCost": "{satin} Satin · {threads} Benang Berlapis Emas · {vision} Visi Pengrajin",
+  "calcCopyResult": "Salin hasil",
+  "calcCopied": "Hasil disalin.",
+  "calcCopyFailed": "Gagal menyalin. Pilih dan salin hasil secara manual.",
+  "calcShowDemo": "Tampilkan contoh",
+  "calcClearResult": "Hapus contoh dan hasil",
+  "calcDemoNotice": "Hanya contoh, bukan data pemain yang tersimpan.",
+  "calcBagDescription": "Masukkan jumlah setiap percepatan di tasmu.",
+  "calcOptionalEstimates": "Opsional: perkiraan waktu dan kekuatan",
+  "calcEnterGameValues": "Masukkan nilai dari gim untuk menghitung.",
+  "calcWidgetDescription": "Masukkan level senjata dan widget yang dimiliki untuk mengetahui kekurangannya.",
+  "calcCharmDescription": "Masukkan level setiap charm dan bahanmu untuk merencanakan peningkatan.",
+  "calcGearDescription": "Masukkan peringkat perlengkapan dan bahan untuk merencanakan infusi.",
+  "calcHealingDescription": "Masukkan pasukan terluka dan bantuan aliansi untuk merencanakan penyembuhan dan pemulihan."
 }

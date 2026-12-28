@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Mevcut modellenmiş toplam malzeme başına KvK puanını kullanır; tılsım istatistik artışıyla doğrudan karşılaştırılamaz.",
   "optimizerChiefGearRanksMissing": "Yükseltmeleri sıralamak için altı parçanın mevcut rütbesini seçin.",
   "optimizerChiefGearRoi": "+{points} KvK puanı · malzeme başına {ratio}",
-  "optimizerChiefGearCost": "{satin} saten · {threads} yaldızlı iplik · {vision} zanaatkâr görüşü"
+  "optimizerChiefGearCost": "{satin} saten · {threads} yaldızlı iplik · {vision} zanaatkâr görüşü",
+  "calcCopyResult": "Sonucu kopyala",
+  "calcCopied": "Sonuç kopyalandı.",
+  "calcCopyFailed": "Kopyalanamadı. Sonucu seçip elle kopyalayın.",
+  "calcShowDemo": "Örneği göster",
+  "calcClearResult": "Örneği ve sonucu temizle",
+  "calcDemoNotice": "Yalnızca örnektir; kayıtlı oyuncu verileriniz değildir.",
+  "calcBagDescription": "Çantanızdaki her hızlandırıcı türünün sayısını girin.",
+  "calcOptionalEstimates": "İsteğe bağlı: süre ve güç tahminleri",
+  "calcEnterGameValues": "Hesaplamak için oyun içi değerlerinizi girin.",
+  "calcWidgetDescription": "Eksik miktarı görmek için silah seviyelerini ve widget sayınızı girin.",
+  "calcCharmDescription": "Yükseltmeleri planlamak için tılsım seviyelerini ve malzemelerinizi girin.",
+  "calcGearDescription": "Bir güçlendirme planlamak için ekipman rütbelerini ve malzemeleri girin.",
+  "calcHealingDescription": "İyileştirme gruplarını ve kurtarmayı planlamak için yaralıları ve ittifak yardımını girin."
 }

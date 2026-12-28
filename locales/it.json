@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Usa i punti KvK stimati per unità totale di materiali; non è direttamente confrontabile con le statistiche degli amuleti.",
   "optimizerChiefGearRanksMissing": "Imposta il grado attuale dei sei pezzi per classificare i potenziamenti.",
   "optimizerChiefGearRoi": "+{points} punti KvK · {ratio} per materiale",
-  "optimizerChiefGearCost": "{satin} rasi · {threads} fili dorati · {vision} visioni dell’artigiano"
+  "optimizerChiefGearCost": "{satin} rasi · {threads} fili dorati · {vision} visioni dell’artigiano",
+  "calcCopyResult": "Copia risultato",
+  "calcCopied": "Risultato copiato.",
+  "calcCopyFailed": "Copia non riuscita. Seleziona e copia il risultato manualmente.",
+  "calcShowDemo": "Mostra esempio",
+  "calcClearResult": "Cancella esempio e risultato",
+  "calcDemoNotice": "Solo un esempio: non sono i tuoi dati salvati.",
+  "calcBagDescription": "Inserisci la quantità di ogni acceleratore nello zaino.",
+  "calcOptionalEstimates": "Facoltativo: stime di tempo e potenza",
+  "calcEnterGameValues": "Inserisci i valori di gioco per calcolare.",
+  "calcWidgetDescription": "Inserisci i livelli dell’arma e i widget posseduti per vedere quanti mancano.",
+  "calcCharmDescription": "Inserisci i livelli degli amuleti e i materiali per pianificare i miglioramenti.",
+  "calcGearDescription": "Inserisci i ranghi dell’equipaggiamento e i materiali per pianificare un’infusione.",
+  "calcHealingDescription": "Inserisci i feriti e gli aiuti dell’alleanza per pianificare cure e recupero."
 }

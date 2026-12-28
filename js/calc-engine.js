@@ -59,10 +59,100 @@
       .forEach(addQuickIncrementControls);
   }
 
+  function initializeResultCopy(root = document) {
+    const results = [...root.querySelectorAll(".card .res[id]")];
+    if (root instanceof Element && root.matches(".card .res[id]")) results.unshift(root);
+    results.forEach(out => {
+      if (out.dataset.copyReady) return;
+      out.dataset.copyReady = "true";
+      const row = document.createElement("div");
+      row.className = "calc-copy-row";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-sm";
+      button.dataset.calcAction = "copy";
+      button.dataset.i18n = "calcCopyResult";
+      button.textContent = t("calcCopyResult");
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(out.innerText.trim());
+          showToast(t("calcCopied"), "info");
+        } catch (error) {
+          showToast(t("calcCopyFailed"), "error");
+        }
+      });
+      row.appendChild(button);
+      out.insertAdjacentElement("afterend", row);
+    });
+  }
+
+  function calculateBagDemo() {
+    const config = window.CALC_CONFIGS?.bag;
+    const out = document.getElementById("bagOut");
+    const panel = document.querySelector("[data-calc-demo-panel]");
+    if (!config || !out || !panel) return;
+    const values = {};
+    let invalid = false;
+    panel.querySelectorAll("[data-calc-demo-field]").forEach(input => {
+      const value = parseCompactNumber(input.value);
+      if (!Number.isFinite(value) || value < 0) invalid = true;
+      values[input.dataset.calcDemoField] = value;
+    });
+    out.innerHTML = "";
+    const notice = document.createElement("div");
+    notice.className = "calc-demo-notice";
+    notice.dataset.calcDemoLabel = "";
+    notice.textContent = t("calcDemoNotice");
+    out.appendChild(notice);
+    out.dataset.calcDemo = "true";
+    out.classList.remove("hidden", "danger", "warn");
+    if (invalid) {
+      out.classList.add("danger");
+      const error = document.createElement("div");
+      error.textContent = t("invalidCalcInput");
+      out.appendChild(error);
+      return;
+    }
+    const result = config.compute(values, { demo: true });
+    out.insertAdjacentHTML("beforeend", config.render(result, values, config));
+  }
+
+  function showBagDemo() {
+    const panel = document.querySelector("[data-calc-demo-panel]");
+    if (!panel) return;
+    const values = { m1: 10, m5: 5, h1: 2, h3: 0, h8: 0, h24: 0 };
+    panel.querySelectorAll("[data-calc-demo-field]").forEach(input => {
+      input.value = values[input.dataset.calcDemoField];
+      input.oninput = calculateBagDemo;
+    });
+    panel.classList.remove("hidden");
+    calculateBagDemo();
+  }
+
+  function clearBagResult() {
+    const out = document.getElementById("bagOut");
+    if (!out) return;
+    const panel = document.querySelector("[data-calc-demo-panel]");
+    if (panel) {
+      panel.querySelectorAll("[data-calc-demo-field]").forEach(input => { input.value = ""; });
+      panel.classList.add("hidden");
+    }
+    out.textContent = "";
+    delete out.dataset.calcDemo;
+    out.classList.add("hidden");
+  }
+
+  window.showBagDemo = showBagDemo;
+  window.calculateBagDemo = calculateBagDemo;
+  window.clearBagResult = clearBagResult;
   initializeCompactInputs();
+  initializeResultCopy();
   new MutationObserver(records => {
     records.forEach(record => record.addedNodes.forEach(node => {
-      if (node.nodeType === Node.ELEMENT_NODE) initializeCompactInputs(node);
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        initializeCompactInputs(node);
+        initializeResultCopy(node);
+      }
     }));
   }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -87,6 +177,8 @@
     });
 
     const result = config.compute(values, config);
+    delete out.dataset.calcDemo;
+    if (key === "bag") document.querySelector("[data-calc-demo-panel]")?.classList.add("hidden");
     out.classList.remove("hidden");
     if (!result || typeof result !== "object") return false;
     if (result.error) {

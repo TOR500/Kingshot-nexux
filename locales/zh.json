@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "按现有模型的每单位材料 KvK 积分排序；不能与护符属性提升直接比较。",
   "optimizerChiefGearRanksMissing": "选择六个装备槽的当前等级以排列升级建议。",
   "optimizerChiefGearRoi": "KvK +{points} 积分 · 每单位材料 {ratio} 积分",
-  "optimizerChiefGearCost": "{satin} 缎料 · {threads} 镀金线 · {vision} 工匠之视"
+  "optimizerChiefGearCost": "{satin} 缎料 · {threads} 镀金线 · {vision} 工匠之视",
+  "calcCopyResult": "复制结果",
+  "calcCopied": "结果已复制。",
+  "calcCopyFailed": "复制失败，请选择结果并手动复制。",
+  "calcShowDemo": "显示示例",
+  "calcClearResult": "清除示例和结果",
+  "calcDemoNotice": "仅为示例，并非您保存的玩家数据。",
+  "calcBagDescription": "输入背包中各类加速道具的数量。",
+  "calcOptionalEstimates": "可选：时间和战力估算",
+  "calcEnterGameValues": "输入游戏内数值进行计算。",
+  "calcWidgetDescription": "输入武器等级和持有的组件，查看缺口。",
+  "calcCharmDescription": "输入各个宝石的等级和持有材料，规划升级。",
+  "calcGearDescription": "输入装备阶级和材料，规划强化。",
+  "calcHealingDescription": "输入伤兵数量和联盟帮助，规划分批治疗及救回。"
 }

@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Usa los puntos KvK modelados por unidad total de material; no se compara directamente con las estadísticas de amuletos.",
   "optimizerChiefGearRanksMissing": "Selecciona el rango actual de las seis piezas para ordenar las mejoras.",
   "optimizerChiefGearRoi": "+{points} puntos KvK · {ratio} por material",
-  "optimizerChiefGearCost": "{satin} satén · {threads} hilos dorados · {vision} visión artesanal"
+  "optimizerChiefGearCost": "{satin} satén · {threads} hilos dorados · {vision} visión artesanal",
+  "calcCopyResult": "Copiar resultado",
+  "calcCopied": "Resultado copiado.",
+  "calcCopyFailed": "No se pudo copiar. Selecciona y copia el resultado manualmente.",
+  "calcShowDemo": "Mostrar ejemplo",
+  "calcClearResult": "Borrar ejemplo y resultado",
+  "calcDemoNotice": "Solo es un ejemplo; no son tus datos guardados.",
+  "calcBagDescription": "Introduce la cantidad de cada acelerador de tu mochila.",
+  "calcOptionalEstimates": "Opcional: estimaciones de tiempo y poder",
+  "calcEnterGameValues": "Introduce tus valores del juego para calcular.",
+  "calcWidgetDescription": "Introduce los niveles del arma y tus widgets para ver cuánto falta.",
+  "calcCharmDescription": "Introduce los niveles de cada amuleto y tus materiales para planear mejoras.",
+  "calcGearDescription": "Introduce los rangos del equipo y los materiales para planear una infusión.",
+  "calcHealingDescription": "Introduce los heridos y la ayuda de la alianza para planear curación y recuperación."
 }

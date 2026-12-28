@@ -1,106 +1,47 @@
-name: Autonomous weekly architect
+name: Autonomous UX architect
 
 on:
   schedule:
     - cron: "0 7 * * *"
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Live Pages self-heal monitor"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
   issues: write
+  actions: write
+
+concurrency:
+  group: autonomous-ux-architect
+  cancel-in-progress: false
 
 jobs:
-  roadmap:
+  simplify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Generate evidence-based roadmap
-        run: node scripts/weekly-roadmap.js > "$RUNNER_TEMP/weekly-roadmap.md"
-
-      - name: Create or update roadmap issue
+      - name: Create evidence-based simplification issues
         uses: actions/github-script@v7
-        env:
-          ROADMAP_BODY_PATH: ${{ runner.temp }}/weekly-roadmap.md
         with:
           script: |
-            const fs = require("node:fs");
-            const title = "Weekly DOA Player Feature Roadmap";
-            const body = fs.readFileSync(process.env.ROADMAP_BODY_PATH, "utf8");
-            const { owner, repo } = context.repo;
-
+            const { collectFindings, publish } = require(`${process.env.GITHUB_WORKSPACE}/scripts/weekly-roadmap.js`);
+            const created = await publish({ github, context, core, findings: collectFindings() });
+            if (!created) return;
+            // Issues created with GITHUB_TOKEN emit no `issues` event, so start the dispatcher explicitly.
             try {
-              await github.rest.issues.getLabel({ owner, repo, name: "auto-roadmap" });
+              await github.rest.actions.createWorkflowDispatch({
+                ...context.repo, workflow_id: "auto-dispatch-issues.yml", ref: "main"
+              });
             } catch (error) {
-              if (error.status !== 404) throw error;
-              await github.rest.issues.createLabel({
-                owner, repo, name: "auto-roadmap", color: "1d76db",
-                description: "Evidence-based weekly player feature proposals"
-              });
+              core.warning(`Dispatcher not started; its daily schedule will pick the issues up (${error.status}).`);
             }
-
-            const { data: issues } = await github.rest.issues.listForRepo({
-              owner, repo, state: "open", labels: ["auto-roadmap"], per_page: 100
-            });
-            const existing = issues.find(issue => issue.title === title && !issue.pull_request);
-            if (existing) {
-              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
-              core.info(`Updated roadmap issue #${existing.number}.`);
-            } else {
-              const created = await github.rest.issues.create({
-                owner, repo, title, body, labels: ["auto-roadmap"]
-              });
-              core.info(`Created roadmap issue #${created.data.number}.`);
-            }
-
-  label-live-monitor-failures:
-    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-    steps:
-      - name: Label guarded live-monitor issues for Copilot
-        uses: actions/github-script@v7
-        with:
-          script: |
-              const { owner, repo } = context.repo;
-              const marker = "<!-- live-pages-self-heal-monitor -->";
-              const { data: issues } = await github.rest.issues.listForRepo({
-                owner, repo, state: "open", labels: ["auto-fix"], per_page: 100
-              });
-              const issue = issues.find(item =>
-                !item.pull_request &&
-                item.user?.login === "github-actions[bot]" &&
-                item.body?.includes(marker)
-              );
-              if (!issue) {
-                core.info("No guarded live-monitor auto-fix issue found; nothing to label.");
-                return;
-              }
-
-              try {
-                await github.rest.issues.getLabel({ owner, repo, name: "ready-for-copilot" });
-              } catch (error) {
-                if (error.status !== 404) throw error;
-                await github.rest.issues.createLabel({
-                  owner, repo, name: "ready-for-copilot", color: "1d76db",
-                  description: "Guarded for human-reviewed Copilot remediation"
-                });
-              }
-
-              if (!issue.labels.some(label => label.name === "ready-for-copilot")) {
-                await github.rest.issues.addLabels({
-                  owner, repo, issue_number: issue.number, labels: ["ready-for-copilot"]
-                });
-              }
-              core.info(`Labeled guarded live-monitor issue #${issue.number}.`);

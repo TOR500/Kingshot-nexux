@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Na podstawie istniejących punktów KvK na łączną jednostkę materiału; nie porównuj bezpośrednio ze statystykami amuletów.",
   "optimizerChiefGearRanksMissing": "Wybierz obecne rangi 6 elementów wyposażenia, aby uszeregować ulepszenia.",
   "optimizerChiefGearRoi": "KvK +{points} pkt · {ratio} pkt na jednostkę materiału",
-  "optimizerChiefGearCost": "{satin} satyny · {threads} pozłacanych nici · {vision} wizji rzemieślnika"
+  "optimizerChiefGearCost": "{satin} satyny · {threads} pozłacanych nici · {vision} wizji rzemieślnika",
+  "calcCopyResult": "Kopiuj wynik",
+  "calcCopied": "Wynik skopiowany.",
+  "calcCopyFailed": "Nie udało się skopiować. Zaznacz wynik i skopiuj go ręcznie.",
+  "calcShowDemo": "Pokaż przykład",
+  "calcClearResult": "Wyczyść przykład i wynik",
+  "calcDemoNotice": "Tylko przykład — to nie są zapisane dane gracza.",
+  "calcBagDescription": "Wpisz liczbę przyspieszeń każdego rodzaju z plecaka.",
+  "calcOptionalEstimates": "Opcjonalnie: szacunki czasu i mocy",
+  "calcEnterGameValues": "Wpisz wartości z gry, aby obliczyć wynik.",
+  "calcWidgetDescription": "Wpisz poziomy broni i posiadane widgety, aby sprawdzić brak.",
+  "calcCharmDescription": "Wpisz poziomy klejnotów i posiadane materiały, aby zaplanować ulepszenia.",
+  "calcGearDescription": "Wpisz rangi ekwipunku i materiały, aby zaplanować ulepszenie.",
+  "calcHealingDescription": "Wpisz liczbę rannych i pomoc sojuszu, aby zaplanować paczki leczenia i odzysk."
 }

@@ -768,5 +768,18 @@
   "optimizerChiefGearRoiHint": "Basé sur les points KvK modélisés par unité totale de matériaux ; non comparable directement au gain des charmes.",
   "optimizerChiefGearRanksMissing": "Saisissez les rangs actuels des six pièces pour classer les améliorations.",
   "optimizerChiefGearRoi": "+{points} points KvK · {ratio} points par matériau",
-  "optimizerChiefGearCost": "{satin} satins · {threads} fils dorés · {vision} visions d’artisan"
+  "optimizerChiefGearCost": "{satin} satins · {threads} fils dorés · {vision} visions d’artisan",
+  "calcCopyResult": "Copier le résultat",
+  "calcCopied": "Résultat copié.",
+  "calcCopyFailed": "Copie impossible. Sélectionnez et copiez le résultat manuellement.",
+  "calcShowDemo": "Afficher un exemple",
+  "calcClearResult": "Effacer l’exemple et le résultat",
+  "calcDemoNotice": "Exemple uniquement : ce ne sont pas vos données enregistrées.",
+  "calcBagDescription": "Indiquez le nombre de chaque accélération dans votre sac.",
+  "calcOptionalEstimates": "Facultatif : estimations du temps et de la puissance",
+  "calcEnterGameValues": "Saisissez vos valeurs en jeu pour calculer.",
+  "calcWidgetDescription": "Indiquez les niveaux d’arme et vos widgets pour connaître le manque.",
+  "calcCharmDescription": "Indiquez les niveaux des charmes et vos matériaux pour planifier les améliorations.",
+  "calcGearDescription": "Indiquez les rangs d’équipement et les matériaux pour préparer une infusion.",
+  "calcHealingDescription": "Indiquez les blessés et l’aide de l’alliance pour planifier les soins et la récupération."
 }
