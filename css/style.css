@@ -163,6 +163,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .hero-meta-card p { margin: 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
 .hero-meta-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .hero-meta-empty { margin: 12px 0; }
+.hero-meta-source { display: inline-flex; align-items: center; min-height: 40px; }
 .rally-coordinator #rallyCalloutOut { margin-top: 12px; }
 .rally-joiners { margin: 4px 0 10px; }
 .chief-gear-slots { margin-bottom: 12px; }
