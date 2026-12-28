@@ -6,7 +6,9 @@ const fs = require("node:fs");
 const CHECK_WORKFLOW_NAME = "Check site";
 const CHECK_WORKFLOW_PATH = ".github/workflows/check-site.yml";
 const PR_EVENT_ACTIONS = new Set(["opened", "synchronize", "ready_for_review"]);
-const VALIDATION_FILES = new Set(["package.json", "package-lock.json", "playwright.config.js"]);
+const VALIDATION_FILES = new Set([
+  "package.json", "package-lock.json", "npm-shrinkwrap.json", ".npmrc", "playwright.config.js"
+]);
 
 function isValidationInput(name) {
   return VALIDATION_FILES.has(name) ||

@@ -259,7 +259,8 @@ test("validation changes, including renames and later pages, block both merge tr
     [{ filename: "other.yml", previous_filename: ".github/workflows/check-site.yml", status: "renamed" }],
     [...normalFiles, { filename: ".github/workflows/new.yml", status: "added" }],
     ...["tests/smoke.spec.js", "scripts/validate-game-math.js", "package.json",
-      "package-lock.json", "playwright.config.js"].map(filename => [{ filename, status: "modified" }])
+      "package-lock.json", "npm-shrinkwrap.json", ".npmrc", "playwright.config.js"]
+      .map(filename => [{ filename, status: "modified" }])
   ]) {
     for (const eventName of ["workflow_run", "check_suite"]) {
       const currentRun = workflowRun();
