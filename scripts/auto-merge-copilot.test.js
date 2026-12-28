@@ -23,6 +23,7 @@ function pullRequest(overrides = {}) {
     base: { ref: "main", sha: "base-1", repo: { full_name: "owner/repo" } },
     mergeable: true,
     mergeable_state: "clean",
+    changed_files: 1,
     ...overrides
   };
 }
@@ -47,7 +48,9 @@ function workflowRun(overrides = {}) {
   };
 }
 
-function fakeApi({ pull = pullRequest(), run = workflowRun(), latest = run } = {}) {
+function fakeApi({ pull = pullRequest(), run = workflowRun(), latest = run, files = [
+  { filename: "js/app.js", status: "modified" }
+] } = {}) {
   const calls = [];
   return {
     calls,
@@ -72,6 +75,7 @@ function fakeApi({ pull = pullRequest(), run = workflowRun(), latest = run } = {
         calls.push(["getPullRequest"]);
         return pull;
       },
+      listPullRequestFiles: async (_repository, _number, page) => files.slice((page - 1) * 100, page * 100),
       listWorkflowRuns: async () => {
         calls.push(["listWorkflowRuns"]);
         return { workflow_runs: [latest] };
@@ -244,6 +248,62 @@ test("check_suite completion merges only after current Check site run/head verif
     payload: { action: "completed", check_suite: suite }
   });
   assert.equal(calls.some(([name]) => name === "mergePullRequest"), true);
+});
+
+test("validation changes, including renames and later pages, block both merge triggers", async () => {
+  const normalFiles = Array.from({ length: 100 }, (_, i) => ({
+    filename: `js/file${i}.js`, status: "modified"
+  }));
+  for (const files of [
+    [{ filename: ".github/workflows/check-site.yml", status: "modified" }],
+    [{ filename: "other.yml", previous_filename: ".github/workflows/check-site.yml", status: "renamed" }],
+    [...normalFiles, { filename: ".github/workflows/new.yml", status: "added" }],
+    ...["tests/smoke.spec.js", "scripts/validate-game-math.js", "package.json",
+      "package-lock.json", "playwright.config.js"].map(filename => [{ filename, status: "modified" }])
+  ]) {
+    for (const eventName of ["workflow_run", "check_suite"]) {
+      const currentRun = workflowRun();
+      const { api, calls } = fakeApi({
+        pull: pullRequest({ changed_files: files.length }), files
+      });
+      const checkSuite = {
+        status: "completed", conclusion: "success",
+        head_sha: currentRun.head_sha, pull_requests: currentRun.pull_requests
+      };
+      await run({
+        api, repository: "owner/repo", eventName,
+        payload: { action: "completed", workflow_run: currentRun, check_suite: checkSuite }
+      });
+      assert.equal(calls.some(([name]) => name === "mergePullRequest"), false);
+      assert.equal(calls.some(([name]) => name === "deleteBranch"), false);
+    }
+  }
+});
+
+test("incomplete or unverifiable changed-file lists fail closed", async () => {
+  for (const fixture of [
+    { pull: pullRequest({ changed_files: 3001 }) },
+    { pull: pullRequest({ changed_files: 2 }) },
+    { pull: pullRequest({ changed_files: undefined }) },
+    { files: [{ filename: "other.yml", status: "renamed" }] }
+  ]) {
+    const { api, calls } = fakeApi(fixture);
+    await handleWorkflowRun(api, "owner/repo", { workflow_run: workflowRun() });
+    assert.equal(calls.some(([name]) => name === "mergePullRequest"), false);
+  }
+});
+
+test("a PR changed while listing files cannot merge", async () => {
+  const { api, calls } = fakeApi();
+  let reads = 0;
+  api.getPullRequest = async () => {
+    reads++;
+    return reads < 3 ? pullRequest() : pullRequest({
+      head: { ...pullRequest().head, sha: "new-head" }
+    });
+  };
+  await handleWorkflowRun(api, "owner/repo", { workflow_run: workflowRun() });
+  assert.equal(calls.some(([name]) => name === "mergePullRequest"), false);
 });
 
 test("check_suite with stale head or failed latest Check site run cannot merge", async () => {

@@ -6,6 +6,12 @@ const fs = require("node:fs");
 const CHECK_WORKFLOW_NAME = "Check site";
 const CHECK_WORKFLOW_PATH = ".github/workflows/check-site.yml";
 const PR_EVENT_ACTIONS = new Set(["opened", "synchronize", "ready_for_review"]);
+const VALIDATION_FILES = new Set(["package.json", "package-lock.json", "playwright.config.js"]);
+
+function isValidationInput(name) {
+  return VALIDATION_FILES.has(name) ||
+    [".github/workflows/", "scripts/", "tests/"].some(prefix => name.startsWith(prefix));
+}
 
 function isCopilotPullRequest(pullRequest, repository) {
   const [repositoryOwner] = String(repository || "").split("/");
@@ -62,6 +68,8 @@ function createApi(token, apiUrl = "https://api.github.com", fetchImpl = fetch) 
     listWorkflowRuns: (repository, workflowId, branch, page) =>
       request(`/repos/${repository}/actions/workflows/${workflowId}/runs?branch=${encodeURIComponent(branch)}&event=pull_request&per_page=100&page=${page}`),
     getPullRequest: (repository, number) => request(`/repos/${repository}/pulls/${number}`),
+    listPullRequestFiles: (repository, number, page) =>
+      request(`/repos/${repository}/pulls/${number}/files?per_page=100&page=${page}`),
     updatePullRequest: (repository, number, body) => request(`/repos/${repository}/pulls/${number}`, {
       method: "PATCH",
       body: JSON.stringify(body)
@@ -137,11 +145,36 @@ async function addFailureComment(api, repository, pullRequest, run, serverUrl) {
 }
 
 async function mergeCurrentPullRequest(api, repository, pullRequest, run) {
-  const current = await api.getPullRequest(repository, pullRequest.number);
+  let current = await api.getPullRequest(repository, pullRequest.number);
   if (current.state !== "open" ||
       !isCopilotPullRequest(current, repository) ||
       current.head.sha !== pullRequest.head.sha ||
       current.base.sha !== pullRequest.base.sha ||
+      !hasExactHeadAndBase(run, current) ||
+      current.mergeable !== true ||
+      current.mergeable_state !== "clean") return false;
+
+  if (!Number.isInteger(current.changed_files) || current.changed_files < 1 ||
+      current.changed_files > 3000) return false;
+  let count = 0;
+  for (let page = 1; count < current.changed_files; page++) {
+    const files = await api.listPullRequestFiles(repository, current.number, page);
+    if (!Array.isArray(files) || files.length === 0 || files.length > 100) return false;
+    for (const file of files) {
+      if (typeof file.filename !== "string" || typeof file.status !== "string" ||
+          (file.status === "renamed" && typeof file.previous_filename !== "string") ||
+          [file.filename, file.previous_filename].some(name =>
+            typeof name === "string" && isValidationInput(name))) return false;
+    }
+    count += files.length;
+    if (count > current.changed_files) return false;
+  }
+  current = await api.getPullRequest(repository, pullRequest.number);
+  if (current.state !== "open" ||
+      !isCopilotPullRequest(current, repository) ||
+      current.head.sha !== pullRequest.head.sha ||
+      current.base.sha !== pullRequest.base.sha ||
+      current.changed_files !== count ||
       !hasExactHeadAndBase(run, current) ||
       current.mergeable !== true ||
       current.mergeable_state !== "clean") return false;
