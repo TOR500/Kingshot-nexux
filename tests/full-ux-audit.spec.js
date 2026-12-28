@@ -289,7 +289,7 @@ test.describe("Full UX behavioral audit", () => {
   test("tactical dock and KvK timeline retain their visual states", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await prepareAndLogin(page);
+      await prepareAndLogin(page, { freshProfile: true });
       const tabs = page.locator(".primary-nav .tab");
       await expect(tabs).toHaveCount(4);
       for (let i = 0; i < 4; i++) {
@@ -717,7 +717,7 @@ test.describe("Full UX behavioral audit", () => {
   for (const viewport of VIEWPORTS) {
     test(`player-driven full audit for ${viewport.name}`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== "chromium", "Ten audyt uruchamia scenariusze viewportów wewnątrz jednego projektu.");
-      test.setTimeout(90000);
+      test.setTimeout(180000);
       const consoleErrors = [];
       const pageErrors = [];
       page.removeAllListeners("console");

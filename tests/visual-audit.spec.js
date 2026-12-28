@@ -73,7 +73,16 @@ for (const viewport of [
     const { consoleErrors, pageErrors } = collectErrors(page);
     await page.setViewportSize(viewport);
     await signIn(page);
-    await assertLayout(page, `${viewport.width}x${viewport.height}`);
+    for (const section of ["audit", "optimizer", "tactics", "events"]) {
+      await page.click(`.tabs .tab[data-section='${section}']`);
+      await expect(page.locator(`.sec[data-tab='${section}']`)).toBeVisible();
+      await page.screenshot({
+        path: testInfo.outputPath(`ui-${viewport.width}x${viewport.height}-${section}.png`),
+        fullPage: true,
+        animations: "disabled"
+      });
+      await assertLayout(page, `${viewport.width}x${viewport.height} ${section}`);
+    }
     await page.click(".tabs .tab[data-section='events']");
     await expect(page.locator("#kvkTrackerSummary")).toBeVisible();
     await assertLayout(page, `${viewport.width}x${viewport.height} KvK tracker`);

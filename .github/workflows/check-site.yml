@@ -12,7 +12,7 @@ permissions:
 jobs:
   check-site:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -69,5 +69,14 @@ jobs:
 
       - name: Run Playwright smoke, behavioral, and visual audits
         env:
-          PLAYWRIGHT_GLOBAL_TIMEOUT_MS: "150000"
+          PLAYWRIGHT_GLOBAL_TIMEOUT_MS: "480000"
         run: npx playwright test tests/smoke.spec.js tests/full-ux-audit.spec.js tests/visual-audit.spec.js
+
+      - name: Upload visual audit screenshots
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: ui-screenshots
+          path: test-results/**/ui-*.png
+          if-no-files-found: error
+          retention-days: 7
