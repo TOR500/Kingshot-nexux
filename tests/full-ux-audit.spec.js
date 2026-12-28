@@ -286,6 +286,27 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("tactical dock and KvK timeline retain their visual states", async ({ page }) => {
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await prepareAndLogin(page);
+      const tabs = page.locator(".primary-nav .tab");
+      await expect(tabs).toHaveCount(4);
+      for (let i = 0; i < 4; i++) {
+        expect(await tabs.nth(i).evaluate(element => getComputedStyle(element, "::before").maskImage)).not.toBe("none");
+      }
+      await tabs.nth(3).click();
+      await expect(tabs.nth(3)).toHaveClass(/active/);
+      const row = page.locator("#kvkPlanDone1").locator("..").locator("..");
+      const before = await row.evaluate(element => getComputedStyle(element).borderInlineStartColor);
+      await page.check("#kvkPlanDone1");
+      await expect(page.locator("#kvkTrackerSummary")).toContainText("1/5");
+      await expect.poll(() => row.evaluate(element => getComputedStyle(element).borderInlineStartColor)).not.toBe(before);
+      await assertNoHorizontalOverflow(page, `tactical dock ${viewport.name}`);
+      await page.click("#logoutBtn");
+    }
+  });
+
   test("Mini-Andrzej uses entered stock and distinguishes demo data", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
