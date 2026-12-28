@@ -565,7 +565,9 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#govOut .optimizer-roi-item.gear-roi-item")).toHaveCount(3);
       await expect(page.locator("#govOut .chief-gear-snapshot > div")).toHaveCount(6);
       await expect(page.locator("#govOut .chief-gear-snapshot")).toContainText("Red");
-      await expect(page.locator("#govOut .optimizer-roi-item.gear-roi-item")).toContainText("Ready to upgrade");
+      await expect(page.locator("#govOut .gear-roi-item .badge.ready")).toHaveText([
+        "Ready to upgrade", "Ready to upgrade", "Ready to upgrade"
+      ]);
       await page.locator("#ch_inf_1").fill("");
       await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
       await expect(page.locator("#govOut")).toHaveText(
