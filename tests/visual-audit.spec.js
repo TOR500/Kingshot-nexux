@@ -49,44 +49,31 @@ async function assertUncovered(page, selector, label) {
   expect(uncovered, `${label}: target is obscured`).toBe(true);
 }
 
-test("mobile and desktop visual, offline, and lazy OCR audit", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium", "Viewport audits run once in Chromium.");
-  test.setTimeout(120000);
-
+function collectErrors(page) {
   const consoleErrors = [];
   const pageErrors = [];
-  const ocrRequests = [];
   page.on("console", message => {
     if (message.type() === "error" && !message.text().startsWith("X-Frame-Options may only be set via an HTTP header")) {
       consoleErrors.push(message.text());
     }
   });
   page.on("pageerror", error => pageErrors.push(error.message || String(error)));
-  await page.route("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", async route => {
-    ocrRequests.push(route.request().url());
-    await route.fulfill({
-      contentType: "application/javascript",
-      body: "window.Tesseract={createWorker:async()=>({recognize:async()=>({data:{text:''}}),terminate:async()=>{}})};"
-    });
-  });
-  page.on("request", request => {
-    if (/tesseract(?:\.js|-core)|tessdata/i.test(request.url())) ocrRequests.push(request.url());
-  });
+  return { consoleErrors, pageErrors };
+}
 
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+for (const viewport of [
+  { width: 375, height: 812 },
+  { width: 412, height: 915 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 }
+]) {
+  test(`visual audit ${viewport.width}x${viewport.height}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Viewport audits run once in Chromium.");
+    test.setTimeout(45000);
+    const { consoleErrors, pageErrors } = collectErrors(page);
     await page.setViewportSize(viewport);
     await signIn(page);
     await assertLayout(page, `${viewport.width}x${viewport.height}`);
-    expect(await page.locator("script[src*='tesseract']").count()).toBe(0);
-    expect(ocrRequests, "Tesseract must not load before a scan").toEqual([]);
-    await page.setInputFiles("#multiImgInput", {
-      name: "scan.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgAExxN8AAAAASUVORK5CYII=", "base64")
-    });
-    await expect.poll(() => ocrRequests.length).toBeGreaterThan(0);
-    expect(ocrRequests.some(url => /tesseract\.js@5\/dist\/tesseract\.min\.js/.test(url))).toBe(true);
-    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 50)));
     await page.click(".tabs .tab[data-section='events']");
     await expect(page.locator("#kvkTrackerSummary")).toBeVisible();
     await assertLayout(page, `${viewport.width}x${viewport.height} KvK tracker`);
@@ -98,11 +85,35 @@ test("mobile and desktop visual, offline, and lazy OCR audit", async ({ page }, 
       `${viewport.width}x${viewport.height} Truegold action`);
     expect(consoleErrors, `${viewport.width}x${viewport.height}: console errors`).toEqual([]);
     expect(pageErrors, `${viewport.width}x${viewport.height}: page errors`).toEqual([]);
-    ocrRequests.length = 0;
-    await page.click("#logoutBtn");
-    await expect(page.locator("#loginScreen")).toBeVisible();
-  }
+  });
+}
 
+test("offline and lazy OCR audit", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Offline and OCR audits run once in Chromium.");
+  test.setTimeout(45000);
+  const { consoleErrors, pageErrors } = collectErrors(page);
+  const ocrRequests = [];
+  await page.route("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", async route => {
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: "window.Tesseract={createWorker:async()=>({recognize:async()=>({data:{text:''}}),terminate:async()=>{}})};"
+    });
+  });
+  page.on("request", request => {
+    if (/tesseract(?:\.js|-core)|tessdata/i.test(request.url())) ocrRequests.push(request.url());
+  });
+  await signIn(page);
+  expect(await page.locator("script[src*='tesseract']").count()).toBe(0);
+  expect(ocrRequests, "Tesseract must not load before a scan").toEqual([]);
+  await page.setInputFiles("#multiImgInput", {
+    name: "scan.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgAExxN8AAAAASUVORK5CYII=", "base64")
+  });
+  await expect.poll(() => ocrRequests.length).toBeGreaterThan(0);
+  expect(ocrRequests.some(url => /tesseract\.js@5\/dist\/tesseract\.min\.js/.test(url))).toBe(true);
+  await page.click("#logoutBtn");
+  await expect(page.locator("#loginScreen")).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);

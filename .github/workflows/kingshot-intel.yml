@@ -3,7 +3,7 @@ name: Kingshot Autonomous Intel
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 6 * * *"
 
 concurrency:
   group: kingshot-intel-auto-issue
