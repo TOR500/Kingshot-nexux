@@ -73,7 +73,12 @@ test("mobile and desktop visual, offline, and lazy OCR audit", async ({ page }, 
     if (/tesseract(?:\.js|-core)|tessdata/i.test(request.url())) ocrRequests.push(request.url());
   });
 
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 412, height: 915 },
+    { width: 768, height: 1024 },
+    { width: 1280, height: 800 }
+  ]) {
     await page.setViewportSize(viewport);
     await signIn(page);
     await assertLayout(page, `${viewport.width}x${viewport.height}`);

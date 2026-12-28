@@ -2,7 +2,7 @@ name: Autonomous weekly architect
 
 on:
   schedule:
-    - cron: "0 13 * * 1"
+    - cron: "0 7 * * *"
   workflow_dispatch:
   workflow_run:
     workflows: ["Live Pages self-heal monitor"]
