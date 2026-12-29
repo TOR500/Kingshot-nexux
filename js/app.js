@@ -1042,7 +1042,7 @@ async function loadRemoteConfig() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        !Array.isArray(data.codes) || typeof data.banner !== "string" ||
+        !Array.isArray(data.codes) ||
         typeof data.schedule !== "string" || typeof data.rules !== "string") {
       throw new Error(t("configInvalidFormat"));
     }
@@ -1061,7 +1061,6 @@ async function loadRemoteConfig() {
 }
 
 function applyConfigToUI() {
-  document.getElementById("bannerDisplay").textContent = appConfig.banner;
   document.getElementById("schedDisplay").textContent = appConfig.schedule;
   document.getElementById("rulesDisplay").textContent = appConfig.rules;
   renderCodes();

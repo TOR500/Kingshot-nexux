@@ -781,9 +781,11 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#auditDashboard")).toBeHidden();
   });
 
-  test("Truegold, Hero Gear, healing splitter, and announcement gift codes give actionable results", async ({ page }) => {
+  test("Truegold, Hero Gear, healing splitter, and gift codes give actionable results", async ({ page }) => {
     await prepareAndLogin(page);
 
+    await expect(page.locator("#bannerDisplay, [data-i18n='announcement']")).toHaveCount(0);
+    await expect(page.locator("#resetCountdown")).toBeVisible();
     await expect(page.locator("#ocrLanguage")).toHaveValue("eng");
     await page.evaluate(() => {
       Object.defineProperty(navigator, "clipboard", {
