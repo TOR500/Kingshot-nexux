@@ -348,6 +348,39 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#tgOut + .calc-copy-row [data-calc-action='copy']")).toBeVisible();
   });
 
+  test("advanced calculator fields stay available for War Academy and charm results", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("button[onclick=\"openEventSub('ev-academy', this)\"]");
+
+    const academyRows = page.locator("#academyTechRows .tech-row");
+    await expect(academyRows).toHaveCount(30);
+    const academyDetails = page.locator("#ev-academy details.ux-advanced").last();
+    await expect(academyDetails).not.toHaveAttribute("open", "");
+    await academyDetails.locator("summary").click();
+    await expect(academyRows.first()).toBeVisible();
+    await academyDetails.locator("summary").click();
+    await page.locator("#ev-academy button[onclick='calcWarAcademy()']").click();
+    await expect(page.locator("#academyOut")).toBeVisible();
+    expect(await page.locator("#academyOut").innerText()).not.toMatch(/NaN|undefined|null/);
+
+    await page.click(".tabs .tab[data-section='optimizer']");
+    await page.click("button[onclick=\"openSubTab('opt-charms', this)\"]");
+    const charmLevels = page.locator("#opt-charms details.ux-advanced");
+    await expect(charmLevels).not.toHaveAttribute("open", "");
+    await charmLevels.locator("summary").click();
+    for (const input of await page.locator("#opt-charms input[id^='ch_']").all()) {
+      await input.fill("4");
+    }
+    await page.locator("#cGuides").fill("100000");
+    await page.locator("#cDesigns").fill("100000");
+    await page.locator("#cSecrets").fill("1000");
+    await charmLevels.locator("summary").click();
+    await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
+    await expect(page.locator("#govOut")).toBeVisible();
+    expect(await page.locator("#govOut").innerText()).not.toMatch(/NaN|undefined|null/);
+  });
+
   test("tactical dock and KvK timeline retain their visual states", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -508,6 +541,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("no personalized priority");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#tab-troops details.ux-advanced summary").click();
     await page.locator("#wTotal").fill("10000");
     await page.locator("#hSpeed").fill("100");
     await page.locator("#hHelps").fill("20");
@@ -537,6 +571,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("606 troops");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#tab-troops details.ux-advanced summary").click();
     await page.locator("#hHelps").fill("0");
     await expect.poll(() => page.evaluate(() =>
       JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")).fields.hHelps.value)).toBe("0");
@@ -547,6 +582,7 @@ test.describe("Full UX behavioral audit", () => {
     await page.click(".tabs .tab[data-section='audit']");
     await page.click("#profileWelcome [data-i18n='demoProfileLoad']");
     await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#tab-troops details.ux-advanced summary").click();
     await page.locator("#wTotal").fill("4000");
     await page.locator("#hSpeed").fill("150");
     await page.locator("#hHelps").fill("15");
@@ -620,12 +656,14 @@ test.describe("Full UX behavioral audit", () => {
 
       await page.click(".tabs .tab[data-section='optimizer']");
       await page.click("#tab-optimizer .subtab[onclick*=\"opt-govgear\"]");
+      await page.locator("#opt-govgear details.ux-advanced").first().locator("summary").click();
       await page.selectOption("#chiefGearSlot1", "green");
       await page.selectOption("#chiefGearSlot2", "blue");
       await page.selectOption("#chiefGearSlot3", "purple");
       await page.selectOption("#chiefGearSlot4", "purple1");
       await page.selectOption("#chiefGearSlot5", "gold");
       await page.selectOption("#chiefGearSlot6", "red");
+      await page.locator("#opt-govgear details.ux-advanced").last().locator("summary").click();
       await page.locator("#ggSatin").fill("500000");
       await page.locator("#ggThreads").fill("5000");
       await page.locator("#ggVision").fill("5000");
@@ -634,6 +672,7 @@ test.describe("Full UX behavioral audit", () => {
         return state.fields?.chiefGearSlot6?.value;
       })).toBe("red");
       await page.click("#tab-optimizer .subtab[onclick*=\"opt-charms\"]");
+      await page.locator("#opt-charms details.ux-advanced summary").click();
       for (const type of ["inf", "arc", "cav"]) {
         for (let slot = 1; slot <= 6; slot++) {
           await page.locator(`#ch_${type}_${slot}`).fill("4");
@@ -767,6 +806,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#top3Out")).toContainText("1 more needed");
 
     await page.evaluate(() => openTab("tactics"));
+    await page.locator("#tab-troops details.ux-advanced summary").click();
     await page.fill("#wTotal", "10000");
     await page.fill("#hSpeed", "95");
     await page.fill("#hHelps", "28");
@@ -856,6 +896,7 @@ test.describe("Full UX behavioral audit", () => {
     await prepareAndLogin(page);
     await page.click(".tabs .tab[data-section='events']");
     await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
+    await page.locator("#ev-tg details.ux-advanced summary").click();
     await expect(page.locator("#tgOwned + .quick-increment-chips button")).toHaveCount(3);
     await page.locator("#tgOwned + .quick-increment-chips button").last().click();
     await expect(page.locator("#tgOwned")).toHaveValue("1000");

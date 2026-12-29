@@ -127,11 +127,13 @@ test.describe("Smoke", () => {
     await page.evaluate(() => openManualProfile());
     await page.locator("#audNick").fill("Persistent Warrior");
     await page.evaluate(() => openTab("optimizer"));
+    await page.locator("#opt-heroes details.ux-advanced summary").click();
     await page.locator("#infC").fill("77");
     await page.evaluate(() => {
       openTab("events");
       openEventSub("ev-academy");
     });
+    await page.locator("#ev-academy details.ux-advanced").last().locator("summary").click();
     await page.locator("#academyTechRows .tech-row").first().locator(".tech-to").fill("9");
     await expect.poll(async () => page.evaluate(() => {
       const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));

@@ -195,6 +195,9 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .calc-optional summary { cursor: pointer; color: var(--info); }
 .calc-demo-notice { font-weight: 700; margin-bottom: 8px; color: var(--info); }
 .toast { padding: 12px 16px; border: 1px solid var(--info); border-radius: 12px; background: rgba(16,24,41,.97); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.4); font-size: 13px; line-height: 1.45; animation: toast-in .18s ease-out; }
+.ux-advanced { min-width: 0; margin: 10px 0; padding: 10px 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; }
+.ux-advanced > summary { cursor: pointer; color: var(--info); font-size: 13px; font-weight: 700; }
+.ux-advanced[open] > summary { margin-bottom: 10px; }
 .card > p.info-box, .calc-help p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .toast.error { border-color: var(--err); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
