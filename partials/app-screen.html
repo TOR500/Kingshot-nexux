@@ -19,6 +19,28 @@
     <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
     <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
     <p data-i18n="advisorIntro"></p>
+    <section class="wargame-advisor" aria-labelledby="wargameTitle">
+      <h3 id="wargameTitle" data-i18n="wargameTitle"></h3>
+      <p data-i18n="wargameIntro"></p>
+      <label for="wargameStage" data-i18n="wargameStageLabel"></label>
+      <select id="wargameStage" onchange="updateWargamePlan()">
+        <option value="pre" data-i18n="wargameStagePre"></option>
+        <option value="tg14" data-i18n="wargameStageTg14"></option>
+        <option value="tg58" data-i18n="wargameStageTg58"></option>
+      </select>
+      <label for="wargameProfile" data-i18n="wargameProfileLabel"></label>
+      <select id="wargameProfile" onchange="updateWargamePlan()">
+        <option value="f2p" data-i18n="wargameProfileF2p"></option>
+        <option value="low" data-i18n="wargameProfileLow"></option>
+        <option value="leader" data-i18n="wargameProfileLead"></option>
+      </select>
+      <div id="wargamePlan" class="res wargame-plan" role="status" aria-live="polite"></div>
+      <button type="button" class="btn-sm" id="wargameCopy" onclick="copyWargamePlan()" data-i18n="wargameCopy"></button>
+      <details class="ux-advanced">
+        <summary data-i18n="wargameErrors"></summary>
+        <p data-i18n="wargameMistakes"></p>
+      </details>
+    </section>
     <button type="button" class="btn-sm" id="onboardingReplay" onclick="openOnboarding()" data-i18n="onboardingTitle"></button>
     <form onsubmit="routeAdvisorQuestion(event)">
       <label for="advisorQuestion" data-i18n="advisorAskLabel"></label>

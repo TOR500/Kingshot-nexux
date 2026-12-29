@@ -865,12 +865,52 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#auditDemoNotice")).toHaveText("Demo · sample data");
     await expect(page.locator("#auditDashboard")).toBeVisible();
     await expect(page.locator("#auditShareText")).toHaveValue(/^Demo · sample data\n/);
+    await expect(page.locator("#profileNextStepText")).not.toBeEmpty();
+    await expect(page.locator("#battleStatusFurnace")).toHaveText("30");
+    const download = page.waitForEvent("download");
+    await page.locator("#downloadCommanderCard").click();
+    expect((await download).suggestedFilename()).toBe("doa-commander-card.png");
     await page.click("#advisorToggle");
+    await expect(page.locator("#wargamePlan")).toContainText("Day 7:");
+    await expect(page.locator("#wargamePlan")).toContainText("not verified universal meta");
+    await page.selectOption("#wargameStage", "tg58");
+    await page.selectOption("#wargameProfile", "leader");
+    await expect(page.locator("#wargamePlan")).toContainText("TG5–TG8");
+    await expect(page.locator("#wargamePlan")).toContainText("four rally joiners");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+        writeText: async text => { window.__copiedWargamePlan = text; }
+      } });
+    });
+    await page.locator("#wargameCopy").click();
+    await expect.poll(() => page.evaluate(() => window.__copiedWargamePlan)).toContain("Day 7:");
     const healing = page.locator("#advisorTopics [data-advisor-tab='audit'][onclick=\"showAdvisorTopic('healing')\"]");
     await healing.click();
     await expect(healing).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#advisorTopics [data-advisor-tab='audit'][onclick=\"showAdvisorTopic('t11')\"]"))
       .toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("OCR pre-validation detects low resolution, darkness, and flat contrast locally", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    const results = await page.evaluate(async () => {
+      const makeImage = async (width, height, color) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, width, height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        return new File([blob], "quality.png", { type: "image/png" });
+      };
+      return [
+        await prevalidateImageForOCR(await makeImage(100, 100, "#777")),
+        await prevalidateImageForOCR(await makeImage(400, 300, "#111")),
+        await prevalidateImageForOCR(await makeImage(400, 300, "#777"))
+      ];
+    });
+    expect(results).toEqual(["ocrLowResolution", "ocrLowBrightness", "ocrLowContrast"]);
   });
 
   test("project source has no system alert calls", async () => {
