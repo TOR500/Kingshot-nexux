@@ -59,6 +59,13 @@ async function assertNoNaNOrUndefined(page, context) {
   expect(bodyText.includes("undefined"), `${context}: znaleziono undefined`).toBe(false);
 }
 
+async function ensureDetailsOpen(details) {
+  if (!await details.evaluate(element => element.open)) {
+    await details.locator(":scope > summary").click();
+  }
+  await expect(details).toHaveAttribute("open", "");
+}
+
 async function prepareAndLogin(page, { freshProfile = false } = {}) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
@@ -541,7 +548,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("no personalized priority");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
-    await page.locator("#tab-troops details.ux-advanced summary").click();
+    await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
     await page.locator("#wTotal").fill("10000");
     await page.locator("#hSpeed").fill("100");
     await page.locator("#hHelps").fill("20");
@@ -571,7 +578,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("606 troops");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
-    await page.locator("#tab-troops details.ux-advanced summary").click();
+    await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
     await page.locator("#hHelps").fill("0");
     await expect.poll(() => page.evaluate(() =>
       JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")).fields.hHelps.value)).toBe("0");
@@ -582,9 +589,10 @@ test.describe("Full UX behavioral audit", () => {
     await page.click(".tabs .tab[data-section='audit']");
     await page.click("#profileWelcome [data-i18n='demoProfileLoad']");
     await page.click(".tabs .tab[data-section='tactics']");
-    await page.locator("#tab-troops details.ux-advanced summary").click();
+    await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
     await page.locator("#wTotal").fill("4000");
     await page.locator("#hSpeed").fill("150");
+    await expect(page.locator("#hHelps")).toBeVisible();
     await page.locator("#hHelps").fill("15");
     await expect.poll(() => page.evaluate(() => {
       const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
