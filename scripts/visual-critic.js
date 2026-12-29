@@ -2,6 +2,7 @@
 const { chromium } = require("@playwright/test");
 const { createHash } = require("node:crypto");
 const { spawn } = require("node:child_process");
+const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
 
@@ -42,10 +43,9 @@ async function main() {
   const password = live ? process.env.LIVE_MEMBER_PASSWORD : "test-member-pass";
   let browser;
   try {
-    browser = await chromium.launch({
-      headless: true,
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || "/usr/bin/google-chrome"
-    });
+    const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH ||
+      (fs.existsSync(chromium.executablePath()) ? chromium.executablePath() : "/usr/bin/google-chrome");
+    browser = await chromium.launch({ headless: true, executablePath });
     for (const viewport of viewports) {
       const page = await browser.newPage({ viewport });
       await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -92,6 +92,12 @@ async function main() {
           return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
         };
         const issues = [];
+        const textContent = result.innerText;
+        if (!/\d/.test(textContent) || /NaN|undefined|Infinity/.test(textContent)) {
+          issues.push("result is empty or invalid");
+        }
+        const root = document.scrollingElement || document.documentElement;
+        if (root.scrollWidth > root.clientWidth) issues.push("result causes horizontal overflow");
         for (const element of [result, ...result.querySelectorAll("*")]) {
           if (!element.getClientRects().length) continue;
           const text = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE)

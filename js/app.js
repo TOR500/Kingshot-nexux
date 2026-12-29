@@ -1,4 +1,4 @@
-const ASSET_VERSION = "21";
+const ASSET_VERSION = "22";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -274,14 +274,18 @@ function advisorHealingAdvice() {
   });
 }
 
+function updateAdvisorExample() {
+  const example = document.getElementById("advisorExample");
+  if (example) example.classList.toggle("hidden", !document.querySelector("#ev-bag:not(.hidden)") || !document.querySelector(".sec[data-tab='events']:not(.hidden)"));
+}
+
 function toggleMiniAndrzej() {
   const panel = document.getElementById("miniAndrzej");
   const toggle = document.getElementById("advisorToggle");
   if (!panel || !toggle) return;
   const open = panel.classList.toggle("hidden") === false;
   toggle.setAttribute("aria-expanded", String(open));
-  const example = document.getElementById("advisorExample");
-  if (example) example.classList.toggle("hidden", !document.querySelector("#ev-bag:not(.hidden)") || !document.querySelector(".sec[data-tab='events']:not(.hidden)"));
+  updateAdvisorExample();
   if (open && !document.getElementById("advisorResult")?.classList.contains("hidden")) {
     if (advisorTopic === "t11") runMiniAndrzej();
     else showAdvisorTopic(advisorTopic);
@@ -670,6 +674,7 @@ function openTab(tabId, btn) {
   document.querySelectorAll(".tabs .tab").forEach(button => {
     button.classList.toggle("active", button.dataset.section === tabId);
   });
+  updateAdvisorExample();
   if (tabId === "audit" && typeof runFullAudit === "function" && currentProfileMode !== "empty") runFullAudit();
 }
 
@@ -685,6 +690,7 @@ function openEventSub(subId, btn) {
   document.querySelectorAll("#tab-events .subtab").forEach(b => b.classList.remove("active"));
   document.getElementById(subId).classList.remove("hidden");
   if (btn) btn.classList.add("active");
+  updateAdvisorExample();
 }
 const PERSIST_IDS = [
   "audNick","audPower","audVip","audTier",

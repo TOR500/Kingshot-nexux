@@ -334,6 +334,14 @@ test.describe("Full UX behavioral audit", () => {
     await page.click("#advisorToggle");
     const example = page.locator("#advisorExample");
     await expect(example).toBeVisible();
+    await page.evaluate(() => openEventSub("ev-tg"));
+    await expect(example).toBeHidden();
+    await page.evaluate(() => openEventSub("ev-bag"));
+    await expect(example).toBeVisible();
+    await page.evaluate(() => openTab("audit"));
+    await expect(example).toBeHidden();
+    await page.evaluate(() => openTab("events"));
+    await expect(example).toBeVisible();
     const size = await example.boundingBox();
     expect(size.width).toBeGreaterThanOrEqual(44);
     expect(size.height).toBeGreaterThanOrEqual(44);
@@ -341,6 +349,16 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#miniAndrzej")).toBeHidden();
     await expect(page.locator("#bagOut [data-calc-demo-label]")).toBeVisible();
     await expect(page.locator("#sp1m")).toHaveValue("");
+  });
+
+  test("returning visitors are not interrupted by onboarding", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("doa_lang", "pl"));
+    await prepareAndLogin(page, { onboarding: true });
+    await expect(page.locator("#onboardingDialog")).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem("doa_onboarding_complete_v1"))).toBe("1");
+    await page.click("#advisorToggle");
+    await page.click("#onboardingReplay");
+    await expect(page.locator("#onboardingDialog")).toBeVisible();
   });
 
   test("calculator examples stay separate from saved inputs and results can be copied", async ({ page }) => {
