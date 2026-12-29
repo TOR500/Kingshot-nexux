@@ -87,6 +87,38 @@ async function loginAs(page, password) {
 }
 
 test.describe("Smoke", () => {
+  test("CSP pozwala kompilować WebAssembly w workerze OCR", async ({ page }) => {
+    await page.goto("/");
+    const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+    const scriptSources = policy.split(";").find(directive => directive.trim().startsWith("script-src ")).trim().split(/\s+/);
+    expect(scriptSources).toContain("'wasm-unsafe-eval'");
+    expect(scriptSources).not.toContain("'unsafe-eval'");
+
+    const result = await page.evaluate(async () => {
+      const bytes = [0, 97, 115, 109, 1, 0, 0, 0];
+      await WebAssembly.instantiate(new Uint8Array(bytes));
+      const source = `WebAssembly.instantiate(new Uint8Array(${JSON.stringify(bytes)}))
+        .then(() => postMessage("ok"), error => postMessage(error.message));`;
+      const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+      try {
+        return await new Promise((resolve, reject) => {
+          const worker = new Worker(url);
+          worker.onmessage = event => {
+            worker.terminate();
+            resolve(event.data);
+          };
+          worker.onerror = event => {
+            worker.terminate();
+            reject(new Error(event.message));
+          };
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    });
+    expect(result).toBe("ok");
+  });
+
   test("pierwsza wizyta domyślnie ładuje język angielski", async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "languages", { get: () => ["pl-PL"] });
