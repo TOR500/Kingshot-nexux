@@ -1,4 +1,4 @@
-const ASSET_VERSION = "19";
+const ASSET_VERSION = "20";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -426,7 +426,10 @@ function refreshLocalizedOutputs() {
   const tgOut = document.getElementById("tgOut");
   if (typeof calcTruegold === "function" && tgOut && !tgOut.classList.contains("hidden")) calcTruegold();
   const bagOut = document.getElementById("bagOut");
-  if (typeof calcBag === "function" && bagOut && !bagOut.classList.contains("hidden")) calcBag();
+  if (bagOut && !bagOut.classList.contains("hidden")) {
+    if (bagOut.dataset.calcDemo === "true" && typeof calculateBagDemo === "function") calculateBagDemo();
+    else if (typeof calcBag === "function") calcBag();
+  }
   const shardOut = document.getElementById("shardOut");
   if (typeof calcShards === "function" && shardOut && !shardOut.classList.contains("hidden")) calcShards();
   const petOut = document.getElementById("petOut");
@@ -740,6 +743,7 @@ function initializePlayerStatePersistence() {
   const saveOnChange = event => {
     if (event.target instanceof Element &&
         event.target.closest("#appScreen, #langSelect")) {
+      if (event.target.closest("[data-calc-demo-panel]")) return;
       if (event.target.id === "advisorQuestion") return;
       markProfileAsUserData(event.target);
       markAdvisorHealField(event.target.id);

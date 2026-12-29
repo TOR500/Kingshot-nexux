@@ -52,6 +52,8 @@
         <h2><span data-i18n="optHeroGearTitle">Optymalizator Top 3 Bohaterów Ekspedycji</span></h2>
         <p data-i18n="optHeroGearHint" style="font-size:12.5px;color:var(--muted);margin-top:0">Priorytety: Piechota Klatka/Rękawice (PŻ), Łucznicy i Kawaleria Hełm/Buty (Lethality).</p>
 
+        <details class="ux-advanced">
+          <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
         <div class="info-box" style="border-left:3px solid var(--accent)">
           <strong data-i18n="optInfantryGear" style="color:var(--accent)">1. Bohater Piechoty (Klatka & Rękawice ★ → PŻ)</strong>
           <div class="grid6" style="margin-top:6px">
@@ -87,6 +89,7 @@
             <div><label data-i18n="optMithril">Mithril</label><input type="number" id="cavMi" min="0" max="100"></div>
           </div>
         </div>
+        </details>
 
         <div class="grid3">
           <div><label data-i18n="optAvailableHammers">Dostępne Forgehammers:</label><input type="text" inputmode="decimal" data-quick-increment="100,500,1000" id="budHam" min="0"></div>
@@ -109,6 +112,7 @@
     <div id="opt-widgets" class="subsec hidden">
       <div class="card">
         <h2 data-i18n="optWidgetsTitle">🗡️ Hero Exclusive Weapon / Widget Calculator (+1 do +10)</h2>
+        <p class="calc-description" data-i18n="calcWidgetDescription">Enter weapon levels and owned widgets to find the shortfall.</p>
         <div class="grid3">
           <div>
             <label data-i18n="currentLevel">Aktualny poziom:</label>
@@ -136,6 +140,10 @@
     <div id="opt-charms" class="subsec hidden">
       <div class="card">
         <h2><span data-i18n="optCharmsTitle">💎 Optymalizator 18 Klejnotów Szefa (Governor Charms)</span> <span class="badge ok">ROI</span></h2>
+        <p class="calc-description" data-i18n="calcCharmDescription">Enter each charm level and your materials to plan upgrades.</p>
+        <details class="ux-advanced">
+          <summary data-i18n="charmsLevelsSummary">Enter all 18 charm levels</summary>
+          <p class="info-box" data-i18n="charmsLevelsRequired">All 18 levels are needed to calculate the upgrade queue.</p>
         <div class="grid3">
           <div class="info-box" style="border-left:3px solid var(--accent)">
             <strong data-i18n="optInfantryCharms" style="color:var(--accent)">🛡️ Piechota (Coat & Pants — 6 slotów)</strong>
@@ -171,6 +179,7 @@
             </div>
           </div>
         </div>
+        </details>
         <div class="grid3">
           <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cGuides" min="0"></div>
           <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cDesigns" min="0"></div>
@@ -185,7 +194,10 @@
     <div id="opt-govgear" class="subsec hidden">
       <div class="card">
         <h2 data-i18n="optGovGearTitle">👑 Governor Gear Infusion Calculator</h2>
-        <h3 data-i18n="optimizerChiefGearSlots">Chief Gear — six current slots</h3>
+        <p class="calc-description" data-i18n="calcGearDescription">Enter gear ranks and materials to plan an infusion.</p>
+        <details class="ux-advanced">
+          <summary data-i18n="optimizerChiefGearSlots">Chief Gear — six current slots</summary>
+          <p class="info-box" data-i18n="gearSlotsRoiHint">These six ranks also inform Governor Charm ROI recommendations.</p>
         <div class="grid3 chief-gear-slots">
           <div><label for="chiefGearSlot1"><span data-i18n="optimizerChiefSlot">Gear slot</span> 1</label><select id="chiefGearSlot1"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
           <div><label for="chiefGearSlot2"><span data-i18n="optimizerChiefSlot">Gear slot</span> 2</label><select id="chiefGearSlot2"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
@@ -194,6 +206,7 @@
           <div><label for="chiefGearSlot5"><span data-i18n="optimizerChiefSlot">Gear slot</span> 5</label><select id="chiefGearSlot5"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
           <div><label for="chiefGearSlot6"><span data-i18n="optimizerChiefSlot">Gear slot</span> 6</label><select id="chiefGearSlot6"><option value="" data-i18n="optimizerChooseRank">Choose current rank</option><option value="green" data-i18n="optTierGreen">Green</option><option value="blue" data-i18n="optTierBlue">Blue</option><option value="purple" data-i18n="optTierPurple">Purple</option><option value="purple1" data-i18n="optTierPurple1">Purple ★1</option><option value="purple2" data-i18n="optTierPurple2">Purple ★2</option><option value="purple3" data-i18n="optTierPurple3">Purple ★3</option><option value="gold" data-i18n="optTierGold">Gold</option><option value="gold1" data-i18n="optTierGold1">Gold ★1</option><option value="gold2" data-i18n="optTierGold2">Gold ★2</option><option value="gold3" data-i18n="optTierGold3">Gold ★3</option><option value="red" data-i18n="optTierRed">Red</option></select></div>
         </div>
+        </details>
         <div class="grid3">
           <div>
             <label data-i18n="optCurrentRank">Aktualna ranga:</label>
@@ -218,11 +231,14 @@
           </div>
           <div><label data-i18n="optGearPieces">Liczba elementów (1–6):</label><input type="number" id="ggPieces" value="2" min="1" max="6"></div>
         </div>
+        <details class="ux-advanced">
+          <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
         <div class="grid3">
           <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="ggSatin" min="0"></div>
           <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" id="ggThreads" min="0"></div>
           <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" id="ggVision" min="0"></div>
         </div>
+        </details>
         <button class="btn" onclick="calcGovGear()" data-i18n="optCalcGovGear">Oblicz koszt Governor Gear</button>
         <div id="ggOut" class="res hidden"></div>
       </div>

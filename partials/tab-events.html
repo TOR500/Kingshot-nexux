@@ -17,6 +17,7 @@
       <button class="subtab" onclick="openEventSub('ev-bag', this)" data-i18n="tabBackpack">🎒 Plecak & Odłamki</button>
       <button class="subtab" onclick="openEventSub('ev-pets', this)" data-i18n="tabPetsVip">🐺 Pets & VIP (1–12)</button>
     </div>
+    <p class="info-box" data-i18n="eventsSectionHint">Compare your current inventory with your goal to plan event points and upgrades.</p>
 
     <!-- SUBTAB 5A: KVK PREP -->
     <div id="ev-kvk" class="evsub">
@@ -60,6 +61,7 @@
 
       <div class="card">
         <h2 data-i18n="kvkWeekTitle">📅 Nawigator Tygodnia KvK (Dni 1–5)</h2>
+        <p class="calc-description" data-i18n="kvkWeekHint">Select a day to see its scoring focus and practical preparation steps.</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
           <button class="day-btn active" onclick="showKvkDay(1, this)" data-i18n="kvkDay1Label">Dzień 1: Miasto</button>
           <button class="day-btn" onclick="showKvkDay(2, this)" data-i18n="kvkDay2Label">Dzień 2: Bohaterowie</button>
@@ -87,6 +89,10 @@
           <div><label data-i18n="pointsSpeed">Przyspieszenia (min):</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="kSpeed" min="0"></div>
           <div><label data-i18n="pointsTg">Truegold:</label><input type="number" id="kTg" min="0"></div>
           <div><label data-i18n="pointsTtg">Tempered Truegold:</label><input type="number" id="kTtg" min="0"></div>
+        </div>
+        <details class="ux-advanced">
+          <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
+          <div class="grid3">
           <div><label data-i18n="pointsDust">Truegold Dust:</label><input type="number" id="kDust" min="0"></div>
           <div><label data-i18n="pointsMythic">Mythic Shards:</label><input type="number" id="kMythic" min="0"></div>
           <div><label data-i18n="pointsEpic">Epic Shards:</label><input type="number" id="kEpic" min="0"></div>
@@ -96,7 +102,8 @@
           <div><label data-i18n="pointsWidget">Widgets:</label><input type="number" id="kWidget" min="0"></div>
           <div><label data-i18n="pointsCharm">Charm Score:</label><input type="number" id="kCharmPts" min="0"></div>
           <div><label data-i18n="pointsGear">Governor Gear Score:</label><input type="number" id="kGearPts" min="0"></div>
-        </div>
+          </div>
+        </details>
         <details style="margin:10px 0">
           <summary style="cursor:pointer;color:var(--info)" data-i18n="pointsRatesSummary">Stawki punktów za jednostkę (edytuj dla wybranego wydarzenia)</summary>
           <div class="grid4" style="margin-top:10px">
@@ -123,6 +130,7 @@
     <div id="ev-tg" class="evsub hidden">
       <div class="card">
         <h2 data-i18n="truegoldCalcTitle">🔥 Kalkulator Truegold (TG1–TG8)</h2>
+        <p class="calc-description" data-i18n="truegoldCalcHint">Choose your current and target levels and enter your Truegold to see what is still missing.</p>
         <div class="grid3">
           <div>
             <label data-i18n="currentLevel">Aktualny poziom:</label>
@@ -151,6 +159,10 @@
         </div>
         <div class="grid2">
           <div><label data-i18n="ownedTruegold">Posiadany Truegold:</label><input type="text" inputmode="decimal" data-quick-increment="10,100,1000" id="tgOwned" min="0"></div>
+        </div>
+        <details class="ux-advanced">
+          <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
+          <div class="grid2">
           <div><label data-i18n="ownedTemperedTg">Posiadany Tempered TG:</label><input type="number" data-quick-increment="10,100,1000" id="ttgOwned" min="0"></div>
           <div><label for="tgDustOwned" data-i18n="academyDust">Truegold Dust:</label><input type="text" inputmode="decimal" data-quick-increment="10,100,1000" id="tgDustOwned" min="0"></div>
           <div>
@@ -159,10 +171,16 @@
               <option value="1">1</option><option value="2">2</option><option value="3">3</option>
             </select>
           </div>
-          <div><label for="tgHoursPerLevel" data-i18n="tgHoursPerLevelLabel">Observed time gain per TG level (hours):</label><input type="number" id="tgHoursPerLevel" min="0" step="any"></div>
-          <div><label for="tgPowerPerLevel" data-i18n="tgPowerPerLevelLabel">Observed power gain per TG level:</label><input type="number" id="tgPowerPerLevel" min="0" step="any"></div>
-        </div>
-        <p class="info-box" data-i18n="tgEstimateHint">Time and power totals use only per-level values you verify in game; blank values are not estimated.</p>
+          </div>
+        </details>
+        <details class="calc-optional">
+          <summary data-i18n="calcOptionalEstimates">Optional: time and power estimates</summary>
+          <p class="info-box" data-i18n="tgEstimateHint">Time and power totals use only per-level values you verify in game; blank values are not estimated.</p>
+          <div class="grid2">
+            <div><label for="tgHoursPerLevel" data-i18n="tgHoursPerLevelLabel">Observed time gain per TG level (hours):</label><input type="number" id="tgHoursPerLevel" min="0" step="any"></div>
+            <div><label for="tgPowerPerLevel" data-i18n="tgPowerPerLevelLabel">Observed power gain per TG level:</label><input type="number" id="tgPowerPerLevel" min="0" step="any"></div>
+          </div>
+        </details>
         <button class="btn" onclick="calcTruegold()" data-i18n="truegoldCalcBtn">Oblicz zapotrzebowanie Truegold</button>
         <div id="tgOut" class="res hidden"></div>
       </div>
@@ -188,10 +206,16 @@
         <div class="grid3">
           <div><label data-i18n="academyStartLevel">Poziom początkowy dla wszystkich:</label><input id="academyDefaultFrom" type="number" value="0" min="0" max="30"></div>
           <div><label data-i18n="academyTargetLevel">Poziom docelowy dla wszystkich:</label><input id="academyDefaultTo" type="number" value="1" min="0" max="30"></div>
+          <details class="ux-advanced">
+            <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
           <div><label data-i18n="academyCustomScaleLabel">Twój mnożnik kosztu (%)</label><input id="academyCustomScale" type="number" value="100" min="10" max="500" step="1"></div>
+          </details>
           <div style="display:flex;align-items:end"><button class="btn info" onclick="applyAcademyLevels()" data-i18n="academyApplyLevels">Zastosuj poziomy do 30 technologii</button></div>
         </div>
-        <div id="academyTechRows"></div>
+        <details class="ux-advanced">
+          <summary data-i18n="academyRowsSummary">Set individual technology levels (all 30)</summary>
+          <div id="academyTechRows"></div>
+        </details>
         <button class="btn" onclick="calcWarAcademy()" data-i18n="academyCalc">Oblicz koszty War Academy</button>
         <div id="academyOut" class="res hidden" aria-live="polite"></div>
       </div>
@@ -201,6 +225,7 @@
     <div id="ev-bag" class="evsub hidden">
       <div class="card">
         <h2 data-i18n="backpackTitle">🎒 Kalkulator Plecaka Przyspieszeń</h2>
+        <p class="calc-description" data-i18n="calcBagDescription">Enter the number of each speedup in your backpack.</p>
         <div class="grid6">
           <div><label>1m:</label><input type="number" id="sp1m" min="0"></div>
           <div><label>5m:</label><input type="number" id="sp5m" min="0"></div>
@@ -210,11 +235,27 @@
           <div><label>24h:</label><input type="number" id="sp24h" min="0"></div>
         </div>
         <button class="btn" onclick="calcBag()" data-i18n="backpackCalcBtn">Sumuj przyspieszenia</button>
+        <div class="calc-actions">
+          <button type="button" class="btn-sm" data-calc-action="demo" onclick="showBagDemo()" data-i18n="calcShowDemo">Show example</button>
+          <button type="button" class="btn-sm" data-calc-action="reset" onclick="clearBagResult()" data-i18n="calcClearResult">Clear result</button>
+        </div>
+        <div class="calc-demo-panel hidden" data-calc-demo-panel>
+          <p class="calc-demo-notice" data-i18n="calcDemoNotice">Example only — not your saved player data.</p>
+          <div class="grid6">
+            <label>1m: <input type="number" min="0" data-calc-demo-field="m1"></label>
+            <label>5m: <input type="number" min="0" data-calc-demo-field="m5"></label>
+            <label>1h: <input type="number" min="0" data-calc-demo-field="h1"></label>
+            <label>3h: <input type="number" min="0" data-calc-demo-field="h3"></label>
+            <label>8h: <input type="number" min="0" data-calc-demo-field="h8"></label>
+            <label>24h: <input type="number" min="0" data-calc-demo-field="h24"></label>
+          </div>
+        </div>
         <div id="bagOut" class="res hidden"></div>
       </div>
 
       <div class="card">
         <h2 data-i18n="shardCalcTitle">⭐ Mythic Hero Shards (1★ → 5★)</h2>
+        <p class="calc-description" data-i18n="shardCalcHint">Choose your current and target star level and enter your shards to see how many are missing.</p>
         <div class="grid3">
           <div>
             <label data-i18n="currentStar">Aktualna gwiazdka:</label>
@@ -241,6 +282,7 @@
     <div id="ev-pets" class="evsub hidden">
       <div class="card">
         <h2 data-i18n="petsCalcTitle">🐺 Kalkulator Zwierzaków (Pet Advancement & KvK Day 3)</h2>
+        <p class="calc-description" data-i18n="petCalcHint">Enter the pet items in your backpack to estimate your upgrades and KvK Day 3 points.</p>
         <div class="grid3">
           <div><label data-i18n="petFoodLabel">Pet Food w plecaku:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="petFood" min="0"></div>
           <div><label data-i18n="petMarksLabel">Taming Marks (1,000 pkt KvK):</label><input type="number" id="petMarks" min="0"></div>
@@ -252,6 +294,7 @@
 
       <div class="card">
         <h2 data-i18n="vipCalcTitle">👑 Kalkulator Poziomu VIP (VIP 1–12) i Gemów</h2>
+        <p class="calc-description" data-i18n="vipCalcHint">Choose your current and target VIP levels and enter your points to see the remaining cost.</p>
         <div class="grid3">
           <div>
             <label data-i18n="currentVip">Aktualny poziom VIP:</label>

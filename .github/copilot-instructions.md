@@ -31,6 +31,13 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 - Wyniki przedstawiaj czytelnie, prostym językiem i z wyraźnym wyróżnieniem podsumowania.
 - Przy każdej zmianie UI lub kalkulatora stosuj automatycznie standardy i zakres audytu `.github/agents/product-designer.md` (Product Designer & Market Benchmark Critic), bez wymagania dodatkowych wskazówek od użytkownika.
 
+## Twarde zasady jasności i kalkulatorów
+
+- **Prawo 3 sekund:** gracz ma zrozumieć cel ekranu i następny krok w 3 sekundy. Unikaj żargonu, ścian tekstu i formularzy pokazujących naraz kilkanaście pól.
+- **Układ Input → Wynik → Akcja:** użyj krótkiego nagłówka i jednego prostego zdania objaśniającego. Pokaż na wierzchu 2–4 najważniejsze pola; pozostałe umieść w `<details class="ux-advanced">`. Wyróżnij duży kafelek wyniku z liczbami `tabular-nums` i przyciskiem kopiowania wyniku na czat gry.
+- **Nie dodawaj nowych kalkulatorów.** Uprość, wyjaśnij i popraw działanie istniejących narzędzi; nie rozbudowuj produktu o kolejne kalkulatory.
+- Przed commitem zmian uruchom pełną bramkę: `node scripts/validate-game-math.js`, `node scripts/i18n-sync.js --check`, `node scripts/audit-ux-clarity.js` oraz `npx playwright test`. Nie pomijaj istniejących kontroli ani nie uznawaj brakującego skryptu za zaliczenie.
+
 ## Walidacja danych
 
 - Waliduj wszystkie dane wejściowe przed obliczeniami i zabezpieczaj obliczenia przed pustymi lub nieprawidłowymi wartościami.
@@ -83,6 +90,13 @@ Każda zmiana kodu musi przejść tę pętlę w podanej kolejności:
 **Hard Credit Circuit Breaker:** `MAX_RETRIES = 2`. Po pierwszym nieudanym uruchomieniu wolno wykonać najwyżej dwie próby samodzielnej poprawki. Jeśli check nadal nie przechodzi po drugiej próbie, natychmiast przerwij pętlę; nie ponawiaj bez końca. W opisie PR podaj dokładne diagnostyki: nazwę nieudanego checka, komunikat błędu i istotny kontekst.
 
 **Brak automatycznych pętli CI:** `.github/workflows/kingshot-intel.yml` może wyłącznie tworzyć lub aktualizować GitHub Issues z etykietą `auto-intel`. Nie może automatycznie uruchamiać implementacji ani workflow prowadzących do kolejnych wywołań CI. Implementację propozycji intel rozpoczyna wyłącznie człowiek po jawnym przypisaniu.
+
+## Bezpieczne automatyzacje GitHub
+
+- Issue z etykietą `auto-intel` nigdy nie może być automatycznie przypisane, uruchomione ani dispatchowane przez zdarzenie harmonogramu. Działanie Copilota wymaga jawnego przypisania przez człowieka; automatyzacja może jedynie potwierdzić takie przypisanie.
+- Workflow z uprawnieniami zapisu nie może checkoutować ani wykonywać kodu z pull requesta. Jeśli workflow musi uruchomić skrypt, używa zaufanej wersji z domyślnej gałęzi repozytorium.
+- Automatyczne scalanie jest dozwolone tylko dla zweryfikowanego autora Copilot z gałęzią w tym samym repozytorium, po potwierdzeniu bieżących SHA pull requesta i zakończonego sukcesem checka dla tych dokładnych SHA. Nie obchodź branch protection ani wymaganych kontroli; używaj API scalania, które egzekwuje zasady repozytorium.
+- Nie publikuj surowych logów, trace’ów ani komunikatów mogących zawierać sekrety. W komentarzach i issue umieszczaj wyłącznie bezpieczne podsumowania i odnośnik do właściwego przebiegu workflow.
 
 ## CREDIT & TOKEN CONSERVATION RULES (STRICT)
 

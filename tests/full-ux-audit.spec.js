@@ -59,6 +59,13 @@ async function assertNoNaNOrUndefined(page, context) {
   expect(bodyText.includes("undefined"), `${context}: znaleziono undefined`).toBe(false);
 }
 
+async function ensureDetailsOpen(details) {
+  if (!await details.evaluate(element => element.open)) {
+    await details.locator(":scope > summary").click();
+  }
+  await expect(details).toHaveAttribute("open", "");
+}
+
 async function prepareAndLogin(page, { freshProfile = false } = {}) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
@@ -286,6 +293,101 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("calculator examples stay separate from saved inputs and results can be copied", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("button[onclick=\"openEventSub('ev-bag', this)\"]");
+    await page.locator("#sp1m").fill("37");
+    await page.locator("#kSpeed").evaluate(el => { el.value = "44"; });
+    await page.evaluate(() => savePlayerState(true));
+
+    await page.locator("#ev-bag [data-calc-action='demo']").click();
+    const example = page.locator("[data-calc-demo-panel]");
+    await expect(example).toBeVisible();
+    await expect(example.locator("[data-calc-demo-field='m1']")).toHaveValue("10");
+    await expect(page.locator("#bagOut [data-calc-demo-label]")).toBeVisible();
+    await page.waitForTimeout(300);
+    const beforeExampleEdit = await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"));
+    await example.locator("[data-calc-demo-field='m1']").fill("20");
+    await page.waitForTimeout(350);
+    expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBe(beforeExampleEdit);
+    await example.locator("[data-calc-demo-field='m5']").fill("");
+    await expect(page.locator("#bagOut")).toHaveClass(/danger/);
+    await expect(page.locator("#bagOut + .calc-copy-row")).toBeHidden();
+    await example.locator("[data-calc-demo-field='m5']").fill("5");
+    await page.selectOption("#langSelect", "pl");
+    await expect(example.locator("[data-calc-demo-field='m1']")).toHaveValue("20");
+    await expect(page.locator("#sp1m")).toHaveValue("37");
+    await expect(page.locator("#kSpeed")).toHaveValue("44");
+    await page.evaluate(() => savePlayerState(true));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
+    expect(saved.fields.sp1m.value).toBe("37");
+    expect(saved.fields.kSpeed.value).toBe("44");
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+        writeText: async text => { window.__copiedCalculatorResult = text; }
+      } });
+    });
+    await page.locator("#bagOut + .calc-copy-row [data-calc-action='copy']").click();
+    expect(await page.evaluate(() => window.__copiedCalculatorResult))
+      .toContain(await page.locator("#bagOut [data-calc-demo-label]").innerText());
+
+    await page.locator("#ev-bag [data-calc-action='reset']").click();
+    await expect(example).toBeHidden();
+    await expect(example.locator("[data-calc-demo-field='m1']")).toHaveValue("");
+    await expect(page.locator("#bagOut")).toBeHidden();
+    await expect(page.locator("#sp1m")).toHaveValue("37");
+    await expect(page.locator("#kSpeed")).toHaveValue("44");
+    await page.locator("#ev-bag button[onclick='calcBag()']").click();
+    await expect(page.locator("#bagOut [data-calc-demo-label]")).toHaveCount(0);
+    await expect(page.locator("#kSpeed")).toHaveValue("37");
+    await assertNoHorizontalOverflow(page, "calculator example");
+
+    await page.click("button[onclick=\"openEventSub('ev-tg', this)\"]");
+    const optional = page.locator("#ev-tg .calc-optional");
+    await optional.locator("summary").click();
+    await optional.locator("#tgHoursPerLevel").fill("2");
+    await optional.locator("summary").click();
+    await page.locator("#ev-tg button[onclick='calcTruegold()']").click();
+    await expect(page.locator("#tgOut")).toBeVisible();
+    await expect(optional.locator("#tgHoursPerLevel")).toHaveValue("2");
+    await expect(page.locator("#tgOut + .calc-copy-row [data-calc-action='copy']")).toBeVisible();
+  });
+
+  test("advanced calculator fields stay available for War Academy and charm results", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("button[onclick=\"openEventSub('ev-academy', this)\"]");
+
+    const academyRows = page.locator("#academyTechRows .tech-row");
+    await expect(academyRows).toHaveCount(30);
+    const academyDetails = page.locator("#ev-academy details.ux-advanced").last();
+    await expect(academyDetails).not.toHaveAttribute("open", "");
+    await academyDetails.locator("summary").click();
+    await expect(academyRows.first()).toBeVisible();
+    await academyDetails.locator("summary").click();
+    await page.locator("#ev-academy button[onclick='calcWarAcademy()']").click();
+    await expect(page.locator("#academyOut")).toBeVisible();
+    expect(await page.locator("#academyOut").innerText()).not.toMatch(/NaN|undefined|null/);
+
+    await page.click(".tabs .tab[data-section='optimizer']");
+    await page.click("button[onclick=\"openSubTab('opt-charms', this)\"]");
+    const charmLevels = page.locator("#opt-charms details.ux-advanced");
+    await expect(charmLevels).not.toHaveAttribute("open", "");
+    await charmLevels.locator("summary").click();
+    for (const input of await page.locator("#opt-charms input[id^='ch_']").all()) {
+      await input.fill("4");
+    }
+    await page.locator("#cGuides").fill("100000");
+    await page.locator("#cDesigns").fill("100000");
+    await page.locator("#cSecrets").fill("1000");
+    await charmLevels.locator("summary").click();
+    await page.locator("#opt-charms button[onclick='calcGovCharms()']").click();
+    await expect(page.locator("#govOut")).toBeVisible();
+    expect(await page.locator("#govOut").innerText()).not.toMatch(/NaN|undefined|null/);
+  });
+
   test("tactical dock and KvK timeline retain their visual states", async ({ page }) => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -446,6 +548,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("no personalized priority");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
+    await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
     await page.locator("#wTotal").fill("10000");
     await page.locator("#hSpeed").fill("100");
     await page.locator("#hHelps").fill("20");
@@ -475,6 +578,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("606 troops");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
+    await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
     await page.locator("#hHelps").fill("0");
     await expect.poll(() => page.evaluate(() =>
       JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")).fields.hHelps.value)).toBe("0");
@@ -485,8 +589,10 @@ test.describe("Full UX behavioral audit", () => {
     await page.click(".tabs .tab[data-section='audit']");
     await page.click("#profileWelcome [data-i18n='demoProfileLoad']");
     await page.click(".tabs .tab[data-section='tactics']");
+    await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
     await page.locator("#wTotal").fill("4000");
     await page.locator("#hSpeed").fill("150");
+    await expect(page.locator("#hHelps")).toBeVisible();
     await page.locator("#hHelps").fill("15");
     await expect.poll(() => page.evaluate(() => {
       const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
@@ -558,12 +664,14 @@ test.describe("Full UX behavioral audit", () => {
 
       await page.click(".tabs .tab[data-section='optimizer']");
       await page.click("#tab-optimizer .subtab[onclick*=\"opt-govgear\"]");
+      await page.locator("#opt-govgear details.ux-advanced").first().locator("summary").click();
       await page.selectOption("#chiefGearSlot1", "green");
       await page.selectOption("#chiefGearSlot2", "blue");
       await page.selectOption("#chiefGearSlot3", "purple");
       await page.selectOption("#chiefGearSlot4", "purple1");
       await page.selectOption("#chiefGearSlot5", "gold");
       await page.selectOption("#chiefGearSlot6", "red");
+      await page.locator("#opt-govgear details.ux-advanced").last().locator("summary").click();
       await page.locator("#ggSatin").fill("500000");
       await page.locator("#ggThreads").fill("5000");
       await page.locator("#ggVision").fill("5000");
@@ -572,6 +680,7 @@ test.describe("Full UX behavioral audit", () => {
         return state.fields?.chiefGearSlot6?.value;
       })).toBe("red");
       await page.click("#tab-optimizer .subtab[onclick*=\"opt-charms\"]");
+      await page.locator("#opt-charms details.ux-advanced summary").click();
       for (const type of ["inf", "arc", "cav"]) {
         for (let slot = 1; slot <= 6; slot++) {
           await page.locator(`#ch_${type}_${slot}`).fill("4");
@@ -705,6 +814,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#top3Out")).toContainText("1 more needed");
 
     await page.evaluate(() => openTab("tactics"));
+    await page.locator("#tab-troops details.ux-advanced summary").click();
     await page.fill("#wTotal", "10000");
     await page.fill("#hSpeed", "95");
     await page.fill("#hHelps", "28");
@@ -794,6 +904,7 @@ test.describe("Full UX behavioral audit", () => {
     await prepareAndLogin(page);
     await page.click(".tabs .tab[data-section='events']");
     await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
+    await page.locator("#ev-tg details.ux-advanced summary").click();
     await expect(page.locator("#tgOwned + .quick-increment-chips button")).toHaveCount(3);
     await page.locator("#tgOwned + .quick-increment-chips button").last().click();
     await expect(page.locator("#tgOwned")).toHaveValue("1000");
@@ -804,6 +915,7 @@ test.describe("Full UX behavioral audit", () => {
     await page.fill("#ttgOwned", "45");
     await page.fill("#tgDustOwned", "13421");
     await page.selectOption("#tgTroopTypes", "1");
+    await page.locator("#ev-tg .calc-optional summary").click();
     await page.fill("#tgHoursPerLevel", "2.5");
     await page.fill("#tgPowerPerLevel", "1000");
     await page.click("#tab-events button[onclick='calcTruegold()']");

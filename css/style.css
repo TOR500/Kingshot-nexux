@@ -186,7 +186,18 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .dialog-content p { color: var(--muted); line-height: 1.6; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .toast-region { position: fixed; z-index: 1200; top: 16px; left: 50%; display: grid; gap: 8px; width: min(420px, calc(100vw - 28px)); transform: translateX(-50%); pointer-events: none; }
+.calc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.calc-copy-row { margin-top: 8px; }
+.res.hidden + .calc-copy-row, .res.danger + .calc-copy-row, .res:empty + .calc-copy-row,
+.res.hidden + .calc-copy-row button, .res.danger + .calc-copy-row button,
+.res:empty + .calc-copy-row button, .hidden .calc-copy-row button { display: none; }
+.calc-description, .calc-optional { margin: 10px 0; }
+.calc-optional summary { cursor: pointer; color: var(--info); }
+.calc-demo-notice { font-weight: 700; margin-bottom: 8px; color: var(--info); }
 .toast { padding: 12px 16px; border: 1px solid var(--info); border-radius: 12px; background: rgba(16,24,41,.97); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.4); font-size: 13px; line-height: 1.45; animation: toast-in .18s ease-out; }
+.ux-advanced { min-width: 0; margin: 10px 0; padding: 10px 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; }
+.ux-advanced > summary { cursor: pointer; color: var(--info); font-size: 13px; font-weight: 700; }
+.ux-advanced[open] > summary { margin-bottom: 10px; }
 .card > p.info-box, .calc-help p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .toast.error { border-color: var(--err); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }

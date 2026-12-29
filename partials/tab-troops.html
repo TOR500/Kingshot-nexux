@@ -1,6 +1,7 @@
 <div id="tab-troops">
     <div class="card">
       <h2 data-i18n="troopCalculatorTitle">⚔️ Kalkulator Szkolenia i Promocji Wojsk (T6–T11)</h2>
+      <p class="calc-description" data-i18n="troopTrainingHint">Choose a troop action and target tier, then enter the troop count to see the time, resources, and KvK points.</p>
       <div class="grid3">
         <div>
           <label data-i18n="troopActionType">Rodzaj akcji:</label>
@@ -42,14 +43,17 @@
 
     <div class="card">
       <h2 data-i18n="healCalcTitle">🏥 Batch Healing & KvK Field Triage (90%) Calculator</h2>
+      <p class="calc-description" data-i18n="calcHealingDescription">Enter wounded troops and alliance help to plan healing batches and triage.</p>
       <div class="grid4">
         <div><label data-i18n="healWoundedLabel">Liczba rannych:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="wTotal" value="120000" min="1"></div>
         <div><label data-i18n="healBatchSizeLabel">Rozmiar 1 paczki:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="wBatch" value="2800" min="100"></div>
         <div><label data-i18n="healBonusLabel">Bonus leczenia (%):</label><input type="number" id="hSpeed" value="95" min="0"></div>
+      </div>
+      <details class="ux-advanced">
+        <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
+        <div class="grid2">
         <div><label data-i18n="healAllianceHelp">Pomoc sojuszu (Help):</label><input type="number" id="hHelps" value="28" min="1" max="40"></div>
         <div><label data-i18n="healAutoHelpWindow">Docelowy czas 1 paczki pod Auto-Help (min):</label><input type="number" id="healAutoWindow" value="30" min="1" max="1440" step="1"></div>
-      </div>
-      <div class="grid2">
         <div>        <label data-i18n="healCasualties">Polegli w KvK (Dead Troops):</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="kvkDead" value="100000" min="0"></div>
         <div>
           <label data-i18n="triageBuyoutLabel">Wykup za gemy (+10%):</label>
@@ -59,12 +63,14 @@
           </select>
         </div>
       </div>
+      </details>
       <button class="btn" onclick="calcHeal()" data-i18n="calcHealBtn">Oblicz paczki i odzysk wojsk</button>
       <div id="healOut" class="res hidden"></div>
     </div>
 
     <div class="card">
       <h2 data-i18n="buildCalculatorTitle">⏱️ Kalkulator Budowy / Badań (z pomocą sojuszu)</h2>
+      <p class="calc-description" data-i18n="buildResearchHint">Enter the remaining time, your speed bonus, and alliance help to see the time left after speedups.</p>
       <div class="grid4">
         <div><label data-i18n="buildBaseHours">Czas bazowy (h):</label><input type="number" id="bH" value="120" min="0"></div>
         <div><label data-i18n="troopSpeedBonus">Bonus szybkości (%):</label><input type="number" id="sB" value="85" min="0"></div>

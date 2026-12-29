@@ -88,6 +88,7 @@ for (const viewport of [
     await assertLayout(page, `${viewport.width}x${viewport.height} KvK tracker`);
     await assertUncovered(page, "#kvkPlanDone1", `${viewport.width}x${viewport.height} KvK checkbox`);
     await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
+    await page.locator("#ev-tg details.ux-advanced summary").click();
     await expect(page.locator("#tgDustOwned")).toBeVisible();
     await assertLayout(page, `${viewport.width}x${viewport.height} Truegold planner`);
     await assertUncovered(page, "#tab-events button[onclick='calcTruegold()']",
