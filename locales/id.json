@@ -853,5 +853,15 @@
   "calcExampleValue": "Contoh",
   "calcQuickHint": "Masukkan nilai dari game untuk memeriksa kebutuhan. Contoh ditandai sebagai DEMO.",
   "calcNextStepLabel": "Langkah berikutnya",
-  "calcNextStepHint": "Tinjau hasil dan pastikan nilai serta tarif event di dalam game sebelum memakai sumber daya."
+  "calcNextStepHint": "Tinjau hasil dan pastikan nilai serta tarif event di dalam game sebelum memakai sumber daya.",
+  "kvkChecklistTitle": "Persiapan KvK / SvS",
+  "kvkChecklistProgress": "Kesiapan {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "Daftar persiapan",
+  "kvkChecklistShield": "Aktifkan perisai kota pada waktu yang direncanakan",
+  "kvkChecklistScout": "Kirim pengintai yang diperlukan atau perkuat garnisun yang ditugaskan",
+  "kvkChecklistHealing": "Periksa antrean penyembuhan dan bantuan aliansi yang tersedia",
+  "kvkChecklistSpeedups": "Periksa aturan fase aktif sebelum menggunakan percepatan",
+  "kvkChecklistBuffs": "Periksa buff aliansi dan rencana tim yang disepakati",
+  "kvkChecklistRules": "Pastikan waktu acara, target, dan instruksi aliansi",
+  "kvkChecklistReset": "Atur ulang untuk acara berikutnya"
 }

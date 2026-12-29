@@ -853,5 +853,15 @@
   "calcExampleValue": "예시",
   "calcQuickHint": "필요한 항목을 확인하려면 게임 값을 입력하세요. 예시 데이터는 데모로 표시됩니다.",
   "calcNextStepLabel": "다음 단계",
-  "calcNextStepHint": "자원을 사용하기 전에 결과를 확인하고 게임에서 값과 이벤트 점수를 검증하세요."
+  "calcNextStepHint": "자원을 사용하기 전에 결과를 확인하고 게임에서 값과 이벤트 점수를 검증하세요.",
+  "kvkChecklistTitle": "KvK / SvS 준비",
+  "kvkChecklistProgress": "준비도 {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "준비 체크리스트",
+  "kvkChecklistShield": "예정된 시간에 도시 방패를 활성화하세요",
+  "kvkChecklistScout": "필요한 정찰을 보내거나 지정된 주둔군을 지원하세요",
+  "kvkChecklistHealing": "치료 대기열과 사용 가능한 연맹 도움을 확인하세요",
+  "kvkChecklistSpeedups": "가속 아이템 사용 전에 현재 단계 규칙을 확인하세요",
+  "kvkChecklistBuffs": "연맹 버프와 합의된 팀 계획을 확인하세요",
+  "kvkChecklistRules": "이벤트 시간, 목표, 연맹 지침을 확인하세요",
+  "kvkChecklistReset": "다음 이벤트를 위해 초기화"
 }

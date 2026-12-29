@@ -853,5 +853,15 @@
   "calcExampleValue": "Ejemplo",
   "calcQuickHint": "Introduce los valores del juego para comprobar lo necesario. Los ejemplos se marcan como DEMO.",
   "calcNextStepLabel": "Siguiente paso",
-  "calcNextStepHint": "Revisa el resultado y confirma los valores y las tasas del evento en el juego antes de gastar recursos."
+  "calcNextStepHint": "Revisa el resultado y confirma los valores y las tasas del evento en el juego antes de gastar recursos.",
+  "kvkChecklistTitle": "Preparación para KvK / SvS",
+  "kvkChecklistProgress": "Preparación {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "Lista de preparación",
+  "kvkChecklistShield": "Activa el escudo de ciudad durante el horario previsto",
+  "kvkChecklistScout": "Envía el explorador necesario o refuerza la guarnición asignada",
+  "kvkChecklistHealing": "Revisa la cola de curación y las ayudas de alianza disponibles",
+  "kvkChecklistSpeedups": "Consulta las reglas de la fase activa antes de usar aceleradores",
+  "kvkChecklistBuffs": "Revisa las bonificaciones de alianza y el plan acordado",
+  "kvkChecklistRules": "Confirma el horario, los objetivos y las instrucciones de la alianza",
+  "kvkChecklistReset": "Reiniciar para el próximo evento"
 }

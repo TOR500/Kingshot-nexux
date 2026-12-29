@@ -365,6 +365,59 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#sp1m")).toHaveValue("");
   });
 
+  test("KvK / SvS checklist persists, tracks readiness, and resets at all target viewports", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "The checklist test covers all target viewports itself");
+    const viewports = [
+      { width: 375, height: 812 },
+      { width: 412, height: 915 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 }
+    ];
+    await page.goto("/");
+    await page.evaluate(() => localStorage.removeItem("doa_kvk_checklist_v1"));
+    await prepareAndLogin(page, { freshProfile: true });
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await page.click("#advisorToggle");
+      await expect(page.locator("#kvkChecklistProgress")).toHaveJSProperty("value", 0);
+      await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Readiness 0% (0/6)");
+      const checklistDetails = page.locator("#miniAndrzej .kvk-checklist details");
+      await checklistDetails.locator(":scope > summary").click();
+      await expect(checklistDetails).toHaveAttribute("open", "");
+      for (const item of ["shield", "speedups", "buffs"]) {
+        const checkbox = page.locator(`[data-kvk-check='${item}']`);
+        await checkbox.scrollIntoViewIfNeeded();
+        await checkbox.check();
+      }
+      await expect(page.locator("#kvkChecklistProgress")).toHaveJSProperty("value", 50);
+      await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Readiness 50% (3/6)");
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_kvk_checklist_v1"))))
+        .toEqual(["shield", "speedups", "buffs"]);
+      const resetSize = await page.locator("#kvkChecklistReset").evaluate(button => {
+        const rect = button.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      });
+      expect(resetSize.width).toBeGreaterThanOrEqual(44);
+      expect(resetSize.height).toBeGreaterThanOrEqual(44);
+      await assertNoHorizontalOverflow(page, `KvK checklist ${viewport.width}x${viewport.height}`);
+      await page.evaluate(() => setLang("pl"));
+      await expect(page.locator("#kvkChecklistTitle")).toHaveText("Gotowość na KvK / SvS");
+      await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Gotowość 50% (3/6)");
+      await expect(page.locator("[data-kvk-check='shield']")).toBeChecked();
+      await page.evaluate(() => setLang("en"));
+      await page.click("#advisorToggle");
+      await page.click("#advisorToggle");
+      await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Readiness 50% (3/6)");
+      await page.locator("#kvkChecklistReset").click();
+      await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Readiness 0% (0/6)");
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_kvk_checklist_v1")))).toEqual([]);
+      await page.click("#advisorToggle");
+    }
+
+    await page.click("#logoutBtn");
+  });
+
   test("advisor quick topics follow the selected tab and the player report uses saved values", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     const expectedTopics = {

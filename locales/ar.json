@@ -853,5 +853,15 @@
   "calcExampleValue": "مثال",
   "calcQuickHint": "أدخل القيم من اللعبة للتحقق من المتطلبات. تُعلَّم الأمثلة بأنها تجريبية.",
   "calcNextStepLabel": "الخطوة التالية",
-  "calcNextStepHint": "راجع النتيجة وتحقق من القيم ومعدلات الحدث داخل اللعبة قبل إنفاق الموارد."
+  "calcNextStepHint": "راجع النتيجة وتحقق من القيم ومعدلات الحدث داخل اللعبة قبل إنفاق الموارد.",
+  "kvkChecklistTitle": "الاستعداد لـ KvK / SvS",
+  "kvkChecklistProgress": "الاستعداد {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "قائمة الاستعداد",
+  "kvkChecklistShield": "فعّل درع المدينة للوقت المخطط",
+  "kvkChecklistScout": "أرسل الكشّاف المطلوب أو عزّز الحامية المحددة",
+  "kvkChecklistHealing": "تحقق من قائمة العلاج ومساعدات التحالف المتاحة",
+  "kvkChecklistSpeedups": "تحقق من قواعد المرحلة الحالية قبل استخدام التسريعات",
+  "kvkChecklistBuffs": "تحقق من تعزيزات التحالف والخطة المتفق عليها",
+  "kvkChecklistRules": "تأكد من توقيت الحدث والأهداف وتعليمات التحالف",
+  "kvkChecklistReset": "إعادة التعيين للحدث التالي"
 }

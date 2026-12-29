@@ -853,5 +853,15 @@
   "calcExampleValue": "Example",
   "calcQuickHint": "Enter values from your game to check requirements. Sample values are marked DEMO.",
   "calcNextStepLabel": "Next step",
-  "calcNextStepHint": "Review the result and verify values and event rates in game before spending resources."
+  "calcNextStepHint": "Review the result and verify values and event rates in game before spending resources.",
+  "kvkChecklistTitle": "KvK / SvS readiness",
+  "kvkChecklistProgress": "Readiness {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "Preparation checklist",
+  "kvkChecklistShield": "Set a city shield for the planned window",
+  "kvkChecklistScout": "Send the required scout or reinforce the assigned garrison",
+  "kvkChecklistHealing": "Check the healing queue and available alliance helps",
+  "kvkChecklistSpeedups": "Check the active phase rules before using speedups",
+  "kvkChecklistBuffs": "Check alliance buffs and the agreed team plan",
+  "kvkChecklistRules": "Confirm event timing, targets, and alliance instructions",
+  "kvkChecklistReset": "Reset for the next event"
 }

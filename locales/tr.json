@@ -853,5 +853,15 @@
   "calcExampleValue": "Örnek",
   "calcQuickHint": "Gereksinimleri görmek için oyun değerlerini girin. Örnekler DEMO olarak işaretlenir.",
   "calcNextStepLabel": "Sonraki adım",
-  "calcNextStepHint": "Kaynak harcamadan önce sonucu inceleyin ve değerlerle etkinlik puanlarını oyunda doğrulayın."
+  "calcNextStepHint": "Kaynak harcamadan önce sonucu inceleyin ve değerlerle etkinlik puanlarını oyunda doğrulayın.",
+  "kvkChecklistTitle": "KvK / SvS hazırlığı",
+  "kvkChecklistProgress": "Hazırlık %{percent} ({checked}/{total})",
+  "kvkChecklistItems": "Hazırlık kontrol listesi",
+  "kvkChecklistShield": "Planlanan süre için şehir kalkanını etkinleştir",
+  "kvkChecklistScout": "Gerekli keşfi gönder veya atanmış garnizona takviye yolla",
+  "kvkChecklistHealing": "İyileştirme kuyruğunu ve kullanılabilir ittifak yardımlarını kontrol et",
+  "kvkChecklistSpeedups": "Hızlandırma kullanmadan önce etkin aşamanın kurallarını kontrol et",
+  "kvkChecklistBuffs": "İttifak güçlendirmelerini ve kararlaştırılan takım planını kontrol et",
+  "kvkChecklistRules": "Etkinlik saatini, hedefleri ve ittifak talimatlarını doğrula",
+  "kvkChecklistReset": "Sonraki etkinlik için sıfırla"
 }

@@ -853,5 +853,15 @@
   "calcExampleValue": "示例",
   "calcQuickHint": "输入游戏中的数值以查看需求。示例数据会标记为演示。",
   "calcNextStepLabel": "下一步",
-  "calcNextStepHint": "消耗资源前，请检查结果并在游戏中核实数值和活动积分规则。"
+  "calcNextStepHint": "消耗资源前，请检查结果并在游戏中核实数值和活动积分规则。",
+  "kvkChecklistTitle": "KvK / SvS 战备",
+  "kvkChecklistProgress": "准备度 {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "准备清单",
+  "kvkChecklistShield": "为计划时段开启城市护盾",
+  "kvkChecklistScout": "派出所需侦察或增援指定驻防",
+  "kvkChecklistHealing": "检查治疗队列和可用的联盟帮助",
+  "kvkChecklistSpeedups": "使用加速道具前先确认当前阶段规则",
+  "kvkChecklistBuffs": "检查联盟增益和约定的团队计划",
+  "kvkChecklistRules": "确认活动时间、目标和联盟指示",
+  "kvkChecklistReset": "为下一场活动重置"
 }
