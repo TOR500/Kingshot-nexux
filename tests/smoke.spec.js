@@ -87,6 +87,47 @@ async function loginAs(page, password) {
 }
 
 test.describe("Smoke", () => {
+  test("CSP allows WebAssembly in the OCR worker without enabling JavaScript eval", async ({ page }) => {
+    await page.goto("/");
+    const result = await page.evaluate(async () => {
+      const wasm = [0, 97, 115, 109, 1, 0, 0, 0];
+      await WebAssembly.instantiate(new Uint8Array(wasm));
+      let evalBlocked = false;
+      try {
+        new Function("return 1")();
+      } catch (error) {
+        evalBlocked = error instanceof EvalError;
+      }
+
+      const source = `
+        onmessage = async ({ data }) => {
+          try {
+            await WebAssembly.instantiate(new Uint8Array(data));
+            let evalBlocked = false;
+            try { new Function("return 1")(); } catch (error) { evalBlocked = error instanceof EvalError; }
+            postMessage({ wasm: true, evalBlocked });
+          } catch (error) {
+            postMessage({ error: String(error) });
+          }
+        };
+      `;
+      const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+      const worker = new Worker(url);
+      try {
+        const workerResult = await new Promise((resolve, reject) => {
+          worker.onmessage = event => resolve(event.data);
+          worker.onerror = event => reject(new Error(event.message));
+          worker.postMessage(wasm);
+        });
+        return { evalBlocked, workerResult };
+      } finally {
+        worker.terminate();
+        URL.revokeObjectURL(url);
+      }
+    });
+    expect(result).toEqual({ evalBlocked: true, workerResult: { wasm: true, evalBlocked: true } });
+  });
+
   test("pierwsza wizyta domyślnie ładuje język angielski", async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "languages", { get: () => ["pl-PL"] });
