@@ -1,4 +1,4 @@
-const ASSET_VERSION = "28";
+const ASSET_VERSION = "31";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -19,7 +19,10 @@ const PROTECTED_MODULES = [
   "js/battle.js",
   "js/calc-configs.js",
   "js/calc-engine.js",
-  "js/calculators.js"
+  "js/calculators.js",
+  "js/advisor-pro.js",
+  "js/commander-card.js",
+  "js/tactical-ui.js"
 ];
 let protectedModulesPromise = null;
 let inactivityTimer = null;
@@ -363,105 +366,8 @@ async function copyWargamePlan() {
   }
 }
 
-function canvasWrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  let line = "";
-  for (const word of text.split(/\s+/)) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(candidate).width > maxWidth) {
-      ctx.fillText(line, x, y);
-      line = word;
-      y += lineHeight;
-    } else {
-      line = candidate;
-    }
-  }
-  if (line) ctx.fillText(line, x, y);
-  return y + lineHeight;
-}
-
 async function downloadCommanderCard() {
-  const status = updateBattleStatus();
-  if (!status.hasData) return;
-  const canvas = document.createElement("canvas");
-  canvas.width = 1200;
-  canvas.height = 760;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    showToast(t("commanderPngError"), "error");
-    return;
-  }
-  ctx.fillStyle = "#090d16";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "rgba(18, 26, 43, 0.96)";
-  ctx.fillRect(36, 36, 1128, 688);
-  ctx.strokeStyle = "rgba(245, 158, 11, 0.8)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, 1128, 688);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#f59e0b";
-  ctx.font = "700 30px sans-serif";
-  ctx.fillText("DOA • KINGSHOT NEXUS PRO — KARTA BOJOWA", 72, 92);
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "700 22px sans-serif";
-  ctx.fillText(t("battleStatusTitle"), 72, 142);
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "600 21px sans-serif";
-  const rows = [
-    [t("auditNickname"), status.name],
-    [t("commanderRankStatus"), document.getElementById("audRankBadge")?.textContent.trim() ||
-      t(currentProfileMode === "demo" ? "profileModeDemo" : "profileModeUser")],
-    [t("auditPower"), status.power],
-    [t("commanderFurnace"), status.furnace],
-    [t("auditTroopTier"), status.tier],
-    [t("ownedTruegold"), status.truegold],
-    [t("commanderReadiness"), status.kvk]
-  ].filter(([, value]) => value);
-  let y = 188;
-  for (const [label, value] of rows) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillText(label, 76, y);
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillText(value, 360, y);
-    y += 42;
-  }
-  if (currentProfileMode === "demo") {
-    ctx.fillStyle = "#c084fc";
-    ctx.font = "700 18px sans-serif";
-    ctx.fillText(t("profileModeDemo"), 76, y + 4);
-    y += 36;
-  }
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "700 22px sans-serif";
-  ctx.fillText(t("profileNextStep"), 72, y + 10);
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "18px sans-serif";
-  y = canvasWrapText(ctx, document.getElementById("profileNextStepText")?.textContent || t("profileNextStepEmpty"), 76, y + 46, 1030, 27);
-  ctx.fillStyle = "#f5b041";
-  ctx.font = "700 20px sans-serif";
-  ctx.fillText(t("wargameTacticalLabel"), 72, Math.min(620, y + 18));
-  ctx.fillStyle = "#e2e8f0";
-  ctx.font = "16px sans-serif";
-  canvasWrapText(ctx, getWargamePlanText().split("\n").slice(1, 4).join("  "), 76, Math.min(658, y + 54), 1030, 23);
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  if (!blob) {
-    showToast(t("commanderPngError"), "error");
-    return;
-  }
-  const file = new File([blob], "doa-commander-card.png", { type: "image/png" });
-  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-    try {
-      await navigator.share({ files: [file], title: t("battleStatusTitle") });
-      return;
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.openCommanderCard();
 }
 
 function updateBattleStatus() {
@@ -744,6 +650,8 @@ setInterval(updateUtcClock, 1000);
 updateUtcClock();
 
 function refreshLocalizedOutputs() {
+  window.refreshAdvisorPro?.();
+  window.refreshCommanderCard?.();
   const advisorResult = document.getElementById("advisorResult");
   if (advisorResult && !advisorResult.classList.contains("hidden")) {
     if (advisorTopic === "t11") runMiniAndrzej();
@@ -910,6 +818,7 @@ async function doLogin() {
 }
 
 function logout() {
+  window.clearCommanderCard?.();
   clearTimeout(inactivityTimer);
   lastActivityAt = 0;
   lastActivityStoredAt = 0;
@@ -941,6 +850,8 @@ async function showApp() {
     runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
     runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
     runSafeInitStep("compareHeroes", () => compareHeroes());
+    runSafeInitStep("initAdvisorPro", () => window.initAdvisorPro());
+    runSafeInitStep("refreshTacticalIcons", () => window.refreshTacticalIcons());
   }
   if (!isMemberAuthenticated()) {
     appScreen.replaceChildren();
@@ -1269,6 +1180,8 @@ function confirmResetPlayerState() {
 
 function resetPlayerState() {
   clearTimeout(playerStateSaveTimer);
+  window.clearCommanderCard?.();
+  window.clearCalculatorScenarios?.();
   advisorConfirmedHealFields.clear();
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;
@@ -1301,6 +1214,8 @@ function resetPlayerState() {
   document.getElementById("manualProfileEditor")?.classList.add("hidden");
   const dashboard = document.getElementById("auditDashboard");
   if (dashboard) dashboard.classList.add("hidden");
+  window.clearAdvisorEventWindow?.();
+  window.clearAdvisorHistory?.();
   refreshLocalizedOutputs();
   setPlayerStateStatus("stateResetDone");
 }

@@ -2,7 +2,9 @@
   "name": "kingshot-nexus-tests",
   "private": true,
   "scripts": {
+    "test": "playwright test",
     "test:playwright": "playwright test",
+    "audit:calculators": "node scripts/audit-calculators-e2e.js",
     "audit:visual": "node scripts/visual-critic.js",
     "test:audit:perf": "node --test scripts/audit-performance-hygiene.test.js",
     "audit:perf": "node scripts/audit-performance-hygiene.js"

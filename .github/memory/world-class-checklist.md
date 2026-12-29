@@ -11,3 +11,13 @@
 - [ ] OCR jest ładowany leniwie, obrazy otrzymują lokalną kontrolę jakości, a błędne wejście daje zrozumiałą wskazówkę.
 - [ ] Uruchom walidator mechanik, kontrolę i18n, audyt UX, audyt wizualny, testy wydajności i pełne Playwright; sprawdź konsolę i offline.
 - [ ] Nie zmieniaj `.github/workflows/` w ramach poprawy produktu bez odrębnego uzasadnienia i zgody.
+- [ ] Symulator `node scripts/audit-calculators-e2e.js` obejmuje dokładnie 21 istniejących kart: opis, demo, zaawansowane pola, skończony wynik i następny krok.
+- [ ] Scenariusze A/B nie nadpisują wyniku ani pól; poprawnie odtwarzają sesję i obsługują uszkodzony/zablokowany storage.
+- [ ] Wyszukiwarka rozpoznaje skróty i synonimy, podświetla tekst bez interpretowania HTML i prowadzi do istniejącego narzędzia.
+- [ ] Archiwum zachowuje najwyżej pięć raportów z datą UTC, umożliwia Pokaż/Kopiuj i nie trafia do cache SW.
+- [ ] Szablony R4/R5 używają dynamicznego UTC, a pasek wydarzeń nie wymyśla harmonogramu.
+- [ ] Karta Dowódcy ma modal przed pobraniem, widoczne oznaczenie demo, render Retina 2×, poprawny PNG i fallback Web Share.
+- [ ] SVG nie dubluje etykiet po zmianie języka; pomoc pozostaje klikalna. Sprawdź wszystkie safe-area i reduced-motion.
+- [ ] Uruchom pełną bramkę: `node scripts/validate-game-math.js`, `node scripts/i18n-sync.js --check`, `node scripts/audit-ux-clarity.js`, `node scripts/visual-critic.js`, `node scripts/audit-calculators-e2e.js`, `npx playwright test`.
+- [ ] Zachowaj dodatkową kontrolę mobilną 390×844, obok 375×812, 412×915, 768×1024 i 1280×800.
+- [ ] Przed commitem sprawdź sekrety; po commicie przeprowadź CodeQL. Limit czasu lub niewykonany test nie oznacza zaliczenia.

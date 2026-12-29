@@ -83,6 +83,62 @@
       <button type="button" class="btn-sm hidden" data-advisor-tab="events" onclick="showAdvisorTopic('events')" data-i18n="pointsEstimatorTitle"></button>
       <button type="button" class="btn-sm hidden" data-advisor-tab="events" onclick="showAdvisorTopic('truegold')" data-i18n="tabBackpack"></button>
     </div>
+    <details class="ux-advanced" id="advisorPro">
+      <summary data-i18n="advisorProTitle"></summary>
+      <section class="kvk-checklist" aria-labelledby="advisorProKnowledgeTitle">
+        <h3 id="advisorProKnowledgeTitle" data-i18n="advisorProKnowledgeTitle"></h3>
+        <form id="advisorProKnowledgeForm">
+          <label for="advisorProKnowledgeInput" data-i18n="advisorProKnowledgeLabel"></label>
+          <input id="advisorProKnowledgeInput" type="search" maxlength="180" autocomplete="off" data-i18n-placeholder="advisorProKnowledgePlaceholder">
+          <button type="submit" class="btn-sm" data-i18n="advisorProSearch"></button>
+        </form>
+        <div id="advisorProKnowledgeResults" class="res hidden" role="status" aria-live="polite"></div>
+      </section>
+      <section class="kvk-checklist" aria-labelledby="advisorProSprintTitle">
+        <h3 id="advisorProSprintTitle" data-i18n="advisorProSprintTitle"></h3>
+        <progress id="advisorSprintProgress" max="86400" value="0" data-i18n-title="advisorProSprintProgress"></progress>
+        <p id="advisorSprintClock" role="status" aria-live="polite"></p>
+        <p id="advisorSprintWindowStatus" role="status" aria-live="polite" data-i18n="advisorProEventMissing"></p>
+        <progress id="advisorSprintWindowProgress" max="100" value="0" data-i18n-title="advisorProEventProgress"></progress>
+        <form id="advisorSprintEventWindow">
+          <label for="advisorEventStart" data-i18n="advisorProEventStartUtc"></label>
+          <input id="advisorEventStart" type="datetime-local">
+          <label for="advisorEventEnd" data-i18n="advisorProEventEndUtc"></label>
+          <input id="advisorEventEnd" type="datetime-local">
+          <button type="submit" class="btn-sm" data-i18n="advisorProEventSave"></button>
+          <button type="button" class="btn-sm" id="advisorProEventClear" data-i18n="advisorProEventClear"></button>
+        </form>
+        <p data-i18n="advisorProEventWindowHint"></p>
+      </section>
+      <section class="kvk-checklist" aria-labelledby="advisorProReportTitle">
+        <h3 id="advisorProReportTitle" data-i18n="advisorProReportTitle"></h3>
+        <label for="advisorReportTemplate" data-i18n="advisorProReportTemplateLabel"></label>
+        <select id="advisorReportTemplate">
+          <option value="" data-i18n="advisorProReportChoose"></option>
+          <option value="bear" data-i18n="advisorProReportTemplateBear"></option>
+          <option value="fort-sanctuary" data-i18n="advisorProReportTemplateFortSanctuary"></option>
+          <option value="kvk-shield" data-i18n="advisorProReportTemplateKvkShield"></option>
+          <option value="speedup-research" data-i18n="advisorProReportTemplateSpeedupResearch"></option>
+          <option value="garrison" data-i18n="advisorProReportTemplateGarrison"></option>
+        </select>
+        <label for="advisorReportTiming" data-i18n="advisorProReportTimingLabel"></label>
+        <select id="advisorReportTiming">
+          <option value="15" data-i18n="advisorProTimingPlus15"></option>
+          <option value="30" data-i18n="advisorProTimingPlus30"></option>
+          <option value="60" data-i18n="advisorProTimingPlus60"></option>
+          <option value="reset" data-i18n="advisorProTimingReset"></option>
+        </select>
+        <div id="advisorReportPreview" class="res hidden" role="status" aria-live="polite"></div>
+        <button type="button" class="btn-sm" id="advisorReportCopy" data-i18n="advisorProReportCopy" disabled></button>
+        <button type="button" class="btn-sm" id="advisorReportReset" data-i18n="advisorProReportReset"></button>
+      </section>
+      <section class="kvk-checklist" aria-labelledby="advisorProHistoryTitle">
+        <h3 id="advisorProHistoryTitle" data-i18n="advisorProHistoryTitle"></h3>
+        <div id="advisorProHistoryList" aria-live="polite"></div>
+        <button type="button" class="btn-sm" id="advisorProHistoryCopy" data-i18n="advisorProHistoryCopy"></button>
+        <button type="button" class="btn-sm danger" id="advisorProHistoryClear" data-i18n="advisorProHistoryClear"></button>
+      </section>
+    </details>
     <button type="button" class="btn" id="advisorCheck" onclick="runMiniAndrzej()" data-i18n="advisorCheck"></button>
     <div id="advisorResult" class="res hidden" role="status" aria-live="polite"></div>
     <a class="advisor-suggest" href="https://github.com/TOR500/Kingshot-nexux/issues/new?title=Advisor%20suggestion&amp;body=Suggestion%3A%0A%0AExpected%20benefit%3A" target="_blank" rel="noopener noreferrer" data-i18n="advisorSuggest"></a>
@@ -99,6 +155,13 @@
   </div>
 </dialog>
 <section class="sec command-center" data-tab="audit" data-i18n-aria-label="navAuditStart" aria-label="Command Center">
+  <section class="kvk-checklist" id="commandSprintBar" aria-labelledby="commandSprintTitle">
+    <h3 id="commandSprintTitle" data-i18n="advisorProSprintTitle"></h3>
+    <progress id="commandSprintProgress" max="86400" value="0" data-i18n-title="advisorProSprintProgress"></progress>
+    <p id="commandSprintClock" aria-live="off"></p>
+    <p id="commandSprintStatus" role="status" aria-live="polite" data-i18n="advisorProEventMissing"></p>
+    <button type="button" class="btn-sm" id="commandSprintJump" data-i18n="advisorProOpenEvents"></button>
+  </section>
   <div id="tabScannerMount" data-partial="partials/tab-scanner.html"></div>
   <div id="tabAuditMount" data-partial="partials/tab-audit.html"></div>
 </section>

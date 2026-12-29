@@ -25,6 +25,9 @@
 - `doa_player_profile_v7` — starszy klucz profilu, usuwany przy resecie.
 - `doa_event_rates_{mode}` i `doa_event_mode` — stawki i tryb eventu.
 - `sessionStorage` `doa_member_authenticated` oraz `doa_member_last_activity` — stan i bezczynność bieżącej sesji.
+- `doa_advisor_pro_history_v1` — najwyżej pięć lokalnych diagnoz/raportów z ISO UTC; reset profilu usuwa historię.
+- `doa_advisor_pro_event_window_v1` — okno wydarzenia jawnie podane przez gracza w UTC, bez domyślnych terminów; reset usuwa okno.
+- `sessionStorage` `doa_calc_scenarios_v1:{outputId}` — dwa warianty wyniku i wejść dla istniejącego kalkulatora, z oznaczeniem języka i demo; reset usuwa warianty.
 
 ## Lokalizacja i cache
 
@@ -32,3 +35,52 @@
 - `scripts/i18n-sync.js --set-file <json>` synchronizuje jawnie dostarczone pełne tłumaczenia; `--check` sprawdza parytet.
 - `ASSET_VERSION` w `js/app.js` wersjonuje żądania locale, partiali i modułów; analogiczne parametry głównych CSS/JS są w `index.html`.
 - `sw.js` precachuje wyłącznie statyczne zasoby aplikacji same-origin pod wersjonowanym `CACHE_NAME`, usuwa stare cache i nie zapisuje danych użytkownika ani zewnętrznych runtime OCR.
+
+## Pełna mapa modułów produktu
+
+| Plik | Odpowiedzialność |
+| --- | --- |
+| `index.html` | Powłoka, CSP, viewport iOS, wersjonowane style i bootstrap |
+| `css/style.css` | Wszystkie style, tokeny, responsywność, SVG, safe-area i reduced-motion |
+| `partials/login-screen.html` | Logowanie, onboarding, dialog prawny |
+| `partials/app-screen.html` | Nawigacja, Mini-Andrzej, centrum dowodzenia i mounty |
+| `partials/tab-audit.html` | Profil, analiza gracza, status, Karta Dowódcy |
+| `partials/tab-scanner.html` | Kolejka OCR i przypisanie odczytanych pól |
+| `partials/tab-optimizer.html` | Istniejące kalkulatory rozwoju |
+| `partials/tab-troops.html` | Istniejące kalkulatory wojska i leczenia |
+| `partials/tab-tactics.html` | Istniejące narzędzia bitewne, rajdy i formacje |
+| `partials/tab-events.html` | Istniejące kalkulatory wydarzeń i stawek |
+| `js/security.js` | Wczesna inicjalizacja zabezpieczeń powłoki |
+| `js/data.js` | Stałe konfiguracji i lista języków |
+| `js/app.js` | Auth, partiale, locale, profil, routing, lokalny zapis i bootstrap modułów |
+| `js/game-math.js` | Współdzielone deterministyczne wzory mechanik |
+| `js/calculators.js` | Analiza gracza i istniejące obliczenia ekonomiczne/eventowe |
+| `js/battle.js` | Istniejące obliczenia bojowe i narzędzia taktyczne |
+| `js/calc-configs.js` | Deklaratywne konfiguracje narzędzi |
+| `js/calc-engine.js` | Idempotentne UX 21 kart, demo, zaawansowane pola, kopiowanie i scenariusze A/B |
+| `js/ocr.js` | Lokalny preprocess i leniwe rozpoznawanie Tesseract |
+| `js/advisor-pro.js` | Wyszukiwarka synonimów, ostatnie diagnozy, szablony R4/R5 i sprint UTC |
+| `js/commander-card.js` | Dostępny modal podglądu, Canvas 2×, PNG i Web Share z fallbackiem |
+| `js/tactical-ui.js` | Bezpieczna dekoracja SVG po montowaniu i aktualizacji tłumaczeń |
+| `locales/*.json` | 14 kompletnych słowników |
+| `sw.js`, `manifest.json`, `app-icon.svg` | Statyczny offline PWA i instalacja |
+| `data.json` | Publiczna konfiguracja statyczna, bez sekretów |
+
+## Audyty i automatyzacje
+
+- `scripts/validate-game-math.js`: deterministyczne asercje mechanik.
+- `scripts/i18n-sync.js`, `scripts/check-i18n-parity.js`: synchronizacja i kontrola słowników.
+- `scripts/audit-ux-clarity.js`: opisy, CTA, i18n i przejrzystość ekranów.
+- `scripts/visual-critic.js`: cztery viewporty, tokeny, kontrast i kolizje.
+- `scripts/audit-calculators-e2e.js`: uruchamia symulator 21 kart w istniejącym Playwright.
+- `scripts/audit-performance-hygiene.js`: budżety i higiena ładowania.
+- `tests/full-ux-audit.spec.js`: audyt przepływów, w tym pomoc, LTE i nowe akcje produktu.
+- `tests/calculator-simulator.spec.js`: demo, pola zaawansowane i poprawne wyniki wszystkich 21 kart.
+- `tests/helpers.js`: wspólne przygotowanie uwierzytelnionej lokalnej sesji testowej.
+- `tests/smoke.spec.js`, `tests/player-journey.spec.js`, `tests/visual-audit.spec.js`, `tests/live-self-heal.spec.js`: pozostałe bramki E2E.
+- `scripts/auto-dispatch-issues.js`, `scripts/auto-merge-copilot.js`: kontrolowane automatyzacje GitHub.
+- `scripts/kingshot-intel.js`, `scripts/kingshot-intel-issue.js`: propozycje wiedzy w issue, bez autonomicznej implementacji.
+- `scripts/update-codes.js`, `scripts/weekly-deep-clean.js`, `scripts/weekly-roadmap.js`: utrzymanie danych i raportów.
+- `scripts/*.test.js`, `tests/kingshot-intel-issue.test.js`: testy istniejących skryptów Node.
+
+Nowe moduły produktu są ładowane wyłącznie po uwierzytelnieniu przez `PROTECTED_MODULES`. Nie dodają backendu ani kalkulatorów; dane diagnoz i scenariuszy pozostają w pamięci przeglądarki, poza cache PWA.

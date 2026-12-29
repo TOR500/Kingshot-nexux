@@ -1,18 +1,13 @@
 const { test, expect } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const { prepareAndLogin } = require("./helpers");
 
-const MEMBER_PASSWORD = "test-member-pass";
 const RAW_I18N_GUARDS = ["stateSave", "stateExport", "stateImport", "stateReset", "navAuditStart", "loginTitle", "demoProfileLoad"];
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 800 }
 ];
-
-function hash(value) {
-  return createHash("sha256").update(value).digest("hex");
-}
 
 function pngSampleBuffer() {
   return Buffer.from(
@@ -78,26 +73,6 @@ function calculatorCard(page, outputId) {
 
 function calculatorAdvancedDetails(page, outputId) {
   return calculatorCard(page, outputId).locator("details.ux-advanced");
-}
-
-async function prepareAndLogin(page, { freshProfile = false, onboarding = false } = {}) {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
-  if (!onboarding) await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-  if (freshProfile) {
-    await page.selectOption("#langSelect", "en");
-    await page.evaluate(() => {
-      localStorage.removeItem("doa_nexus_player_state_v2");
-      localStorage.removeItem("doa_player_profile_v7");
-    });
-  }
-  await page.evaluate(memberHash => {
-    appConfig = { ...appConfig, memberPassHash: memberHash };
-    window.__appReady = true;
-  }, hash(MEMBER_PASSWORD));
-  await page.fill("#passInput", MEMBER_PASSWORD);
-  await page.click("button[data-i18n='loginBtn']");
-  await expect(page.locator("#appScreen")).toBeVisible();
 }
 
 async function clickVisibleInputs(page, scope) {
@@ -464,6 +439,126 @@ test.describe("Full UX behavioral audit", () => {
     await assertNoHorizontalOverflow(page, "advisor and command status");
   });
 
+  test("advisor pro searches knowledge, tracks event windows and manages report history", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click("#advisorToggle");
+    await ensureDetailsOpen(page.locator("#advisorPro"));
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true, value: { writeText: async text => { window.__advisorProCopied = text; } }
+      });
+    });
+
+    await page.locator("#advisorProKnowledgeInput").fill("where do I heal wounded troops?");
+    const healing = page.locator("[data-advisor-result='healing']");
+    await expect(healing).toBeVisible();
+    await expect(healing.locator("mark").first()).toBeVisible();
+    await expect(healing.locator("[data-advisor-calculator='healing']")).toHaveAttribute("href", "#healOut");
+    await expect(page.locator("[data-advisor-history-entry]")).toHaveCount(0);
+    await page.selectOption("#langSelect", "pl");
+    await page.locator("#advisorProKnowledgeInput").fill("Niedźwiedź");
+    await expect(page.locator("[data-advisor-result='bear'] mark").first()).toBeVisible();
+    await page.locator("#advisorProKnowledgeInput").fill("TG");
+    await expect(page.locator("[data-advisor-result='truegold'] mark").first()).toBeVisible();
+    await page.selectOption("#langSelect", "en");
+    await page.locator("#advisorProKnowledgeInput").fill("where do I heal wounded troops?");
+    await expect(healing).toBeVisible();
+    await expect(page.locator("#advisorSprintClock")).toContainText(/\d{2}:\d{2}:\d{2}/);
+    await page.locator("#advisorEventStart").fill("2020-01-01T00:00");
+    await page.locator("#advisorEventEnd").fill("2030-01-01T00:00");
+    await page.locator("#advisorSprintEventWindow button[type='submit']").click();
+    await expect(page.locator("#advisorSprintWindowStatus")).toContainText("UTC");
+    const savedWindow = await page.evaluate(() => localStorage.getItem("doa_advisor_pro_event_window_v1"));
+    expect(JSON.parse(savedWindow).endUtc).toContain("2030");
+    await page.locator("#advisorEventStart").fill("2021-02-03T04:05");
+    await page.waitForTimeout(250);
+    await page.evaluate(() => refreshAdvisorPro());
+    await expect(page.locator("#advisorEventStart")).toHaveValue("2021-02-03T04:05");
+    await page.locator("#advisorEventEnd").fill("2019-01-01T00:00");
+    await page.locator("#advisorSprintEventWindow button[type='submit']").click();
+    expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_event_window_v1"))).toBe(savedWindow);
+    await page.locator("#advisorProEventClear").click();
+    expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_event_window_v1"))).toBeNull();
+
+    for (const template of ["fort-sanctuary", "kvk-shield", "speedup-research", "garrison", "bear"]) {
+      await page.locator("#advisorReportTemplate").selectOption(template);
+      await expect(page.locator("#advisorReportPreview")).toBeVisible();
+      await expect(page.locator("#advisorReportPreview")).not.toBeEmpty();
+    }
+    await page.locator("#advisorReportTiming").selectOption("30");
+    await expect(page.locator("[data-advisor-history-entry]")).toHaveCount(5);
+    const historyEntry = page.locator("[data-advisor-history-entry]").first();
+    await historyEntry.locator("summary").click();
+    await expect(historyEntry).toHaveAttribute("open", "");
+    await page.locator("#advisorReportCopy").click();
+    await expect.poll(() => page.evaluate(() => window.__advisorProCopied || "")).not.toBe("");
+    await page.evaluate(() => { window.__advisorProCopied = ""; });
+    await page.locator("#advisorProHistoryCopy").click();
+    await expect.poll(() => page.evaluate(() => window.__advisorProCopied || "")).not.toBe("");
+    await page.locator("#advisorReportReset").click();
+    await expect(page.locator("#advisorReportPreview")).toBeHidden();
+    await page.locator("#advisorProHistoryClear").click();
+    await expect(page.locator("[data-advisor-history-entry]")).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => {
+      document.getElementById("healOut").closest(".card").scrollIntoView = options => {
+        window.__advisorScrollBehavior = options.behavior;
+      };
+    });
+    await healing.locator("[data-advisor-calculator='healing']").click();
+    await expect(page.locator(".sec[data-tab='tactics']")).toBeVisible();
+    expect(await page.evaluate(() => window.__advisorScrollBehavior)).toBe("auto");
+    await page.locator("#advisorReportTemplate").selectOption("fort-sanctuary");
+    await expect(page.locator("[data-advisor-history-entry]")).toHaveCount(1);
+    await page.locator("#advisorEventStart").fill("2028-04-15T12:30");
+    await page.locator("#advisorEventEnd").fill("2028-04-15T14:00");
+    await page.locator("#advisorSprintEventWindow button[type='submit']").click();
+    expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_event_window_v1"))).not.toBeNull();
+    await page.click("#advisorToggle");
+    await page.click("#stateResetBtn");
+    await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
+    expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_history_v1"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_event_window_v1"))).toBeNull();
+    await page.click("#advisorToggle");
+    await expect(page.locator("[data-advisor-history-entry]")).toHaveCount(0);
+    await expect(page.locator("#advisorEventStart")).toBeEmpty();
+    await expect(page.locator("#advisorEventEnd")).toBeEmpty();
+  });
+
+  test.describe("advisor UTC input", () => {
+    test.use({ timezoneId: "America/Los_Angeles" });
+
+    test("event wall times are saved as UTC regardless of device timezone", async ({ page }) => {
+      await prepareAndLogin(page, { freshProfile: true });
+      await page.click("#advisorToggle");
+      await ensureDetailsOpen(page.locator("#advisorPro"));
+      await page.locator("#advisorEventStart").fill("2028-04-15T12:30");
+      await page.locator("#advisorEventEnd").fill("2028-04-15T14:00");
+      await page.locator("#advisorSprintEventWindow button[type='submit']").click();
+      const eventWindow = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_advisor_pro_event_window_v1")));
+      expect(eventWindow.startUtc).toBe("2028-04-15T12:30:00.000Z");
+      expect(eventWindow.endUtc).toBe("2028-04-15T14:00:00.000Z");
+    });
+  });
+
+  test("command sprint is visible immediately and opens KvK prep with reduced motion", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await expect(page.locator("#miniAndrzej")).toBeHidden();
+    await expect(page.locator("#commandSprintBar")).toBeVisible();
+    await expect(page.locator("#commandSprintClock")).toContainText(/\d{2}:\d{2}:\d{2}/);
+    await expect(page.locator("#commandSprintStatus")).not.toBeEmpty();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => {
+      document.getElementById("kvkOut").closest(".card").scrollIntoView = options => {
+        window.__sprintScrollBehavior = options.behavior;
+      };
+    });
+    await page.locator("#commandSprintJump").click();
+    await expect(page.locator(".sec[data-tab='events']")).toBeVisible();
+    await expect(page.locator("#ev-kvk")).toBeVisible();
+    expect(await page.evaluate(() => window.__sprintScrollBehavior)).toBe("auto");
+  });
+
   test("returning visitors are not interrupted by onboarding", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("doa_lang", "pl"));
     await prepareAndLogin(page, { onboarding: true });
@@ -589,6 +684,83 @@ test.describe("Full UX behavioral audit", () => {
 
     await page.waitForTimeout(350);
     expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBe(savedBefore);
+  });
+
+  test("calculator scenarios retain distinct snapshots across recalculation and reload", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      sessionStorage.removeItem("doa_calc_scenarios_v1:bagOut");
+      openTab("events");
+      openEventSub("ev-bag");
+    });
+    const card = calculatorCard(page, "bagOut");
+    await card.locator("[data-calc-scenario-capture='A']").click();
+    await expect(card.locator("[data-calc-scenario-slot='A']")).toHaveCount(0);
+    await card.locator("[data-calc-action='demo']").click();
+    await card.locator("[data-calc-scenario-capture='A']").click();
+    const slotA = card.locator("[data-calc-scenario-slot='A']");
+    await expect(slotA).not.toBeEmpty();
+    const first = await slotA.innerText();
+    await page.locator("[data-calc-demo-field='m1']").fill("20");
+    await card.locator("[data-calc-scenario-capture='B']").click();
+    const slotB = card.locator("[data-calc-scenario-slot='B']");
+    await expect(slotB).not.toBeEmpty();
+    expect(await slotB.innerText()).not.toBe(first);
+    await expect.poll(() => slotA.innerText()).toBe(first);
+    await expect(card.locator("[data-calc-scenario-comparison]")).toBeVisible();
+    await expect(card.locator("[data-calc-scenario-delta]")).toHaveCount(0);
+    await expect(card.locator("[data-calc-scenario-capture='A']")).toHaveCount(1);
+    await expect(card.locator("[data-calc-scenario-capture='B']")).toHaveCount(1);
+    const second = await slotB.innerText();
+
+    await prepareAndLogin(page);
+    await page.evaluate(() => { openTab("events"); openEventSub("ev-bag"); });
+    await expect.poll(() => card.locator("[data-calc-scenario-slot='A']").innerText()).toBe(first);
+    await expect.poll(() => card.locator("[data-calc-scenario-slot='B']").innerText()).toBe(second);
+    await expect(card.locator("[data-calc-scenario-capture='A']")).toHaveCount(1);
+  });
+
+  test("scenario capture rejects stale results and profile reset clears snapshots only", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      sessionStorage.setItem("unrelated-test-key", "keep");
+      openTab("tactics");
+    });
+    const card = calculatorCard(page, "healOut");
+    await card.locator("button[onclick='calcHeal()']").click();
+    await expect(page.locator("#healOut")).toBeVisible();
+    await card.locator("[data-calc-scenario-capture='A']").click();
+    await expect(card.locator("[data-calc-scenario-slot='A']")).toHaveCount(1);
+    await page.locator("#wTotal").fill("130000");
+    await card.locator("[data-calc-scenario-capture='B']").click();
+    await expect(card.locator("[data-calc-scenario-slot='B']")).toHaveCount(0);
+    await card.locator("button[onclick='calcHeal()']").click();
+    await card.locator("[data-calc-scenario-capture='B']").click();
+    await expect(card.locator("[data-calc-scenario-slot='B']")).toHaveCount(1);
+    await page.click("#stateResetBtn");
+    await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
+    expect(await page.evaluate(() => sessionStorage.getItem("doa_calc_scenarios_v1:healOut"))).toBeNull();
+    expect(await page.evaluate(() => sessionStorage.getItem("unrelated-test-key"))).toBe("keep");
+    await expect(card.locator("[data-calc-scenario-slot]")).toHaveCount(0);
+  });
+
+  test("troop scenarios reject results made stale by backpack speedups", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => openTab("tactics"));
+    const card = calculatorCard(page, "troopOut");
+    await card.locator("button[onclick='calcTroops()']").click();
+    await card.locator("[data-calc-scenario-capture='A']").click();
+    await expect(card.locator("[data-calc-scenario-slot='A']")).toHaveCount(1);
+    await page.evaluate(() => { openTab("events"); openEventSub("ev-bag"); });
+    await page.locator("#sp1m").fill("20");
+    await page.evaluate(() => openTab("tactics"));
+    await card.locator("[data-calc-scenario-capture='B']").click();
+    await expect(card.locator("[data-calc-scenario-slot='B']")).toHaveCount(0);
+    await card.locator("button[onclick='calcTroops()']").click();
+    await card.locator("[data-calc-scenario-capture='B']").click();
+    await expect(card.locator("[data-calc-scenario-slot='B']")).toHaveCount(1);
+    const snapshot = await page.evaluate(() => JSON.parse(sessionStorage.getItem("doa_calc_scenarios_v1:troopOut")).B);
+    expect(snapshot.inputs.some(input => input.label.includes("1m") && input.value === "20")).toBe(true);
   });
 
   test("advanced calculator fields stay available for War Academy and charm results", async ({ page }) => {
@@ -991,9 +1163,26 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#auditShareText")).toHaveValue(/^Demo · sample data\n/);
     await expect(page.locator("#profileNextStepText")).not.toBeEmpty();
     await expect(page.locator("#battleStatusFurnace")).toHaveText("30");
-    const download = page.waitForEvent("download");
     await page.locator("#downloadCommanderCard").click();
+    const commanderDialog = page.locator("#commanderCardModal");
+    await expect(commanderDialog).toBeVisible();
+    await expect(commanderDialog).toHaveRole("dialog");
+    expect(await commanderDialog.evaluate(dialog => dialog.matches(":modal"))).toBe(true);
+    await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Demo");
+    await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("width", "2400");
+    await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("height", "1520");
+    const download = page.waitForEvent("download");
+    await page.locator("#commanderCardDownload").click();
     expect((await download).suggestedFilename()).toBe("doa-commander-card.png");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
+    });
+    const fallbackDownload = page.waitForEvent("download");
+    await page.locator("#commanderCardShare").click();
+    expect((await fallbackDownload).suggestedFilename()).toBe("doa-commander-card.png");
+    await page.keyboard.press("Escape");
+    await expect(commanderDialog).toBeHidden();
+    await expect(page.locator("#downloadCommanderCard")).toBeFocused();
     await page.click("#advisorToggle");
     await expect(page.locator("#wargamePlan")).toContainText("Day 7:");
     await expect(page.locator("#wargamePlan")).toContainText("not verified universal meta");
@@ -1013,6 +1202,19 @@ test.describe("Full UX behavioral audit", () => {
     await expect(healing).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#advisorTopics [data-advisor-tab='audit'][onclick=\"showAdvisorTopic('t11')\"]"))
       .toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("logout removes an open commander card and its profile summary", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.locator("#auditLoadDemo").click();
+    await page.locator("#downloadCommanderCard").click();
+    await expect(page.locator("#commanderCardModal")).toBeVisible();
+    await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Demo");
+    await page.evaluate(() => logout());
+    await expect(page.locator("#commanderCardModal")).toHaveCount(0);
+    await expect(page.locator("#commanderCardAccessibleSummary")).toHaveCount(0);
+    await expect(page.locator("#loginScreen")).toBeVisible();
+    expect(await page.evaluate(() => !document.activeElement || document.activeElement.isConnected)).toBe(true);
   });
 
   test("OCR pre-validation detects low resolution, darkness, and flat contrast locally", async ({ page }) => {
