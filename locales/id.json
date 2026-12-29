@@ -698,13 +698,13 @@
   "advisorShort": "Langkah berikutnya: kumpulkan Truegold yang kurang dan periksa sumber daya lainnya.",
   "advisorEnough": "Langkah berikutnya: periksa sumber daya lain dan prasyarat riset sebelum melanjutkan.",
   "advisorSuggest": "Sarankan perbaikan di GitHub (tanpa data pemain)",
-  "advisorJoiners": "Untuk peserta rally, hanya keahlian ekspedisi pertama kapten di slot pertama yang dihitung, untuk maksimal empat peserta. Pilih kapten dan periksa level keahliannya di game.",
+  "advisorJoiners": "Model rally hanya menghitung skill ekspedisi pertama kapten di slot pertama, hingga empat joiner. Bonus +25% yang sama dijumlahkan (empat bonus Lethality = ×2,00); jenis berbeda dikalikan (dua Lethality dan dua Attack = ×2,25). Kutukan Evil Eye Petra dari jenis yang sama tidak menumpuk berulang kali.",
   "advisorHealing": "Untuk penyembuhan bertahap, periksa pasukan terluka, kecepatan penyembuhan, dan bantuan aliansi di game, lalu gunakan kalkulator. Estimasinya mengasumsikan 97 detik per bantuan dan 3,2 detik per pasukan; kecepatan saja tidak menentukan hasil pasti.",
   "advisorAskLabel": "Masukkan pertanyaan yang didukung atau topik",
   "advisorAskButton": "Tanya",
   "advisorUnknown": "Pertanyaan tidak dikenali. Coba topik: formasi, peserta rally, OCR, penyembuhan, perlengkapan, atau T11.",
   "advisorFormation": "Formasi acuan (infanteri/kavaleri/pemanah): Bear 10/10/80, PvP 50/20/30, garnisun 60/20/20. Tidak ada preset SvS tersendiri yang didokumentasikan di sini; PvP hanya titik awal.",
-  "advisorGear": "Periksa perlengkapan dan statistik tempur di game, lalu bandingkan di Perlengkapan & Pahlawan. Referensi mekanik tidak menetapkan peningkatan terbaik universal, jadi tidak ada prioritas pribadi yang disimpulkan.",
+  "advisorGear": "Gear mengurutkan peningkatan berikutnya berdasarkan poin KvK model (skor × 36) per total Satin, Gilded Threads, dan Artisan Vision, lalu menampilkan hingga tiga. Antrean Charm menyeimbangkan 18 level dengan bobot infanteri 1,00, pemanah 0,98, dan kavaleri 1,22; ini prioritas alat, bukan peningkatan statistik tempur yang terbukti.",
   "advisorHealingMissing": "Belum ada estimasi pribadi: masukkan dan simpan jumlah terluka, kecepatan penyembuhan, dan bantuan aliansi di Pasukan & Rally → penyembuhan. Konfirmasi setiap nilai; contoh bawaan bukan data pemain.",
   "advisorHealingResult": "Nilai tersimpan: {wounded} terluka, kecepatan penyembuhan {speed}%, {helps} bantuan. Estimasi batch gratis: hingga {batch} pasukan; sekitar {count} batch. Asumsi 97 detik per bantuan, 3,2 detik per pasukan, dan semua bantuan diterima; periksa di game.",
   "advisorKeywords": "formation=formasi|pvp|svs|garnisun|apa formasi pvp|apa formasi svs;joiners=peserta|peserta rally|bagaimana bergabung rally;ocr=ocr|pemindai|cara memindai;healing=penyembuhan|cara menyembuhkan;gear=perlengkapan|perlengkapan apa yang ditingkatkan;t11=t11|truegold|berapa truegold yang dibutuhkan",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Baca hasil pada kartu hasil, lalu masukkan nilaimu sendiri saat siap.",
   "onboardingNext": "Berikutnya",
   "onboardingFinish": "Selesai",
-  "onboardingSkip": "Lewati"
+  "onboardingSkip": "Lewati",
+  "battleStatusTitle": "Status Tempur DOA",
+  "battleStatusHint": "Ringkasan data profil tersimpan. Kolom kosong tidak disertakan dalam laporan.",
+  "battleStatusCopy": "Salin laporan untuk R4/R5",
+  "advisorTruegoldReference": "Model Town Center memakai biaya tiap level: TG1 660; TG2 790; TG3 1.190; TG4 1.400; TG5 1.675; TG6 1.850 + 45 TTG; TG7 2.100 + 75 TTG; TG8 2.450 + 120 TTG. Cakupan core/full mengalikan biaya tiap level dengan 2,45/2,85; ini asumsi kalkulator, jadi verifikasi biaya di game.",
+  "advisorKvkReference": "Hari HoG 1–5 berfokus pada Kota/Bangunan, Hero/Riset, Beast, Pelatihan Pasukan, dan Power Surge/Final Gear; hari 6–7 bergantung pada event aktif. Gunakan tracker dan nilai event terbaru—tidak ada jadwal menabung tujuh hari universal yang terverifikasi di sini."
 }

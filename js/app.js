@@ -1,4 +1,4 @@
-const ASSET_VERSION = "22";
+const ASSET_VERSION = "23";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -228,17 +228,102 @@ function routeAdvisorQuestion(event) {
   const normalize = value => value.normalize("NFKD").replace(/\p{M}/gu, "")
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
   const question = normalize(document.getElementById("advisorQuestion")?.value.trim() || "");
+  if (/\b(?:tg ?[5-8]|truegold (?:level|levels|cost|costs))\b/.test(question)) {
+    showAdvisorTopic("truegold");
+    return;
+  }
+  if (/\b(?:kvk|hog|hall of governors)\b/.test(question)) {
+    showAdvisorTopic("events");
+    return;
+  }
   const routes = t("advisorKeywords").split(";");
+  const stopWords = new Set(["a", "an", "and", "best", "do", "for", "how", "i", "is", "me", "my", "of", "please", "the", "to", "what", "where"]);
+  const questionWords = question.split(" ").filter(word => word.length > 2 && !stopWords.has(word));
   for (const route of routes) {
     const [topic, words] = route.split("=");
-    const matches = word => normalize(word) === question;
-    if (question && words && words.split("|").some(matches)) {
+    const keywords = words ? words.split("|").map(normalize) : [];
+    const topicWords = new Set(keywords.flatMap(keyword => keyword.split(" ")));
+    const matches = question && keywords.some(keyword => {
+      if (question === keyword) return true;
+      return questionWords.length > 0 &&
+        questionWords.every(word => topicWords.has(word)) &&
+        questionWords.filter(word => topicWords.has(word)).length >= Math.min(2, questionWords.length);
+    });
+    if (matches) {
       if (topic === "t11") runMiniAndrzej();
       else showAdvisorTopic(topic);
       return;
     }
   }
   showAdvisorTopic("unknown");
+}
+
+function updateAdvisorTopics() {
+  const activeTab = document.querySelector(".tabs .tab.active")?.dataset.section || "audit";
+  document.querySelectorAll("#advisorTopics [data-advisor-tab]").forEach(button => {
+    button.classList.toggle("hidden", button.dataset.advisorTab !== activeTab);
+  });
+}
+
+function updateBattleStatus() {
+  const read = id => document.getElementById(id)?.value.trim() || "";
+  const put = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value || "—";
+  };
+  const number = value => {
+    if (!value) return "";
+    const parsed = window.parseCompactNumber(value);
+    return Number.isSafeInteger(parsed) && parsed >= 0 ?
+      parsed.toLocaleString(currentLang) : "";
+  };
+  const name = read("audNick");
+  const power = read("audPower");
+  const tier = read("audTier");
+  const truegold = number(read("tgOwned"));
+  const speedupIds = ["sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h"];
+  const speedupValues = speedupIds.map(id => read(id));
+  let speedups = "";
+  if (speedupValues.some(Boolean)) {
+    const counts = Object.fromEntries(["m1", "m5", "h1", "h3", "h8", "h24"]
+      .map((key, index) => [key, number(speedupValues[index]) || 0]));
+    const minutes = window.DoaGameMath.speedupMinutes(counts);
+    speedups = `${minutes.toLocaleString(currentLang)} ${t("minutes")}`;
+  }
+  const kvk = currentProfileMode !== "empty" &&
+    !document.getElementById("auditDashboard")?.classList.contains("hidden") ?
+    document.getElementById("audKvkReady")?.textContent.trim() : "";
+  put("battleStatusName", name);
+  put("battleStatusPower", power);
+  put("battleStatusTier", tier);
+  put("battleStatusTruegold", truegold);
+  put("battleStatusSpeedups", speedups);
+  put("battleStatusKvk", kvk);
+  const hasData = Boolean(name || power || tier || truegold || speedups || kvk);
+  const copy = document.getElementById("copyAllianceReport");
+  if (copy) copy.disabled = !hasData;
+  return { name, power, tier, truegold, speedups, kvk, hasData };
+}
+
+async function copyAllianceReport() {
+  const status = updateBattleStatus();
+  if (!status.hasData) return;
+  const lines = [
+    t("subTitle"),
+    status.name && `${t("auditNickname")} ${status.name}`,
+    status.power && `${t("auditPower")} ${status.power}`,
+    status.tier && `${t("auditTroopTier")} ${status.tier}`,
+    status.truegold && `${t("ownedTruegold")} ${status.truegold}`,
+    status.speedups && `${t("pointsSpeed")} ${status.speedups}`,
+    status.kvk && `${t("auditKvkReadiness")} ${status.kvk}`
+  ].filter(Boolean);
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    showToast(t("auditCopied"));
+  } catch (error) {
+    console.error("Could not copy the alliance report:", error);
+    showToast(t("clipboardCopyError"), "error");
+  }
 }
 
 function advisorHealingAdvice() {
@@ -285,6 +370,7 @@ function toggleMiniAndrzej() {
   if (!panel || !toggle) return;
   const open = panel.classList.toggle("hidden") === false;
   toggle.setAttribute("aria-expanded", String(open));
+  updateAdvisorTopics();
   updateAdvisorExample();
   if (open && !document.getElementById("advisorResult")?.classList.contains("hidden")) {
     if (advisorTopic === "t11") runMiniAndrzej();
@@ -304,12 +390,15 @@ function showAdvisorTopic(topic) {
   advisorTopic = topic;
   const result = document.getElementById("advisorResult");
   if (!result) return;
+  if (topic === "t11") return runMiniAndrzej();
   result.classList.remove("hidden");
   if (topic === "formation") result.textContent = t("advisorFormation");
   if (topic === "joiners") result.textContent = t("advisorJoiners");
   if (topic === "ocr") result.textContent = t("scanDescription");
   if (topic === "healing") result.textContent = t("advisorHealing") + " " + advisorHealingAdvice();
   if (topic === "gear") result.textContent = t("advisorGear");
+  if (topic === "truegold") result.textContent = t("advisorTruegoldReference");
+  if (topic === "events") result.textContent = t("advisorKvkReference");
   if (topic === "unknown") result.textContent = t("advisorUnknown");
 }
 
@@ -352,6 +441,7 @@ function setProfileMode(mode) {
   const advisorBadge = document.getElementById("advisorProfileMode");
   const welcome = document.getElementById("profileWelcome");
   const editor = document.getElementById("manualProfileEditor");
+  updateBattleStatus();
   if (editor && currentProfileMode !== "empty") editor.classList.remove("hidden");
   if (badge) {
     const key = currentProfileMode === "demo" ? "profileModeDemo" :
@@ -672,9 +762,13 @@ function openTab(tabId, btn) {
     section.classList.toggle("hidden", section.dataset.tab !== tabId);
   });
   document.querySelectorAll(".tabs .tab").forEach(button => {
-    button.classList.toggle("active", button.dataset.section === tabId);
+    const active = button.dataset.section === tabId;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
   updateAdvisorExample();
+  updateAdvisorTopics();
+  updateBattleStatus();
   if (tabId === "audit" && typeof runFullAudit === "function" && currentProfileMode !== "empty") runFullAudit();
 }
 
@@ -803,6 +897,7 @@ function initializePlayerStatePersistence() {
       if (event.target.id === "advisorQuestion") return;
       markProfileAsUserData(event.target);
       markAdvisorHealField(event.target.id);
+      updateBattleStatus();
       if (event.target.id === "tgOwned" && advisorTopic === "t11" && !document.getElementById("advisorResult")?.classList.contains("hidden")) runMiniAndrzej();
       if (PROFILE_SOURCE_IDS.has(event.target.id) && currentProfileMode !== "empty" &&
           typeof runFullAudit === "function") runFullAudit();

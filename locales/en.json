@@ -698,13 +698,13 @@
   "advisorShort": "Next: collect the missing Truegold and check the other resources.",
   "advisorEnough": "Next: check the other resources and research prerequisites before proceeding.",
   "advisorSuggest": "Suggest an improvement on GitHub (no player data included)",
-  "advisorJoiners": "For a rally joiner, only the first expedition skill of the first-slot captain counts, for up to four joiners. Choose the captain and check that skill's level in game.",
+  "advisorJoiners": "The rally model counts only the first expedition skill of the first-slot captain, for up to four joiners. Identical +25% bonuses add (four Lethality bonuses = ×2.00); different types multiply (two Lethality and two Attack bonuses = ×2.25). Petra’s same-type Evil Eye curse does not stack repeatedly.",
   "advisorHealing": "For batch healing, check wounded troops, healing speed and alliance helps in game, then use the healing calculator. Its estimates assume 97 seconds per help and 3.2 seconds per troop; speed alone cannot determine an exact result.",
   "advisorAskLabel": "Ask a supported question or enter a topic",
   "advisorAskButton": "Ask",
   "advisorUnknown": "I don't recognize that question. Try a topic: formation, joiners, OCR, healing, gear or T11.",
   "advisorFormation": "Reference formations (infantry/cavalry/archers): Bear 10/10/80, PvP 50/20/30, garrison 60/20/20. SvS has no separate documented preset here; use the PvP ratio only as a starting reference and check your situation.",
-  "advisorGear": "Check your actual gear and combat stats in game, then use Gear & Heroes to compare them. The mechanics reference does not establish a universal best upgrade, so no personalized priority is inferred.",
+  "advisorGear": "Gear ranks each next upgrade by modeled KvK points (score × 36) per total Satin, Gilded Threads, and Artisan Vision, then shows up to three. Charm queues balance 18 levels using infantry 1.00, archers 0.98, and cavalry 1.22 weights; these are tool priorities, not proven combat-stat gains.",
   "advisorHealingMissing": "No personalized estimate yet: enter and save wounded, healing speed and alliance helps in Army & Rally → healing. Confirm each value; default examples are not player data.",
   "advisorHealingResult": "Saved values: {wounded} wounded, {speed}% healing speed, {helps} helps. Estimated free batch: up to {batch} troops; approximately {count} batches. Assumes 97 seconds per help and 3.2 seconds per troop, all helps received; verify in game.",
   "advisorKeywords": "formation=formation|pvp|svs|garrison|what is the pvp formation|what is the svs formation;joiners=joiners|joiner|rally joiners|how do i join a rally;ocr=ocr|scanner|how do i scan;healing=healing|heal|how do i heal;gear=gear|equipment|what gear should i upgrade;t11=t11|truegold|how much truegold do i need",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Read the result in the result card, then use your own values when ready.",
   "onboardingNext": "Next",
   "onboardingFinish": "Done",
-  "onboardingSkip": "Skip"
+  "onboardingSkip": "Skip",
+  "battleStatusTitle": "DOA Combat Status",
+  "battleStatusHint": "Snapshot of saved profile values. Empty fields are left out of the report.",
+  "battleStatusCopy": "Copy report for R4/R5",
+  "advisorTruegoldReference": "Town Center model costs by step: TG1 660; TG2 790; TG3 1,190; TG4 1,400; TG5 1,675; TG6 1,850 + 45 TTG; TG7 2,100 + 75 TTG; TG8 2,450 + 120 TTG. Core/full scopes multiply each step by 2.45/2.85; these are calculator assumptions, so verify costs in game.",
+  "advisorKvkReference": "HoG days 1–5 focus on City/Build, Heroes/Research, Beasts, Troop Training, and Power Surge/Gear Finale; days 6–7 depend on the active event. Use the tracker and current event rates—there is no verified universal seven-day savings schedule here."
 }

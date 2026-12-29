@@ -698,13 +698,13 @@
   "advisorShort": "Próximo passo: reúna o Truegold que falta e confira os outros recursos.",
   "advisorEnough": "Próximo passo: confira os outros recursos e pré-requisitos de pesquisa antes de continuar.",
   "advisorSuggest": "Sugerir uma melhoria no GitHub (sem dados do jogador)",
-  "advisorJoiners": "Para quem entra em um rally, só conta a primeira habilidade de expedição do capitão no primeiro espaço, para até quatro participantes. Escolha o capitão e confira o nível da habilidade no jogo.",
+  "advisorJoiners": "O modelo de rally considera apenas a primeira habilidade de expedição do capitão no primeiro espaço, para até quatro reforços. Bônus idênticos de +25% são somados (quatro de Lethality = ×2,00); tipos diferentes são multiplicados (dois de Lethality e dois de Attack = ×2,25). A maldição Evil Eye de Petra do mesmo tipo não acumula várias vezes.",
   "advisorHealing": "Para curar em lotes, confira feridos, velocidade de cura e ajudas da aliança no jogo e use a calculadora. As estimativas pressupõem 97 segundos por ajuda e 3,2 segundos por soldado; a velocidade sozinha não determina um resultado exato.",
   "advisorAskLabel": "Digite uma pergunta compatível ou um tema",
   "advisorAskButton": "Perguntar",
   "advisorUnknown": "Não reconheço essa pergunta. Tente um tema: formação, participantes, OCR, cura, equipamento ou T11.",
   "advisorFormation": "Formações de referência (infantaria/cavalaria/arqueiros): urso 10/10/80, PvP 50/20/30, guarnição 60/20/20. Não há preset específico de SvS documentado aqui; PvP é apenas um ponto de partida.",
-  "advisorGear": "Confira seu equipamento e atributos de combate no jogo e compare em Equipamento e Heróis. A referência não define uma melhoria universal, então não inferimos uma prioridade pessoal.",
+  "advisorGear": "Gear ordena as próximas melhorias pelos pontos KvK modelados (pontuação × 36) por total de Satin, Gilded Threads e Artisan Vision, mostrando até três. A fila de Charms equilibra 18 níveis com pesos de infantaria 1,00, arqueiros 0,98 e cavalaria 1,22; são prioridades da ferramenta, não ganhos de combate comprovados.",
   "advisorHealingMissing": "Ainda não há estimativa pessoal: informe e salve feridos, velocidade de cura e ajudas em Exército e Rally → cura. Confirme cada valor; exemplos padrão não são dados do jogador.",
   "advisorHealingResult": "Dados salvos: {wounded} feridos, velocidade de cura {speed}%, {helps} ajudas. Lote gratuito estimado: até {batch} soldados; cerca de {count} lotes. Supõe 97 segundos por ajuda, 3,2 por soldado e todas as ajudas recebidas; confira no jogo.",
   "advisorKeywords": "formation=formação|pvp|svs|guarnição|qual formação para pvp|qual formação para svs;joiners=participantes|participantes do rally|como entrar em um rally;ocr=ocr|scanner|como escanear;healing=cura|como curar;gear=equipamento|qual equipamento melhorar;t11=t11|truegold|quanto truegold preciso",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Leia o resultado no cartão de resultado e depois informe seus próprios valores.",
   "onboardingNext": "Próximo",
   "onboardingFinish": "Concluído",
-  "onboardingSkip": "Pular"
+  "onboardingSkip": "Pular",
+  "battleStatusTitle": "Status de combate DOA",
+  "battleStatusHint": "Resumo dos dados salvos. Campos vazios não serão incluídos no relatório.",
+  "battleStatusCopy": "Copiar relatório para R4/R5",
+  "advisorTruegoldReference": "O modelo do Town Center usa estes custos por nível: TG1 660; TG2 790; TG3 1.190; TG4 1.400; TG5 1.675; TG6 1.850 + 45 TTG; TG7 2.100 + 75 TTG; TG8 2.450 + 120 TTG. Os escopos core/full multiplicam cada nível por 2,45/2,85; são premissas da calculadora, confirme os custos no jogo.",
+  "advisorKvkReference": "Os dias 1–5 do HoG focam cidade/construção, heróis/pesquisa, feras, treino de tropas e Power Surge/final de equipamento; os dias 6–7 dependem do evento ativo. Use o rastreador e as taxas atuais: não há aqui um plano universal de economia por sete dias confirmado."
 }

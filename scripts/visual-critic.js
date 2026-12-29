@@ -34,6 +34,107 @@ async function localServer() {
   throw new Error("Local server did not start");
 }
 
+async function auditVisiblePage(page, label) {
+  const issues = await page.evaluate(() => {
+    const parseColor = value => {
+      const match = value?.match(/rgba?\(([^)]+)\)/);
+      if (!match) return null;
+      const parts = match[1].split(/[,/ ]+/).filter(Boolean).map(Number);
+      return parts.length >= 3 && parts.slice(0, 3).every(Number.isFinite) ?
+        [parts[0], parts[1], parts[2], Number.isFinite(parts[3]) ? parts[3] : 1] : null;
+    };
+    const colorsIn = value => (value.match(/rgba?\([^)]*\)/g) || [])
+      .map(parseColor).filter(Boolean);
+    const composite = (front, back) => [
+      front[0] * front[3] + back[0] * (1 - front[3]),
+      front[1] * front[3] + back[1] * (1 - front[3]),
+      front[2] * front[3] + back[2] * (1 - front[3]), 1
+    ];
+    const luminance = color => {
+      const linear = color.slice(0, 3).map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const errors = [];
+    const root = document.scrollingElement || document.documentElement;
+    if (root.scrollWidth > root.clientWidth) errors.push("horizontal page overflow");
+
+    for (const element of document.querySelectorAll(
+      "button, a[href], input:not([type='hidden']):not([type='file']), select, textarea, summary"
+    )) {
+      if (!element.getClientRects().length || element.disabled) continue;
+      const hitTarget = element.matches("input[type='checkbox'], input[type='radio']") ?
+        (element.closest("label") || document.querySelector(`label[for="${CSS.escape(element.id)}"]`) || element) :
+        element;
+      const rect = hitTarget.getBoundingClientRect();
+      if (rect.width < 44 || rect.height < 44) {
+        errors.push(`touch target below 44px: ${element.id || element.className || element.tagName} (${Math.round(rect.width)}x${Math.round(rect.height)})`);
+      }
+    }
+
+    for (const element of document.body.querySelectorAll("*")) {
+      if (!element.getClientRects().length || element.closest(".sr-only,[aria-hidden='true']")) continue;
+      const text = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE)
+        .map(node => node.textContent).join("").trim();
+      if (!text) continue;
+      const style = getComputedStyle(element);
+      if ((style.overflowX === "hidden" || style.overflowX === "clip") &&
+          element.scrollWidth > element.clientWidth + 1) {
+        errors.push(`clipped horizontal text: ${element.id || element.className || element.tagName}`);
+      }
+      if ((style.overflowY === "hidden" || style.overflowY === "clip") &&
+          element.scrollHeight > element.clientHeight + 1) {
+        errors.push(`clipped vertical text: ${element.id || element.className || element.tagName}`);
+      }
+      const foreground = parseColor(style.color);
+      if (!foreground || style.visibility === "hidden") continue;
+
+      const ancestors = [];
+      for (let node = element; node; node = node.parentElement) ancestors.push(node);
+      let backgrounds = [[9, 13, 22, 1]];
+      let unsupportedImage = false;
+      for (const node of ancestors.reverse()) {
+        const parentStyle = getComputedStyle(node);
+        const gradientColors = colorsIn(parentStyle.backgroundImage);
+        if (parentStyle.backgroundImage !== "none" && gradientColors.length === 0) {
+          unsupportedImage = true;
+          break;
+        }
+        const backgroundColor = parseColor(parentStyle.backgroundColor);
+        const layerColors = gradientColors.length ? gradientColors :
+          (backgroundColor && backgroundColor[3] > 0 ? [backgroundColor] : []);
+        if (!layerColors.length) continue;
+        backgrounds = backgrounds.flatMap(background => layerColors
+          .filter(color => color[3] > 0)
+          .map(color => composite(color, background)));
+      }
+      if (unsupportedImage || !backgrounds.length) {
+        errors.push(`unmeasurable text contrast: ${element.id || element.className || element.tagName}`);
+        continue;
+      }
+      let opacity = 1;
+      for (let node = element; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+      const fg = [foreground[0], foreground[1], foreground[2], foreground[3] * opacity];
+      const size = parseFloat(style.fontSize);
+      const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+      const threshold = large ? 3 : 4.5;
+      const lowest = Math.min(...backgrounds.map(background => {
+        const visible = composite(fg, background);
+        const fgLum = luminance(visible);
+        const bgLum = luminance(background);
+        return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
+      }));
+      if (lowest < threshold) {
+        errors.push(`text contrast ${lowest.toFixed(2)} below ${threshold}: ${element.id || element.className || element.tagName}`);
+      }
+    }
+    return [...new Set(errors)];
+  });
+  if (issues.length) throw new Error(`${label}: ${issues.slice(0, 12).join("; ")}`);
+}
+
 async function main() {
   const live = Boolean(process.env.LIVE_SITE_URL);
   if (live && !process.env.LIVE_MEMBER_PASSWORD) throw new Error("LIVE_MEMBER_PASSWORD is required for live audit");
@@ -62,11 +163,12 @@ async function main() {
       await page.locator("#appScreen").waitFor({ state: "visible" });
       for (const section of ["audit", "optimizer", "tactics", "events"]) {
         await page.locator(`.tabs .tab[data-section="${section}"]`).click();
-        const overflow = await page.evaluate(() => {
-          const root = document.scrollingElement || document.documentElement;
-          return root.scrollWidth > root.clientWidth;
-        });
-        if (overflow) throw new Error(`${viewport.width}x${viewport.height} ${section}: horizontal overflow`);
+        await page.waitForTimeout(220);
+        await auditVisiblePage(page, `${viewport.width}x${viewport.height} ${section}`);
+        await page.locator("#advisorToggle").click();
+        await page.waitForTimeout(220);
+        await auditVisiblePage(page, `${viewport.width}x${viewport.height} ${section} help`);
+        await page.locator("#advisorToggle").click();
       }
       await page.locator("button[onclick=\"openEventSub('ev-bag', this)\"]").click();
       await page.locator("#ev-bag [data-calc-action='demo']").click();

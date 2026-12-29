@@ -698,13 +698,13 @@
   "advisorShort": "Prossimo passo: raccogli il Truegold mancante e controlla le altre risorse.",
   "advisorEnough": "Prossimo passo: controlla le altre risorse e i prerequisiti della ricerca prima di procedere.",
   "advisorSuggest": "Suggerisci un miglioramento su GitHub (senza dati del giocatore)",
-  "advisorJoiners": "Per chi partecipa a un rally conta solo la prima abilità spedizione del capitano nel primo slot, per un massimo di quattro partecipanti. Scegli il capitano e controlla il livello dell'abilità nel gioco.",
+  "advisorJoiners": "Il modello rally considera solo la prima abilità spedizione del capitano nel primo slot, per un massimo di quattro joiner. I bonus identici del +25% si sommano (quattro bonus Lethality = ×2,00); i tipi diversi si moltiplicano (due Lethality e due Attack = ×2,25). La maledizione Evil Eye di Petra dello stesso tipo non si accumula più volte.",
   "advisorHealing": "Per curare a gruppi, controlla nel gioco feriti, velocità di cura e aiuti dell'alleanza, poi usa il calcolatore. Le stime assumono 97 secondi per aiuto e 3,2 secondi per soldato; la sola velocità non determina un risultato esatto.",
   "advisorAskLabel": "Inserisci una domanda supportata o un argomento",
   "advisorAskButton": "Chiedi",
   "advisorUnknown": "Non riconosco la domanda. Prova un argomento: formazione, partecipanti, OCR, cura, equipaggiamento o T11.",
   "advisorFormation": "Formazioni di riferimento (fanteria/cavalleria/arcieri): orso 10/10/80, PvP 50/20/30, guarnigione 60/20/20. Qui non è documentato un preset SvS specifico; il PvP è solo un punto di partenza.",
-  "advisorGear": "Controlla equipaggiamento e statistiche di combattimento nel gioco e confrontali in Equipaggiamento ed eroi. La guida non definisce un miglioramento universale, quindi non viene dedotta una priorità personale.",
+  "advisorGear": "Gear ordina i prossimi miglioramenti in base ai punti KvK modellati (punteggio × 36) per il totale di Satin, Gilded Threads e Artisan Vision, mostrando fino a tre risultati. La coda Charm bilancia 18 livelli con pesi fanteria 1,00, arcieri 0,98 e cavalleria 1,22; sono priorità dello strumento, non miglioramenti di combattimento dimostrati.",
   "advisorHealingMissing": "Nessuna stima personale: inserisci e salva feriti, velocità di cura e aiuti in Esercito e rally → cura. Conferma ogni valore; gli esempi predefiniti non sono dati del giocatore.",
   "advisorHealingResult": "Dati salvati: {wounded} feriti, velocità di cura {speed}%, {helps} aiuti. Gruppo gratuito stimato: fino a {batch} soldati; circa {count} gruppi. Presuppone 97 secondi per aiuto, 3,2 per soldato e tutti gli aiuti ricevuti; verifica nel gioco.",
   "advisorKeywords": "formation=formazione|pvp|svs|guarnigione|quale formazione per pvp|quale formazione per svs;joiners=partecipanti|partecipanti al rally|come partecipare a un rally;ocr=ocr|scanner|come scansionare;healing=cura|come curare;gear=equipaggiamento|quale equipaggiamento migliorare;t11=t11|truegold|quanto truegold serve",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Leggi il risultato nella scheda dei risultati, poi inserisci i tuoi valori.",
   "onboardingNext": "Avanti",
   "onboardingFinish": "Fine",
-  "onboardingSkip": "Salta"
+  "onboardingSkip": "Salta",
+  "battleStatusTitle": "Stato di combattimento DOA",
+  "battleStatusHint": "Riepilogo dei dati salvati. I campi vuoti non compariranno nel rapporto.",
+  "battleStatusCopy": "Copia rapporto per R4/R5",
+  "advisorTruegoldReference": "Il modello Town Center usa questi costi per livello: TG1 660; TG2 790; TG3 1.190; TG4 1.400; TG5 1.675; TG6 1.850 + 45 TTG; TG7 2.100 + 75 TTG; TG8 2.450 + 120 TTG. Gli ambiti core/full moltiplicano ogni livello per 2,45/2,85; sono ipotesi del calcolatore, verifica i costi nel gioco.",
+  "advisorKvkReference": "I giorni 1–5 di HoG riguardano città/costruzioni, eroi/ricerche, bestie, addestramento truppe e Power Surge/finale equipaggiamento; i giorni 6–7 dipendono dall’evento attivo. Usa il tracker e le tariffe correnti: qui non è confermato un piano universale di risparmio di sette giorni."
 }

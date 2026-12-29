@@ -403,13 +403,18 @@ test.describe("Smoke", () => {
     });
     expect(tooSmall, `Wykryto touch targety <44px: ${JSON.stringify(tooSmall)}`).toEqual([]);
     await page.locator("#advisorToggle").click();
-    const advisorTooSmall = await page.locator("#miniAndrzej .btn-sm").evaluateAll(buttons =>
-      buttons.filter(button => {
-        const rect = button.getBoundingClientRect();
-        return rect.width < 44 || rect.height < 44;
-      }).map(button => button.textContent.trim())
-    );
-    expect(advisorTooSmall).toEqual([]);
+    for (const section of ["audit", "optimizer", "tactics", "events"]) {
+      await page.locator(`.tabs .tab[data-section="${section}"]`).click();
+      const topics = page.locator(`#advisorTopics [data-advisor-tab="${section}"]:visible`);
+      await expect(topics).toHaveCount(4);
+      const advisorTooSmall = await topics.evaluateAll(buttons =>
+        buttons.filter(button => {
+          const rect = button.getBoundingClientRect();
+          return rect.width < 44 || rect.height < 44;
+        }).map(button => button.textContent.trim())
+      );
+      expect(advisorTooSmall).toEqual([]);
+    }
   });
 
   test("OCR automatycznie uzupełnia profil i uruchamia audyt po wyborze zdjęcia", async ({ page }) => {

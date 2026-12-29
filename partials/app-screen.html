@@ -9,10 +9,10 @@
 </div>
 
 <nav class="tabs primary-nav" data-i18n-aria-label="mobileNavLabel" aria-label="Main navigation">
-  <button class="tab active" data-section="audit" onclick="openTab('audit', this)" data-i18n="navAuditStart">Command Center</button>
-  <button class="tab" data-section="optimizer" onclick="openTab('optimizer', this)" data-i18n="navGearHeroes">Gear & Heroes</button>
-  <button class="tab" data-section="tactics" onclick="openTab('tactics', this)" data-i18n="navTroopsTactics">Army & Rally</button>
-  <button class="tab" data-section="events" onclick="openTab('events', this)" data-i18n="navEvents">Events & Vault</button>
+  <button class="tab active" data-section="audit" aria-pressed="true" onclick="openTab('audit', this)" data-i18n="navAuditStart">Command Center</button>
+  <button class="tab" data-section="optimizer" aria-pressed="false" onclick="openTab('optimizer', this)" data-i18n="navGearHeroes">Gear & Heroes</button>
+  <button class="tab" data-section="tactics" aria-pressed="false" onclick="openTab('tactics', this)" data-i18n="navTroopsTactics">Army & Rally</button>
+  <button class="tab" data-section="events" aria-pressed="false" onclick="openTab('events', this)" data-i18n="navEvents">Events & Vault</button>
 </nav>
 
 <button type="button" class="advisor-toggle" id="advisorToggle" aria-controls="miniAndrzej" aria-expanded="false" data-i18n-aria-label="advisorTitle" onclick="toggleMiniAndrzej()">?</button>
@@ -27,13 +27,24 @@
       <input id="advisorQuestion" type="text" maxlength="300" autocomplete="off" data-i18n-placeholder="advisorAskLabel">
       <button type="submit" class="btn-sm" data-i18n="advisorAskButton"></button>
     </form>
-    <div class="advisor-topics">
+    <div class="advisor-topics" id="advisorTopics">
       <button type="button" class="btn hidden" id="advisorExample" onclick="runAdvisorExample()" data-i18n="calcShowDemo"></button>
-      <button type="button" class="btn-sm" onclick="showAdvisorTopic('formation')" data-i18n="battleFormation"></button>
-      <button type="button" class="btn-sm" onclick="showAdvisorTopic('joiners')" data-i18n="bearRoleJoiner"></button>
-      <button type="button" class="btn-sm" onclick="showAdvisorTopic('ocr')" data-i18n="scanTitle"></button>
-      <button type="button" class="btn-sm" onclick="showAdvisorTopic('healing')" data-i18n="healCalcTitle"></button>
-      <button type="button" class="btn-sm" onclick="showAdvisorTopic('gear')" data-i18n="navGearHeroes"></button>
+      <button type="button" class="btn-sm" data-advisor-tab="audit" onclick="showAdvisorTopic('formation')" data-i18n="battleFormation"></button>
+      <button type="button" class="btn-sm" data-advisor-tab="audit" onclick="showAdvisorTopic('healing')" data-i18n="healCalcTitle"></button>
+      <button type="button" class="btn-sm" data-advisor-tab="audit" onclick="showAdvisorTopic('gear')" data-i18n="navGearHeroes"></button>
+      <button type="button" class="btn-sm" data-advisor-tab="audit" onclick="showAdvisorTopic('t11')" data-i18n="tabTruegold"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="optimizer" onclick="showAdvisorTopic('gear')" data-i18n="optimizerChiefGearRoiTitle"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="optimizer" onclick="showAdvisorTopic('gear')" data-i18n="optTabCharms"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="optimizer" onclick="showAdvisorTopic('formation')" data-i18n="battleFormation"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="optimizer" onclick="showAdvisorTopic('t11')" data-i18n="tabTruegold"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="tactics" onclick="showAdvisorTopic('formation')" data-i18n="battleFormation"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="tactics" onclick="showAdvisorTopic('joiners')" data-i18n="bearRoleJoiner"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="tactics" onclick="showAdvisorTopic('healing')" data-i18n="healCalcTitle"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="tactics" onclick="showAdvisorTopic('ocr')" data-i18n="scanTitle"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="events" onclick="showAdvisorTopic('truegold')" data-i18n="tabTruegold"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="events" onclick="showAdvisorTopic('events')" data-i18n="tabKvkPrep"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="events" onclick="showAdvisorTopic('events')" data-i18n="pointsEstimatorTitle"></button>
+      <button type="button" class="btn-sm hidden" data-advisor-tab="events" onclick="showAdvisorTopic('truegold')" data-i18n="tabBackpack"></button>
     </div>
     <button type="button" class="btn" id="advisorCheck" onclick="runMiniAndrzej()" data-i18n="advisorCheck"></button>
     <div id="advisorResult" class="res hidden" role="status" aria-live="polite"></div>

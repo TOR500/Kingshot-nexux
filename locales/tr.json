@@ -698,13 +698,13 @@
   "advisorShort": "Sonraki adım: eksik Truegold'u topla ve diğer kaynakları kontrol et.",
   "advisorEnough": "Sonraki adım: devam etmeden diğer kaynakları ve araştırma ön koşullarını kontrol et.",
   "advisorSuggest": "GitHub'da iyileştirme öner (oyuncu verisi içermez)",
-  "advisorJoiners": "Ralliye katılan en fazla dört oyuncunun, ilk yuvadaki kaptanının yalnızca ilk sefer yeteneği sayılır. Kaptanı seç ve oyunda yetenek seviyesini kontrol et.",
+  "advisorJoiners": "Ralli modeli, en fazla dört katılımcı için yalnızca ilk slottaki kaptanın ilk keşif becerisini sayar. Aynı +%25 bonuslar toplanır (dört Lethality bonusu = ×2,00); farklı türler çarpılır (iki Lethality ve iki Attack bonusu = ×2,25). Petra’nın aynı tür Evil Eye laneti tekrar tekrar birikmez.",
   "advisorHealing": "Toplu iyileştirme için oyunda yaralıları, iyileştirme hızını ve ittifak yardımlarını kontrol edip hesaplayıcıyı kullan. Tahminler yardım başına 97 saniye ve asker başına 3,2 saniye varsayar; tek başına hız kesin sonuç vermez.",
   "advisorAskLabel": "Desteklenen bir soru veya konu gir",
   "advisorAskButton": "Sor",
   "advisorUnknown": "Bu soruyu tanımıyorum. Şu konulardan birini dene: diziliş, ralli katılımcıları, OCR, iyileştirme, ekipman veya T11.",
   "advisorFormation": "Referans dizilişler (piyade/süvari/okçu): ayı 10/10/80, PvP 50/20/30, garnizon 60/20/20. Burada ayrı bir SvS dizilişi belgelenmemiştir; PvP yalnızca başlangıç referansıdır.",
-  "advisorGear": "Oyunda ekipmanını ve savaş istatistiklerini kontrol edip Ekipman ve Kahramanlar bölümünde karşılaştır. Mekanik belgesi evrensel bir en iyi yükseltme belirtmez; kişisel öncelik çıkarılmaz.",
+  "advisorGear": "Gear, sonraki yükseltmeleri toplam Satin, Gilded Threads ve Artisan Vision maliyetine göre modellenen KvK puanıyla (puan × 36) sıralar ve en fazla üçünü gösterir. Charm kuyruğu 18 seviyeyi piyade 1,00, okçu 0,98 ve süvari 1,22 ağırlıklarıyla dengeler; bunlar kanıtlanmış savaş istatistikleri değil, araç öncelikleridir.",
   "advisorHealingMissing": "Henüz kişisel tahmin yok: Ordu ve Ralli → iyileştirme bölümüne yaralı, iyileştirme hızı ve ittifak yardımını girip kaydet. Her değeri doğrula; varsayılan örnekler oyuncu verisi değildir.",
   "advisorHealingResult": "Kayıtlı değerler: {wounded} yaralı, %{speed} iyileştirme hızı, {helps} yardım. Tahmini ücretsiz grup: en fazla {batch} asker; yaklaşık {count} grup. Yardım başına 97 saniye, asker başına 3,2 saniye ve tüm yardımlar varsayılır; oyunda doğrula.",
   "advisorKeywords": "formation=diziliş|pvp|svs|garnizon|pvp dizilişi nedir|svs dizilişi nedir;joiners=katılımcılar|ralli katılımcıları|ralliye nasıl katılırım;ocr=ocr|tarayıcı|nasıl tararım;healing=iyileştirme|nasıl iyileştiririm;gear=ekipman|hangi ekipman geliştirilmeli;t11=t11|truegold|ne kadar truegold gerekli",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Sonucu sonuç kartında okuyun, ardından kendi değerlerinizi girin.",
   "onboardingNext": "İleri",
   "onboardingFinish": "Bitti",
-  "onboardingSkip": "Atla"
+  "onboardingSkip": "Atla",
+  "battleStatusTitle": "DOA Savaş Durumu",
+  "battleStatusHint": "Kaydedilen profil verilerinin özeti. Boş alanlar rapora eklenmez.",
+  "battleStatusCopy": "R4/R5 için raporu kopyala",
+  "advisorTruegoldReference": "Town Center modeli seviye başına şu maliyetleri kullanır: TG1 660; TG2 790; TG3 1.190; TG4 1.400; TG5 1.675; TG6 1.850 + 45 TTG; TG7 2.100 + 75 TTG; TG8 2.450 + 120 TTG. Core/full kapsamları her seviyeyi 2,45/2,85 ile çarpar; bunlar hesaplayıcı varsayımlarıdır, maliyetleri oyunda doğrulayın.",
+  "advisorKvkReference": "HoG 1–5. günleri şehir/inşaat, kahramanlar/araştırma, yaratıklar, asker eğitimi ve Power Surge/teçhizat finaline odaklanır; 6–7. günler etkinliğe bağlıdır. Takip aracını ve güncel etkinlik oranlarını kullanın; burada doğrulanmış evrensel bir yedi günlük birikim planı yoktur."
 }
