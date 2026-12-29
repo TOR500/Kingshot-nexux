@@ -853,5 +853,15 @@
   "calcExampleValue": "Exemple",
   "calcQuickHint": "Saisissez les valeurs du jeu pour vérifier les besoins. Les exemples sont marqués DÉMO.",
   "calcNextStepLabel": "Étape suivante",
-  "calcNextStepHint": "Vérifiez le résultat et confirmez les valeurs et taux de l’événement dans le jeu avant de dépenser."
+  "calcNextStepHint": "Vérifiez le résultat et confirmez les valeurs et taux de l’événement dans le jeu avant de dépenser.",
+  "kvkChecklistTitle": "Préparation KvK / SvS",
+  "kvkChecklistProgress": "Préparation {percent} % ({checked}/{total})",
+  "kvkChecklistItems": "Liste de préparation",
+  "kvkChecklistShield": "Activer le bouclier de ville pour la période prévue",
+  "kvkChecklistScout": "Envoyer l'éclaireur requis ou renforcer la garnison assignée",
+  "kvkChecklistHealing": "Vérifier la file de soins et les aides d'alliance disponibles",
+  "kvkChecklistSpeedups": "Vérifier les règles de la phase en cours avant d'utiliser des accélérations",
+  "kvkChecklistBuffs": "Vérifier les bonus d'alliance et le plan convenu",
+  "kvkChecklistRules": "Confirmer l'horaire, les objectifs et les consignes de l'alliance",
+  "kvkChecklistReset": "Réinitialiser pour le prochain événement"
 }

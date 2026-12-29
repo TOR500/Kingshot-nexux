@@ -853,5 +853,15 @@
   "calcExampleValue": "Beispiel",
   "calcQuickHint": "Gib Werte aus dem Spiel ein, um den Bedarf zu prüfen. Beispieldaten sind als DEMO markiert.",
   "calcNextStepLabel": "Nächster Schritt",
-  "calcNextStepHint": "Prüfe das Ergebnis und bestätige Werte und Event-Raten im Spiel, bevor du Ressourcen ausgibst."
+  "calcNextStepHint": "Prüfe das Ergebnis und bestätige Werte und Event-Raten im Spiel, bevor du Ressourcen ausgibst.",
+  "kvkChecklistTitle": "Bereit für KvK / SvS",
+  "kvkChecklistProgress": "Bereitschaft {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "Vorbereitungscheckliste",
+  "kvkChecklistShield": "Stadtschild für den geplanten Zeitraum aktivieren",
+  "kvkChecklistScout": "Erforderlichen Späher senden oder die zugewiesene Garnison verstärken",
+  "kvkChecklistHealing": "Heilwarteschlange und verfügbare Allianz-Hilfen prüfen",
+  "kvkChecklistSpeedups": "Vor dem Einsatz von Beschleunigungen die Regeln der aktiven Phase prüfen",
+  "kvkChecklistBuffs": "Allianz-Buffs und den vereinbarten Teamplan prüfen",
+  "kvkChecklistRules": "Zeitplan, Ziele und Allianz-Anweisungen bestätigen",
+  "kvkChecklistReset": "Für das nächste Event zurücksetzen"
 }

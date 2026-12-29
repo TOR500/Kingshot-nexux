@@ -1,4 +1,4 @@
-const ASSET_VERSION = "27";
+const ASSET_VERSION = "28";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -217,7 +217,61 @@ function tf(key, values) {
 
 let advisorTopic = "t11";
 const ADVISOR_HEAL_FIELDS = ["wTotal", "hSpeed", "hHelps"];
+const KVK_CHECKLIST_KEY = "doa_kvk_checklist_v1";
 let advisorConfirmedHealFields = new Set();
+
+function readKvkChecklist() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KVK_CHECKLIST_KEY) || "[]");
+    return Array.isArray(saved) ? new Set(saved.filter(value =>
+      ["shield", "scout", "healing", "speedups", "buffs", "rules"].includes(value)
+    )) : new Set();
+  } catch (error) {
+    return new Set();
+  }
+}
+
+function saveKvkChecklist() {
+  const checkboxes = [...document.querySelectorAll("#miniAndrzej [data-kvk-check]")];
+  const checked = checkboxes.filter(input => input.checked).map(input => input.dataset.kvkCheck);
+  try {
+    localStorage.setItem(KVK_CHECKLIST_KEY, JSON.stringify(checked));
+  } catch (error) {
+    // Checklist remains usable for the current session if storage is unavailable.
+  }
+  updateKvkChecklistProgress(checked.length, checkboxes.length);
+}
+
+function updateKvkChecklistProgress(checkedCount, totalCount) {
+  const progress = document.getElementById("kvkChecklistProgress");
+  const output = document.getElementById("kvkChecklistProgressText");
+  if (!progress || !output) return;
+  const percent = totalCount ? Math.round(checkedCount / totalCount * 100) : 0;
+  progress.value = percent;
+  progress.setAttribute("aria-valuenow", String(percent));
+  output.textContent = tf("kvkChecklistProgress", {
+    percent,
+    checked: checkedCount,
+    total: totalCount
+  });
+}
+
+function initializeKvkChecklist() {
+  const checkboxes = [...document.querySelectorAll("#miniAndrzej [data-kvk-check]")];
+  if (!checkboxes.length) return;
+  const saved = readKvkChecklist();
+  checkboxes.forEach(input => {
+    input.checked = saved.has(input.dataset.kvkCheck);
+  });
+  updateKvkChecklistProgress(saved.size, checkboxes.length);
+}
+
+function resetKvkChecklist() {
+  document.querySelectorAll("#miniAndrzej [data-kvk-check]").forEach(input => {
+    input.checked = false;
+  });
+  saveKvkChecklist();
+}
 
 function markAdvisorHealField(id) {
   if (ADVISOR_HEAL_FIELDS.includes(id)) advisorConfirmedHealFields.add(id);
@@ -784,6 +838,7 @@ async function setLang(lang) {
 
     setProfileMode(currentProfileMode);
     refreshLocalizedOutputs();
+    initializeKvkChecklist();
     updateWargamePlan();
     renderOnboarding();
   } catch (error) {

@@ -853,5 +853,15 @@
   "calcExampleValue": "Przykład",
   "calcQuickHint": "Wpisz wartości z gry, aby sprawdzić wymagania. Dane przykładowe są oznaczone jako DEMO.",
   "calcNextStepLabel": "Następny krok",
-  "calcNextStepHint": "Sprawdź wynik oraz potwierdź wartości i stawki wydarzenia w grze przed wydaniem zasobów."
+  "calcNextStepHint": "Sprawdź wynik oraz potwierdź wartości i stawki wydarzenia w grze przed wydaniem zasobów.",
+  "kvkChecklistTitle": "Gotowość na KvK / SvS",
+  "kvkChecklistProgress": "Gotowość {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "Lista przygotowań",
+  "kvkChecklistShield": "Ustaw tarczę miasta na zaplanowany czas",
+  "kvkChecklistScout": "Wyślij wymagany zwiad lub wzmocnij przydzielony garnizon",
+  "kvkChecklistHealing": "Sprawdź kolejkę leczenia i dostępne pomoce sojuszu",
+  "kvkChecklistSpeedups": "Przed użyciem przyspieszeń sprawdź zasady aktywnej fazy",
+  "kvkChecklistBuffs": "Sprawdź buffy sojuszu i uzgodniony plan drużyny",
+  "kvkChecklistRules": "Potwierdź czas wydarzenia, cele i instrukcje sojuszu",
+  "kvkChecklistReset": "Resetuj przed kolejnym wydarzeniem"
 }

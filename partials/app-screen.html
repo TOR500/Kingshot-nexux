@@ -19,6 +19,23 @@
     <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
     <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
     <p data-i18n="advisorIntro"></p>
+    <section class="kvk-checklist" aria-labelledby="kvkChecklistTitle">
+      <h3 id="kvkChecklistTitle" data-i18n="kvkChecklistTitle"></h3>
+      <progress id="kvkChecklistProgress" max="100" value="0" data-i18n-title="kvkChecklistProgress"></progress>
+      <p id="kvkChecklistProgressText" role="status" aria-live="polite"></p>
+      <details>
+        <summary data-i18n="kvkChecklistItems"></summary>
+        <ul>
+          <li><label><input type="checkbox" data-kvk-check="shield" onchange="saveKvkChecklist()"> <span data-i18n="kvkChecklistShield"></span></label></li>
+          <li><label><input type="checkbox" data-kvk-check="scout" onchange="saveKvkChecklist()"> <span data-i18n="kvkChecklistScout"></span></label></li>
+          <li><label><input type="checkbox" data-kvk-check="healing" onchange="saveKvkChecklist()"> <span data-i18n="kvkChecklistHealing"></span></label></li>
+          <li><label><input type="checkbox" data-kvk-check="speedups" onchange="saveKvkChecklist()"> <span data-i18n="kvkChecklistSpeedups"></span></label></li>
+          <li><label><input type="checkbox" data-kvk-check="buffs" onchange="saveKvkChecklist()"> <span data-i18n="kvkChecklistBuffs"></span></label></li>
+          <li><label><input type="checkbox" data-kvk-check="rules" onchange="saveKvkChecklist()"> <span data-i18n="kvkChecklistRules"></span></label></li>
+        </ul>
+        <button type="button" class="btn-sm danger" id="kvkChecklistReset" onclick="resetKvkChecklist()" data-i18n="kvkChecklistReset"></button>
+      </details>
+    </section>
     <section class="wargame-advisor" aria-labelledby="wargameTitle">
       <h3 id="wargameTitle" data-i18n="wargameTitle"></h3>
       <p data-i18n="wargameIntro"></p>

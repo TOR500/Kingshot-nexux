@@ -853,5 +853,15 @@
   "calcExampleValue": "例",
   "calcQuickHint": "必要数を確認するにはゲーム内の値を入力してください。例はデモと表示されます。",
   "calcNextStepLabel": "次のステップ",
-  "calcNextStepHint": "資源を使う前に結果を確認し、ゲーム内で値とイベントポイントを確かめてください。"
+  "calcNextStepHint": "資源を使う前に結果を確認し、ゲーム内で値とイベントポイントを確かめてください。",
+  "kvkChecklistTitle": "KvK / SvS の準備",
+  "kvkChecklistProgress": "準備度 {percent}% ({checked}/{total})",
+  "kvkChecklistItems": "準備チェックリスト",
+  "kvkChecklistShield": "予定時間に都市シールドを設定する",
+  "kvkChecklistScout": "必要な偵察を送り、指定された駐屯地を援軍する",
+  "kvkChecklistHealing": "治療キューと同盟ヘルプの残りを確認する",
+  "kvkChecklistSpeedups": "加速アイテムを使う前に現在フェーズのルールを確認する",
+  "kvkChecklistBuffs": "同盟バフと合意したチーム計画を確認する",
+  "kvkChecklistRules": "イベント時間、目標、同盟の指示を確認する",
+  "kvkChecklistReset": "次のイベントに向けてリセット"
 }
