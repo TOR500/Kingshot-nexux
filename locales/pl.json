@@ -698,13 +698,13 @@
   "advisorShort": "Następny krok: zbierz brakujące Truegold i sprawdź pozostałe zasoby.",
   "advisorEnough": "Następny krok: sprawdź pozostałe zasoby i wymagania badań przed rozpoczęciem.",
   "advisorSuggest": "Zaproponuj ulepszenie na GitHubie (bez danych gracza)",
-  "advisorJoiners": "U joinera rajdu liczy się tylko pierwsza umiejętność ekspedycyjna kapitana w pierwszym slocie, maksymalnie u czterech joinerów. Wybierz kapitana i sprawdź poziom tej umiejętności w grze.",
+  "advisorJoiners": "Model rajdu uwzględnia tylko pierwszą umiejętność ekspedycyjną kapitana w pierwszym slocie, maksymalnie dla czterech joinerów. Identyczne bonusy +25% sumują się (cztery bonusy Lethality = ×2,00), a różne typy mnożą (dwa Lethality i dwa Attack = ×2,25). Klątwa Petra Evil Eye tego samego typu nie stackuje się wielokrotnie.",
   "advisorHealing": "Przy leczeniu paczkami sprawdź w grze liczbę rannych, szybkość leczenia i pomoc sojuszu, a następnie użyj kalkulatora leczenia. Estymacje zakładają 97 sekund na pomoc i 3,2 sekundy na żołnierza; sama szybkość nie wystarcza do dokładnego wyniku.",
   "advisorAskLabel": "Wpisz obsługiwane pytanie lub temat",
   "advisorAskButton": "Zapytaj",
   "advisorUnknown": "Nie rozpoznaję tego pytania. Spróbuj tematu: formacja, joinerzy, OCR, leczenie, ekwipunek lub T11.",
   "advisorFormation": "Formacje referencyjne (piechota/kawaleria/łucznicy): Bear 10/10/80, PvP 50/20/30, garnizon 60/20/20. Nie udokumentowano osobnego presetu SvS; PvP to tylko punkt wyjścia, sprawdź swoją sytuację.",
-  "advisorGear": "Sprawdź swój ekwipunek i statystyki bojowe w grze, a następnie porównaj je w Ekwipunek i bohaterowie. Dokument mechanik nie wskazuje uniwersalnego najlepszego ulepszenia, więc nie wyznaczamy osobistego priorytetu.",
+  "advisorGear": "Gear szereguje kolejne ulepszenia według modelowanych punktów KvK (wynik × 36) na sumę Satin, Gilded Threads i Artisan Vision, pokazując maksymalnie trzy. Kolejka Charmów równoważy 18 poziomów wagami: piechota 1,00, łucznicy 0,98 i kawaleria 1,22; to priorytety narzędzia, nie potwierdzony przyrost statystyk bojowych.",
   "advisorHealingMissing": "Brak osobistej estymacji: wpisz i zapisz rannych, szybkość leczenia i pomoc sojuszu w Armia i rajdy → leczenie. Potwierdź każdą wartość; domyślne przykłady nie są danymi gracza.",
   "advisorHealingResult": "Zapisane dane: rannych {wounded}, szybkość leczenia {speed}%, pomocy {helps}. Szacowana darmowa paczka: do {batch} żołnierzy; około {count} paczek. Założenia: 97 sekund na pomoc, 3,2 sekundy na żołnierza i otrzymanie wszystkich pomocy; sprawdź w grze.",
   "advisorKeywords": "formation=formacja|pvp|svs|garnizon|jaka formacja na pvp|jaka formacja na svs;joiners=joinerzy|joiner|dołączanie do rajdu|jak dołączyć do rajdu;ocr=ocr|skaner|jak skanować;healing=leczenie|jak leczyć;gear=ekwipunek|sprzęt|co ulepszyć;t11=t11|truegold|ile truegold potrzebuję",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Odczytaj wynik w kafelku wyniku, a gdy będziesz gotowy, wpisz własne wartości.",
   "onboardingNext": "Dalej",
   "onboardingFinish": "Gotowe",
-  "onboardingSkip": "Pomiń"
+  "onboardingSkip": "Pomiń",
+  "battleStatusTitle": "Twój status bojowy DOA",
+  "battleStatusHint": "Podgląd zapisanych danych profilu. Puste pola nie trafią do raportu.",
+  "battleStatusCopy": "Kopiuj raport dla R4/R5",
+  "advisorTruegoldReference": "Model Town Center przyjmuje koszty kolejnych poziomów: TG1 660; TG2 790; TG3 1 190; TG4 1 400; TG5 1 675; TG6 1 850 + 45 TTG; TG7 2 100 + 75 TTG; TG8 2 450 + 120 TTG. Zakres core/full mnoży każdy poziom przez 2,45/2,85; to założenia kalkulatora, więc sprawdź koszt w grze.",
+  "advisorKvkReference": "Dni 1–5 HoG dotyczą kolejno miasta/budowy, bohaterów/badań, bestii, szkolenia wojsk i Power Surge/finału ekwipunku; dni 6–7 zależą od aktywnej edycji. Korzystaj z trackera i aktualnych stawek wydarzenia — repozytorium nie potwierdza uniwersalnego 7-dniowego planu oszczędzania."
 }

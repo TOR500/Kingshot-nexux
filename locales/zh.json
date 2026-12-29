@@ -698,13 +698,13 @@
   "advisorShort": "下一步：收集缺少的Truegold并检查其他资源。",
   "advisorEnough": "下一步：继续前检查其他资源和研究前置条件。",
   "advisorSuggest": "在GitHub提出改进建议（不包含玩家数据）",
-  "advisorJoiners": "集结参与者最多计入4人，且只计第一位置队长的第一远征技能。请选择队长并在游戏中检查技能等级。",
+  "advisorJoiners": "集结模型仅计算首位队长的第一个远征技能，最多计入四名集结成员。相同的+25%加成相加（四个Lethality加成=×2.00），不同类型相乘（两个Lethality和两个Attack加成=×2.25）。Petra的同类型Evil Eye诅咒不会重复叠加。",
   "advisorHealing": "分批治疗时，请在游戏中查看伤兵数、治疗速度和联盟帮助次数，然后使用治疗计算器。估算假设每次帮助97秒、每名士兵3.2秒；仅凭速度无法得出精确结果。",
   "advisorAskLabel": "输入支持的问题或主题",
   "advisorAskButton": "提问",
   "advisorUnknown": "无法识别该问题。请尝试：阵型、集结参与者、OCR、治疗、装备或T11。",
   "advisorFormation": "参考阵型（步兵/骑兵/弓兵）：熊 10/10/80、PvP 50/20/30、驻防 60/20/20。此处没有记录专用SvS阵型；PvP比例仅作起点。",
-  "advisorGear": "请在游戏中查看实际装备和战斗属性，再到装备与英雄中比较。机制文档未确定通用的最佳升级，因此不会推断个人升级优先级。",
+  "advisorGear": "Gear根据模型KvK积分（评分×36）与Satin、Gilded Threads、Artisan Vision总消耗的比例排列下一步升级，最多显示三项。Charm队列按步兵1.00、弓兵0.98、骑兵1.22的权重平衡18个等级；这是工具的优先级，不代表已证实的战斗属性提升。",
   "advisorHealingMissing": "尚无个人估算：请在军队与集结 → 治疗中输入并保存伤兵数、治疗速度和联盟帮助次数。请确认每个数值；默认示例不是玩家数据。",
   "advisorHealingResult": "保存的数据：伤兵 {wounded}、治疗速度 {speed}%、帮助 {helps} 次。预计免费批次：每批最多 {batch} 人，约 {count} 批。假设每次帮助97秒、每人3.2秒且收到全部帮助；请在游戏中核实。",
   "advisorKeywords": "formation=阵型|pvp|svs|驻防|pvp阵型是什么|svs阵型是什么;joiners=参与者|集结参与者|如何加入集结;ocr=ocr|扫描|如何扫描;healing=治疗|如何治疗;gear=装备|应该升级什么装备;t11=t11|truegold|需要多少truegold",
@@ -805,5 +805,10 @@
   "onboardingStep3": "在结果卡片中查看结果，准备好后输入自己的数值。",
   "onboardingNext": "下一步",
   "onboardingFinish": "完成",
-  "onboardingSkip": "跳过"
+  "onboardingSkip": "跳过",
+  "battleStatusTitle": "DOA战斗状态",
+  "battleStatusHint": "已保存个人资料数据摘要。空白字段不会加入报告。",
+  "battleStatusCopy": "复制R4/R5报告",
+  "advisorTruegoldReference": "Town Center模型各阶段费用：TG1 660；TG2 790；TG3 1,190；TG4 1,400；TG5 1,675；TG6 1,850 + 45 TTG；TG7 2,100 + 75 TTG；TG8 2,450 + 120 TTG。Core/full范围会将每阶段费用乘以2.45/2.85；这是计算器假设，请在游戏内核实。",
+  "advisorKvkReference": "HoG第1–5天依次侧重城市/建造、英雄/研究、野兽、训练部队、Power Surge/装备收尾；第6–7天取决于当前活动。请使用追踪器和当前活动倍率；此处没有经过验证的通用七日储备计划。"
 }

@@ -698,13 +698,13 @@
   "advisorShort": "Als Nächstes: Fehlendes Truegold sammeln und weitere Ressourcen prüfen.",
   "advisorEnough": "Als Nächstes: Vor Beginn weitere Ressourcen und Forschungsvoraussetzungen prüfen.",
   "advisorSuggest": "Verbesserung auf GitHub vorschlagen (ohne Spielerdaten)",
-  "advisorJoiners": "Bei Rally-Teilnehmern zählt nur die erste Expeditionsfähigkeit des Kapitäns im ersten Slot, bei höchstens vier Teilnehmern. Wähle den Kapitän und prüfe die Fähigkeitsstufe im Spiel.",
+  "advisorJoiners": "Das Rally-Modell zählt nur die erste Expeditionsfähigkeit des Kapitäns im ersten Slot, für bis zu vier Joiner. Gleiche Boni von +25 % werden addiert (vier Lethality-Boni = ×2,00); verschiedene Typen werden multipliziert (zwei Lethality- und zwei Attack-Boni = ×2,25). Petras Fluch Evil Eye desselben Typs stapelt sich nicht mehrfach.",
   "advisorHealing": "Prüfe für die Heilung in Gruppen Verwundete, Heilungstempo und Allianz-Hilfen im Spiel und nutze den Heilungsrechner. Seine Schätzungen setzen 97 Sekunden pro Hilfe und 3,2 Sekunden pro Einheit voraus; das Tempo allein ergibt kein genaues Ergebnis.",
   "advisorAskLabel": "Unterstützte Frage oder Thema eingeben",
   "advisorAskButton": "Fragen",
   "advisorUnknown": "Diese Frage erkenne ich nicht. Versuche ein Thema: Formation, Rally-Teilnehmer, OCR, Heilung, Ausrüstung oder T11.",
   "advisorFormation": "Referenzformationen (Infanterie/Kavallerie/Schützen): Bär 10/10/80, PvP 50/20/30, Garnison 60/20/20. Hier ist kein eigenes SvS-Preset dokumentiert; PvP ist nur ein Ausgangspunkt.",
-  "advisorGear": "Prüfe deine Ausrüstung und Kampfwerte im Spiel und vergleiche sie unter Ausrüstung & Helden. Die Mechanikreferenz nennt kein allgemein bestes Upgrade; daher wird keine persönliche Priorität abgeleitet.",
+  "advisorGear": "Gear ordnet nächste Verbesserungen nach modellierten KvK-Punkten (Wert × 36) pro Summe aus Satin, Gilded Threads und Artisan Vision und zeigt bis zu drei. Die Charm-Warteschlange verteilt 18 Stufen mit den Gewichten Infanterie 1,00, Bogenschützen 0,98 und Kavallerie 1,22; das sind Werkzeugprioritäten, keine nachgewiesenen Kampfwertsteigerungen.",
   "advisorHealingMissing": "Noch keine persönliche Schätzung: Gib Verwundete, Heilungstempo und Allianz-Hilfen unter Armee & Rally → Heilung ein und speichere sie. Bestätige jeden Wert; Standardbeispiele sind keine Spielerdaten.",
   "advisorHealingResult": "Gespeichert: {wounded} Verwundete, {speed}% Heilungstempo, {helps} Hilfen. Geschätzte kostenlose Gruppe: bis {batch} Einheiten; etwa {count} Gruppen. Annahmen: 97 Sekunden pro Hilfe, 3,2 Sekunden pro Einheit und alle Hilfen; im Spiel prüfen.",
   "advisorKeywords": "formation=formation|pvp|svs|garnison|welche formation für pvp|welche formation für svs;joiners=teilnehmer|rally teilnehmer|wie trete ich einer rally bei;ocr=ocr|scanner|wie scanne ich;healing=heilung|wie heile ich;gear=ausrüstung|welche ausrüstung verbessern;t11=t11|truegold|wie viel truegold brauche ich",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Lies das Ergebnis in der Ergebniskarte und gib anschließend deine eigenen Werte ein.",
   "onboardingNext": "Weiter",
   "onboardingFinish": "Fertig",
-  "onboardingSkip": "Überspringen"
+  "onboardingSkip": "Überspringen",
+  "battleStatusTitle": "DOA-Kampfstatus",
+  "battleStatusHint": "Übersicht gespeicherter Profildaten. Leere Felder erscheinen nicht im Bericht.",
+  "battleStatusCopy": "Bericht für R4/R5 kopieren",
+  "advisorTruegoldReference": "Das Town-Center-Modell verwendet je Stufe: TG1 660; TG2 790; TG3 1.190; TG4 1.400; TG5 1.675; TG6 1.850 + 45 TTG; TG7 2.100 + 75 TTG; TG8 2.450 + 120 TTG. Core/Full multipliziert jede Stufe mit 2,45/2,85; dies sind Rechnerannahmen, bitte prüfe die Kosten im Spiel.",
+  "advisorKvkReference": "HoG-Tage 1–5 behandeln Stadt/Bau, Helden/Forschung, Bestien, Truppenausbildung und Power Surge/Gear-Finale; Tage 6–7 hängen vom aktiven Event ab. Nutze Tracker und aktuelle Eventraten – ein allgemeingültiger Sparplan für sieben Tage ist hier nicht bestätigt."
 }

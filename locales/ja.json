@@ -698,13 +698,13 @@
   "advisorShort": "次のステップ：不足するTruegoldを集め、他の資源を確認してください。",
   "advisorEnough": "次のステップ：開始前に他の資源と研究の前提条件を確認してください。",
   "advisorSuggest": "GitHubで改善を提案（プレイヤーデータは含まれません）",
-  "advisorJoiners": "集結参加者は最大4人まで、先頭枠の隊長の最初の遠征スキルのみが対象です。隊長を選び、ゲーム内でスキルレベルを確認してください。",
+  "advisorJoiners": "ラリーのモデルでは、最大4人の参加者について、先頭スロットの隊長の最初の遠征スキルのみを数えます。同じ+25%ボーナスは加算（Lethality 4つ＝×2.00）、異なる種類は乗算（Lethality 2つとAttack 2つ＝×2.25）です。Petraの同種Evil Eye呪いは重複して累積しません。",
   "advisorHealing": "分割治療ではゲーム内で負傷兵数、治療速度、同盟支援を確認し、計算機を使ってください。推定は支援1回97秒、兵士1人3.2秒を仮定しており、速度だけでは正確な結果は分かりません。",
   "advisorAskLabel": "対応する質問またはトピックを入力",
   "advisorAskButton": "質問",
   "advisorUnknown": "質問を認識できません。編成、集結参加、OCR、治療、装備、T11のいずれかを試してください。",
   "advisorFormation": "参考編成（歩兵/騎兵/弓兵）：熊 10/10/80、PvP 50/20/30、駐屯 60/20/20。SvS専用編成はここでは文書化されておらず、PvP比率は出発点にすぎません。",
-  "advisorGear": "ゲーム内で実際の装備と戦闘ステータスを確認し、装備と英雄で比較してください。資料に万人向けの最良の強化は示されていないため、個人の優先順位は推測しません。",
+  "advisorGear": "Gearは、Satin・Gilded Threads・Artisan Visionの合計コストに対するモデル上のKvKポイント（スコア×36）で次の強化を順位付けし、最大3件を表示します。Charmの順序は歩兵1.00、弓兵0.98、騎兵1.22の重みで18段階を調整します。これはツール上の優先度であり、戦闘能力の実証された上昇ではありません。",
   "advisorHealingMissing": "個人向け推定はまだありません。軍隊と集結 → 治療で負傷兵、治療速度、同盟支援を入力して保存してください。各値を確認してください。初期値はプレイヤーデータではありません。",
   "advisorHealingResult": "保存値：負傷兵 {wounded}、治療速度 {speed}%、支援 {helps}回。無料分割の推定：1回最大 {batch}人、約 {count}回。支援1回97秒、兵士1人3.2秒、全支援の受信を仮定します。ゲーム内で確認してください。",
   "advisorKeywords": "formation=編成|pvp|svs|駐屯|pvpの編成は|svsの編成は;joiners=参加者|集結参加|集結に参加するには;ocr=ocr|スキャナー|スキャン方法;healing=治療|治療方法;gear=装備|どの装備を強化する;t11=t11|truegold|truegoldはいくつ必要",
@@ -805,5 +805,10 @@
   "onboardingStep3": "結果カードを確認し、準備ができたら自分の値を入力します。",
   "onboardingNext": "次へ",
   "onboardingFinish": "完了",
-  "onboardingSkip": "スキップ"
+  "onboardingSkip": "スキップ",
+  "battleStatusTitle": "DOA戦闘ステータス",
+  "battleStatusHint": "保存済みプロフィールの概要です。空欄はレポートに含まれません。",
+  "battleStatusCopy": "R4/R5向けレポートをコピー",
+  "advisorTruegoldReference": "Town Centerモデルの段階別コストは、TG1 660、TG2 790、TG3 1,190、TG4 1,400、TG5 1,675、TG6 1,850＋45 TTG、TG7 2,100＋75 TTG、TG8 2,450＋120 TTGです。Core/full範囲では各段階を2.45/2.85倍します。計算ツール上の前提のため、ゲーム内で確認してください。",
+  "advisorKvkReference": "HoGの1～5日目は、都市/建設、英雄/研究、獣、兵士訓練、Power Surge/装備最終日に対応します。6～7日目は開催中のイベントによって異なります。トラッカーと現在のイベント設定を使ってください。ここに普遍的な7日間の節約計画は確認されていません。"
 }

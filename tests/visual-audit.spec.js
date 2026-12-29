@@ -23,7 +23,7 @@ async function assertLayout(page, label) {
     )).filter(element => {
       if (!element.getClientRects().length || element.disabled) return false;
       const rect = element.getBoundingClientRect();
-      return rect.width < 40 || rect.height < 40;
+      return rect.width < 44 || rect.height < 44;
     }).map(element => ({
       id: element.id || element.className || element.tagName,
       width: Math.round(element.getBoundingClientRect().width),
@@ -36,7 +36,7 @@ async function assertLayout(page, label) {
     };
   });
   expect(result.document, `${label}: horizontal overflow`).toBeLessThanOrEqual(result.viewport);
-  expect(result.smallTargets, `${label}: touch targets smaller than 40px`).toEqual([]);
+  expect(result.smallTargets, `${label}: touch targets smaller than 44px`).toEqual([]);
 }
 
 async function assertUncovered(page, selector, label) {

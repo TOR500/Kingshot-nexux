@@ -698,13 +698,13 @@
   "advisorShort": "Siguiente paso: reúne el Truegold que falta y revisa los demás recursos.",
   "advisorEnough": "Siguiente paso: revisa los demás recursos y requisitos de investigación antes de continuar.",
   "advisorSuggest": "Proponer una mejora en GitHub (sin datos del jugador)",
-  "advisorJoiners": "Para quien se une a un rally, solo cuenta la primera habilidad de expedición del capitán en la primera posición, para un máximo de cuatro participantes. Elige al capitán y comprueba el nivel de esa habilidad en el juego.",
+  "advisorJoiners": "El modelo de rally solo cuenta la primera habilidad de expedición del capitán del primer puesto, hasta cuatro refuerzos. Los bonus idénticos de +25 % se suman (cuatro de Lethality = ×2,00); los tipos distintos se multiplican (dos de Lethality y dos de Attack = ×2,25). La maldición Evil Eye de Petra del mismo tipo no se acumula repetidamente.",
   "advisorHealing": "Para curar por lotes, comprueba los heridos, la velocidad de curación y las ayudas de alianza en el juego y usa la calculadora. Sus estimaciones suponen 97 segundos por ayuda y 3,2 segundos por soldado; la velocidad por sí sola no determina un resultado exacto.",
   "advisorAskLabel": "Introduce una pregunta admitida o un tema",
   "advisorAskButton": "Preguntar",
   "advisorUnknown": "No reconozco esa pregunta. Prueba un tema: formación, participantes, OCR, curación, equipo o T11.",
   "advisorFormation": "Formaciones de referencia (infantería/caballería/arqueros): oso 10/10/80, PvP 50/20/30, guarnición 60/20/20. No hay un ajuste SvS específico documentado aquí; PvP es solo un punto de partida.",
-  "advisorGear": "Revisa tu equipo y estadísticas de combate en el juego y compáralos en Equipo y héroes. La referencia no establece una mejora universal, por lo que no se deduce una prioridad personal.",
+  "advisorGear": "Gear ordena las siguientes mejoras según los puntos KvK modelados (puntuación × 36) por el total de Satin, Gilded Threads y Artisan Vision, y muestra hasta tres. La cola de Charms equilibra 18 niveles con pesos de infantería 1,00, arqueros 0,98 y caballería 1,22; son prioridades de la herramienta, no mejoras de combate demostradas.",
   "advisorHealingMissing": "Aún no hay estimación personal: introduce y guarda heridos, velocidad de curación y ayudas en Ejército y rally → curación. Confirma cada valor; los ejemplos predeterminados no son datos del jugador.",
   "advisorHealingResult": "Datos guardados: {wounded} heridos, velocidad de curación {speed} %, {helps} ayudas. Lote gratuito estimado: hasta {batch} soldados; unos {count} lotes. Supone 97 segundos por ayuda, 3,2 por soldado y recibir todas las ayudas; compruébalo en el juego.",
   "advisorKeywords": "formation=formación|pvp|svs|guarnición|qué formación para pvp|qué formación para svs;joiners=participantes|participantes del rally|cómo unirse a un rally;ocr=ocr|escáner|cómo escanear;healing=curación|cómo curar;gear=equipo|qué equipo mejorar;t11=t11|truegold|cuánto truegold necesito",
@@ -805,5 +805,10 @@
   "onboardingStep3": "Lee el resultado en la tarjeta de resultados y después introduce tus propios valores.",
   "onboardingNext": "Siguiente",
   "onboardingFinish": "Listo",
-  "onboardingSkip": "Omitir"
+  "onboardingSkip": "Omitir",
+  "battleStatusTitle": "Estado de combate DOA",
+  "battleStatusHint": "Resumen de los datos guardados. Los campos vacíos no aparecerán en el informe.",
+  "battleStatusCopy": "Copiar informe para R4/R5",
+  "advisorTruegoldReference": "El modelo del Town Center usa estos costes por nivel: TG1 660; TG2 790; TG3 1.190; TG4 1.400; TG5 1.675; TG6 1.850 + 45 TTG; TG7 2.100 + 75 TTG; TG8 2.450 + 120 TTG. Los alcances core/full multiplican cada nivel por 2,45/2,85; son supuestos de la calculadora, verifica el coste en el juego.",
+  "advisorKvkReference": "Los días 1–5 de HoG se centran en ciudad/construcción, héroes/investigación, bestias, entrenamiento de tropas y Power Surge/final de equipo; los días 6–7 dependen del evento activo. Usa el seguimiento y las tasas actuales: aquí no hay un plan universal de ahorro de siete días confirmado."
 }

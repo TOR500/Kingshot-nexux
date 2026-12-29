@@ -228,15 +228,27 @@ function routeAdvisorQuestion(event) {
   const normalize = value => value.normalize("NFKD").replace(/\p{M}/gu, "")
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
   const question = normalize(document.getElementById("advisorQuestion")?.value.trim() || "");
+  if (/\b(?:tg ?[5-8]|truegold (?:level|levels|cost|costs))\b/.test(question)) {
+    showAdvisorTopic("truegold");
+    return;
+  }
+  if (/\b(?:kvk|hog|hall of governors)\b/.test(question)) {
+    showAdvisorTopic("events");
+    return;
+  }
   const routes = t("advisorKeywords").split(";");
+  const stopWords = new Set(["a", "an", "and", "best", "do", "for", "how", "i", "is", "me", "my", "of", "please", "the", "to", "what", "where"]);
+  const questionWords = question.split(" ").filter(word => word.length > 2 && !stopWords.has(word));
   for (const route of routes) {
     const [topic, words] = route.split("=");
     const keywords = words ? words.split("|").map(normalize) : [];
-    const questionWords = question.split(" ").filter(word => word.length > 2);
-    const matches = question && keywords.some(keyword =>
-      keyword && (question === keyword || question.includes(keyword) ||
-        questionWords.some(word => keyword.split(" ").includes(word)))
-    );
+    const topicWords = new Set(keywords.flatMap(keyword => keyword.split(" ")));
+    const matches = question && keywords.some(keyword => {
+      if (question === keyword) return true;
+      return questionWords.length > 0 &&
+        questionWords.every(word => topicWords.has(word)) &&
+        questionWords.filter(word => topicWords.has(word)).length >= Math.min(2, questionWords.length);
+    });
     if (matches) {
       if (topic === "t11") runMiniAndrzej();
       else showAdvisorTopic(topic);
@@ -251,7 +263,6 @@ function updateAdvisorTopics() {
   document.querySelectorAll("#advisorTopics [data-advisor-tab]").forEach(button => {
     button.classList.toggle("hidden", button.dataset.advisorTab !== activeTab);
   });
-  document.getElementById("advisorCheck")?.classList.toggle("hidden", activeTab !== "events");
 }
 
 function updateBattleStatus() {
@@ -379,12 +390,15 @@ function showAdvisorTopic(topic) {
   advisorTopic = topic;
   const result = document.getElementById("advisorResult");
   if (!result) return;
+  if (topic === "t11") return runMiniAndrzej();
   result.classList.remove("hidden");
   if (topic === "formation") result.textContent = t("advisorFormation");
   if (topic === "joiners") result.textContent = t("advisorJoiners");
   if (topic === "ocr") result.textContent = t("scanDescription");
   if (topic === "healing") result.textContent = t("advisorHealing") + " " + advisorHealingAdvice();
   if (topic === "gear") result.textContent = t("advisorGear");
+  if (topic === "truegold") result.textContent = t("advisorTruegoldReference");
+  if (topic === "events") result.textContent = t("advisorKvkReference");
   if (topic === "unknown") result.textContent = t("advisorUnknown");
 }
 

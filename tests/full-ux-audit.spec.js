@@ -351,6 +351,47 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#sp1m")).toHaveValue("");
   });
 
+  test("advisor quick topics follow the selected tab and the player report uses saved values", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    const expectedTopics = {
+      audit: 4,
+      optimizer: 4,
+      tactics: 4,
+      events: 4
+    };
+    await page.click("#advisorToggle");
+    for (const [tab, count] of Object.entries(expectedTopics)) {
+      await page.click(`.tabs .tab[data-section="${tab}"]`);
+      await expect(page.locator(`#advisorTopics [data-advisor-tab="${tab}"]:visible`)).toHaveCount(count);
+      await expect(page.locator("#advisorCheck")).toBeVisible();
+    }
+    await page.locator("#advisorQuestion").fill("best formation for pvp");
+    await page.locator("#advisorQuestion").press("Enter");
+    await expect(page.locator("#advisorResult")).toContainText("Bear 10/10/80");
+
+    await page.evaluate(() => {
+      const values = { audNick: "Andrzej", audPower: "125.5", audTier: "T11", tgOwned: "5000", sp1m: "12" };
+      for (const [id, value] of Object.entries(values)) {
+        const input = document.getElementById(id);
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async text => { window.__copiedAllianceReport = text; } }
+      });
+      openTab("audit");
+    });
+    await expect(page.locator("#battleStatusName")).toHaveText("Andrzej");
+    await expect(page.locator("#battleStatusTruegold")).toHaveText("5,000");
+    await expect(page.locator("#battleStatusSpeedups")).toContainText("12");
+    await expect(page.locator("#copyAllianceReport")).toBeEnabled();
+    await page.click("#copyAllianceReport");
+    await expect.poll(() => page.evaluate(() => window.__copiedAllianceReport || "")).toContain("Andrzej");
+    await expect.poll(() => page.evaluate(() => window.__copiedAllianceReport || "")).toContain("5,000");
+    await assertNoHorizontalOverflow(page, "advisor and command status");
+  });
+
   test("returning visitors are not interrupted by onboarding", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("doa_lang", "pl"));
     await prepareAndLogin(page, { onboarding: true });
@@ -494,7 +535,8 @@ test.describe("Full UX behavioral audit", () => {
       if (viewport.name === "mobile") expect(layout.toggleBottom).toBeLessThanOrEqual(layout.navTop);
       expect(layout.panelFits).toBe(true);
       for (const [topic, snippet] of [["formation", "10/10/80"], ["joiners", "four joiners"], ["ocr", "screenshots"], ["healing", "97 seconds"]]) {
-        await page.locator(`#miniAndrzej [onclick="showAdvisorTopic('${topic}')"]`).click();
+        await page.click(`.tabs .tab[data-section="${topic === "joiners" || topic === "ocr" ? "tactics" : "audit"}"]`);
+        await page.locator(`#miniAndrzej [onclick="showAdvisorTopic('${topic}')"]:visible`).click();
         await expect(page.locator("#advisorResult")).toContainText(snippet);
       }
       const suggestion = new URL(await page.locator(".advisor-suggest").getAttribute("href"));
@@ -627,7 +669,7 @@ test.describe("Full UX behavioral audit", () => {
     await prepareAndLogin(page);
     expect(await page.locator("#advisorQuestion").inputValue()).toBe("");
     await page.click("#advisorToggle");
-    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]").click();
+    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]:visible").click();
     await expect(page.locator("#advisorResult")).toContainText("10,000 wounded");
     await expect(page.locator("#advisorResult")).toContainText("1,212 troops");
     await expect(page.locator("#advisorResult")).toContainText("9 batches");
@@ -651,7 +693,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect.poll(() => page.evaluate(() =>
       JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")).fields.hHelps.value)).toBe("0");
     await page.click("#advisorToggle");
-    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]").click();
+    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]:visible").click();
     await expect(page.locator("#advisorResult")).toContainText("No personalized estimate yet");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='audit']");
@@ -668,7 +710,7 @@ test.describe("Full UX behavioral audit", () => {
     })).toBe(true);
     await prepareAndLogin(page);
     await page.click("#advisorToggle");
-    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]").click();
+    await page.locator("#miniAndrzej [onclick=\"showAdvisorTopic('healing')\"]:visible").click();
     await expect(page.locator("#advisorResult")).toContainText("Demo · sample data");
     await expect(page.locator("#advisorResult")).toContainText("4,000 wounded");
     await page.click("#advisorToggle");
