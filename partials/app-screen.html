@@ -89,6 +89,15 @@
   <div id="tabOptimizerMount" data-partial="partials/tab-optimizer.html"></div>
 </section>
 <section class="sec hidden" data-tab="tactics" data-i18n-aria-label="navTroopsTactics" aria-label="Army & Rally">
+  <div class="card" id="leaderHub">
+    <h2 data-i18n="leaderHubTitle">R4/R5 Command Center</h2>
+    <p class="calc-description" data-i18n="leaderHubHint">Pick a task to jump straight to the right tool.</p>
+    <div class="grid3">
+      <button type="button" class="btn-sm" onclick="openLeaderTool('raidImpact')" data-i18n="leaderHubSync">Sync marches</button>
+      <button type="button" class="btn-sm" onclick="openLeaderTool('rallyTarget')" data-i18n="leaderHubCallout">Rally callout</button>
+      <button type="button" class="btn-sm" onclick="openLeaderTool('ministryStart')" data-i18n="leaderHubSchedule">Ministry schedule</button>
+    </div>
+  </div>
   <div id="tabTroopsMount" data-partial="partials/tab-troops.html"></div>
   <div id="tabTacticsMount" data-partial="partials/tab-tactics.html"></div>
 </section>

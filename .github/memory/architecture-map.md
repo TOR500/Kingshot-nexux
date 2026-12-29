@@ -16,6 +16,7 @@
 - Doradca: `#advisorToggle`, `#miniAndrzej`, `#advisorTopics`, `#advisorResult`, `#wargameStage`, `#wargameProfile`, `#wargamePlan`.
 - OCR: `#multiImgInput`, `#dropZone`, `#scanGallery`, `#ocrProgressWrap`, `#scanSummaryBox`.
 - Event i ustawienia: `#ev-*`, `[data-calc-action]`, `#stateSaveBtn`, `#stateExportBtn`, `#stateImportBtn`, `#stateResetBtn`.
+- Centrum R4/R5: `#leaderHub` w `partials/app-screen.html` to tylko skróty (`openLeaderTool(inputId)`) do istniejących narzędzi w `partials/tab-tactics.html`; nie duplikuj tam formularzy.
 
 ## Pamięć przeglądarki
 

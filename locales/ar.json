@@ -847,5 +847,10 @@
   "ocrLowBrightness": "الصورة داكنة جدًا أو باهتة. ارفع سطوع الشاشة وحمّل لقطة الشاشة الأصلية.",
   "commanderFurnace": "مستوى الفرن",
   "commanderReadiness": "الاستعداد لـ KvK/SvS (تقدير المخزون)",
-  "commanderRankStatus": "الرتبة / حالة اللاعب"
+  "commanderRankStatus": "الرتبة / حالة اللاعب",
+  "leaderHubTitle": "مركز قيادة R4/R5",
+  "leaderHubHint": "اختر مهمة للانتقال مباشرة إلى الأداة المناسبة.",
+  "leaderHubSync": "مزامنة المسيرات",
+  "leaderHubCallout": "نداء الحشد",
+  "leaderHubSchedule": "جدول المناصب الوزارية"
 }

@@ -847,5 +847,10 @@
   "ocrLowBrightness": "이미지가 너무 어둡거나 바랜 듯합니다. 화면 밝기를 높이고 원본 스크린샷을 업로드하세요.",
   "commanderFurnace": "용광로 레벨",
   "commanderReadiness": "KvK/SvS 준비도 (가방 추정치)",
-  "commanderRankStatus": "등급 / 플레이어 상태"
+  "commanderRankStatus": "등급 / 플레이어 상태",
+  "leaderHubTitle": "R4/R5 지휘 센터",
+  "leaderHubHint": "작업을 선택하면 해당 도구로 바로 이동합니다.",
+  "leaderHubSync": "행군 맞추기",
+  "leaderHubCallout": "랠리 공지",
+  "leaderHubSchedule": "장관 일정표"
 }

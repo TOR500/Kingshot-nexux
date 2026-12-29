@@ -847,5 +847,10 @@
   "ocrLowBrightness": "Изображение слишком тёмное или пересвеченное. Увеличьте яркость и загрузите исходный снимок.",
   "commanderFurnace": "Уровень печи",
   "commanderReadiness": "Готовность к KvK/SvS (оценка запасов)",
-  "commanderRankStatus": "Ранг / статус игрока"
+  "commanderRankStatus": "Ранг / статус игрока",
+  "leaderHubTitle": "Командный центр R4/R5",
+  "leaderHubHint": "Выберите задачу, чтобы сразу перейти к нужному инструменту.",
+  "leaderHubSync": "Синхронизировать марши",
+  "leaderHubCallout": "Объявление о сборе",
+  "leaderHubSchedule": "График министров"
 }

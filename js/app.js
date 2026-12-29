@@ -1,4 +1,4 @@
-const ASSET_VERSION = "26";
+const ASSET_VERSION = "29";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -529,6 +529,13 @@ function toggleMiniAndrzej() {
     if (advisorTopic === "t11") runMiniAndrzej();
     else showAdvisorTopic(advisorTopic);
   }
+}
+
+function openLeaderTool(inputId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  input.closest(".card").scrollIntoView({ block: "start" });
+  input.focus({ preventScroll: true });
 }
 
 function runAdvisorExample() {

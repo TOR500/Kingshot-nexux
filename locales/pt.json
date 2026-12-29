@@ -847,5 +847,10 @@
   "ocrLowBrightness": "A imagem está muito escura ou clara demais. Aumente o brilho e envie a captura original.",
   "commanderFurnace": "Nível da fornalha",
   "commanderReadiness": "Prontidão KvK/SvS (estimativa do inventário)",
-  "commanderRankStatus": "Ranque / estado do jogador"
+  "commanderRankStatus": "Ranque / estado do jogador",
+  "leaderHubTitle": "Central de comando R4/R5",
+  "leaderHubHint": "Escolha uma tarefa para ir direto à ferramenta certa.",
+  "leaderHubSync": "Sincronizar marchas",
+  "leaderHubCallout": "Chamada de rally",
+  "leaderHubSchedule": "Escala ministerial"
 }

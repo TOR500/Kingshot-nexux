@@ -847,5 +847,10 @@
   "ocrLowBrightness": "Obraz jest bardzo ciemny lub prześwietlony. Zwiększ jasność ekranu i wgraj oryginalny zrzut.",
   "commanderFurnace": "Poziom Pieca",
   "commanderReadiness": "Gotowość KvK/SvS (szacunek z plecaka)",
-  "commanderRankStatus": "Ranga / status gracza"
+  "commanderRankStatus": "Ranga / status gracza",
+  "leaderHubTitle": "Centrum dowodzenia R4/R5",
+  "leaderHubHint": "Wybierz zadanie, aby przejść od razu do właściwego narzędzia.",
+  "leaderHubSync": "Zgraj marsze",
+  "leaderHubCallout": "Komunikat rajdu",
+  "leaderHubSchedule": "Grafik ministerstw"
 }

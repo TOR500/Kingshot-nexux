@@ -847,5 +847,10 @@
   "ocrLowBrightness": "Gambar terlalu gelap atau pudar. Tingkatkan kecerahan layar dan unggah tangkapan layar asli.",
   "commanderFurnace": "Level Furnace",
   "commanderReadiness": "Kesiapan KvK/SvS (perkiraan persediaan)",
-  "commanderRankStatus": "Peringkat / status pemain"
+  "commanderRankStatus": "Peringkat / status pemain",
+  "leaderHubTitle": "Pusat Komando R4/R5",
+  "leaderHubHint": "Pilih tugas untuk langsung menuju alat yang tepat.",
+  "leaderHubSync": "Sinkronkan barisan",
+  "leaderHubCallout": "Seruan rally",
+  "leaderHubSchedule": "Jadwal menteri"
 }

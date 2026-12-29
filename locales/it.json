@@ -847,5 +847,10 @@
   "ocrLowBrightness": "Immagine molto scura o slavata. Aumenta la luminosità e carica lo screenshot originale.",
   "commanderFurnace": "Livello della fornace",
   "commanderReadiness": "Preparazione KvK/SvS (stima scorte)",
-  "commanderRankStatus": "Rango / stato giocatore"
+  "commanderRankStatus": "Rango / stato giocatore",
+  "leaderHubTitle": "Centro di comando R4/R5",
+  "leaderHubHint": "Scegli un'attività per andare subito allo strumento giusto.",
+  "leaderHubSync": "Sincronizza le marce",
+  "leaderHubCallout": "Annuncio rally",
+  "leaderHubSchedule": "Turni ministeriali"
 }

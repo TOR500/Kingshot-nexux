@@ -847,5 +847,10 @@
   "ocrLowBrightness": "画像が暗すぎるか白っぽくなっています。画面の明るさを上げ、元のスクリーンショットをアップロードしてください。",
   "commanderFurnace": "炉レベル",
   "commanderReadiness": "KvK/SvS準備度（所持品の推定値）",
-  "commanderRankStatus": "ランク／プレイヤー状態"
+  "commanderRankStatus": "ランク／プレイヤー状態",
+  "leaderHubTitle": "R4/R5 指揮センター",
+  "leaderHubHint": "作業を選ぶと、該当ツールへすぐ移動します。",
+  "leaderHubSync": "行軍を同期",
+  "leaderHubCallout": "集結の告知",
+  "leaderHubSchedule": "大臣スケジュール"
 }

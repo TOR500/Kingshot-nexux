@@ -847,5 +847,10 @@
   "ocrLowBrightness": "La imagen está muy oscura o sobreexpuesta. Sube el brillo y carga la captura original.",
   "commanderFurnace": "Nivel del horno",
   "commanderReadiness": "Preparación KvK/SvS (estimación de inventario)",
-  "commanderRankStatus": "Rango / estado del jugador"
+  "commanderRankStatus": "Rango / estado del jugador",
+  "leaderHubTitle": "Centro de mando R4/R5",
+  "leaderHubHint": "Elige una tarea para ir directamente a la herramienta adecuada.",
+  "leaderHubSync": "Sincronizar marchas",
+  "leaderHubCallout": "Aviso de rally",
+  "leaderHubSchedule": "Turnos ministeriales"
 }

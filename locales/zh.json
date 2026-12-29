@@ -847,5 +847,10 @@
   "ocrLowBrightness": "图像过暗或过曝。请提高屏幕亮度并上传原始截图。",
   "commanderFurnace": "熔炉等级",
   "commanderReadiness": "KvK/SvS 准备度（背包估算）",
-  "commanderRankStatus": "等级 / 玩家状态"
+  "commanderRankStatus": "等级 / 玩家状态",
+  "leaderHubTitle": "R4/R5 指挥中心",
+  "leaderHubHint": "选择任务，直接跳转到对应工具。",
+  "leaderHubSync": "同步行军",
+  "leaderHubCallout": "集结通知",
+  "leaderHubSchedule": "官职排班"
 }

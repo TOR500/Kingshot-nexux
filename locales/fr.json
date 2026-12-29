@@ -847,5 +847,10 @@
   "ocrLowBrightness": "Image très sombre ou délavée. Augmentez la luminosité et importez la capture originale.",
   "commanderFurnace": "Niveau du four",
   "commanderReadiness": "Préparation KvK/SvS (estimation du sac)",
-  "commanderRankStatus": "Rang / statut du joueur"
+  "commanderRankStatus": "Rang / statut du joueur",
+  "leaderHubTitle": "Centre de commandement R4/R5",
+  "leaderHubHint": "Choisissez une tâche pour aller directement au bon outil.",
+  "leaderHubSync": "Synchroniser les marches",
+  "leaderHubCallout": "Appel au rallye",
+  "leaderHubSchedule": "Planning des ministères"
 }

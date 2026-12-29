@@ -1123,3 +1123,27 @@ test.describe("Full UX behavioral audit", () => {
     })).toBe(true);
   });
 });
+
+test.describe("R4/R5 command center", () => {
+  for (const viewport of VIEWPORTS) {
+    test(`shortcuts open the existing leader tools (${viewport.name})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await prepareAndLogin(page, { freshProfile: true });
+      await page.click('.tabs .tab[data-section="tactics"]');
+      const buttons = page.locator("#leaderHub button");
+      await expect(buttons).toHaveCount(3);
+      for (const [index, target] of ["raidImpact", "rallyTarget", "ministryStart"].entries()) {
+        const size = await buttons.nth(index).boundingBox();
+        expect(size.width).toBeGreaterThanOrEqual(44);
+        expect(size.height).toBeGreaterThanOrEqual(44);
+        await buttons.nth(index).click();
+        await expect(page.locator(`#${target}`)).toBeFocused();
+        await expect(page.locator(`#${target}`)).toBeInViewport();
+      }
+      await assertNoHorizontalOverflow(page, `R4/R5 ${viewport.name}`);
+      await page.selectOption("#langSelect", "pl");
+      await expect(page.locator("#leaderHub h2")).toHaveText("Centrum dowodzenia R4/R5");
+      await assertNoRawI18nKeys(page, `R4/R5 ${viewport.name}`);
+    });
+  }
+});

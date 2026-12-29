@@ -847,5 +847,10 @@
   "ocrLowBrightness": "The image is very dark or washed out. Increase screen brightness and upload the original screenshot.",
   "commanderFurnace": "Furnace level",
   "commanderReadiness": "KvK/SvS readiness (backpack estimate)",
-  "commanderRankStatus": "Rank / player status"
+  "commanderRankStatus": "Rank / player status",
+  "leaderHubTitle": "R4/R5 Command Center",
+  "leaderHubHint": "Pick a task to jump straight to the right tool.",
+  "leaderHubSync": "Sync marches",
+  "leaderHubCallout": "Rally callout",
+  "leaderHubSchedule": "Ministry schedule"
 }

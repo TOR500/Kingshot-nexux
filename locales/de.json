@@ -847,5 +847,10 @@
   "ocrLowBrightness": "Das Bild ist sehr dunkel oder überbelichtet. Erhöhe die Bildschirmhelligkeit und lade den Original-Screenshot hoch.",
   "commanderFurnace": "Schmelzofen-Stufe",
   "commanderReadiness": "KvK/SvS-Bereitschaft (Vorratsschätzung)",
-  "commanderRankStatus": "Rang / Spielerstatus"
+  "commanderRankStatus": "Rang / Spielerstatus",
+  "leaderHubTitle": "R4/R5-Kommandozentrale",
+  "leaderHubHint": "Wähle eine Aufgabe und springe direkt zum passenden Werkzeug.",
+  "leaderHubSync": "Märsche synchronisieren",
+  "leaderHubCallout": "Rally-Aufruf",
+  "leaderHubSchedule": "Ministerplan"
 }
