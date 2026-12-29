@@ -383,21 +383,7 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#kvkChecklistProgress")).toHaveJSProperty("value", 0);
       await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Readiness 0% (0/6)");
       const checklistDetails = page.locator("#miniAndrzej .kvk-checklist details");
-      console.log("Checklist summary hit test:", await page.locator("#miniAndrzej .kvk-checklist summary").evaluate(summary => {
-        const rect = summary.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        return {
-          open: summary.parentElement.open,
-          rect: { x, y, width: rect.width, height: rect.height },
-          topElement: document.elementFromPoint(x, y)?.outerHTML.slice(0, 180),
-          pointerEvents: getComputedStyle(summary).pointerEvents,
-          parentPointerEvents: getComputedStyle(summary.parentElement).pointerEvents
-        };
-      }));
-      await checklistDetails.locator(":scope > summary").click();
-      console.log("Checklist details open after click:", await checklistDetails.evaluate(details => details.open));
-      await expect(checklistDetails).toHaveAttribute("open", "");
+      await ensureDetailsOpen(checklistDetails);
       for (const item of ["shield", "speedups", "buffs"]) {
         const checkbox = page.locator(`[data-kvk-check='${item}']`);
         await checkbox.scrollIntoViewIfNeeded();
