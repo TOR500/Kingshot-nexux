@@ -215,6 +215,32 @@ function loadImageFromBlob(blob) {
   });
 }
 
+async function prevalidateImageForOCR(file) {
+  const image = await loadImageFromBlob(file);
+  if (image.width < 360 || image.height < 240) return "ocrLowResolution";
+  const scale = Math.min(1, 48 / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let total = 0;
+  let squares = 0;
+  const count = pixels.length / 4;
+  for (let index = 0; index < pixels.length; index += 4) {
+    const level = 0.299 * pixels[index] + 0.587 * pixels[index + 1] + 0.114 * pixels[index + 2];
+    total += level;
+    squares += level * level;
+  }
+  const average = total / count;
+  const deviation = Math.sqrt(Math.max(0, squares / count - average * average));
+  if (average < 35 || average > 230) return "ocrLowBrightness";
+  if (deviation < 18) return "ocrLowContrast";
+  return "";
+}
+
 async function preprocessImageForOCR(file) {
   const img = await loadImageFromBlob(file);
   const scale = Math.min(1, 1200 / img.width);
@@ -270,22 +296,31 @@ document.addEventListener("paste", e => {
   }
 });
 
-function handleMultiFiles(fileList) {
+async function handleMultiFiles(fileList) {
   let added = false;
-  Array.from(fileList).forEach(file => {
-    if (!file || !file.type.startsWith("image/")) return;
+  const warnings = [];
+  for (const file of Array.from(fileList)) {
+    if (!file || !file.type.startsWith("image/")) continue;
+    let warning = "";
+    try {
+      warning = await prevalidateImageForOCR(file);
+    } catch (error) {
+      warning = "ocrLowResolution";
+    }
+    if (warning) warnings.push(t(warning));
     const url = URL.createObjectURL(file);
     scanQueue.push({
       file: file,
       url: url,
       name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + 1) + ".png"),
-      type: t("scanTypeReady")
+      type: warning ? `${t("scanTypeReady")} · ${t(warning)}` : t("scanTypeReady")
     });
     added = true;
-  });
+  }
   renderScanGallery();
   const input = document.getElementById("multiImgInput");
   if (input) input.value = "";
+  if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
   if (added) runMultiOCR();
 }
 

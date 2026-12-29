@@ -60,6 +60,48 @@ async function auditVisiblePage(page, label) {
     const errors = [];
     const root = document.scrollingElement || document.documentElement;
     if (root.scrollWidth > root.clientWidth) errors.push("horizontal page overflow");
+    const rootStyle = getComputedStyle(document.documentElement);
+    const expectedTokens = {
+      "--bg": "#090d16",
+      "--accent": "#f59e0b",
+      "--info": "#38bdf8",
+      "--mythic": "#ff4d4f",
+      "--epic": "#a855f7",
+      "--rare": "#3b82f6"
+    };
+    for (const [token, expected] of Object.entries(expectedTokens)) {
+      if (rootStyle.getPropertyValue(token).trim().toLowerCase() !== expected) {
+        errors.push(`design token ${token} is inconsistent`);
+      }
+    }
+    const bodyFont = getComputedStyle(document.body).fontFamily;
+    for (const heading of document.querySelectorAll("h1, h2, h3")) {
+      if (getComputedStyle(heading).fontFamily !== bodyFont) {
+        errors.push(`heading typography differs from body: ${heading.id || heading.tagName}`);
+      }
+    }
+    const layers = Array.from(document.querySelectorAll("body *")).filter(element => {
+      if (!element.getClientRects().length || element.closest("#miniAndrzej,#toastRegion,dialog")) return false;
+      const style = getComputedStyle(element);
+      return ["absolute", "fixed"].includes(style.position) && Number(style.zIndex) >= 100;
+    });
+    for (let first = 0; first < layers.length; first++) {
+      const a = layers[first];
+      for (let second = first + 1; second < layers.length; second++) {
+        const b = layers[second];
+        if (a.contains(b) || b.contains(a)) continue;
+        const left = Math.max(a.getBoundingClientRect().left, b.getBoundingClientRect().left);
+        const right = Math.min(a.getBoundingClientRect().right, b.getBoundingClientRect().right);
+        const top = Math.max(a.getBoundingClientRect().top, b.getBoundingClientRect().top);
+        const bottom = Math.min(a.getBoundingClientRect().bottom, b.getBoundingClientRect().bottom);
+        const overlap = Math.max(0, right - left) * Math.max(0, bottom - top);
+        const smaller = Math.min(a.getBoundingClientRect().width * a.getBoundingClientRect().height,
+          b.getBoundingClientRect().width * b.getBoundingClientRect().height);
+        if (smaller > 0 && overlap / smaller > 0.35) {
+          errors.push(`overlapping positioned layers: ${a.id || a.className} / ${b.id || b.className}`);
+        }
+      }
+    }
 
     for (const element of document.querySelectorAll(
       "button, a[href], input:not([type='hidden']):not([type='file']), select, textarea, summary"

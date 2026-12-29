@@ -101,6 +101,45 @@ async function main() {
           const result = [];
           if (!visible(root)) return [`section ${section} is not visible`];
           if (!description(root)) result.push(`section ${section}: missing visible localized description`);
+          const viewportRoot = document.scrollingElement || document.documentElement;
+          if (viewportRoot.scrollWidth > viewportRoot.clientWidth) {
+            result.push(`section ${section}: horizontal overflow at ${innerWidth}x${innerHeight}`);
+          }
+          const design = getComputedStyle(document.documentElement);
+          for (const [token, expected] of Object.entries({
+            "--bg": "#090d16", "--accent": "#f59e0b", "--info": "#38bdf8",
+            "--mythic": "#ff4d4f", "--epic": "#a855f7", "--rare": "#3b82f6"
+          })) {
+            if (design.getPropertyValue(token).trim().toLowerCase() !== expected) {
+              result.push(`design token ${token} is inconsistent`);
+            }
+          }
+          const bodyFont = getComputedStyle(document.body).fontFamily;
+          for (const heading of root.querySelectorAll("h1, h2, h3")) {
+            if (visible(heading) && getComputedStyle(heading).fontFamily !== bodyFont) {
+              result.push(`heading typography differs from body: ${heading.id || heading.tagName}`);
+            }
+          }
+          const layers = Array.from(document.querySelectorAll("body *")).filter(element => {
+            if (!visible(element) || element.closest("#miniAndrzej,#toastRegion,dialog")) return false;
+            const style = getComputedStyle(element);
+            return ["absolute", "fixed"].includes(style.position) && Number(style.zIndex) >= 100;
+          });
+          for (let first = 0; first < layers.length; first++) {
+            const a = layers[first];
+            for (let second = first + 1; second < layers.length; second++) {
+              const b = layers[second];
+              if (a.contains(b) || b.contains(a)) continue;
+              const aRect = a.getBoundingClientRect();
+              const bRect = b.getBoundingClientRect();
+              const overlap = Math.max(0, Math.min(aRect.right, bRect.right) - Math.max(aRect.left, bRect.left)) *
+                Math.max(0, Math.min(aRect.bottom, bRect.bottom) - Math.max(aRect.top, bRect.top));
+              const smaller = Math.min(aRect.width * aRect.height, bRect.width * bRect.height);
+              if (smaller > 0 && overlap / smaller > 0.35) {
+                result.push(`overlapping positioned layers: ${a.id || a.className} / ${b.id || b.className}`);
+              }
+            }
+          }
 
           for (const card of root.querySelectorAll(".card")) {
             if (!visible(card)) continue;

@@ -1,4 +1,4 @@
-const ASSET_VERSION = "24";
+const ASSET_VERSION = "26";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -262,7 +262,152 @@ function updateAdvisorTopics() {
   const activeTab = document.querySelector(".tabs .tab.active")?.dataset.section || "audit";
   document.querySelectorAll("#advisorTopics [data-advisor-tab]").forEach(button => {
     button.classList.toggle("hidden", button.dataset.advisorTab !== activeTab);
+    button.setAttribute("aria-pressed", String(
+      button.getAttribute("onclick") === `showAdvisorTopic('${advisorTopic}')`
+    ));
   });
+}
+
+function getWargamePlanText() {
+  const stage = document.getElementById("wargameStage")?.value || "pre";
+  const profile = document.getElementById("wargameProfile")?.value || "f2p";
+  const days = [
+    "kvkDay1Label", "kvkDay2Label", "kvkDay3Label", "kvkDay4Label", "kvkDay5Label",
+    "wargameEditionDay", "wargameEditionDay"
+  ].map((key, index) => tf(key, { day: index + 1 }));
+  const investment = t({
+    pre: "wargameInvestmentPre",
+    tg14: "wargameInvestmentTg14",
+    tg58: "wargameInvestmentTg58"
+  }[stage]);
+  const gems = t({
+    f2p: "wargameGemsF2p",
+    low: "wargameGemsLow",
+    leader: "wargameGemsLeader"
+  }[profile]);
+  return [
+    t("wargameTacticalLabel"),
+    `${t("wargameMoveOne")}: ${investment}`,
+    `${t("wargameMoveTwo")}: ${t("advisorKvkReference")}`,
+    `${t("wargameMoveThree")}: ${gems}`,
+    `${t("wargamePlanTitle")}:`,
+    ...days.map(day => `• ${day}`)
+  ].join("\n");
+}
+
+function updateWargamePlan() {
+  const plan = document.getElementById("wargamePlan");
+  if (plan) plan.textContent = getWargamePlanText();
+}
+
+async function copyWargamePlan() {
+  try {
+    await navigator.clipboard.writeText(getWargamePlanText());
+    showToast(t("wargameCopied"));
+  } catch (error) {
+    showToast(t("clipboardCopyError"), "error");
+  }
+}
+
+function canvasWrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      ctx.fillText(line, x, y);
+      line = word;
+      y += lineHeight;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) ctx.fillText(line, x, y);
+  return y + lineHeight;
+}
+
+async function downloadCommanderCard() {
+  const status = updateBattleStatus();
+  if (!status.hasData) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 760;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    showToast(t("commanderPngError"), "error");
+    return;
+  }
+  ctx.fillStyle = "#090d16";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(18, 26, 43, 0.96)";
+  ctx.fillRect(36, 36, 1128, 688);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.8)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, 36, 1128, 688);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#f59e0b";
+  ctx.font = "700 30px sans-serif";
+  ctx.fillText("DOA • KINGSHOT NEXUS PRO — KARTA BOJOWA", 72, 92);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "700 22px sans-serif";
+  ctx.fillText(t("battleStatusTitle"), 72, 142);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "600 21px sans-serif";
+  const rows = [
+    [t("auditNickname"), status.name],
+    [t("commanderRankStatus"), document.getElementById("audRankBadge")?.textContent.trim() ||
+      t(currentProfileMode === "demo" ? "profileModeDemo" : "profileModeUser")],
+    [t("auditPower"), status.power],
+    [t("commanderFurnace"), status.furnace],
+    [t("auditTroopTier"), status.tier],
+    [t("ownedTruegold"), status.truegold],
+    [t("commanderReadiness"), status.kvk]
+  ].filter(([, value]) => value);
+  let y = 188;
+  for (const [label, value] of rows) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(label, 76, y);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(value, 360, y);
+    y += 42;
+  }
+  if (currentProfileMode === "demo") {
+    ctx.fillStyle = "#c084fc";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText(t("profileModeDemo"), 76, y + 4);
+    y += 36;
+  }
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "700 22px sans-serif";
+  ctx.fillText(t("profileNextStep"), 72, y + 10);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "18px sans-serif";
+  y = canvasWrapText(ctx, document.getElementById("profileNextStepText")?.textContent || t("profileNextStepEmpty"), 76, y + 46, 1030, 27);
+  ctx.fillStyle = "#f5b041";
+  ctx.font = "700 20px sans-serif";
+  ctx.fillText(t("wargameTacticalLabel"), 72, Math.min(620, y + 18));
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "16px sans-serif";
+  canvasWrapText(ctx, getWargamePlanText().split("\n").slice(1, 4).join("  "), 76, Math.min(658, y + 54), 1030, 23);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) {
+    showToast(t("commanderPngError"), "error");
+    return;
+  }
+  const file = new File([blob], "doa-commander-card.png", { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    try {
+      await navigator.share({ files: [file], title: t("battleStatusTitle") });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function updateBattleStatus() {
@@ -279,6 +424,7 @@ function updateBattleStatus() {
   };
   const name = read("audNick");
   const power = read("audPower");
+  const furnace = read("audFurnace");
   const tier = read("audTier");
   const truegold = number(read("tgOwned"));
   const speedupIds = ["sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h"];
@@ -295,13 +441,16 @@ function updateBattleStatus() {
     document.getElementById("audKvkReady")?.textContent.trim() : "";
   put("battleStatusName", name);
   put("battleStatusPower", power);
+  put("battleStatusFurnace", furnace);
   put("battleStatusTier", tier);
   put("battleStatusTruegold", truegold);
   put("battleStatusSpeedups", speedups);
   put("battleStatusKvk", kvk);
-  const hasData = Boolean(name || power || tier || truegold || speedups || kvk);
+  const hasData = Boolean(name || power || furnace || tier || truegold || speedups || kvk);
   const copy = document.getElementById("copyAllianceReport");
   if (copy) copy.disabled = !hasData;
+  const download = document.getElementById("downloadCommanderCard");
+  if (download) download.disabled = !hasData;
   return { name, power, tier, truegold, speedups, kvk, hasData };
 }
 
@@ -310,12 +459,16 @@ async function copyAllianceReport() {
   if (!status.hasData) return;
   const lines = [
     t("subTitle"),
+    currentProfileMode === "demo" && t("profileModeDemo"),
+    `${t("commanderRankStatus")} ${document.getElementById("audRankBadge")?.textContent.trim() ||
+      t(currentProfileMode === "demo" ? "profileModeDemo" : "profileModeUser")}`,
     status.name && `${t("auditNickname")} ${status.name}`,
     status.power && `${t("auditPower")} ${status.power}`,
+    status.furnace && `${t("commanderFurnace")} ${status.furnace}`,
     status.tier && `${t("auditTroopTier")} ${status.tier}`,
     status.truegold && `${t("ownedTruegold")} ${status.truegold}`,
     status.speedups && `${t("pointsSpeed")} ${status.speedups}`,
-    status.kvk && `${t("auditKvkReadiness")} ${status.kvk}`
+    status.kvk && `${t("commanderReadiness")} ${status.kvk}`
   ].filter(Boolean);
   try {
     await navigator.clipboard.writeText(lines.join("\n"));
@@ -388,6 +541,7 @@ function runAdvisorExample() {
 
 function showAdvisorTopic(topic) {
   advisorTopic = topic;
+  updateAdvisorTopics();
   const result = document.getElementById("advisorResult");
   if (!result) return;
   if (topic === "t11") return runMiniAndrzej();
@@ -404,6 +558,7 @@ function showAdvisorTopic(topic) {
 
 function runMiniAndrzej() {
   advisorTopic = "t11";
+  updateAdvisorTopics();
   const result = document.getElementById("advisorResult");
   if (!result) return;
   const raw = document.getElementById("tgOwned")?.value.trim() || "";
@@ -441,6 +596,8 @@ function setProfileMode(mode) {
   const advisorBadge = document.getElementById("advisorProfileMode");
   const welcome = document.getElementById("profileWelcome");
   const editor = document.getElementById("manualProfileEditor");
+  document.getElementById("auditLoadDemo")?.classList.toggle("hidden", currentProfileMode !== "empty");
+  document.getElementById("auditDemoNotice")?.classList.toggle("hidden", currentProfileMode !== "demo");
   updateBattleStatus();
   if (editor && currentProfileMode !== "empty") editor.classList.remove("hidden");
   if (badge) {
@@ -469,7 +626,7 @@ function openManualProfile() {
 function loadDemoProfile() {
   advisorConfirmedHealFields.clear();
   const demoFields = {
-    audNick: "Demo Commander", audPower: "65.5", audVip: "8", audTier: "T10",
+    audNick: "Demo Commander", audPower: "65.5", audFurnace: "30", audVip: "8", audTier: "T10",
     infC: "60", infG: "58", infH: "40", infB: "40", infM: "6", infMi: "0",
     arcH: "65", arcB: "65", arcC: "45", arcG: "45", arcM: "7", arcMi: "0",
     cavH: "50", cavB: "50", cavC: "35", cavG: "35", cavM: "5", cavMi: "0",
@@ -496,7 +653,7 @@ function loadDemoProfile() {
 }
 
 const PROFILE_SOURCE_IDS = new Set([
-  "audNick", "audPower", "audVip", "audTier",
+  "audNick", "audPower", "audFurnace", "audVip", "audTier",
   "infC", "infG", "infH", "infB", "infM", "infMi",
   "arcH", "arcB", "arcC", "arcG", "arcM", "arcMi",
   "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi",
@@ -627,6 +784,7 @@ async function setLang(lang) {
 
     setProfileMode(currentProfileMode);
     refreshLocalizedOutputs();
+    updateWargamePlan();
     renderOnboarding();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
@@ -787,7 +945,7 @@ function openEventSub(subId, btn) {
   updateAdvisorExample();
 }
 const PERSIST_IDS = [
-  "audNick","audPower","audVip","audTier",
+  "audNick","audPower","audFurnace","audVip","audTier",
   "mCap","mMode","infC","infG","infH","infB","infM","infMi",
   "arcH","arcB","arcC","arcG","arcM","arcMi",
   "cavH","cavB","cavC","cavG","cavM","cavMi","budHam","budMit",

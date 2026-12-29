@@ -245,8 +245,13 @@ function runFullAudit() {
     d.innerHTML = g;
     findBox.appendChild(d);
   });
+  const nextStep = document.getElementById("profileNextStepText");
+  if (nextStep) {
+    nextStep.textContent = findings.querySelector(".mistake-box")?.textContent.trim() || t("profileNextStepReady");
+  }
 
   const shareTxt = [
+    ...(currentProfileMode === "demo" ? [t("profileModeDemo")] : []),
     tf("auditShareHeader", { nick }),
     tf("auditShareOverview", { power, tier, vip, score, rank }),
     tf("auditShareHeroGear", {

@@ -5,6 +5,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 ## Pamięć i role
 
 - Na początku zadania przeczytaj `.github/memory/architecture-decisions.md`, `.github/memory/known-pitfalls.md`, `.github/memory/lessons-learned.md` i `.github/memory/ux-patterns.md`; przed zakończeniem PR dopisz zweryfikowane, przydatne w przyszłości wnioski, bez danych użytkowników i sekretów.
+- Dla selektorów i przepływów sprawdź `.github/memory/architecture-map.md`; przed zmianą UI/PWA przejdź `.github/memory/world-class-checklist.md`.
 - **UX Surgeon:** sprawdza Prawo 3 Sekund, hierarchię Bento, dostępność i cele dotykowe co najmniej 44 × 44 px.
 - **QA Sentinel:** weryfikuje zachowanie w czterech konfiguracjach Playwright, kontrast, brak błędów konsoli oraz regresje.
 - **I18n Guardian:** sprawdza kompletność i spójność 14 języków oraz brak tekstów interfejsu poza systemem tłumaczeń.
@@ -12,6 +13,8 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 - Role są procedurami przeglądu, nie niezależnymi agentami ani gwarancją automatycznego wykonania; stosuj je do właściwego zakresu zmian.
 
 ## Mapa architektury
+
+Szczegóły selektorów DOM, kluczy pamięci przeglądarki i wersjonowania PWA są w `.github/memory/architecture-map.md`; checklistę audytu znajdziesz w `.github/memory/world-class-checklist.md`.
 
 - `index.html` — lekka powłoka UI (topbar, nawigacja, mounty partiali, podpięcia skryptów/styli).
 - `partials/*.html` — modułowe sekcje UI ładowane asynchronicznie (`login`, zakładki, admin, disclaimer).

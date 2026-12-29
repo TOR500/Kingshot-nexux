@@ -4,10 +4,10 @@
   --card: rgba(18, 26, 43, 0.82);
   --card-2: rgba(24, 34, 53, 0.88);
   --card-3: rgba(31, 45, 68, 0.94);
-  --accent: #f5b041;
+  --accent: #f59e0b;
   --accent-hover: #fbbf24;
   --mythic: #ff4d4f;
-  --legendary: #f5b041;
+  --legendary: #f59e0b;
   --epic: #a855f7;
   --rare: #3b82f6;
   --text: #f8fafc;
@@ -103,6 +103,13 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .advisor-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .advisor-topics button { flex: 1 1 calc(50% - 6px); min-width: 44px; min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
 .advisor-suggest { display: inline-block; margin-top: 12px; color: var(--accent); }
+.wargame-advisor { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+.wargame-advisor h3 { margin-top: 0; }
+.wargame-advisor p, .wargame-advisor summary { font-size: 12px; line-height: 1.5; }
+.wargame-advisor select { margin-bottom: 8px; }
+.wargame-plan { white-space: pre-line; font-size: 12px; overflow-wrap: anywhere; }
+.profile-next-step { margin: 12px 0; padding: 12px; border-inline-start: 4px solid var(--info); border-radius: 8px; background: var(--card-2); }
+.profile-next-step p { margin: 4px 0 0; line-height: 1.5; }
 .res.warn { border-left-color: var(--accent); }
 .res.danger { border-left-color: var(--err); }
 .calc-help { margin: 0 0 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
