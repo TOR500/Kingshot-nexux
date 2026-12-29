@@ -909,7 +909,15 @@ test.describe("Full UX behavioral audit", () => {
         value: { writeText: async value => { window.__copiedCode = value; } }
       });
     });
+    const drawer = page.locator(".gift-codes-drawer");
+    await expect(drawer).not.toHaveAttribute("open", "");
+    await expect(page.locator("#giftCodesCount")).toHaveText("(3)");
+    expect((await page.locator(".banner").boundingBox()).height).toBeLessThanOrEqual(54);
     await expect(page.locator("#announcementCodesDisplay .gift-code-item")).toHaveCount(3);
+    await ensureDetailsOpen(drawer);
+    const codes = page.locator("#announcementCodesDisplay .gift-code-item");
+    expect((await codes.nth(0).boundingBox()).y).toBe((await codes.nth(1).boundingBox()).y);
+    await assertNoHorizontalOverflow(page, "gift codes expanded");
     await page.locator("#announcementCodesDisplay .btn-sm").first().click();
     await expect.poll(() => page.evaluate(() => window.__copiedCode)).toBe("VIP777");
     await expect(page.locator("#announcementCodesDisplay .btn-sm").first()).toHaveText("Copied!");

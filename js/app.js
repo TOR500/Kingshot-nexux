@@ -1,4 +1,4 @@
-const ASSET_VERSION = "23";
+const ASSET_VERSION = "24";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -1221,9 +1221,11 @@ function renderCodes() {
   const box = document.getElementById("announcementCodesDisplay");
   if (!box) return;
   box.replaceChildren();
-  (Array.isArray(appConfig.codes) ? appConfig.codes : []).forEach(code => {
-    const clean = typeof code === "string" ? code.trim() : "";
-    if (!clean) return;
+  const codes = (Array.isArray(appConfig.codes) ? appConfig.codes : [])
+    .map(code => typeof code === "string" ? code.trim() : "").filter(Boolean);
+  const count = document.getElementById("giftCodesCount");
+  if (count) count.textContent = `(${codes.length})`;
+  codes.forEach(clean => {
     const item = document.createElement("div");
     item.className = "gift-code-item";
     const label = document.createElement("span");

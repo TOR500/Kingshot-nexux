@@ -32,13 +32,17 @@ select.lang-sel { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; bo
 .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
 .btn-sm.danger { border-color: var(--err); color: #fca5a5; }
 .btn-sm.ok { border-color: var(--ok); color: #6ee7b7; }
-.banner { background: linear-gradient(90deg, rgba(245,158,11,0.22), rgba(56,189,248,0.1)); border: 1px solid rgba(245,158,11,0.45); border-radius: 12px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.banner { container-type: inline-size; background: var(--card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 3px 6px; margin-bottom: 12px; font-size: 13px; display: flex; align-items: flex-start; gap: 6px; }
 .banner strong { color: var(--accent); }
-.banner-content { flex: 1; min-width: 0; display: grid; gap: 7px; }
-.gift-code-strip, .gift-codes-list, .gift-code-item { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.gift-code-strip > strong { font-size: 11px; }
+.gift-codes-drawer { flex: 1; min-width: 0; }
+.gift-codes-drawer summary { min-height: 44px; display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12px; }
+.gift-codes-drawer summary::after { content: "▾"; margin-inline-start: auto; }
+.gift-codes-drawer[open] summary::after { content: "▴"; }
+.gift-codes-list, .gift-code-item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gift-codes-list { width: calc(100cqw - 12px); padding: 4px 0 8px; }
+#resetCountdown { min-height: 44px; display: flex; align-items: center; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .gift-code-item { gap: 4px; padding: 2px 4px 2px 10px; border: 1px dashed rgba(245,176,65,.4); border-radius: 10px; background: rgba(9,13,22,.55); }
-.gift-code-item > span { color: var(--text); font-family: monospace; font-size: 12px; overflow-wrap: anywhere; }
+.gift-code-item > span { color: var(--text); font-family: monospace; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
 .gift-code-item .btn-sm { min-height: 44px; padding: 5px 9px; }
 .tabs { display: flex; gap: 8px; margin: 12px 0 16px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .tab { flex: 1; min-width: 0; min-height: 44px; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 12px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s; }

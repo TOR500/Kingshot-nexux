@@ -1,10 +1,8 @@
 <div class="banner">
-  <div class="banner-content">
-    <div class="gift-code-strip">
-      <strong data-i18n="activeGiftCodes">Active gift codes</strong>
-      <div id="announcementCodesDisplay" class="gift-codes-list"></div>
-    </div>
-  </div>
+  <details class="gift-codes-drawer">
+    <summary><span aria-hidden="true">🎁</span> <strong data-i18n="activeGiftCodes">Active gift codes</strong> <span id="giftCodesCount">(0)</span></summary>
+    <div id="announcementCodesDisplay" class="gift-codes-list"></div>
+  </details>
   <span id="resetCountdown" class="badge info">UTC 00:00:00</span>
 </div>
 
