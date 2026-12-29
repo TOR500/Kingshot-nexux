@@ -57,6 +57,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   const response = await page.goto(site, { waitUntil: "domcontentloaded" });
   expect(response && response.ok(), "Live site must return a successful HTTP response.").toBeTruthy();
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await expect(page.locator("#loginScreen")).toBeVisible();
   // Avoid Playwright's fill action log containing the secret.
   await page.locator("#passInput").evaluate((input, value) => {

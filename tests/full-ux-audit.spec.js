@@ -299,6 +299,13 @@ test.describe("Full UX behavioral audit", () => {
     const dialog = page.locator("#onboardingDialog");
     await expect(dialog).toBeVisible();
     await expect(page.locator("#onboardingProgress")).toHaveText("1 / 3");
+    for (const language of ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]) {
+      await page.evaluate(lang => setLang(lang), language);
+      await expect(page.locator("#onboardingTitle")).toHaveText(await page.evaluate(() => t("onboardingTitle")));
+      await expect(page.locator("#onboardingStep")).toHaveText(await page.evaluate(() => t("onboardingStep1")));
+      await assertNoHorizontalOverflow(page, `onboarding ${language}`);
+    }
+    await page.evaluate(() => setLang("en"));
     await page.click("#onboardingNext");
     await expect(page.locator("#onboardingProgress")).toHaveText("2 / 3");
     await page.click("#onboardingNext");
