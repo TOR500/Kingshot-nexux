@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 const { chromium } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
@@ -52,7 +51,7 @@ async function main() {
       await page.waitForFunction(() => window.__appReady === true);
       await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
       if (!live) {
-        const hash = createHash("sha256").update(password).digest("hex");
+        const hash = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c9dfb9";
         await page.evaluate(value => { appConfig = { ...appConfig, memberPassHash: value }; }, hash);
       }
       await page.locator("#passInput").evaluate((input, value) => {
