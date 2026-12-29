@@ -368,6 +368,12 @@ test.describe("Full UX behavioral audit", () => {
     await page.locator("#advisorQuestion").fill("best formation for pvp");
     await page.locator("#advisorQuestion").press("Enter");
     await expect(page.locator("#advisorResult")).toContainText("Bear 10/10/80");
+    await page.locator("#advisorQuestion").fill("TG5 cost");
+    await page.locator("#advisorQuestion").press("Enter");
+    await expect(page.locator("#advisorResult")).toContainText("TG5 1,675");
+    await page.locator("#advisorQuestion").fill("KvK days");
+    await page.locator("#advisorQuestion").press("Enter");
+    await expect(page.locator("#advisorResult")).toContainText("days 6–7 depend");
 
     await page.evaluate(() => {
       const values = { audNick: "Andrzej", audPower: "125.5", audTier: "T11", tgOwned: "5000", sp1m: "12" };
@@ -548,7 +554,7 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#advisorResult")).toContainText("Enter a valid");
       await page.click("#advisorToggle");
       await page.click(".tabs .tab[data-section='events']");
-      await page.click("[data-i18n='tabTruegold']");
+      await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
       await page.locator("#tgOwned").fill("2000");
       await page.click(".tabs .tab[data-section='audit']");
       await page.click("#advisorToggle");
@@ -610,7 +616,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("Enter a valid");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='events']");
-    await page.click("[data-i18n='tabTruegold']");
+    await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
     await page.locator("#tgOwned").fill("2000");
     await page.click(".tabs .tab[data-section='audit']");
     await page.click("#advisorToggle");
@@ -655,7 +661,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("no separate documented");
     await page.locator("#advisorQuestion").fill("What gear should I upgrade?");
     await page.locator("#advisorQuestion").press("Enter");
-    await expect(page.locator("#advisorResult")).toContainText("no personalized priority");
+    await expect(page.locator("#advisorResult")).toContainText("not proven combat-stat gains");
     await page.click("#advisorToggle");
     await page.click(".tabs .tab[data-section='tactics']");
     await ensureDetailsOpen(page.locator("#tab-troops details.ux-advanced"));
