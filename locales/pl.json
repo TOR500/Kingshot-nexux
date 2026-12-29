@@ -11,7 +11,6 @@
   "passPlaceholder": "Wpisz hasło...",
   "loginBtn": "Zaloguj się",
   "loginErr": "Nieprawidłowe hasło dostępu.",
-  "announcement": "Ogłoszenie DOA:",
   "tabScanner": "📸 AI Multi-Scanner",
   "tabOptimizer": "🛡️ Gear & Charms PRO",
   "tabTactics": "🐻 Taktyka & Symulator",
@@ -799,5 +798,12 @@
   "shardCalcHint": "Wybierz obecną i docelową gwiazdkę, wpisz odłamki, aby zobaczyć, ile brakuje.",
   "eventsSectionHint": "Porównaj posiadane zasoby z celem, aby zaplanować punkty wydarzeń i ulepszenia.",
   "petCalcHint": "Wpisz przedmioty dla zwierzaków z plecaka, aby oszacować ulepszenia i punkty KvK Dnia 3.",
-  "vipCalcHint": "Wybierz obecny i docelowy poziom VIP, wpisz punkty, aby zobaczyć brakującą wartość."
+  "vipCalcHint": "Wybierz obecny i docelowy poziom VIP, wpisz punkty, aby zobaczyć brakującą wartość.",
+  "onboardingTitle": "Pierwszy raz na stronie?",
+  "onboardingStep1": "Wybierz Wydarzenia i magazyn w nawigacji, a potem kalkulator przyspieszeń.",
+  "onboardingStep2": "Wybierz Pokaż przykład, aby zobaczyć działanie kalkulatora bez zmiany swoich danych.",
+  "onboardingStep3": "Odczytaj wynik w kafelku wyniku, a gdy będziesz gotowy, wpisz własne wartości.",
+  "onboardingNext": "Dalej",
+  "onboardingFinish": "Gotowe",
+  "onboardingSkip": "Pomiń"
 }

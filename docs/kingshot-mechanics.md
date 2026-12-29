@@ -2,6 +2,8 @@
 
 Ten dokument jest **jedynym źródłem prawdy** dla logiki kalkulatorów, symulatorów i walidatorów w projekcie DOA • Kingshot Nexus Pro.
 
+Praktyczne wskazówki i ograniczenia udokumentowanej wiedzy opisuje [encyklopedia meta](kingshot-meta-encyclopedia.md). Nie zawiera ona zweryfikowanych kosztów TG5–TG8 ani uniwersalnej kolejności ulepszania Chief Gear i Charmów.
+
 ## 1) Walka — wzór referencyjny
 
 ```text

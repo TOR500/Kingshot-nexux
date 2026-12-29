@@ -6,7 +6,6 @@
   "passLabel": "アクセスパスワード:",
   "loginBtn": "ログイン",
   "loginErr": "アクセスパスワードが正しくありません。",
-  "announcement": "DOAお知らせ:",
   "tabScanner": "📸 AIマルチスキャナー",
   "auditTab": "📊 アカウント監査",
   "tabOptimizer": "🛡️ 装備＆チャーム PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "現在と目標の星ランクを選び、かけらを入力すると不足数が分かります。",
   "eventsSectionHint": "現在の所持数と目標を比較してイベントポイントと強化を計画します。",
   "petCalcHint": "バッグのペットアイテムを入力すると、強化とKvK 3日目のポイントを予測できます。",
-  "vipCalcHint": "現在と目標のVIPレベルを選び、ポイントを入力すると残りコストが分かります。"
+  "vipCalcHint": "現在と目標のVIPレベルを選び、ポイントを入力すると残りコストが分かります。",
+  "onboardingTitle": "初めてのご利用ですか？",
+  "onboardingStep1": "ナビゲーションでイベントと倉庫を選び、加速計算機を開きます。",
+  "onboardingStep2": "データを変更せずに試すには、例を表示を選びます。",
+  "onboardingStep3": "結果カードを確認し、準備ができたら自分の値を入力します。",
+  "onboardingNext": "次へ",
+  "onboardingFinish": "完了",
+  "onboardingSkip": "スキップ"
 }

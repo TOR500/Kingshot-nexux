@@ -6,7 +6,6 @@
   "passLabel": "Mot de passe d’accès :",
   "loginBtn": "Se connecter",
   "loginErr": "Mot de passe d’accès invalide.",
-  "announcement": "Annonce DOA :",
   "tabScanner": "📸 Scanner IA multiple",
   "auditTab": "📊 Audit du compte",
   "tabOptimizer": "🛡️ Équipement et talismans PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "Choisissez les étoiles actuelle et cible, puis saisissez vos fragments pour voir ce qu’il manque.",
   "eventsSectionHint": "Comparez votre inventaire à votre objectif pour planifier les points d’événement et les améliorations.",
   "petCalcHint": "Saisissez les objets de familier de votre sac pour estimer les améliorations et les points KvK du jour 3.",
-  "vipCalcHint": "Choisissez les niveaux VIP actuel et cible, puis saisissez vos points pour voir le coût restant."
+  "vipCalcHint": "Choisissez les niveaux VIP actuel et cible, puis saisissez vos points pour voir le coût restant.",
+  "onboardingTitle": "Première visite ?",
+  "onboardingStep1": "Choisis Événements et réserve dans la navigation, puis ouvre le calculateur d’accélérations.",
+  "onboardingStep2": "Choisis Afficher un exemple pour essayer le calculateur sans modifier tes données.",
+  "onboardingStep3": "Lis le résultat dans la carte de résultat, puis saisis tes propres valeurs.",
+  "onboardingNext": "Suivant",
+  "onboardingFinish": "Terminé",
+  "onboardingSkip": "Passer"
 }

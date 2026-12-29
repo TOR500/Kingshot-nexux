@@ -6,7 +6,6 @@
   "passLabel": "Erişim parolası:",
   "loginBtn": "Giriş yap",
   "loginErr": "Geçersiz erişim parolası.",
-  "announcement": "DOA Duyurusu:",
   "tabScanner": "📸 Yapay zekâ çoklu tarayıcı",
   "auditTab": "📊 Hesap denetimi",
   "tabOptimizer": "🛡️ Ekipman ve tılsımlar PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "Mevcut ve hedef yıldız seviyesini seçip Parçaları girerek eksiği görün.",
   "eventsSectionHint": "Etkinlik puanlarını ve yükseltmeleri planlamak için mevcut envanteri hedefinizle karşılaştırın.",
   "petCalcHint": "Yükseltmeleri ve 3. gün KvK puanlarını tahmin etmek için çantanızdaki evcil hayvan eşyalarını girin.",
-  "vipCalcHint": "Kalan maliyeti görmek için mevcut ve hedef VIP seviyelerini seçip puanlarınızı girin."
+  "vipCalcHint": "Kalan maliyeti görmek için mevcut ve hedef VIP seviyelerini seçip puanlarınızı girin.",
+  "onboardingTitle": "İlk ziyaretiniz mi?",
+  "onboardingStep1": "Menüden Etkinlikler ve Depo'yu seçin, ardından hızlandırma hesaplayıcısını açın.",
+  "onboardingStep2": "Verilerinizi değiştirmeden hesaplayıcıyı görmek için Örneği göster'i seçin.",
+  "onboardingStep3": "Sonucu sonuç kartında okuyun, ardından kendi değerlerinizi girin.",
+  "onboardingNext": "İleri",
+  "onboardingFinish": "Bitti",
+  "onboardingSkip": "Atla"
 }

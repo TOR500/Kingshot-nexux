@@ -6,7 +6,6 @@
   "passLabel": "Zugangspasswort:",
   "loginBtn": "Anmelden",
   "loginErr": "Ungültiges Zugangspasswort.",
-  "announcement": "DOA-Mitteilung:",
   "tabScanner": "📸 KI-Mehrfachscanner",
   "auditTab": "📊 Konto-Audit",
   "tabOptimizer": "🛡️ Ausrüstung & Talismane PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "Wähle aktuelle und Ziel-Sternstufe und gib deine Splitter ein, um den Fehlbetrag zu sehen.",
   "eventsSectionHint": "Vergleiche deinen Bestand mit deinem Ziel, um Eventpunkte und Verbesserungen zu planen.",
   "petCalcHint": "Gib Begleiter-Gegenstände aus deinem Rucksack ein, um Verbesserungen und KvK-Punkte für Tag 3 zu schätzen.",
-  "vipCalcHint": "Wähle aktuelle und Ziel-VIP-Stufe und gib deine Punkte ein, um die Kostenlücke zu sehen."
+  "vipCalcHint": "Wähle aktuelle und Ziel-VIP-Stufe und gib deine Punkte ein, um die Kostenlücke zu sehen.",
+  "onboardingTitle": "Zum ersten Mal hier?",
+  "onboardingStep1": "Wähle Events und Lager in der Navigation und öffne den Beschleunigungsrechner.",
+  "onboardingStep2": "Wähle Beispiel anzeigen, um den Rechner ohne Änderung deiner Daten auszuprobieren.",
+  "onboardingStep3": "Lies das Ergebnis in der Ergebniskarte und gib anschließend deine eigenen Werte ein.",
+  "onboardingNext": "Weiter",
+  "onboardingFinish": "Fertig",
+  "onboardingSkip": "Überspringen"
 }

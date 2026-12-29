@@ -1,6 +1,5 @@
 <div class="banner">
   <div class="banner-content">
-    <div><strong data-i18n="announcement">DOA Alliance</strong> <span id="bannerDisplay"></span></div>
     <div class="gift-code-strip">
       <strong data-i18n="activeGiftCodes">Active gift codes</strong>
       <div id="announcementCodesDisplay" class="gift-codes-list"></div>
@@ -22,12 +21,14 @@
     <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
     <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
     <p data-i18n="advisorIntro"></p>
+    <button type="button" class="btn-sm" id="onboardingReplay" onclick="openOnboarding()" data-i18n="onboardingTitle"></button>
     <form onsubmit="routeAdvisorQuestion(event)">
       <label for="advisorQuestion" data-i18n="advisorAskLabel"></label>
       <input id="advisorQuestion" type="text" maxlength="300" autocomplete="off" data-i18n-placeholder="advisorAskLabel">
       <button type="submit" class="btn-sm" data-i18n="advisorAskButton"></button>
     </form>
     <div class="advisor-topics">
+      <button type="button" class="btn hidden" id="advisorExample" onclick="runAdvisorExample()" data-i18n="calcShowDemo"></button>
       <button type="button" class="btn-sm" onclick="showAdvisorTopic('formation')" data-i18n="battleFormation"></button>
       <button type="button" class="btn-sm" onclick="showAdvisorTopic('joiners')" data-i18n="bearRoleJoiner"></button>
       <button type="button" class="btn-sm" onclick="showAdvisorTopic('ocr')" data-i18n="scanTitle"></button>
@@ -38,6 +39,17 @@
     <div id="advisorResult" class="res hidden" role="status" aria-live="polite"></div>
     <a class="advisor-suggest" href="https://github.com/TOR500/Kingshot-nexux/issues/new?title=Advisor%20suggestion&amp;body=Suggestion%3A%0A%0AExpected%20benefit%3A" target="_blank" rel="noopener noreferrer" data-i18n="advisorSuggest"></a>
 </aside>
+<dialog id="onboardingDialog" class="app-dialog onboarding-dialog" aria-labelledby="onboardingTitle" aria-describedby="onboardingStep">
+  <div class="dialog-content">
+    <h2 id="onboardingTitle" data-i18n="onboardingTitle"></h2>
+    <p id="onboardingProgress" aria-live="polite"></p>
+    <p id="onboardingStep" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-sm" onclick="finishOnboarding()" data-i18n="onboardingSkip"></button>
+      <button type="button" class="btn" id="onboardingNext" onclick="advanceOnboarding()"></button>
+    </div>
+  </div>
+</dialog>
 <section class="sec command-center" data-tab="audit" data-i18n-aria-label="navAuditStart" aria-label="Command Center">
   <div id="tabScannerMount" data-partial="partials/tab-scanner.html"></div>
   <div id="tabAuditMount" data-partial="partials/tab-audit.html"></div>

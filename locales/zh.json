@@ -6,7 +6,6 @@
   "passLabel": "访问密码：",
   "loginBtn": "登录",
   "loginErr": "访问密码无效。",
-  "announcement": "DOA 公告：",
   "tabScanner": "📸 AI 多图扫描器",
   "auditTab": "📊 账号审计",
   "tabOptimizer": "🛡️ 装备与护符 PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "选择当前和目标星级并输入碎片数量，查看还缺多少。",
   "eventsSectionHint": "对比当前库存与目标，规划活动积分和升级。",
   "petCalcHint": "输入背包中的宠物道具，估算升级和 KvK 第 3 天积分。",
-  "vipCalcHint": "选择当前和目标 VIP 等级并输入积分，查看剩余成本。"
+  "vipCalcHint": "选择当前和目标 VIP 等级并输入积分，查看剩余成本。",
+  "onboardingTitle": "第一次来这里吗？",
+  "onboardingStep1": "在导航栏选择活动与仓库，然后打开加速道具计算器。",
+  "onboardingStep2": "选择显示示例，即可在不更改数据的情况下试用计算器。",
+  "onboardingStep3": "在结果卡片中查看结果，准备好后输入自己的数值。",
+  "onboardingNext": "下一步",
+  "onboardingFinish": "完成",
+  "onboardingSkip": "跳过"
 }

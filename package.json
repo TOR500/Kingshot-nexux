@@ -2,7 +2,8 @@
   "name": "kingshot-nexus-tests",
   "private": true,
   "scripts": {
-    "test:playwright": "playwright test"
+    "test:playwright": "playwright test",
+    "audit:visual": "node scripts/visual-critic.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"

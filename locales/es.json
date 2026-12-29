@@ -6,7 +6,6 @@
   "passLabel": "Contraseña de acceso:",
   "loginBtn": "Iniciar sesión",
   "loginErr": "Contraseña de acceso incorrecta.",
-  "announcement": "Aviso de DOA:",
   "tabScanner": "📸 Escáner múltiple con IA",
   "auditTab": "📊 Auditoría de cuenta",
   "tabOptimizer": "🛡️ Equipo y amuletos PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "Elige las estrellas actual y objetivo e introduce tus fragmentos para ver cuántos faltan.",
   "eventsSectionHint": "Compara tu inventario con tu objetivo para planificar puntos de evento y mejoras.",
   "petCalcHint": "Introduce los objetos de mascota de tu mochila para estimar mejoras y puntos KvK del día 3.",
-  "vipCalcHint": "Elige los niveles VIP actual y objetivo e introduce tus puntos para ver el coste restante."
+  "vipCalcHint": "Elige los niveles VIP actual y objetivo e introduce tus puntos para ver el coste restante.",
+  "onboardingTitle": "¿Es tu primera visita?",
+  "onboardingStep1": "Elige Eventos y almacén en la navegación y abre la calculadora de aceleradores.",
+  "onboardingStep2": "Elige Mostrar ejemplo para probar la calculadora sin cambiar tus datos.",
+  "onboardingStep3": "Lee el resultado en la tarjeta de resultados y después introduce tus propios valores.",
+  "onboardingNext": "Siguiente",
+  "onboardingFinish": "Listo",
+  "onboardingSkip": "Omitir"
 }

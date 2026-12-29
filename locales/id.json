@@ -6,7 +6,6 @@
   "passLabel": "Kata sandi akses:",
   "loginBtn": "Masuk",
   "loginErr": "Kata sandi akses tidak valid.",
-  "announcement": "Pengumuman DOA:",
   "tabScanner": "📸 Pemindai AI multipel",
   "auditTab": "📊 Audit akun",
   "tabOptimizer": "🛡️ Perlengkapan & jimat PRO",
@@ -799,5 +798,12 @@
   "shardCalcHint": "Pilih level bintang saat ini dan tujuan, lalu masukkan shard untuk melihat kekurangannya.",
   "eventsSectionHint": "Bandingkan inventaris dengan target untuk merencanakan poin event dan peningkatan.",
   "petCalcHint": "Masukkan item pet dari tas untuk memperkirakan peningkatan dan poin KvK Hari 3.",
-  "vipCalcHint": "Pilih level VIP saat ini dan tujuan, lalu masukkan poin untuk melihat biaya tersisa."
+  "vipCalcHint": "Pilih level VIP saat ini dan tujuan, lalu masukkan poin untuk melihat biaya tersisa.",
+  "onboardingTitle": "Pertama kali di sini?",
+  "onboardingStep1": "Pilih Acara & Gudang di navigasi, lalu buka kalkulator percepatan.",
+  "onboardingStep2": "Pilih Tampilkan contoh untuk mencoba kalkulator tanpa mengubah datamu.",
+  "onboardingStep3": "Baca hasil pada kartu hasil, lalu masukkan nilaimu sendiri saat siap.",
+  "onboardingNext": "Berikutnya",
+  "onboardingFinish": "Selesai",
+  "onboardingSkip": "Lewati"
 }

@@ -6,6 +6,7 @@ const MEMBER_HASH = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c
 async function signIn(page) {
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.evaluate(hash => {
     appConfig = { ...appConfig, memberPassHash: hash };
   }, MEMBER_HASH);

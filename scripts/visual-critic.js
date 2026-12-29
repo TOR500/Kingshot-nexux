@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+const { chromium } = require("@playwright/test");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const net = require("node:net");
+const path = require("node:path");
+
+const viewports = [
+  { width: 375, height: 812 }, { width: 412, height: 915 },
+  { width: 768, height: 1024 }, { width: 1280, height: 800 }
+];
+
+async function localServer() {
+  const probe = net.createServer();
+  await new Promise((resolve, reject) => {
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", resolve);
+  });
+  const port = probe.address().port;
+  await new Promise((resolve, reject) => probe.close(error => error ? reject(error) : resolve()));
+  const url = `http://127.0.0.1:${port}`;
+  const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], {
+    cwd: path.join(__dirname, ".."), stdio: "ignore"
+  });
+  let exited = false;
+  server.once("exit", () => { exited = true; });
+  for (let i = 0; i < 100 && !exited; i++) {
+    try {
+      if ((await fetch(url)).ok) return { url, server };
+    } catch (_) {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  server.kill();
+  throw new Error("Local server did not start");
+}
+
+async function main() {
+  const live = Boolean(process.env.LIVE_SITE_URL);
+  if (live && !process.env.LIVE_MEMBER_PASSWORD) throw new Error("LIVE_MEMBER_PASSWORD is required for live audit");
+  const local = live ? null : await localServer();
+  const url = live ? process.env.LIVE_SITE_URL : local.url;
+  const password = live ? process.env.LIVE_MEMBER_PASSWORD : "test-member-pass";
+  let browser;
+  try {
+    const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH ||
+      (fs.existsSync(chromium.executablePath()) ? chromium.executablePath() : "/usr/bin/google-chrome");
+    browser = await chromium.launch({ headless: true, executablePath });
+    for (const viewport of viewports) {
+      const page = await browser.newPage({ viewport });
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.__appReady === true);
+      await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
+      if (!live) {
+        const hash = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c9dfb9";
+        await page.evaluate(value => { appConfig = { ...appConfig, memberPassHash: value }; }, hash);
+      }
+      await page.locator("#passInput").evaluate((input, value) => {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }, password);
+      await page.locator("button[data-i18n='loginBtn']").click();
+      await page.locator("#appScreen").waitFor({ state: "visible" });
+      for (const section of ["audit", "optimizer", "tactics", "events"]) {
+        await page.locator(`.tabs .tab[data-section="${section}"]`).click();
+        const overflow = await page.evaluate(() => {
+          const root = document.scrollingElement || document.documentElement;
+          return root.scrollWidth > root.clientWidth;
+        });
+        if (overflow) throw new Error(`${viewport.width}x${viewport.height} ${section}: horizontal overflow`);
+      }
+      await page.locator("button[onclick=\"openEventSub('ev-bag', this)\"]").click();
+      await page.locator("#ev-bag [data-calc-action='demo']").click();
+      await page.locator("#bagOut").waitFor({ state: "visible" });
+      const errors = await page.locator("#bagOut").evaluate(result => {
+        const parse = value => {
+          const match = value.match(/^rgba?\(([^)]+)\)$/);
+          if (!match) return null;
+          const parts = match[1].split(",").map(Number);
+          return [parts[0], parts[1], parts[2], parts.length > 3 ? parts[3] : 1];
+        };
+        const composite = (front, back) => [
+          front[0] * front[3] + back[0] * (1 - front[3]),
+          front[1] * front[3] + back[1] * (1 - front[3]),
+          front[2] * front[3] + back[2] * (1 - front[3]), 1
+        ];
+        const luminance = color => {
+          const linear = color.slice(0, 3).map(value => {
+            const channel = value / 255;
+            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+        };
+        const issues = [];
+        const textContent = result.innerText;
+        if (!/\d/.test(textContent) || /NaN|undefined|Infinity/.test(textContent)) {
+          issues.push("result is empty or invalid");
+        }
+        const root = document.scrollingElement || document.documentElement;
+        if (root.scrollWidth > root.clientWidth) issues.push("result causes horizontal overflow");
+        for (const element of [result, ...result.querySelectorAll("*")]) {
+          if (!element.getClientRects().length) continue;
+          const text = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.textContent).join("").trim();
+          if (!text) continue;
+          const style = getComputedStyle(element);
+          const foreground = parse(style.color);
+          let background = [0, 0, 0, 0];
+          for (let parent = element; parent; parent = parent.parentElement) {
+            const parentStyle = getComputedStyle(parent);
+            if (parentStyle.backgroundImage !== "none") {
+              issues.push("result background image cannot be measured");
+              break;
+            }
+            const color = parse(parentStyle.backgroundColor);
+            if (!color) { issues.push("result background color cannot be measured"); break; }
+            const alpha = background[3] + color[3] * (1 - background[3]);
+            if (alpha) {
+              background = [
+                (background[0] * background[3] + color[0] * color[3] * (1 - background[3])) / alpha,
+                (background[1] * background[3] + color[1] * color[3] * (1 - background[3])) / alpha,
+                (background[2] * background[3] + color[2] * color[3] * (1 - background[3])) / alpha,
+                alpha
+              ];
+            }
+            if (alpha >= 0.999) break;
+          }
+          if (!foreground || background[3] < 0.999) { issues.push("result color cannot be measured"); continue; }
+          const fg = luminance(composite(foreground, background));
+          const bg = luminance(background);
+          const contrast = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+          const size = parseFloat(style.fontSize);
+          const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+          if (contrast < (large ? 3 : 4.5)) issues.push(`result text contrast ${contrast.toFixed(2)} below WCAG AA`);
+          if (/\d/.test(text) && !style.fontVariantNumeric.includes("tabular-nums")) issues.push("result numbers lack tabular figures");
+          if (size < 12) issues.push("result text smaller than 12px");
+        }
+        return [...new Set(issues)];
+      });
+      if (errors.length) throw new Error(`${viewport.width}x${viewport.height}: ${errors.join("; ")}`);
+      console.log(`${viewport.width}x${viewport.height}: overflow and result contrast/legibility OK`);
+      await page.close();
+    }
+  } finally {
+    if (browser) await browser.close();
+    if (local) local.server.kill();
+  }
+}
+
+main().catch(error => {
+  console.error(process.env.LIVE_SITE_URL ? "Live visual audit failed." : `Visual audit failed: ${error.message}`);
+  process.exitCode = 1;
+});

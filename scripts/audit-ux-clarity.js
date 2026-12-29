@@ -56,6 +56,7 @@ async function main() {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       await page.goto(baseURL, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => window.__appReady === true);
+      await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
       await page.selectOption("#langSelect", language);
       await page.waitForFunction(({ language, title }) =>
         document.documentElement.lang === language &&
