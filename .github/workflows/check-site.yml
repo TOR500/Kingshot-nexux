@@ -29,6 +29,12 @@ jobs:
       - name: Check JavaScript syntax
         run: find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' -print0 | xargs -0 -r -n 1 node --check
 
+      - name: Test performance audit rules
+        run: npm run test:audit:perf
+
+      - name: Audit performance hygiene
+        run: npm run audit:perf
+
       - name: Check linked CSS and JavaScript files
         run: |
           node <<'NODE'

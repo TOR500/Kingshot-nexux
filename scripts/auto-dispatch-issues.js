@@ -6,6 +6,8 @@ const fs = require("node:fs");
 const COPILOT_BOT_LOGIN = "copilot-swe-agent[bot]";
 const COPILOT_LOGINS = new Set(["copilot", COPILOT_BOT_LOGIN]);
 const AUTO_INTEL_LABEL = "auto-intel";
+const DEEP_CLEAN_LABEL = "weekly-deep-clean";
+const DEEP_CLEAN_MARKER = "<!-- weekly-deep-clean -->";
 const DISPATCH_LABELS = new Set(["ready-for-copilot", "bug-live"]);
 
 function hasLabel(issue, name) {
@@ -28,6 +30,8 @@ function isEligibleForAutomaticAssignment(issue) {
   return issue.state === "open" &&
     !isPullRequest(issue) &&
     !hasLabel(issue, AUTO_INTEL_LABEL) &&
+    !hasLabel(issue, DEEP_CLEAN_LABEL) &&
+    !String(issue.body || "").includes(DEEP_CLEAN_MARKER) &&
     [...DISPATCH_LABELS].some(label => hasLabel(issue, label));
 }
 

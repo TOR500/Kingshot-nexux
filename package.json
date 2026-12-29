@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "test:playwright": "playwright test",
-    "audit:visual": "node scripts/visual-critic.js"
+    "audit:visual": "node scripts/visual-critic.js",
+    "test:audit:perf": "node --test scripts/audit-performance-hygiene.test.js",
+    "audit:perf": "node scripts/audit-performance-hygiene.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"

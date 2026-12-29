@@ -257,7 +257,10 @@ test("validation changes, including renames and later pages, block both merge tr
   for (const files of [
     [{ filename: ".github/workflows/check-site.yml", status: "modified" }],
     [{ filename: "other.yml", previous_filename: ".github/workflows/check-site.yml", status: "renamed" }],
+    [{ filename: ".github/workflows/new.yml", previous_filename: "other.yml", status: "renamed" }],
     [...normalFiles, { filename: ".github/workflows/new.yml", status: "added" }],
+    [{ filename: "scripts/validate-game-math.js", status: "modified" },
+      ...normalFiles, { filename: ".github/workflows/new.yml", status: "added" }],
     ...["tests/smoke.spec.js", "scripts/validate-game-math.js", "package.json",
       "package-lock.json", "npm-shrinkwrap.json", ".npmrc", "playwright.config.js"]
       .map(filename => [{ filename, status: "modified" }])
@@ -277,8 +280,24 @@ test("validation changes, including renames and later pages, block both merge tr
       });
       assert.equal(calls.some(([name]) => name === "mergePullRequest"), false);
       assert.equal(calls.some(([name]) => name === "deleteBranch"), false);
+      const workflowChange = files.some(file => [file.filename, file.previous_filename]
+        .some(name => typeof name === "string" && name.startsWith(".github/workflows/")));
+      const comment = calls.find(([name]) => name === "createComment");
+      assert.equal(Boolean(comment), workflowChange);
+      if (comment) assert.match(comment[3], /Repository owner: auto-merge is blocked.*review and merge it manually/i);
     }
   }
+});
+
+test("workflow block comments are deduplicated across comment pages", async () => {
+  const { api, calls } = fakeApi({
+    files: [{ filename: ".github/workflows/check-site.yml", status: "modified" }]
+  });
+  api.listComments = async (_repository, _number, page) => page === 1
+    ? Array.from({ length: 100 }, () => ({ body: "unrelated" }))
+    : [{ body: "<!-- workflow-auto-merge-blocked:head-1 -->" }];
+  await handleWorkflowRun(api, "owner/repo", { workflow_run: workflowRun() });
+  assert.equal(calls.some(([name]) => name === "createComment" || name === "mergePullRequest"), false);
 });
 
 test("incomplete or unverifiable changed-file lists fail closed", async () => {
@@ -286,7 +305,8 @@ test("incomplete or unverifiable changed-file lists fail closed", async () => {
     { pull: pullRequest({ changed_files: 3001 }) },
     { pull: pullRequest({ changed_files: 2 }) },
     { pull: pullRequest({ changed_files: undefined }) },
-    { files: [{ filename: "other.yml", status: "renamed" }] }
+    { files: [{ filename: "other.yml", status: "renamed" }] },
+    { files: [{ filename: "other.yml", previous_filename: "", status: "renamed" }] }
   ]) {
     const { api, calls } = fakeApi(fixture);
     await handleWorkflowRun(api, "owner/repo", { workflow_run: workflowRun() });

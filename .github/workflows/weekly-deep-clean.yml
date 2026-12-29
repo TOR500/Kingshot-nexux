@@ -1,0 +1,120 @@
+name: Weekly deep clean
+
+on:
+  schedule:
+    - cron: "0 8 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-deep-clean
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      commit: ${{ steps.checkout.outputs.commit }}
+      i18n: ${{ steps.i18n.outcome }}
+      math: ${{ steps.math.outcome }}
+      performance: ${{ steps.performance.outcome }}
+      visual: ${{ steps.visual.outcome }}
+      playwright: ${{ steps.playwright.outcome }}
+      ux: ${{ steps.ux.outcome }}
+    steps:
+      - name: Check out trusted default branch
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Translation parity
+        id: i18n
+        continue-on-error: true
+        run: node scripts/i18n-sync.js --check
+
+      - name: Game mathematics
+        id: math
+        continue-on-error: true
+        run: node scripts/validate-game-math.js
+
+      - name: Visual layout and contrast
+        id: visual
+        continue-on-error: true
+        run: npm run audit:visual
+
+      - name: Performance and asset hygiene
+        id: performance
+        continue-on-error: true
+        run: node scripts/audit-performance-hygiene.js
+
+      - name: Playwright behavioral and visual tests
+        id: playwright
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_GLOBAL_TIMEOUT_MS: "480000"
+        run: npx playwright test
+
+      - name: Rendered UX clarity
+        id: ux
+        continue-on-error: true
+        run: node scripts/audit-ux-clarity.js
+
+      - name: Fail when an audit failed
+        if: contains(steps.*.outcome, 'failure')
+        run: exit 1
+
+  report:
+    needs: audit
+    if: >-
+      always() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      needs.audit.result == 'failure' &&
+      (needs.audit.outputs.i18n == 'failure' || needs.audit.outputs.math == 'failure' ||
+       needs.audit.outputs.performance == 'failure' ||
+       needs.audit.outputs.visual == 'failure' || needs.audit.outputs.playwright == 'failure' ||
+       needs.audit.outputs.ux == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out trusted default-branch reporting code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.audit.outputs.commit }}
+          persist-credentials: false
+
+      - name: Create or update failure issue
+        uses: actions/github-script@v7
+        env:
+          I18N_OUTCOME: ${{ needs.audit.outputs.i18n }}
+          MATH_OUTCOME: ${{ needs.audit.outputs.math }}
+          PERFORMANCE_OUTCOME: ${{ needs.audit.outputs.performance }}
+          VISUAL_OUTCOME: ${{ needs.audit.outputs.visual }}
+          PLAYWRIGHT_OUTCOME: ${{ needs.audit.outputs.playwright }}
+          UX_OUTCOME: ${{ needs.audit.outputs.ux }}
+        with:
+          script: |
+            const { publish } = require(`${process.env.GITHUB_WORKSPACE}/scripts/weekly-deep-clean.js`);
+            await publish({ github, context, outcomes: {
+              i18n: process.env.I18N_OUTCOME,
+              math: process.env.MATH_OUTCOME,
+              performance: process.env.PERFORMANCE_OUTCOME,
+              visual: process.env.VISUAL_OUTCOME,
+              playwright: process.env.PLAYWRIGHT_OUTCOME,
+              ux: process.env.UX_OUTCOME
+            } });
