@@ -798,5 +798,12 @@
   "shardCalcHint": "Choose current and target star levels and enter your shards to see how many are missing.",
   "eventsSectionHint": "Compare your current inventory with your goal to plan event points and upgrades.",
   "petCalcHint": "Enter pet items in your backpack to estimate upgrades and KvK Day 3 points.",
-  "vipCalcHint": "Choose current and target VIP levels and enter your points to see the remaining cost."
+  "vipCalcHint": "Choose current and target VIP levels and enter your points to see the remaining cost.",
+  "onboardingTitle": "First time here?",
+  "onboardingStep1": "Choose Events & Vault in the navigation, then open the speedup calculator.",
+  "onboardingStep2": "Select Show example to see how the calculator works without changing your data.",
+  "onboardingStep3": "Read the result in the result card, then use your own values when ready.",
+  "onboardingNext": "Next",
+  "onboardingFinish": "Done",
+  "onboardingSkip": "Skip"
 }

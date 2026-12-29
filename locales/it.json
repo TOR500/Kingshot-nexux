@@ -798,5 +798,12 @@
   "shardCalcHint": "Scegli le stelle attuale e obiettivo e inserisci i frammenti per vedere quanti ne mancano.",
   "eventsSectionHint": "Confronta le risorse possedute con l’obiettivo per pianificare punti evento e potenziamenti.",
   "petCalcHint": "Inserisci gli oggetti per animali nello zaino per stimare potenziamenti e punti KvK del giorno 3.",
-  "vipCalcHint": "Scegli i livelli VIP attuale e obiettivo e inserisci i punti per vedere il costo rimanente."
+  "vipCalcHint": "Scegli i livelli VIP attuale e obiettivo e inserisci i punti per vedere il costo rimanente.",
+  "onboardingTitle": "È la tua prima visita?",
+  "onboardingStep1": "Scegli Eventi e deposito nella navigazione, poi apri il calcolatore delle accelerazioni.",
+  "onboardingStep2": "Seleziona Mostra esempio per provare il calcolatore senza cambiare i tuoi dati.",
+  "onboardingStep3": "Leggi il risultato nella scheda dei risultati, poi inserisci i tuoi valori.",
+  "onboardingNext": "Avanti",
+  "onboardingFinish": "Fine",
+  "onboardingSkip": "Salta"
 }

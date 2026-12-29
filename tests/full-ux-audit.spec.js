@@ -66,9 +66,10 @@ async function ensureDetailsOpen(details) {
   await expect(details).toHaveAttribute("open", "");
 }
 
-async function prepareAndLogin(page, { freshProfile = false } = {}) {
+async function prepareAndLogin(page, { freshProfile = false, onboarding = false } = {}) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
+  if (!onboarding) await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   if (freshProfile) {
     await page.selectOption("#langSelect", "en");
     await page.evaluate(() => {
@@ -293,6 +294,29 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("onboarding completes once and can be reopened from help", async ({ page }) => {
+    await prepareAndLogin(page, { onboarding: true });
+    const dialog = page.locator("#onboardingDialog");
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("#onboardingProgress")).toHaveText("1 / 3");
+    await page.click("#onboardingNext");
+    await expect(page.locator("#onboardingProgress")).toHaveText("2 / 3");
+    await page.click("#onboardingNext");
+    await expect(page.locator("#onboardingProgress")).toHaveText("3 / 3");
+    await page.click("#onboardingNext");
+    await expect(dialog).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem("doa_onboarding_complete_v1"))).toBe("1");
+    await page.click("#advisorToggle");
+    await page.click("#onboardingReplay");
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("#onboardingProgress")).toHaveText("1 / 3");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await page.click("#logoutBtn");
+    await prepareAndLogin(page, { onboarding: true });
+    await expect(dialog).toBeHidden();
+  });
+
   test("calculator examples stay separate from saved inputs and results can be copied", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.click(".tabs .tab[data-section='events']");

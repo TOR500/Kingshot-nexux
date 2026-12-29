@@ -1,4 +1,4 @@
-const ASSET_VERSION = "20";
+const ASSET_VERSION = "21";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -7,6 +7,8 @@ const LOGIN_INIT_TIMEOUT_MS = 3000;
 const MEMBER_SESSION_KEY = "doa_member_authenticated";
 const MEMBER_ACTIVITY_KEY = "doa_member_last_activity";
 const PLAYER_STATE_KEY = "doa_nexus_player_state_v2";
+const ONBOARDING_KEY = "doa_onboarding_complete_v1";
+const returningVisitor = Boolean(localStorage.getItem("doa_lang") || localStorage.getItem(PLAYER_STATE_KEY) || localStorage.getItem("doa_player_profile_v7"));
 const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const PLAYER_STATE_MAX_BYTES = 1000000;
 const PLAYER_STATE_MAX_FIELD_LENGTH = 10000;
@@ -29,6 +31,35 @@ let playerStateStatusTimer = null;
 let playerStatePersistenceReady = false;
 let lastPlayerStateExportAt = 0;
 let currentProfileMode = "empty";
+let onboardingStep = 0;
+
+function renderOnboarding() {
+  const step = document.getElementById("onboardingStep");
+  if (!step) return;
+  step.textContent = t(["onboardingStep1", "onboardingStep2", "onboardingStep3"][onboardingStep]);
+  document.getElementById("onboardingProgress").textContent = `${onboardingStep + 1} / 3`;
+  document.getElementById("onboardingNext").textContent = t(onboardingStep === 2 ? "onboardingFinish" : "onboardingNext");
+}
+
+function openOnboarding() {
+  const dialog = document.getElementById("onboardingDialog");
+  if (!dialog || dialog.open) return;
+  onboardingStep = 0;
+  renderOnboarding();
+  dialog.showModal();
+}
+
+function finishOnboarding() {
+  localStorage.setItem(ONBOARDING_KEY, "1");
+  const dialog = document.getElementById("onboardingDialog");
+  if (dialog?.open) dialog.close();
+}
+
+function advanceOnboarding() {
+  if (onboardingStep === 2) return finishOnboarding();
+  onboardingStep++;
+  renderOnboarding();
+}
 
 function getCurrentLangPack() {
   return activeLangPack;
@@ -492,6 +523,7 @@ async function setLang(lang) {
 
     setProfileMode(currentProfileMode);
     refreshLocalizedOutputs();
+    renderOnboarding();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
     currentLang = "en";
@@ -611,6 +643,14 @@ async function showApp() {
     if (control) control.classList.remove("hidden");
   });
   openTab("audit");
+  if (!localStorage.getItem(ONBOARDING_KEY)) {
+    if (returningVisitor) localStorage.setItem(ONBOARDING_KEY, "1");
+    else {
+      const dialog = document.getElementById("onboardingDialog");
+      dialog.addEventListener("cancel", finishOnboarding, { once: true });
+      openOnboarding();
+    }
+  }
 }
 
 function openTab(tabId, btn) {

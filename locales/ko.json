@@ -798,5 +798,12 @@
   "shardCalcHint": "현재 및 목표 별 등급을 선택하고 조각을 입력해 부족량을 확인하세요.",
   "eventsSectionHint": "현재 보유량과 목표를 비교해 이벤트 점수와 업그레이드를 계획하세요.",
   "petCalcHint": "가방의 펫 아이템을 입력해 업그레이드와 KvK 3일차 점수를 예상하세요.",
-  "vipCalcHint": "현재 및 목표 VIP 레벨을 선택하고 포인트를 입력해 남은 비용을 확인하세요."
+  "vipCalcHint": "현재 및 목표 VIP 레벨을 선택하고 포인트를 입력해 남은 비용을 확인하세요.",
+  "onboardingTitle": "처음 방문하셨나요?",
+  "onboardingStep1": "탐색 메뉴에서 이벤트와 창고를 선택한 뒤 가속 계산기를 여세요.",
+  "onboardingStep2": "내 데이터를 바꾸지 않고 계산기를 확인하려면 예제 보기를 선택하세요.",
+  "onboardingStep3": "결과 카드에서 결과를 확인한 후 준비되면 내 값을 입력하세요.",
+  "onboardingNext": "다음",
+  "onboardingFinish": "완료",
+  "onboardingSkip": "건너뛰기"
 }

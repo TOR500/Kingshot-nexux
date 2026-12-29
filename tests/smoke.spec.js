@@ -50,6 +50,7 @@ async function preparePage(page) {
   await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
     message: "Aplikacja powinna zakończyć bootstrap przed podmianą hashy testowych"
   }).toBe(true);
+  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.evaluate(({ memberHash }) => {
     appConfig = { ...appConfig, memberPassHash: memberHash };
     window.__appReady = true;

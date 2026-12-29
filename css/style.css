@@ -185,6 +185,9 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .dialog-content h2 { margin: 0 0 12px; color: var(--accent); }
 .dialog-content p { color: var(--muted); line-height: 1.6; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.onboarding-dialog { max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
+.onboarding-dialog .dialog-content { padding: 22px max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
+.onboarding-dialog .dialog-actions button, #onboardingReplay { min-height: 44px; }
 .toast-region { position: fixed; z-index: 1200; top: 16px; left: 50%; display: grid; gap: 8px; width: min(420px, calc(100vw - 28px)); transform: translateX(-50%); pointer-events: none; }
 .calc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .calc-copy-row { margin-top: 8px; }

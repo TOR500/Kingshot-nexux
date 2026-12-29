@@ -12,6 +12,7 @@ test("player enters data, explores a demo, calculates and copies a result", asyn
   });
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   const hash = createHash("sha256").update("test-member-pass").digest("hex");
   await page.evaluate(memberPassHash => {
     appConfig = { ...appConfig, memberPassHash };
