@@ -61,6 +61,44 @@ function collectErrors(page) {
   return { consoleErrors, pageErrors };
 }
 
+test("CSP allows OCR WebAssembly without allowing JavaScript eval", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(() => new Promise(resolve => {
+    const script = document.createElement("script");
+    script.textContent = `
+      setTimeout(async () => {
+        const check = async () => {
+          let wasm = false;
+          let evalBlocked = false;
+          try {
+            await WebAssembly.instantiate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+            wasm = true;
+          } catch (_) {}
+          try { eval("1 + 1"); } catch (_) { evalBlocked = true; }
+          return { wasm, evalBlocked };
+        };
+        const pageResult = await check();
+        const url = URL.createObjectURL(new Blob([
+          'onmessage = async () => postMessage(await (' + check.toString() + ')())'
+        ], { type: "application/javascript" }));
+        const worker = new Worker(url);
+        worker.onmessage = event => {
+          worker.terminate();
+          URL.revokeObjectURL(url);
+          window.dispatchEvent(new CustomEvent("csp-check", { detail: { page: pageResult, worker: event.data } }));
+        };
+        worker.postMessage(null);
+      }, 0);
+    `;
+    window.addEventListener("csp-check", event => resolve(event.detail), { once: true });
+    document.head.appendChild(script);
+  }));
+  expect(result).toEqual({
+    page: { wasm: true, evalBlocked: true },
+    worker: { wasm: true, evalBlocked: true }
+  });
+});
+
 for (const viewport of [
   { width: 375, height: 812 },
   { width: 412, height: 915 },
