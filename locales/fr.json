@@ -847,5 +847,11 @@
   "ocrLowBrightness": "Image très sombre ou délavée. Augmentez la luminosité et importez la capture originale.",
   "commanderFurnace": "Niveau du four",
   "commanderReadiness": "Préparation KvK/SvS (estimation du sac)",
-  "commanderRankStatus": "Rang / statut du joueur"
+  "commanderRankStatus": "Rang / statut du joueur",
+  "calcFillExample": "Remplir un exemple",
+  "calcDemoBadge": "DÉMO • données d’exemple — non enregistrées dans votre profil",
+  "calcExampleValue": "Exemple",
+  "calcQuickHint": "Saisissez les valeurs du jeu pour vérifier les besoins. Les exemples sont marqués DÉMO.",
+  "calcNextStepLabel": "Étape suivante",
+  "calcNextStepHint": "Vérifiez le résultat et confirmez les valeurs et taux de l’événement dans le jeu avant de dépenser."
 }

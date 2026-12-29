@@ -1,4 +1,4 @@
-const ASSET_VERSION = "26";
+const ASSET_VERSION = "27";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -1051,6 +1051,7 @@ function initializePlayerStatePersistence() {
   const saveOnChange = event => {
     if (event.target instanceof Element &&
         event.target.closest("#appScreen, #langSelect")) {
+      if (window.__calcDemoFilling || event.target.closest("[data-calc-demo-active]")) return;
       if (event.target.closest("[data-calc-demo-panel]")) return;
       if (event.target.id === "advisorQuestion") return;
       markProfileAsUserData(event.target);

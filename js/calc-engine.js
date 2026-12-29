@@ -1,4 +1,174 @@
 (function () {
+  const CALCULATOR_OUTPUT_IDS = new Set([
+    "kvkOut", "tgOut", "advancedTgOut", "academyOut", "bagOut", "shardOut", "petOut", "vipOut",
+    "top3Out", "widgetOut", "govOut", "ggOut", "troopOut", "healOut", "buildOut", "stOut",
+    "bearOut", "heroCompareOut", "simOut", "raidSyncOut", "marchOut"
+  ]);
+  const INPUT_SELECTOR = "input:not([type='hidden']), select, textarea";
+
+  function controlUnit(control, card) {
+    const grid = control.closest(".grid2, .grid3, .grid4, .grid6");
+    if (grid && grid.closest(".card") === card) {
+      return [...grid.children].find(child => child.contains(control)) || control;
+    }
+    return control.closest("label") || control.parentElement || control;
+  }
+
+  function addAdvancedCalculatorFields(card) {
+    const controls = [...card.querySelectorAll(INPUT_SELECTOR)].filter(control => {
+      const hiddenGroup = control.closest(".hidden");
+      return !control.closest("details") && (!hiddenGroup || !card.contains(hiddenGroup)) &&
+        !control.closest(".res") && !control.disabled;
+    });
+    const units = [...new Set(controls.map(control => controlUnit(control, card)))];
+    let visibleFields = 0;
+    let details;
+    const advancedGrids = new Map();
+
+    units.forEach(unit => {
+      const fields = controls.filter(control => unit.contains(control)).length;
+      if (visibleFields + fields <= 3) {
+        visibleFields += fields;
+        return;
+      }
+
+      const grid = unit.parentElement;
+      if (!grid) return;
+      if (!details) {
+        details = document.createElement("details");
+        details.className = "ux-advanced";
+        details.dataset.calculatorAdvanced = "";
+        const summary = document.createElement("summary");
+        summary.dataset.i18n = "uxAdvancedSummary";
+        summary.textContent = t("uxAdvancedSummary");
+        details.appendChild(summary);
+        card.insertBefore(details, card.querySelector(".btn, .res[id]"));
+      }
+      let fieldsGrid = advancedGrids.get(grid);
+      if (!fieldsGrid) {
+        fieldsGrid = document.createElement("div");
+        fieldsGrid.className = [...grid.classList].filter(name => /^grid[2346]$/.test(name)).join(" ") || "grid2";
+        details.appendChild(fieldsGrid);
+        advancedGrids.set(grid, fieldsGrid);
+      }
+      fieldsGrid.appendChild(unit);
+    });
+  }
+
+  function setCalculatorExampleValue(control) {
+    if (control.matches("select")) {
+      const option = [...control.options].find(item => item.defaultSelected && item.value !== "") ||
+        [...control.options].find(item => item.value !== "");
+      if (option) control.value = option.value;
+      return;
+    }
+    if (control.type === "checkbox" || control.type === "radio" || control.readOnly) return;
+    if (control.type === "datetime-local") {
+      const target = new Date(Date.now() + 30 * 60 * 1000);
+      target.setSeconds(0, 0);
+      control.value = new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      return;
+    }
+    const numeric = control.type === "number" || control.hasAttribute("min") ||
+      control.hasAttribute("data-quick-increment") || control.hasAttribute("data-compact-number");
+    control.value = control.defaultValue || (numeric ? String(control.min || 0) : t("calcExampleValue"));
+  }
+
+  function showCalculatorResultContext(output) {
+    output.classList.add("calc-result-tile");
+    if (!output.textContent.trim() || output.classList.contains("hidden")) return;
+    if (output.dataset.calcDemo === "true" && !output.querySelector(":scope > .calc-demo-notice")) {
+      const notice = document.createElement("p");
+      notice.className = "calc-demo-notice";
+      notice.dataset.i18n = "calcDemoBadge";
+      notice.textContent = t("calcDemoBadge");
+      output.prepend(notice);
+    }
+    if (!output.querySelector(":scope > .calc-next-step")) {
+      const nextStep = document.createElement("p");
+      nextStep.className = "calc-next-step";
+      nextStep.innerHTML = `<strong>${escapeHtml(t("calcNextStepLabel"))}:</strong> <span data-i18n="calcNextStepHint">${escapeHtml(t("calcNextStepHint"))}</span>`;
+      output.appendChild(nextStep);
+    }
+  }
+
+  function fillCalculatorExample(card, output) {
+    if (output.id === "bagOut") {
+      showBagDemo();
+      card.dataset.calcDemoActive = "true";
+      output.dataset.calcDemo = "true";
+      showCalculatorResultContext(output);
+      return;
+    }
+    window.__calcDemoFilling = true;
+    try {
+      card.querySelectorAll(INPUT_SELECTOR).forEach(control => {
+        if (output.contains(control)) return;
+        setCalculatorExampleValue(control);
+        control.dispatchEvent(new Event("input", { bubbles: true }));
+        control.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      const calculateButton = [...card.querySelectorAll("button[onclick]")].find(button =>
+        /\b(?:calc|run|compare)\w*\s*\(/i.test(button.getAttribute("onclick") || "")
+      );
+      calculateButton?.click();
+      card.dataset.calcDemoActive = "true";
+      output.dataset.calcDemo = "true";
+      output.classList.remove("hidden");
+      showCalculatorResultContext(output);
+    } finally {
+      window.__calcDemoFilling = false;
+    }
+  }
+
+  function initializeCalculatorCard(card) {
+    const output = card.querySelector(".res[id]");
+    if (!output || !CALCULATOR_OUTPUT_IDS.has(output.id)) return;
+    const existingDemoButtons = [...card.querySelectorAll("[data-calc-action='demo']")];
+    existingDemoButtons.slice(1).forEach(button => button.remove());
+    if (card.dataset.calculatorUxReady) return;
+    card.dataset.calculatorUxReady = "true";
+    card.classList.add("calculator-card");
+
+    const heading = card.querySelector(":scope > h2");
+    if (heading && !card.querySelector(":scope > .calc-description")) {
+      const description = document.createElement("p");
+      description.className = "calc-description";
+      description.dataset.i18n = "calcQuickHint";
+      description.textContent = t("calcQuickHint");
+      heading.insertAdjacentElement("afterend", description);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "calc-quick-actions";
+    let demoButton = existingDemoButtons[0];
+    if (demoButton) {
+      demoButton.dataset.i18n = "calcFillExample";
+      demoButton.textContent = t("calcFillExample");
+      actions.appendChild(demoButton);
+    } else {
+      demoButton = document.createElement("button");
+      demoButton.type = "button";
+      demoButton.className = "btn-sm";
+      demoButton.dataset.calcAction = "demo";
+      demoButton.dataset.i18n = "calcFillExample";
+      demoButton.textContent = t("calcFillExample");
+      demoButton.addEventListener("click", () => fillCalculatorExample(card, output));
+      actions.appendChild(demoButton);
+    }
+
+    const description = card.querySelector(":scope > .calc-description");
+    (description || heading || card.firstElementChild)?.insertAdjacentElement("afterend", actions);
+    addAdvancedCalculatorFields(card);
+    output.classList.add("calc-result-tile");
+    showCalculatorResultContext(output);
+  }
+
+  function initializeCalculatorUx(root = document) {
+    if (root instanceof Element && root.matches(".card")) initializeCalculatorCard(root);
+    root.querySelectorAll?.(".card").forEach(initializeCalculatorCard);
+  }
+
   function parseCompactNumber(value) {
     const match = String(value ?? "").trim().match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*([km])?$/i);
     if (!match) return NaN;
@@ -75,7 +245,9 @@
       button.textContent = t("calcCopyResult");
       button.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(out.innerText.trim());
+          showCalculatorResultContext(out);
+          const demoLabel = out.dataset.calcDemo === "true" ? `${t("calcDemoBadge")}\n` : "";
+          await navigator.clipboard.writeText(`${demoLabel}${out.innerText.trim()}`);
           showToast(t("calcCopied"), "info");
         } catch (error) {
           showToast(t("calcCopyFailed"), "error");
@@ -102,7 +274,8 @@
     const notice = document.createElement("div");
     notice.className = "calc-demo-notice";
     notice.dataset.calcDemoLabel = "";
-    notice.textContent = t("calcDemoNotice");
+    notice.dataset.i18n = "calcDemoBadge";
+    notice.textContent = t("calcDemoBadge");
     out.appendChild(notice);
     out.dataset.calcDemo = "true";
     out.classList.remove("hidden", "danger", "warn");
@@ -111,10 +284,12 @@
       const error = document.createElement("div");
       error.textContent = t("invalidCalcInput");
       out.appendChild(error);
+      showCalculatorResultContext(out);
       return;
     }
     const result = config.compute(values, { demo: true });
     out.insertAdjacentHTML("beforeend", config.render(result, values, config));
+    showCalculatorResultContext(out);
   }
 
   function showBagDemo() {
@@ -146,15 +321,30 @@
   window.calculateBagDemo = calculateBagDemo;
   window.clearBagResult = clearBagResult;
   initializeCompactInputs();
+  initializeCalculatorUx();
   initializeResultCopy();
   new MutationObserver(records => {
     records.forEach(record => record.addedNodes.forEach(node => {
       if (node.nodeType === Node.ELEMENT_NODE) {
         initializeCompactInputs(node);
+        initializeCalculatorUx(node);
         initializeResultCopy(node);
       }
     }));
+    document.querySelectorAll(".calculator-card .res[id]").forEach(showCalculatorResultContext);
   }).observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener("input", event => {
+    if (window.__calcDemoFilling || !(event.target instanceof Element)) return;
+    const card = event.target.closest(".calculator-card[data-calc-demo-active]");
+    if (!card) return;
+    delete card.dataset.calcDemoActive;
+    const output = card.querySelector(".res[id]");
+    if (output) {
+      delete output.dataset.calcDemo;
+      output.querySelectorAll(":scope > .calc-demo-notice").forEach(notice => notice.remove());
+    }
+  }, true);
 
   function readNumberInput(config) {
     const raw = parseCompactNumber(document.getElementById(config.id)?.value ?? config.defaultValue ?? 0);

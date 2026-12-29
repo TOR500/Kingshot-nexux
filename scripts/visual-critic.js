@@ -213,7 +213,7 @@ async function main() {
         await page.locator("#advisorToggle").click();
       }
       await page.locator("button[onclick=\"openEventSub('ev-bag', this)\"]").click();
-      await page.locator("#ev-bag [data-calc-action='demo']").click();
+      await page.locator("#ev-bag .card:has(#bagOut) [data-calc-action='demo']").click();
       await page.locator("#bagOut").waitFor({ state: "visible" });
       const errors = await page.locator("#bagOut").evaluate(result => {
         const parse = value => {

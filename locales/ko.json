@@ -847,5 +847,11 @@
   "ocrLowBrightness": "이미지가 너무 어둡거나 바랜 듯합니다. 화면 밝기를 높이고 원본 스크린샷을 업로드하세요.",
   "commanderFurnace": "용광로 레벨",
   "commanderReadiness": "KvK/SvS 준비도 (가방 추정치)",
-  "commanderRankStatus": "등급 / 플레이어 상태"
+  "commanderRankStatus": "등급 / 플레이어 상태",
+  "calcFillExample": "예시 채우기",
+  "calcDemoBadge": "데모 • 예시 데이터 — 프로필에 저장되지 않음",
+  "calcExampleValue": "예시",
+  "calcQuickHint": "필요한 항목을 확인하려면 게임 값을 입력하세요. 예시 데이터는 데모로 표시됩니다.",
+  "calcNextStepLabel": "다음 단계",
+  "calcNextStepHint": "자원을 사용하기 전에 결과를 확인하고 게임에서 값과 이벤트 점수를 검증하세요."
 }

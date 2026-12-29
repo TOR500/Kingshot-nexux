@@ -37,7 +37,7 @@ test("player enters data, explores a demo, calculates and copies a result", asyn
   await page.fill("#sp5m", "3");
   await page.fill("#sp1h", "2");
   const previousKvkSpeed = await page.locator("#kSpeed").inputValue();
-  await page.click("#ev-bag [data-calc-action='demo']");
+  await page.click("#ev-bag .card:has(#bagOut) [data-calc-action='demo']");
   await expect(page.locator("#bagOut [data-calc-demo-label]")).toBeVisible();
   const demo = page.locator("#ev-bag [data-calc-demo-panel]");
   await expect(demo).toBeVisible();
