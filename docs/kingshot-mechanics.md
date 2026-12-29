@@ -2,7 +2,7 @@
 
 Ten dokument jest **jedynym źródłem prawdy** dla logiki kalkulatorów, symulatorów i walidatorów w projekcie DOA • Kingshot Nexus Pro.
 
-Praktyczne wskazówki i ograniczenia udokumentowanej wiedzy opisuje [encyklopedia meta](kingshot-meta-encyclopedia.md). Nie zawiera ona zweryfikowanych kosztów TG5–TG8 ani uniwersalnej kolejności ulepszania Chief Gear i Charmów.
+Praktyczne wskazówki i ograniczenia udokumentowanej wiedzy opisuje [encyklopedia meta](kingshot-meta-encyclopedia.md). Koszty Truegold, domyślne stawki punktów KvK i priorytety Gear/Charm są założeniami bieżącego modelu kalkulatorów, a nie gwarancją kosztów lub meta w każdej edycji gry.
 
 ## 1) Walka — wzór referencyjny
 
@@ -114,3 +114,15 @@ Każdy nowy lub modyfikowany kalkulator/symulator **musi**:
 - walidować wejście (zero `NaN`, `undefined`, `Infinity`, wartości ujemnych po błędnym wejściu),
 - pokazywać wynik w strukturze: **Masz / Potrzebujesz / Brakuje**,
 - podawać graczowi wskazanie „skąd wziąć dane w grze” przy każdym polu wejściowym.
+
+## 8) Jawne założenia modeli kalkulatorów
+
+Te wartości opisują aktualny kod aplikacji i powinny być porównane z grą przed wydaniem zasobów:
+
+- **Truegold (Town Center):** koszty poziomów TG1–TG8 to odpowiednio `660`, `790`, `1,190`, `1,400`, `1,675`, `1,850 + 45 TTG`, `2,100 + 75 TTG`, `2,450 + 120 TTG`. Kalkulator używa mnożników zakresu `1.00` (TC), `2.45` (core) i `2.85` (full), zaokrąglając koszty każdego poziomu. Dust T11 to `13,421` na typ wojsk.
+- **Domyślne punkty KvK:** minuta przyspieszenia `30`, TG `2,000`, TTG `30,000`, Dust `1,000`, fragment mityczny `3,040`, fragment epicki `1,220`, Essence `4,000`, Forgehammers `4,000`, Mithril `144,000`, Widget `8,000`, Charm score `70`, Gear score `36`. Tryby i aktywne stawki mogą być różne; kalkulator pozwala je zmienić.
+- **Governor Gear ROI:** ranking do trzech kolejnych ulepszeń porządkuje kroki po `(punktacja kosztu × 36) / (Satin + Gilded Threads + Artisan Vision)`. Model nie mierzy przyrostu statystyk bojowych.
+- **Governor Charms:** kolejka wymaga 18 poziomów (1–22) i sortuje kroki po najniższym `poziom × waga`; wagi kodu to Infantry `1.00`, Archers `0.98`, Cavalry `1.22`. Krok jest dodawany tylko, jeśli bieżące zapasy pokrywają wszystkie wymagane materiały.
+- **Mini-Andrzej – szacunek leczenia:** zakłada `97` sekund na pomoc i dzieli dostępny czas przez `3.2` sekundy na żołnierza, uwzględniając wpisany bonus szybkości leczenia. Wynik jest ograniczony liczbą rannych i oznaczony jako estymata.
+
+Nie należy przedstawiać tych założeń kodu jako niezależnie potwierdzonych wartości serwera ani przenosić ich na konta, zakresy lub edycje wydarzeń, których model nie obejmuje.
