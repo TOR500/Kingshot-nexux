@@ -98,6 +98,42 @@ for (const viewport of [
   });
 }
 
+test("CSP permits OCR WebAssembly without enabling JavaScript eval", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "CSP audit runs once in Chromium.");
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const bytes = [0, 97, 115, 109, 1, 0, 0, 0];
+    await WebAssembly.instantiate(new Uint8Array(bytes));
+    const url = URL.createObjectURL(new Blob([`
+      WebAssembly.instantiate(new Uint8Array(${JSON.stringify(bytes)}))
+        .then(() => postMessage("ok"), error => postMessage(error.message));
+    `], { type: "application/javascript" }));
+    try {
+      const workerResult = await new Promise((resolve, reject) => {
+        const worker = new Worker(url);
+        worker.onmessage = event => {
+          worker.terminate();
+          resolve(event.data);
+        };
+        worker.onerror = event => {
+          worker.terminate();
+          reject(new Error(event.message));
+        };
+      });
+      let evalBlocked = false;
+      try {
+        new Function("return 1")();
+      } catch (error) {
+        evalBlocked = error instanceof EvalError;
+      }
+      return { workerResult, evalBlocked };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+  expect(result).toEqual({ workerResult: "ok", evalBlocked: true });
+});
+
 test("offline and lazy OCR audit", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Offline and OCR audits run once in Chromium.");
   test.setTimeout(45000);
