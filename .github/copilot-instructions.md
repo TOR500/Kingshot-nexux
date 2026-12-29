@@ -4,7 +4,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 
 ## Pamięć i role
 
-- Na początku zadania przeczytaj `.github/memory/architecture-decisions.md` i `.github/memory/known-pitfalls.md`; przed zakończeniem PR dopisz zweryfikowane, przydatne w przyszłości wnioski, bez danych użytkowników i sekretów.
+- Na początku zadania przeczytaj `.github/memory/architecture-decisions.md`, `.github/memory/known-pitfalls.md`, `.github/memory/lessons-learned.md` i `.github/memory/ux-patterns.md`; przed zakończeniem PR dopisz zweryfikowane, przydatne w przyszłości wnioski, bez danych użytkowników i sekretów.
 - **UX Surgeon:** sprawdza Prawo 3 Sekund, hierarchię Bento, dostępność i cele dotykowe co najmniej 44 × 44 px.
 - **QA Sentinel:** weryfikuje zachowanie w czterech konfiguracjach Playwright, kontrast, brak błędów konsoli oraz regresje.
 - **I18n Guardian:** sprawdza kompletność i spójność 14 języków oraz brak tekstów interfejsu poza systemem tłumaczeń.
