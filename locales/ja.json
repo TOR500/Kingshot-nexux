@@ -847,5 +847,11 @@
   "ocrLowBrightness": "画像が暗すぎるか白っぽくなっています。画面の明るさを上げ、元のスクリーンショットをアップロードしてください。",
   "commanderFurnace": "炉レベル",
   "commanderReadiness": "KvK/SvS準備度（所持品の推定値）",
-  "commanderRankStatus": "ランク／プレイヤー状態"
+  "commanderRankStatus": "ランク／プレイヤー状態",
+  "calcFillExample": "例を入力",
+  "calcDemoBadge": "デモ • サンプルデータ — プロフィールには保存されません",
+  "calcExampleValue": "例",
+  "calcQuickHint": "必要数を確認するにはゲーム内の値を入力してください。例はデモと表示されます。",
+  "calcNextStepLabel": "次のステップ",
+  "calcNextStepHint": "資源を使う前に結果を確認し、ゲーム内で値とイベントポイントを確かめてください。"
 }

@@ -847,5 +847,11 @@
   "ocrLowBrightness": "الصورة داكنة جدًا أو باهتة. ارفع سطوع الشاشة وحمّل لقطة الشاشة الأصلية.",
   "commanderFurnace": "مستوى الفرن",
   "commanderReadiness": "الاستعداد لـ KvK/SvS (تقدير المخزون)",
-  "commanderRankStatus": "الرتبة / حالة اللاعب"
+  "commanderRankStatus": "الرتبة / حالة اللاعب",
+  "calcFillExample": "املأ مثالًا",
+  "calcDemoBadge": "عرض توضيحي • بيانات تجريبية — لا تُحفظ في ملفك الشخصي",
+  "calcExampleValue": "مثال",
+  "calcQuickHint": "أدخل القيم من اللعبة للتحقق من المتطلبات. تُعلَّم الأمثلة بأنها تجريبية.",
+  "calcNextStepLabel": "الخطوة التالية",
+  "calcNextStepHint": "راجع النتيجة وتحقق من القيم ومعدلات الحدث داخل اللعبة قبل إنفاق الموارد."
 }

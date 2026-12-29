@@ -847,5 +847,11 @@
   "ocrLowBrightness": "Görüntü çok karanlık veya soluk. Ekran parlaklığını artırıp özgün görüntüyü yükleyin.",
   "commanderFurnace": "Fırın seviyesi",
   "commanderReadiness": "KvK/SvS hazırlığı (envanter tahmini)",
-  "commanderRankStatus": "Rütbe / oyuncu durumu"
+  "commanderRankStatus": "Rütbe / oyuncu durumu",
+  "calcFillExample": "Örneği doldur",
+  "calcDemoBadge": "DEMO • örnek veriler — profilinize kaydedilmez",
+  "calcExampleValue": "Örnek",
+  "calcQuickHint": "Gereksinimleri görmek için oyun değerlerini girin. Örnekler DEMO olarak işaretlenir.",
+  "calcNextStepLabel": "Sonraki adım",
+  "calcNextStepHint": "Kaynak harcamadan önce sonucu inceleyin ve değerlerle etkinlik puanlarını oyunda doğrulayın."
 }

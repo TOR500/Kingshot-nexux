@@ -847,5 +847,11 @@
   "ocrLowBrightness": "Obraz jest bardzo ciemny lub prześwietlony. Zwiększ jasność ekranu i wgraj oryginalny zrzut.",
   "commanderFurnace": "Poziom Pieca",
   "commanderReadiness": "Gotowość KvK/SvS (szacunek z plecaka)",
-  "commanderRankStatus": "Ranga / status gracza"
+  "commanderRankStatus": "Ranga / status gracza",
+  "calcFillExample": "Wypełnij przykład",
+  "calcDemoBadge": "DEMO • dane przykładowe — nie zapisano w profilu",
+  "calcExampleValue": "Przykład",
+  "calcQuickHint": "Wpisz wartości z gry, aby sprawdzić wymagania. Dane przykładowe są oznaczone jako DEMO.",
+  "calcNextStepLabel": "Następny krok",
+  "calcNextStepHint": "Sprawdź wynik oraz potwierdź wartości i stawki wydarzenia w grze przed wydaniem zasobów."
 }

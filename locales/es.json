@@ -847,5 +847,11 @@
   "ocrLowBrightness": "La imagen está muy oscura o sobreexpuesta. Sube el brillo y carga la captura original.",
   "commanderFurnace": "Nivel del horno",
   "commanderReadiness": "Preparación KvK/SvS (estimación de inventario)",
-  "commanderRankStatus": "Rango / estado del jugador"
+  "commanderRankStatus": "Rango / estado del jugador",
+  "calcFillExample": "Rellenar ejemplo",
+  "calcDemoBadge": "DEMO • datos de ejemplo — no se guardan en tu perfil",
+  "calcExampleValue": "Ejemplo",
+  "calcQuickHint": "Introduce los valores del juego para comprobar lo necesario. Los ejemplos se marcan como DEMO.",
+  "calcNextStepLabel": "Siguiente paso",
+  "calcNextStepHint": "Revisa el resultado y confirma los valores y las tasas del evento en el juego antes de gastar recursos."
 }

@@ -5,3 +5,5 @@
 - Podsumowanie profilu i eksport karty muszą zachować etykietę trybu demo; stan demo nie jest prawdziwym profilem.
 - Dni 1–5 HoG mają udokumentowane tematy, ale dni 6–7 i harmonogram oszczędzania KvK/SvS zależą od aktywnej edycji; doradca nie może sugerować uniwersalnego planu wydatków.
 - Prewalidacja OCR może ostrzegać o jakości przed uruchomieniem silnika, lecz rozpoznawanie nadal korzysta z istniejącego leniwego loadera Tesseract.
+- Partial kalkulatora jest wstawiany asynchronicznie; wspólny `js/calc-engine.js` obserwuje dodany DOM i musi inicjalizować karty idempotentnie, zachowując `.res[id]` dla wyników i kopiowania.
+- Wersjonowanie jest rozdzielone: `ASSET_VERSION` w `js/app.js` obejmuje locale/partiale/moduły, bezpośrednie zasoby mają query version w `index.html`, a Service Worker ma osobny `CACHE_NAME` w `sw.js`.

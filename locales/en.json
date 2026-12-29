@@ -847,5 +847,11 @@
   "ocrLowBrightness": "The image is very dark or washed out. Increase screen brightness and upload the original screenshot.",
   "commanderFurnace": "Furnace level",
   "commanderReadiness": "KvK/SvS readiness (backpack estimate)",
-  "commanderRankStatus": "Rank / player status"
+  "commanderRankStatus": "Rank / player status",
+  "calcFillExample": "Fill example",
+  "calcDemoBadge": "DEMO • sample data — not saved to your profile",
+  "calcExampleValue": "Example",
+  "calcQuickHint": "Enter values from your game to check requirements. Sample values are marked DEMO.",
+  "calcNextStepLabel": "Next step",
+  "calcNextStepHint": "Review the result and verify values and event rates in game before spending resources."
 }

@@ -83,9 +83,10 @@ function addCalculatorHelpSections() {
     if (!details) {
       details = document.createElement("details");
       details.className = "calc-help";
-      const firstInfo = card.querySelector(".info-box, .grid2, .grid3, .grid4, .grid6, .tech-header, .day-btn");
-      if (firstInfo) card.insertBefore(details, firstInfo);
-      else card.appendChild(details);
+      const heading = card.querySelector(":scope > h2");
+      const introduction = card.querySelector(":scope > .calc-description") || heading;
+      if (introduction) introduction.insertAdjacentElement("afterend", details);
+      else card.prepend(details);
     }
     details.innerHTML = "<summary>" + escapeHtml(t("calcHelpSummary")) + "</summary><p>" + escapeHtml(t(textKey)) + "</p>";
   });

@@ -15,6 +15,7 @@ Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 ## Mapa architektury
 
 Szczegóły selektorów DOM, kluczy pamięci przeglądarki i wersjonowania PWA są w `.github/memory/architecture-map.md`; checklistę audytu znajdziesz w `.github/memory/world-class-checklist.md`.
+Rejestr selektorów i modeli kalkulatorów jest w `.github/memory/calculator-specs.md`, a procedury diagnostyczne CSS, i18n, OCR i PWA w `.github/memory/self-healing-playbook.md`.
 
 - `index.html` — lekka powłoka UI (topbar, nawigacja, mounty partiali, podpięcia skryptów/styli).
 - `partials/*.html` — modułowe sekcje UI ładowane asynchronicznie (`login`, zakładki, admin, disclaimer).

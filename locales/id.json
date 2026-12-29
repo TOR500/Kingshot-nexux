@@ -847,5 +847,11 @@
   "ocrLowBrightness": "Gambar terlalu gelap atau pudar. Tingkatkan kecerahan layar dan unggah tangkapan layar asli.",
   "commanderFurnace": "Level Furnace",
   "commanderReadiness": "Kesiapan KvK/SvS (perkiraan persediaan)",
-  "commanderRankStatus": "Peringkat / status pemain"
+  "commanderRankStatus": "Peringkat / status pemain",
+  "calcFillExample": "Isi contoh",
+  "calcDemoBadge": "DEMO • data contoh — tidak disimpan ke profil",
+  "calcExampleValue": "Contoh",
+  "calcQuickHint": "Masukkan nilai dari game untuk memeriksa kebutuhan. Contoh ditandai sebagai DEMO.",
+  "calcNextStepLabel": "Langkah berikutnya",
+  "calcNextStepHint": "Tinjau hasil dan pastikan nilai serta tarif event di dalam game sebelum memakai sumber daya."
 }

@@ -847,5 +847,11 @@
   "ocrLowBrightness": "Das Bild ist sehr dunkel oder überbelichtet. Erhöhe die Bildschirmhelligkeit und lade den Original-Screenshot hoch.",
   "commanderFurnace": "Schmelzofen-Stufe",
   "commanderReadiness": "KvK/SvS-Bereitschaft (Vorratsschätzung)",
-  "commanderRankStatus": "Rang / Spielerstatus"
+  "commanderRankStatus": "Rang / Spielerstatus",
+  "calcFillExample": "Beispiel ausfüllen",
+  "calcDemoBadge": "DEMO • Beispieldaten — nicht im Profil gespeichert",
+  "calcExampleValue": "Beispiel",
+  "calcQuickHint": "Gib Werte aus dem Spiel ein, um den Bedarf zu prüfen. Beispieldaten sind als DEMO markiert.",
+  "calcNextStepLabel": "Nächster Schritt",
+  "calcNextStepHint": "Prüfe das Ergebnis und bestätige Werte und Event-Raten im Spiel, bevor du Ressourcen ausgibst."
 }
