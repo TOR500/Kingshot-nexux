@@ -68,6 +68,23 @@ test("scheduled dispatch never assigns or comments on auto-intel issues", async 
   assert.deepEqual(calls, []);
 });
 
+test("deep-clean issues are never automatically assigned, by label or marker", async () => {
+  const calls = [];
+  const api = {
+    listIssues: async () => [
+      issue({ labels: [{ name: "ready-for-copilot" }, { name: "weekly-deep-clean" }] }),
+      issue({ body: "<!-- weekly-deep-clean -->" })
+    ],
+    assignCopilot: async () => calls.push("assign"),
+    listComments: async () => { calls.push("comments"); return []; },
+    createComment: async () => calls.push("comment")
+  };
+  await run({ api, repository: "owner/repo", eventName: "schedule", payload: {} });
+  assert.deepEqual(calls, []);
+  await processIssue(api, "owner/repo", issue({ body: "<!-- weekly-deep-clean -->" }));
+  assert.deepEqual(calls, []);
+});
+
 test("human assignment acknowledges auto-intel without assigning it again", async () => {
   const calls = [];
   const api = {

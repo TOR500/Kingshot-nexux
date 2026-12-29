@@ -89,8 +89,8 @@ function createApi(token, apiUrl = "https://api.github.com", fetchImpl = fetch) 
       }
       return result;
     },
-    listComments: (repository, number) =>
-      request(`/repos/${repository}/issues/${number}/comments?per_page=100`),
+    listComments: (repository, number, page = 1) =>
+      request(`/repos/${repository}/issues/${number}/comments?per_page=100&page=${page}`),
     createComment: (repository, number, body) => request(`/repos/${repository}/issues/${number}/comments`, {
       method: "POST",
       body: JSON.stringify({ body })
@@ -146,6 +146,22 @@ async function addFailureComment(api, repository, pullRequest, run, serverUrl) {
   await api.createComment(repository, pullRequest.number, body);
 }
 
+async function addWorkflowBlockedComment(api, repository, pullRequest) {
+  const marker = `<!-- workflow-auto-merge-blocked:${pullRequest.head.sha} -->`;
+  for (let page = 1; page <= 30; page++) {
+    const comments = await api.listComments(repository, pullRequest.number, page);
+    if (!Array.isArray(comments) || comments.some(comment => String(comment.body || "").includes(marker))) return;
+    if (comments.length < 100) {
+      await api.createComment(repository, pullRequest.number, [
+        "Repository owner: auto-merge is blocked because this pull request changes a workflow file. Please review and merge it manually.",
+        "",
+        marker
+      ].join("\n"));
+      return;
+    }
+  }
+}
+
 async function mergeCurrentPullRequest(api, repository, pullRequest, run) {
   let current = await api.getPullRequest(repository, pullRequest.number);
   if (current.state !== "open" ||
@@ -159,14 +175,19 @@ async function mergeCurrentPullRequest(api, repository, pullRequest, run) {
   if (!Number.isInteger(current.changed_files) || current.changed_files < 1 ||
       current.changed_files > 3000) return false;
   let count = 0;
+  let validationChanged = false;
+  let workflowChanged = false;
   for (let page = 1; count < current.changed_files; page++) {
     const files = await api.listPullRequestFiles(repository, current.number, page);
     if (!Array.isArray(files) || files.length === 0 || files.length > 100) return false;
     for (const file of files) {
-      if (typeof file.filename !== "string" || typeof file.status !== "string" ||
-          (file.status === "renamed" && typeof file.previous_filename !== "string") ||
-          [file.filename, file.previous_filename].some(name =>
-            typeof name === "string" && isValidationInput(name))) return false;
+      if (!file || typeof file.filename !== "string" || !file.filename ||
+          typeof file.status !== "string" || !file.status ||
+          (file.status === "renamed" &&
+            (typeof file.previous_filename !== "string" || !file.previous_filename))) return false;
+      const names = [file.filename, file.previous_filename].filter(name => typeof name === "string");
+      validationChanged ||= names.some(isValidationInput);
+      workflowChanged ||= names.some(name => name.startsWith(".github/workflows/"));
     }
     count += files.length;
     if (count > current.changed_files) return false;
@@ -180,6 +201,9 @@ async function mergeCurrentPullRequest(api, repository, pullRequest, run) {
       !hasExactHeadAndBase(run, current) ||
       current.mergeable !== true ||
       current.mergeable_state !== "clean") return false;
+
+  if (workflowChanged) await addWorkflowBlockedComment(api, repository, current);
+  if (validationChanged) return false;
 
   // The merge endpoint enforces required checks and branch protection; never request admin bypass.
   const merged = await api.mergePullRequest(repository, current.number, {

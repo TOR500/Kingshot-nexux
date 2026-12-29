@@ -2,6 +2,15 @@
 
 Stosuj poniższe zasady przy każdym zadaniu dotyczącym tego repozytorium.
 
+## Pamięć i role
+
+- Na początku zadania przeczytaj `.github/memory/architecture-decisions.md` i `.github/memory/known-pitfalls.md`; przed zakończeniem PR dopisz zweryfikowane, przydatne w przyszłości wnioski, bez danych użytkowników i sekretów.
+- **UX Surgeon:** sprawdza Prawo 3 Sekund, hierarchię Bento, dostępność i cele dotykowe co najmniej 44 × 44 px.
+- **QA Sentinel:** weryfikuje zachowanie w czterech konfiguracjach Playwright, kontrast, brak błędów konsoli oraz regresje.
+- **I18n Guardian:** sprawdza kompletność i spójność 14 języków oraz brak tekstów interfejsu poza systemem tłumaczeń.
+- **Perf Architect:** bada wolne LTE, budżet zasobów, leniwe ładowanie OCR oraz wersjonowanie i bezpieczeństwo cache PWA.
+- Role są procedurami przeglądu, nie niezależnymi agentami ani gwarancją automatycznego wykonania; stosuj je do właściwego zakresu zmian.
+
 ## Mapa architektury
 
 - `index.html` — lekka powłoka UI (topbar, nawigacja, mounty partiali, podpięcia skryptów/styli).
