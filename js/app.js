@@ -280,10 +280,20 @@ function toggleMiniAndrzej() {
   if (!panel || !toggle) return;
   const open = panel.classList.toggle("hidden") === false;
   toggle.setAttribute("aria-expanded", String(open));
+  const example = document.getElementById("advisorExample");
+  if (example) example.classList.toggle("hidden", !document.querySelector("#ev-bag:not(.hidden)") || !document.querySelector(".sec[data-tab='events']:not(.hidden)"));
   if (open && !document.getElementById("advisorResult")?.classList.contains("hidden")) {
     if (advisorTopic === "t11") runMiniAndrzej();
     else showAdvisorTopic(advisorTopic);
   }
+}
+
+function runAdvisorExample() {
+  const button = document.querySelector("#ev-bag:not(.hidden) [data-calc-action='demo']");
+  if (!button || !document.querySelector(".sec[data-tab='events']:not(.hidden)")) return;
+  button.click();
+  toggleMiniAndrzej();
+  document.getElementById("bagOut")?.scrollIntoView({ block: "nearest" });
 }
 
 function showAdvisorTopic(topic) {

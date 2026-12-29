@@ -317,6 +317,25 @@ test.describe("Full UX behavioral audit", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("advisor offers the example only for the active supported calculator", async ({ page }) => {
+    await prepareAndLogin(page);
+    await page.click("#advisorToggle");
+    await expect(page.locator("#advisorExample")).toBeHidden();
+    await page.click("#advisorToggle");
+    await page.click(".tabs .tab[data-section='events']");
+    await page.click("button[onclick=\"openEventSub('ev-bag', this)\"]");
+    await page.click("#advisorToggle");
+    const example = page.locator("#advisorExample");
+    await expect(example).toBeVisible();
+    const size = await example.boundingBox();
+    expect(size.width).toBeGreaterThanOrEqual(44);
+    expect(size.height).toBeGreaterThanOrEqual(44);
+    await example.click();
+    await expect(page.locator("#miniAndrzej")).toBeHidden();
+    await expect(page.locator("#bagOut [data-calc-demo-label]")).toBeVisible();
+    await expect(page.locator("#sp1m")).toHaveValue("");
+  });
+
   test("calculator examples stay separate from saved inputs and results can be copied", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.click(".tabs .tab[data-section='events']");
