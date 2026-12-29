@@ -1,4 +1,4 @@
-const ASSET_VERSION = "24";
+const ASSET_VERSION = "25";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -262,6 +262,9 @@ function updateAdvisorTopics() {
   const activeTab = document.querySelector(".tabs .tab.active")?.dataset.section || "audit";
   document.querySelectorAll("#advisorTopics [data-advisor-tab]").forEach(button => {
     button.classList.toggle("hidden", button.dataset.advisorTab !== activeTab);
+    button.setAttribute("aria-pressed", String(
+      button.getAttribute("onclick") === `showAdvisorTopic('${advisorTopic}')`
+    ));
   });
 }
 
@@ -310,6 +313,7 @@ async function copyAllianceReport() {
   if (!status.hasData) return;
   const lines = [
     t("subTitle"),
+    currentProfileMode === "demo" && t("profileModeDemo"),
     status.name && `${t("auditNickname")} ${status.name}`,
     status.power && `${t("auditPower")} ${status.power}`,
     status.tier && `${t("auditTroopTier")} ${status.tier}`,
@@ -388,6 +392,7 @@ function runAdvisorExample() {
 
 function showAdvisorTopic(topic) {
   advisorTopic = topic;
+  updateAdvisorTopics();
   const result = document.getElementById("advisorResult");
   if (!result) return;
   if (topic === "t11") return runMiniAndrzej();
@@ -404,6 +409,7 @@ function showAdvisorTopic(topic) {
 
 function runMiniAndrzej() {
   advisorTopic = "t11";
+  updateAdvisorTopics();
   const result = document.getElementById("advisorResult");
   if (!result) return;
   const raw = document.getElementById("tgOwned")?.value.trim() || "";
@@ -441,6 +447,8 @@ function setProfileMode(mode) {
   const advisorBadge = document.getElementById("advisorProfileMode");
   const welcome = document.getElementById("profileWelcome");
   const editor = document.getElementById("manualProfileEditor");
+  document.getElementById("auditLoadDemo")?.classList.toggle("hidden", currentProfileMode !== "empty");
+  document.getElementById("auditDemoNotice")?.classList.toggle("hidden", currentProfileMode !== "demo");
   updateBattleStatus();
   if (editor && currentProfileMode !== "empty") editor.classList.remove("hidden");
   if (badge) {

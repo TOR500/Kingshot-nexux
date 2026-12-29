@@ -20,6 +20,7 @@
       <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="auditDescription">
         System automatycznie analizuje dane z Twojego profilu (wprowadzone ręcznie lub zeskanowane ze zdjęć), wykrywa błędy w ulepszaniu ekwipunku/klejnotów/bohaterów i generuje kartę statystyk do wklejenia na Discordzie lub czacie sojuszu DOA.
       </p>
+      <button type="button" class="btn" id="auditLoadDemo" onclick="loadDemoProfile()" data-i18n="demoProfileLoad"></button>
 
       <div id="manualProfileEditor" class="profile-editor hidden">
       <h3 data-i18n="manualProfileTitle">Your account values</h3>
@@ -52,6 +53,7 @@
       </div>
 
       <div id="auditDashboard" class="hidden" style="margin-top:14px">
+        <p id="auditDemoNotice" class="badge purple hidden" data-i18n="profileModeDemo"></p>
         <div class="grid4" style="margin-bottom:12px">
           <div class="stat-card">
             <div class="stat-lbl" data-i18n="auditScoreLabel">OCENA OPTYMALIZACJI</div>

@@ -247,6 +247,7 @@ function runFullAudit() {
   });
 
   const shareTxt = [
+    ...(currentProfileMode === "demo" ? [t("profileModeDemo")] : []),
     tf("auditShareHeader", { nick }),
     tf("auditShareOverview", { power, tier, vip, score, rank }),
     tf("auditShareHeroGear", {

@@ -853,7 +853,24 @@ test.describe("Full UX behavioral audit", () => {
         localStorage.clear();
         sessionStorage.clear();
       });
+
     }
+  });
+
+  test("analysis example is labeled and advisor topics expose their selection", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await expect(page.locator("#auditLoadDemo")).toBeVisible();
+    await page.locator("#auditLoadDemo").click();
+    await expect(page.locator("#auditLoadDemo")).toBeHidden();
+    await expect(page.locator("#auditDemoNotice")).toHaveText("Demo · sample data");
+    await expect(page.locator("#auditDashboard")).toBeVisible();
+    await expect(page.locator("#auditShareText")).toHaveValue(/^Demo · sample data\n/);
+    await page.click("#advisorToggle");
+    const healing = page.locator("#advisorTopics [data-advisor-tab='audit'][onclick=\"showAdvisorTopic('healing')\"]");
+    await healing.click();
+    await expect(healing).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#advisorTopics [data-advisor-tab='audit'][onclick=\"showAdvisorTopic('t11')\"]"))
+      .toHaveAttribute("aria-pressed", "false");
   });
 
   test("project source has no system alert calls", async () => {
