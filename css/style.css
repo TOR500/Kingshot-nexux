@@ -119,6 +119,8 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .backpack-priority-item strong, .backpack-priority-item span { display: block; }
 .backpack-priority-item span { margin-top: 4px; color: var(--muted); font-size: 12px; }
 .backpack-mistakes { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.backpack-mistakes .tactical-fix-first { display: grid; gap: 5px; justify-items: start; padding: 8px; border-inline-start: 3px solid var(--accent); border-radius: 8px; background: rgba(245,158,11,.08); }
+.backpack-mistakes .tactical-fix-first .badge { font-size: 10px; }
 @keyframes calc-tutorial-reveal { from { opacity: .45; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 .calculator-library { margin: 12px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .calculator-library h2 { margin: 0 0 12px; font-size: 1rem; }
@@ -152,12 +154,33 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .wargame-advisor p, .wargame-advisor summary { font-size: 12px; line-height: 1.5; }
 .wargame-advisor select { margin-bottom: 8px; }
 .wargame-plan { white-space: pre-line; font-size: 12px; overflow-wrap: anywhere; }
+.tactical-question-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tactical-question-chips > button, .tactical-question-form > button { min-height: 44px; }
+.tactical-question-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.tactical-question-form label { grid-column: 1 / -1; }
+.tactical-question-form input { min-width: 0; width: 100%; min-height: 44px; }
+.tactical-answer { margin: 8px 0; padding: 10px; border-inline-start: 3px solid var(--info); border-radius: 8px; background: rgba(18,26,43,.82); white-space: pre-line; overflow-wrap: anywhere; }
+.tactical-squad-builder { border-color: rgba(56,189,248,.3); }
+.tactical-squad-list, .tactical-squad-heroes { display: grid; gap: 8px; }
+.tactical-squad-heroes { padding-inline-start: 24px; }
+.tactical-squad-heroes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: rgba(18,26,43,.82); overflow-wrap: anywhere; }
+.tactical-squad-heroes li strong { color: var(--text); }
+.tactical-squad-heroes li span { color: var(--info); text-align: end; }
+.tactical-squad-heroes li small { grid-column: 1 / -1; color: var(--muted); line-height: 1.4; }
+.tactical-squad-caution { color: var(--accent); }
+.tactical-fix-first { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-inline-start: 3px solid var(--accent); border-radius: 8px; background: rgba(245,158,11,.08); overflow-wrap: anywhere; }
+.tactical-fix-first .badge { flex: 0 0 auto; }
 .unified-advisor-verdict { margin: 8px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(18,26,43,.82); }
 .unified-advisor-verdict h3 { margin: 8px 0 4px; color: var(--accent); }
 .unified-advisor-verdict p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
 .mini-advisor-tools { margin: 10px 0; }
 .mini-advisor-tools > summary { min-height: 44px; display: flex; align-items: center; }
 .mini-advisor-tools .wargame-advisor { margin-bottom: 0; }
+@media (max-width: 420px) {
+  .tactical-question-chips > button { flex: 1 1 100%; }
+  .tactical-squad-heroes li { grid-template-columns: minmax(0, 1fr); }
+  .tactical-squad-heroes li span { text-align: start; }
+}
 .profile-next-step { margin: 12px 0; padding: 12px; border-inline-start: 4px solid var(--info); border-radius: 8px; background: var(--card-2); }
 .profile-next-step p { margin: 4px 0 0; line-height: 1.5; }
 .res.warn { border-left-color: var(--accent); }

@@ -1,4 +1,4 @@
-const ASSET_VERSION = "53";
+const ASSET_VERSION = "54";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -20,6 +20,7 @@ const PLAYER_DIAGNOSIS_TEXT_LIMIT = 3000;
 const APP_MODULES = [
   "js/kingshot-codex.js",
   "js/ocr.js",
+  "js/tactical-advisor.js",
   "js/game-math.js",
   "js/battle.js",
   "js/calc-configs.js",
@@ -459,6 +460,7 @@ function getWargamePlanText() {
 function updateWargamePlan() {
   const plan = document.getElementById("wargamePlan");
   if (plan) plan.textContent = getWargamePlanText();
+  window.refreshTacticalAdvisor?.();
 }
 
 async function copyWargamePlan() {

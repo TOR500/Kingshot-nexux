@@ -51,6 +51,13 @@
       garrison: Object.freeze({
         formation: "garrison", preferredRoles: Object.freeze(["garrison", "leader"]), gearFocus: null
       })
+    }),
+    squadSuggestion: Object.freeze({
+      maxHeroes: 5,
+      candidatePositionByTroop: Object.freeze({
+        infantry: "v17SquadFrontline",
+        archer: "v17SquadBackline"
+      })
     })
   });
 })(window);
