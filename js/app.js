@@ -1,4 +1,4 @@
-const ASSET_VERSION = "42";
+const ASSET_VERSION = "43";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -26,6 +26,8 @@ const APP_MODULES = [
   "js/calc-library.js",
   "js/calculators.js",
   "js/advisor-pro.js",
+  "js/unified-advisor.js",
+  "js/unified-event.js",
   "js/commander-card.js",
   "js/tactical-ui.js"
 ];
@@ -883,6 +885,8 @@ async function showApp() {
     runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
     runSafeInitStep("compareHeroes", () => compareHeroes());
     runSafeInitStep("initAdvisorPro", () => window.initAdvisorPro());
+    runSafeInitStep("initUnifiedEvent", () => window.initUnifiedEvent?.());
+    runSafeInitStep("initUnifiedAdvisor", () => window.UnifiedAdvisor?.init());
     runSafeInitStep("refreshTacticalIcons", () => window.refreshTacticalIcons());
   }
   initializePlayerStatePersistence();

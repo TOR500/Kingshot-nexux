@@ -29,6 +29,10 @@
     <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
     <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
     <p data-i18n="advisorIntro"></p>
+    <section class="kvk-checklist" aria-labelledby="unifiedMiniTitle">
+      <h3 id="unifiedMiniTitle" data-i18n="advisorProTitle"></h3>
+      <p id="unifiedMiniBriefing" role="status" aria-live="polite"></p>
+    </section>
     <section class="kvk-checklist" data-unified-event hidden>
       <h3 data-i18n="unifiedEventTitle"></h3>
       <time data-unified-event-clock></time>
@@ -235,6 +239,14 @@
   </div>
 </dialog>
 <section class="sec command-center" data-tab="audit" data-i18n-aria-label="navAuditStart" aria-label="Command Center">
+  <section class="kvk-checklist" aria-labelledby="unifiedBriefingTitle">
+    <h2 id="unifiedBriefingTitle" data-i18n="advisorProTitle"></h2>
+    <div id="unifiedBriefing" role="status" aria-live="polite"></div>
+    <div class="calc-quick-actions">
+      <button type="button" class="btn-sm" id="unifiedEnterData" data-i18n="manualProfileAction"></button>
+      <button type="button" class="btn" id="unifiedDemo" data-i18n="calcShowDemo"></button>
+    </div>
+  </section>
   <section class="kvk-checklist" id="commandSprintBar" aria-labelledby="commandSprintTitle">
     <h3 id="commandSprintTitle" data-i18n="advisorProSprintTitle"></h3>
     <progress id="commandSprintProgress" max="86400" value="0" data-i18n-title="advisorProSprintProgress"></progress>
