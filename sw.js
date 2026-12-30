@@ -1,4 +1,4 @@
-const CACHE_NAME = "doa-nexus-static-v33";
+const CACHE_NAME = "doa-nexus-static-v34";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",
@@ -8,6 +8,7 @@ const APP_ASSETS = [
   "./data.json",
   "./css/style.css",
   "./js/security.js",
+  "./js/site-config.js",
   "./js/data.js",
   "./js/app.js",
   "./js/game-math.js",
@@ -21,6 +22,7 @@ const APP_ASSETS = [
   "./js/tactical-ui.js",
   "./partials/app-screen.html",
   "./partials/login-screen.html",
+  "./partials/knowledge-hub.html",
   "./partials/tab-audit.html",
   "./partials/tab-events.html",
   "./partials/tab-optimizer.html",

@@ -10,3 +10,4 @@
 - Dialog dołączony do `document.body` przeżywa usunięcie `#appScreen`; wylogowanie musi usuwać także jego Canvas i tekst dostępności, aby blokada sesji nie pozostawiała danych profilu na ekranie.
 - Rozdziel rozdzielczość eksportu Canvas od wymiarów podglądu CSS: mobilne skalowanie nie może obniżać jakości pobieranego PNG.
 - Scenariusz A/B musi łączyć wynik z polami, które rzeczywiście go wygenerowały; edycja bez ponownego obliczenia nie może zapisywać starego wyniku jako nowego wariantu.
+- Statyczny sitemap wymaga rzeczywistego bezwzględnego adresu wdrożenia; względny adres aplikacji w przeglądarce nie rozwiązuje tego wymagania dla crawlera.

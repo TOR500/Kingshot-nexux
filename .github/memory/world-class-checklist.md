@@ -21,3 +21,4 @@
 - [ ] Uruchom pełną bramkę: `node scripts/validate-game-math.js`, `node scripts/i18n-sync.js --check`, `node scripts/audit-ux-clarity.js`, `node scripts/visual-critic.js`, `node scripts/audit-calculators-e2e.js`, `npx playwright test`.
 - [ ] Zachowaj dodatkową kontrolę mobilną 390×844, obok 375×812, 412×915, 768×1024 i 1280×800.
 - [ ] Przed commitem sprawdź sekrety; po commicie przeprowadź CodeQL. Limit czasu lub niewykonany test nie oznacza zaliczenia.
+- [ ] Przed publikacją sitemap podaj rzeczywisty, bezwzględny URL wdrożenia; statyczny plik nie może sam wykryć domeny odwiedzającego.

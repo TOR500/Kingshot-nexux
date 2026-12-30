@@ -1,6 +1,9 @@
 {
   "name": "Kingshot Nexus Pro",
   "short_name": "Kingshot Pro",
+  "id": "./",
+  "description": "Independent Kingshot fan tools for account planning and alliance workflows.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

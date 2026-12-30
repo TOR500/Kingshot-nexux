@@ -1,2 +1,3 @@
 User-agent: *
-Disallow: /
+Allow: /
+# A sitemap URL must be added after the production origin and path are known.
