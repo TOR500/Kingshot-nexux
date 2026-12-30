@@ -18,9 +18,10 @@
       <button type="button" class="btn ok" id="copyAllianceReport" onclick="copyAllianceReport()" data-i18n="battleStatusCopy"></button>
       <button type="button" class="btn info" id="downloadCommanderCard" onclick="downloadCommanderCard()" data-i18n="commanderPng" disabled></button>
     </section>
-    <details class="card ux-advanced v15-module" id="warRoom">
-      <summary><span data-i18n="warRoomTitle"></span></summary>
+    <section class="card v15-module">
       <p class="info-box" data-i18n="warRoomPrivacy"></p>
+      <details class="ux-advanced" id="warRoom">
+        <summary><span data-i18n="warRoomTitle"></span></summary>
       <div class="grid2">
         <div><label for="warRole" data-i18n="wargameProfileLabel"></label>
           <select id="warRole" data-profile-exclude>
@@ -75,10 +76,12 @@
       </div>
       <button type="button" class="btn-sm" id="warExportSummary" data-i18n="warExportSummary"></button>
       <textarea id="warRoomExport" class="schedule-output" readonly data-profile-exclude></textarea>
-    </details>
-    <details class="card ux-advanced v15-module" id="personalGoalRoadmap">
-      <summary><span data-i18n="goalRoadmapTitle"></span></summary>
+      </details>
+    </section>
+    <section class="card v15-module">
       <p class="info-box" data-i18n="goalRoadmapHint"></p>
+      <details class="ux-advanced" id="personalGoalRoadmap">
+        <summary><span data-i18n="goalRoadmapTitle"></span></summary>
       <label for="goalMetric" data-i18n="goalMetricLabel"></label>
       <select id="goalMetric" data-profile-exclude>
         <option value="profile.power" data-i18n="auditPower"></option>
@@ -91,7 +94,8 @@
       <input id="goalTarget" type="number" min="0.000001" max="1000000000000" step="any" inputmode="decimal" data-i18n-placeholder="goalTargetPlaceholder" data-profile-exclude>
       <div id="goalRoadmapResult" class="goal-roadmap-result" role="status" aria-live="polite"></div>
       <progress id="goalRoadmapProgress" max="100" value="0" data-i18n-title="kvkChecklistProgress"></progress>
-    </details>
+      </details>
+    </section>
     <div class="card">
       <h2>
         <span data-i18n="auditTitle">📊 Audyt Konta, Statystyki i Wykrywacz Błędów Rozwoju</span>

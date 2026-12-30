@@ -225,8 +225,8 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .legal-footer-copy { max-width: 760px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
 .legal-link { border: 0; padding: 6px; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 11px; cursor: pointer; }
 .v15-module { margin-block: 12px; }
-.v15-module > summary { color: var(--info); font-weight: 750; }
-.v15-module > label, .v15-module > .section-label { display: block; margin-block: 10px 5px; font-size: 12px; font-weight: 700; }
+.v15-module details > summary { color: var(--info); font-weight: 750; }
+.v15-module details > label, .v15-module details > .section-label { display: block; margin-block: 10px 5px; font-size: 12px; font-weight: 700; }
 .war-room-summary { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin: 12px 0; }
 .war-room-summary p { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
 .war-room-summary strong, .goal-roadmap-result { font-variant-numeric: tabular-nums; }

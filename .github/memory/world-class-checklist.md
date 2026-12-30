@@ -29,3 +29,8 @@
 - [ ] Wspólny doradca pokazuje wyraźny stan pusty/demo/realny; bottleneck wynika wyłącznie ze zweryfikowanych jawnych braków i nie porównuje niezgodnych jednostek. Raport tekstowy i Retina PNG zachowują język, oznaczenie demo oraz bezpieczny URL strony.
 - [ ] Mini-Andrzej stawia briefing i ręczny wybór wydarzenia na pierwszym ekranie; dłuższe checklisty/narzędzia są dostępne w zwijanym panelu z celami dotykowymi i poprawnym działaniem klawiatury.
 - [ ] Sprawdź wspólny profil roli, reset i odczyt scenariuszy A/B oraz transfer referencyjnej formacji bez zmiany pojemności marszu; nie przedstawiaj presetów jako gwarantowanych kontr.
+- [ ] Kody gotowości są jawnie opisane jako Base64 bez szyfrowania; import ogranicza rozmiar i liczbę wpisów oraz waliduje każdy profil. War Room nie przelicza mocy kont na moc marszu, a demo nie zwiększa sum.
+- [ ] Mapa celów pobiera aktualne wartości wyłącznie z profilu albo zweryfikowanej historii nie-demo, używa jawnych jednostek i nie pokazuje nieaktualnych/nieznanych metryk.
+- [ ] Odczyt głównego i Mini-Andrzeja respektuje język UI, ogranicza długość raportu i ma lokalizowany fallback dla przeglądarek bez Web Speech API.
+- [ ] Każdy wynik z 21 kalkulatorów ma klawiaturową/dotykową pomoc `?`; kompaktowe pigułki numeryczne respektują min/max/reset i mają cele dotykowe co najmniej 44×44 px.
+- [ ] Nota prawna w stopce i dialogu jasno mówi o niezależnym narzędziu oraz przechowywaniu danych wyłącznie w przeglądarce; wszystkie jej teksty są dostępne w 14 locale.

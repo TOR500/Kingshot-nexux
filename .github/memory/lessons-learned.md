@@ -18,3 +18,8 @@
 - Wykrywacz bottleneck może nazywać tylko jawny brak z walidowanego, nie-demo wyniku o znanym schemacie albo udokumentowanego odniesienia profilu; nie porównuj zasobów o różnych jednostkach ani nie nazywaj luki planu globalnym priorytetem konta.
 - Briefing główny i Mini powinny korzystać z jednego generatora raportu. Kopia/PNG może zawierać tylko lokalizowane wnioski, jawne dane obliczenia bez identyfikatorów gracza i kanoniczny adres `SITE_CONFIG.productionUrl`.
 - Rola taktyczna może zmieniać wskazówki, ale nie jest podstawą do wymyślania statystyk, kosztów ani gwarantowanej kontry. Formacje PvP i garnizonu są tylko udokumentowanymi punktami wyjścia.
+- Kod `WR1:` jest kodowaniem Base64, nie szyfrowaniem: waliduj JSON i zakresy pól przed importem, ogranicz rozmiar oraz liczbę wpisów, nie utrwalaj surowego tokenu i ostrzegaj przed jego udostępnieniem.
+- W War Room nie wyprowadzaj mocy marszu z mocy konta. Sumuj moc kont osobno, a moc marszu wyłącznie z jawnie wpisanych wartości; wpisy demo oznaczaj i pomijaj w obu sumach.
+- Mapa celów może pokazywać tylko obsługiwane metryki z jawnie nazwanymi jednostkami oraz aktualną moc profilu lub najnowszy zweryfikowany, nie-demo surowy wynik; edycja celu nie jest wynikiem kalkulatora.
+- Web Speech API jest opcjonalne: odczyt używa aktywnego kodu locale i ograniczonego tekstu raportu, a brak `speechSynthesis`/`SpeechSynthesisUtterance` musi kończyć się dostępnym, lokalizowanym komunikatem.
+- Wspólny `.calc-help` jest zarządzany przez `js/calculators.js`; nowe podpowiedzi wyników muszą używać odrębnej klasy, aby nie zostały nadpisane przez istniejący generator instrukcji.
