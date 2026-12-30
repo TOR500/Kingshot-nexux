@@ -1303,10 +1303,27 @@ test.describe("Full UX behavioral audit", () => {
     expect(await commanderDialog.evaluate(dialog => dialog.matches(":modal"))).toBe(true);
     await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Demo");
     await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("width", "2400");
-    await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("height", "1520");
+    await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("height", "1260");
     const download = page.waitForEvent("download");
     await page.locator("#commanderCardDownload").click();
-    expect((await download).suggestedFilename()).toBe("doa-commander-card.png");
+    const downloadedCard = await download;
+    expect(downloadedCard.suggestedFilename()).toBe("doa-commander-card.png");
+    const png = fs.readFileSync(await downloadedCard.path());
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+      Object.defineProperty(navigator, "share", { configurable: true, value: async ({ files }) => {
+        const image = await createImageBitmap(files[0]);
+        window.__sharedCard = { type: files[0].type, width: image.width, height: image.height };
+        image.close();
+      } });
+    });
+    await page.locator("#commanderCardShare").click();
+    await expect.poll(() => page.evaluate(() => window.__sharedCard)).toEqual({
+      type: "image/png", width: 1200, height: 630
+    });
     await page.evaluate(() => {
       Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
     });

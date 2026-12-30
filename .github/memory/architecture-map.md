@@ -63,7 +63,7 @@
 | `js/calc-engine.js` | Idempotentne UX 21 kart, demo, zaawansowane pola, kopiowanie i scenariusze A/B |
 | `js/ocr.js` | Lokalny preprocess i leniwe rozpoznawanie Tesseract |
 | `js/advisor-pro.js` | Wyszukiwarka synonimów, ostatnie diagnozy, szablony R4/R5 i sprint UTC |
-| `js/commander-card.js` | Dostępny modal podglądu, Canvas 2×, PNG i Web Share z fallbackiem |
+| `js/commander-card.js` | Dostępny modal podglądu 2×, PNG 1200×630 i Web Share z fallbackiem |
 | `js/tactical-ui.js` | Bezpieczna dekoracja SVG po montowaniu i aktualizacji tłumaczeń |
 | `locales/*.json` | 14 kompletnych słowników |
 | `sw.js`, `manifest.json`, `app-icon.svg` | Statyczny offline PWA i instalacja |

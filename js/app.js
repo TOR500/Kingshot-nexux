@@ -1,4 +1,4 @@
-const ASSET_VERSION = "37";
+const ASSET_VERSION = "38";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
