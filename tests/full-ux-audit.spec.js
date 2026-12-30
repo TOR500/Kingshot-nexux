@@ -515,6 +515,7 @@ test.describe("Full UX behavioral audit", () => {
     await page.locator("#advisorSprintEventWindow button[type='submit']").click();
     expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_event_window_v1"))).not.toBeNull();
     await page.click("#advisorToggle");
+    await page.evaluate(() => openTab("events"));
     await page.click("#stateResetBtn");
     await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
     expect(await page.evaluate(() => localStorage.getItem("doa_advisor_pro_history_v1"))).toBeNull();
@@ -737,6 +738,7 @@ test.describe("Full UX behavioral audit", () => {
     await card.locator("button[onclick='calcHeal()']").click();
     await card.locator("[data-calc-scenario-capture='B']").click();
     await expect(card.locator("[data-calc-scenario-slot='B']")).toHaveCount(1);
+    await page.evaluate(() => openTab("events"));
     await page.click("#stateResetBtn");
     await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
     expect(await page.evaluate(() => sessionStorage.getItem("doa_calc_scenarios_v1:healOut"))).toBeNull();

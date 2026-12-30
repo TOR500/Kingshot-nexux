@@ -1,7 +1,7 @@
 const { expect } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 
 const MEMBER_PASSWORD = "test-member-pass";
+const MEMBER_PASSWORD_HASH = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c9dfb9";
 
 async function prepareAndLogin(page, { freshProfile = false, onboarding = false } = {}) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -14,11 +14,10 @@ async function prepareAndLogin(page, { freshProfile = false, onboarding = false 
       localStorage.removeItem("doa_player_profile_v7");
     });
   }
-  const memberHash = createHash("sha256").update(MEMBER_PASSWORD).digest("hex");
   await page.evaluate(hash => {
     appConfig = { ...appConfig, memberPassHash: hash };
     window.__appReady = true;
-  }, memberHash);
+  }, MEMBER_PASSWORD_HASH);
   await page.fill("#passInput", MEMBER_PASSWORD);
   await page.click("button[data-i18n='loginBtn']");
   await expect(page.locator("#appScreen")).toBeVisible();
