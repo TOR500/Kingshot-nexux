@@ -962,5 +962,20 @@
   "calcPresetBear": "Bear Trap",
   "calcPresetRally": "KvK rally",
   "calcPresetGarrison": "Garrison",
-  "calcPresetF2p": "F2P balanced (example)"
+  "calcPresetF2p": "F2P balanced (example)",
+  "unifiedAdvisorT11Shortfall": "Most constrained known resource in the documented one-troop-type T11 reference (War Academy): {resource} {have}/{need}, short by {missing}. Gold requirement: {goldNeed}; owned Gold and other prerequisites are not stored, so full readiness cannot be confirmed.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) and Dust meet the documented T11 reference for one troop type (War Academy). The Gold requirement is {goldNeed}, but owned Gold and other prerequisites are not stored, so readiness cannot be confirmed.",
+  "unifiedAdvisorEvidenceUnavailable": "A bottleneck cannot be identified without trusted live inputs for both Truegold (TG) and Dust.",
+  "unifiedAdvisorT11Demo": "DEMO ONLY — illustrative sample for one troop type (War Academy), not player data: Truegold (TG) {truegoldHave}/{truegoldNeed} (shortfall {truegoldMissing}); Dust {dustHave}/{dustNeed} (shortfall {dustMissing}). Gold requirement: {goldNeed}; owned Gold and other prerequisites are not stored.",
+  "unifiedEventTitle": "Event co-pilot",
+  "unifiedEventChoose": "Choose an event",
+  "unifiedEventPhase": "Choose a phase",
+  "unifiedEventPhaseChoose": "Choose a phase",
+  "unifiedEventPhaseOther": "Other / check active event",
+  "unifiedEventKvk": "KvK / SvS preparation",
+  "unifiedEventHog": "Hall of Governors",
+  "unifiedEventCastle": "Castle Battle",
+  "unifiedEventBear": "Bear Trap",
+  "unifiedEventMobilization": "Alliance Mobilization",
+  "unifiedEventNoPhaseAdvice": "Phase-specific advice is unavailable; check the current event rules."
 }

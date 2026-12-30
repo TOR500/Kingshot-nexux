@@ -962,5 +962,20 @@
   "calcPresetBear": "Perangkap Beruang",
   "calcPresetRally": "Reli KvK",
   "calcPresetGarrison": "Garnisun",
-  "calcPresetF2p": "F2P seimbang (contoh)"
+  "calcPresetF2p": "F2P seimbang (contoh)",
+  "unifiedAdvisorT11Shortfall": "Sumber daya diketahui yang paling membatasi dalam acuan T11 terdokumentasi untuk satu jenis pasukan (Akademi Perang): {resource} {have}/{need}, masih kurang {missing}. Gold yang dibutuhkan: {goldNeed}; jumlah Gold yang dimiliki dan prasyarat lain tidak disimpan, jadi kesiapan penuh tidak dapat dipastikan.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) dan Dust memenuhi acuan T11 terdokumentasi untuk satu jenis pasukan (Akademi Perang). Gold yang dibutuhkan adalah {goldNeed}, tetapi jumlah Gold yang dimiliki dan prasyarat lain tidak disimpan, jadi kesiapan tidak dapat dipastikan.",
+  "unifiedAdvisorEvidenceUnavailable": "Hambatan tidak dapat ditentukan tanpa data terkini yang tepercaya untuk Truegold (TG) dan Dust.",
+  "unifiedAdvisorT11Demo": "KHUSUS DEMO — contoh ilustrasi untuk satu jenis pasukan (Akademi Perang), bukan data pemain: Truegold (TG) {truegoldHave}/{truegoldNeed} (kekurangan {truegoldMissing}); Dust {dustHave}/{dustNeed} (kekurangan {dustMissing}). Gold yang dibutuhkan: {goldNeed}; jumlah Gold yang dimiliki dan prasyarat lain tidak disimpan.",
+  "unifiedEventTitle": "Asisten acara",
+  "unifiedEventChoose": "Pilih acara",
+  "unifiedEventPhase": "Pilih fase",
+  "unifiedEventPhaseChoose": "Pilih fase",
+  "unifiedEventPhaseOther": "Lainnya / periksa acara yang sedang berlangsung",
+  "unifiedEventKvk": "Persiapan KvK / SvS",
+  "unifiedEventHog": "Aula Gubernur",
+  "unifiedEventCastle": "Pertempuran Kastel",
+  "unifiedEventBear": "Jebakan Beruang",
+  "unifiedEventMobilization": "Mobilisasi Aliansi",
+  "unifiedEventNoPhaseAdvice": "Saran khusus untuk fase ini tidak tersedia; periksa aturan acara yang sedang berlangsung."
 }

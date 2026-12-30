@@ -962,5 +962,20 @@
   "calcPresetBear": "Bear Trap",
   "calcPresetRally": "Rajd KvK",
   "calcPresetGarrison": "Garnizon",
-  "calcPresetF2p": "F2P zrównoważony (przykład)"
+  "calcPresetF2p": "F2P zrównoważony (przykład)",
+  "unifiedAdvisorT11Shortfall": "Najbardziej ograniczony znany zasób w udokumentowanym wymaganiu T11 dla jednego typu wojsk (Akademia Wojenna): {resource} {have}/{need}, brakuje {missing}. Wymagane złoto: {goldNeed}; posiadany zapas złota i pozostałe wymagania nie są przechowywane, więc nie można potwierdzić pełnej gotowości.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) i pył spełniają udokumentowane wymagania T11 dla jednego typu wojsk (Akademia Wojenna). Wymagane złoto: {goldNeed}, ale posiadany zapas złota i pozostałe wymagania nie są przechowywane, więc nie można potwierdzić gotowości.",
+  "unifiedAdvisorEvidenceUnavailable": "Nie można wskazać wąskiego gardła bez wiarygodnych, bieżących danych dla Truegold (TG) i pyłu.",
+  "unifiedAdvisorT11Demo": "TYLKO DEMO — przykład poglądowy dla jednego typu wojsk (Akademia Wojenna), nie dane gracza: Truegold (TG) {truegoldHave}/{truegoldNeed} (brakuje {truegoldMissing}); pył {dustHave}/{dustNeed} (brakuje {dustMissing}). Wymagane złoto: {goldNeed}; posiadany zapas złota i pozostałe wymagania nie są przechowywane.",
+  "unifiedEventTitle": "Asystent wydarzeń",
+  "unifiedEventChoose": "Wybierz wydarzenie",
+  "unifiedEventPhase": "Wybierz fazę",
+  "unifiedEventPhaseChoose": "Wybierz fazę",
+  "unifiedEventPhaseOther": "Inna / sprawdź aktywne wydarzenie",
+  "unifiedEventKvk": "Przygotowanie do KvK / SvS",
+  "unifiedEventHog": "Sala Gubernatorów",
+  "unifiedEventCastle": "Bitwa o Zamek",
+  "unifiedEventBear": "Pułapka na Niedźwiedzia",
+  "unifiedEventMobilization": "Mobilizacja Sojuszu",
+  "unifiedEventNoPhaseAdvice": "Brak porad dla tej fazy; sprawdź zasady aktualnego wydarzenia."
 }

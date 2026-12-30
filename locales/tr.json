@@ -962,5 +962,20 @@
   "calcPresetBear": "Ayı Tuzağı",
   "calcPresetRally": "KvK toplanması",
   "calcPresetGarrison": "Garnizon",
-  "calcPresetF2p": "F2P dengeli (örnek)"
+  "calcPresetF2p": "F2P dengeli (örnek)",
+  "unifiedAdvisorT11Shortfall": "Belgelenmiş tek birlik türü T11 referansında (Savaş Akademisi) bilinenler arasında en kısıtlı kaynak: {resource} {have}/{need}, {missing} eksik. Gereken Altın: {goldNeed}; sahip olunan Altın ve diğer ön koşullar saklanmadığından tam hazır olma durumu doğrulanamaz.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) ve Dust, Savaş Akademisi'ndeki tek bir birlik türü için belgelenmiş T11 referansını karşılıyor. Gereken Altın miktarı {goldNeed}; ancak sahip olunan Altın ve diğer ön koşullar saklanmadığından hazır olma durumu doğrulanamaz.",
+  "unifiedAdvisorEvidenceUnavailable": "Truegold (TG) ve Dust için güvenilir güncel veriler olmadan darboğaz belirlenemez.",
+  "unifiedAdvisorT11Demo": "YALNIZCA DEMO — Savaş Akademisi'ndeki tek bir birlik türü için açıklayıcı örnek, oyuncu verisi değildir: Truegold (TG) {truegoldHave}/{truegoldNeed} (eksik {truegoldMissing}); Dust {dustHave}/{dustNeed} (eksik {dustMissing}). Gereken Altın: {goldNeed}; sahip olunan Altın ve diğer ön koşullar saklanmaz.",
+  "unifiedEventTitle": "Etkinlik asistanı",
+  "unifiedEventChoose": "Bir etkinlik seç",
+  "unifiedEventPhase": "Bir aşama seç",
+  "unifiedEventPhaseChoose": "Bir aşama seç",
+  "unifiedEventPhaseOther": "Diğer / etkin olan etkinliği kontrol et",
+  "unifiedEventKvk": "KvK / SvS hazırlığı",
+  "unifiedEventHog": "Valiler Salonu",
+  "unifiedEventCastle": "Kale Savaşı",
+  "unifiedEventBear": "Ayı Tuzağı",
+  "unifiedEventMobilization": "İttifak Seferberliği",
+  "unifiedEventNoPhaseAdvice": "Bu aşamaya özel öneri yok; mevcut etkinliğin kurallarını kontrol et."
 }

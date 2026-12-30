@@ -29,6 +29,37 @@
     <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
     <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
     <p data-i18n="advisorIntro"></p>
+    <section class="kvk-checklist" data-unified-event hidden>
+      <h3 data-i18n="unifiedEventTitle"></h3>
+      <time data-unified-event-clock></time>
+      <label>
+        <span data-i18n="unifiedEventChoose"></span>
+        <select data-unified-event-choice>
+          <option value="" data-i18n="unifiedEventChoose"></option>
+          <option value="bear" data-i18n="unifiedEventBear"></option>
+          <option value="kvk" data-i18n="unifiedEventKvk"></option>
+          <option value="castle" data-i18n="unifiedEventCastle"></option>
+          <option value="hog" data-i18n="unifiedEventHog"></option>
+          <option value="mobilization" data-i18n="unifiedEventMobilization"></option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="unifiedEventPhase"></span>
+        <select data-unified-event-phase disabled>
+          <option value="" data-i18n="unifiedEventPhaseChoose"></option>
+          <option value="day1" data-hog-phase data-i18n="kvkDay1Label"></option>
+          <option value="day2" data-hog-phase data-i18n="kvkDay2Label"></option>
+          <option value="day3" data-hog-phase data-i18n="kvkDay3Label"></option>
+          <option value="day4" data-hog-phase data-i18n="kvkDay4Label"></option>
+          <option value="day5" data-hog-phase data-i18n="kvkDay5Label"></option>
+          <option value="other" data-i18n="unifiedEventPhaseOther"></option>
+        </select>
+      </label>
+      <p data-i18n="kvkChecklistRules"></p>
+      <p data-unified-event-hint></p>
+      <p data-unified-event-unsupported data-i18n="unifiedEventNoPhaseAdvice" hidden></p>
+      <button type="button" class="btn-sm" data-unified-event-open data-i18n="advisorProOpenEvents" disabled></button>
+    </section>
     <details class="ux-advanced" id="advisorEventSchedule">
       <summary data-i18n="advisorEventSchedule"></summary>
       <section>

@@ -962,5 +962,20 @@
   "calcPresetBear": "Bärenfalle",
   "calcPresetRally": "KvK-Rally",
   "calcPresetGarrison": "Garnison",
-  "calcPresetF2p": "F2P ausgewogen (Beispiel)"
+  "calcPresetF2p": "F2P ausgewogen (Beispiel)",
+  "unifiedAdvisorT11Shortfall": "Am stärksten begrenzte bekannte Ressource im dokumentierten T11-Referenzwert für einen Truppentyp (Kriegsakademie): {resource} {have}/{need}, es fehlen {missing}. Goldbedarf: {goldNeed}; dein Goldvorrat und weitere Voraussetzungen werden nicht gespeichert, daher lässt sich die vollständige Bereitschaft nicht bestätigen.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) und Dust erfüllen die dokumentierten T11-Referenzwerte für einen Truppentyp (Kriegsakademie). Der Goldbedarf beträgt {goldNeed}; dein Goldvorrat und weitere Voraussetzungen werden jedoch nicht gespeichert, daher lässt sich die Bereitschaft nicht bestätigen.",
+  "unifiedAdvisorEvidenceUnavailable": "Ohne verlässliche aktuelle Angaben zu Truegold (TG) und Dust lässt sich kein Engpass bestimmen.",
+  "unifiedAdvisorT11Demo": "NUR DEMO — anschauliches Beispiel für einen Truppentyp (Kriegsakademie), keine Spielerdaten: Truegold (TG) {truegoldHave}/{truegoldNeed} (Fehlmenge {truegoldMissing}); Dust {dustHave}/{dustNeed} (Fehlmenge {dustMissing}). Goldbedarf: {goldNeed}; dein Goldvorrat und weitere Voraussetzungen werden nicht gespeichert.",
+  "unifiedEventTitle": "Event-Assistent",
+  "unifiedEventChoose": "Event auswählen",
+  "unifiedEventPhase": "Phase auswählen",
+  "unifiedEventPhaseChoose": "Phase auswählen",
+  "unifiedEventPhaseOther": "Sonstiges / aktuelles Event prüfen",
+  "unifiedEventKvk": "Vorbereitung auf KvK / SvS",
+  "unifiedEventHog": "Halle der Gouverneure",
+  "unifiedEventCastle": "Burgschlacht",
+  "unifiedEventBear": "Bärenfalle",
+  "unifiedEventMobilization": "Allianz-Mobilisierung",
+  "unifiedEventNoPhaseAdvice": "Für diese Phase gibt es keine spezifischen Tipps. Prüfe die Regeln des aktuellen Events."
 }

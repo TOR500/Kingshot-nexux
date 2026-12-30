@@ -1,0 +1,687 @@
+(function () {
+  "use strict";
+
+  if (window.UnifiedAdvisor) return;
+
+  const KEYS = Object.freeze({
+    player: "doa_nexus_player_state_v2",
+    legacyPlayer: "doa_player_profile_v7",
+    favorites: "doa_calc_favorites_v1",
+    history: "doa_calc_history_v1"
+  });
+  const LIMITS = Object.freeze({ player: 1000000, library: 200000 });
+  const T11_REFERENCE = Object.freeze({ truegold: 10324, dust: 13421, gold: 3974000 });
+  const DEMO_STOCK = Object.freeze({ truegold: 6000, dust: 5000 });
+  const CALCULATORS = Object.freeze({
+    kvkOut: { tab: "events", label: "advisorProOpenEvents" },
+    tgOut: { tab: "events", label: "advisorProOpenTruegold" },
+    advancedTgOut: { tab: "events", label: "advisorProOpenTruegold" },
+    academyOut: { tab: "events", label: "advisorProOpenEvents" },
+    bagOut: { tab: "events", label: "advisorProOpenResources" },
+    shardOut: { tab: "events", label: "advisorProOpenShards" },
+    petOut: { tab: "events", label: "advisorProOpenEvents" },
+    vipOut: { tab: "events", label: "advisorProOpenEvents" },
+    top3Out: { tab: "optimizer", label: "advisorProOpenGear" },
+    widgetOut: { tab: "optimizer", label: "advisorProOpenGear" },
+    govOut: { tab: "optimizer", label: "advisorProOpenGear" },
+    ggOut: { tab: "optimizer", label: "advisorProOpenGear" },
+    troopOut: { tab: "tactics", label: "advisorProOpenTroops" },
+    healOut: { tab: "tactics", label: "advisorProOpenHealing" },
+    buildOut: { tab: "optimizer", label: "advisorProOpenEvents" },
+    stOut: { tab: "optimizer", label: "advisorProOpenEvents" },
+    bearOut: { tab: "tactics", label: "advisorProOpenBear" },
+    heroCompareOut: { tab: "tactics", label: "advisorProOpenHeroes" },
+    simOut: { tab: "tactics", label: "advisorProOpenFormation" },
+    raidSyncOut: { tab: "tactics", label: "advisorProOpenJoiners" },
+    marchOut: { tab: "tactics", label: "advisorProOpenFormation" }
+  });
+  const FIELD_GROUPS = Object.freeze({
+    account: ["audPower", "audFurnace", "audVip", "audTier"],
+    troops: [
+      "infC", "infG", "infH", "infB", "infM", "infMi", "arcH", "arcB", "arcC", "arcG", "arcM",
+      "arcMi", "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi", "trCount", "wTotal"
+    ],
+    equipment: [
+      "ch_inf_1", "ch_inf_2", "ch_inf_3", "ch_inf_4", "ch_inf_5", "ch_inf_6",
+      "ch_arc_1", "ch_arc_2", "ch_arc_3", "ch_arc_4", "ch_arc_5", "ch_arc_6",
+      "ch_cav_1", "ch_cav_2", "ch_cav_3", "ch_cav_4", "ch_cav_5", "ch_cav_6",
+      "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3", "chiefGearSlot4", "chiefGearSlot5",
+      "chiefGearSlot6", "budHam", "budMit", "widOwned", "cGuides", "cDesigns", "cSecrets",
+      "ggSatin", "ggThreads", "ggVision"
+    ],
+    eventStock: [
+      "tgOwned", "ttgOwned", "tgDustOwned", "sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h", "shOwned",
+      "petFood", "petMarks", "petMedals", "vipOwned", "kSpeed", "kTg", "kTtg", "kDust", "kMythic",
+      "kEpic", "kEssence", "kHammer", "kMithril", "kWidget", "kCharmPts", "kGearPts"
+    ],
+    healing: ["wTotal", "hSpeed", "hHelps"]
+  });
+  const REQUIRED_TRANSLATION_KEYS = Object.freeze([
+    "unifiedAdvisorT11Shortfall",
+    "unifiedAdvisorT11NoKnownShortfall",
+    "unifiedAdvisorEvidenceUnavailable",
+    "unifiedAdvisorT11Demo"
+  ]);
+  const HISTORY_RECORD_SCHEMA = Object.freeze({
+    id: "allowlisted calculator output id",
+    result: "optional formatted display text; never parsed for numbers",
+    time: "finite epoch milliseconds",
+    demo: "boolean",
+    inputs: "bounded object snapshot captured with the calculation",
+    outputs: "bounded object of raw finite numeric outputs"
+  });
+  const liveFieldIds = new Set(Object.values(FIELD_GROUPS).flat());
+  let demoVisible = false;
+  let refreshTimer = 0;
+  let observer = null;
+  let langObserver = null;
+  let initialized = false;
+  let lastBriefing = "";
+
+  function translate(key, fallbackKey) {
+    const get = typeof window.t === "function" ? window.t : value => value;
+    const value = get(key);
+    if (value && value !== key) return value;
+    if (fallbackKey) return get(fallbackKey);
+    return key;
+  }
+
+  function fill(key, values, fallbackKey) {
+    return Object.entries(values || {}).reduce(
+      (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+      translate(key, fallbackKey)
+    );
+  }
+
+  function storageRead(key, maxLength) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (typeof raw !== "string" || raw.length > maxLength) {
+        return { present: raw !== null, value: null, malformed: raw !== null };
+      }
+      return { present: raw !== null, value: raw, malformed: false };
+    } catch (_) {
+      return { present: false, value: null, unavailable: true };
+    }
+  }
+
+  function plainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function savedFieldValue(fields, id) {
+    if (!plainObject(fields) || !Object.hasOwn(fields, id)) return null;
+    const field = fields[id];
+    const value = plainObject(field) && Object.hasOwn(field, "value") ? field.value : field;
+    if (typeof value === "string") return value.trim() ? value.trim() : null;
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "boolean") return value;
+    return null;
+  }
+
+  function parseResource(value) {
+    if (value === null || typeof value === "boolean") return null;
+    const parsed = typeof value === "number" ? value :
+      (typeof window.parseCompactNumber === "function" ? window.parseCompactNumber(value) : Number(value));
+    return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+  }
+
+  function assessT11(truegold, dust) {
+    const truegoldShort = Math.max(0, T11_REFERENCE.truegold - truegold);
+    const dustShort = Math.max(0, T11_REFERENCE.dust - dust);
+    const gaps = [
+      { id: "truegold", have: truegold, need: T11_REFERENCE.truegold, missing: truegoldShort },
+      { id: "dust", have: dust, need: T11_REFERENCE.dust, missing: dustShort }
+    ];
+    const binding = gaps.filter(item => item.missing > 0)
+      .sort((a, b) => (a.have / a.need) - (b.have / b.need))[0] || null;
+    return { gaps, binding, noKnownShortfall: binding === null };
+  }
+
+  function readPlayer() {
+    const current = storageRead(KEYS.player, LIMITS.player);
+    if (!current.present) {
+      const legacy = storageRead(KEYS.legacyPlayer, LIMITS.player);
+      return {
+        status: current.unavailable || legacy.unavailable ? "unavailable" :
+          legacy.present ? "legacy" : "absent",
+        mode: "empty",
+        categories: {},
+        validFields: 0,
+        t11: null
+      };
+    }
+    if (current.malformed) return { status: "malformed", mode: "empty", categories: {}, validFields: 0, t11: null };
+    try {
+      const state = JSON.parse(current.value);
+      if (!plainObject(state)) throw new Error("invalid player state");
+      if (!plainObject(state.fields)) {
+        return {
+          status: "legacy",
+          mode: typeof state.profileMode === "string" ? state.profileMode : "empty",
+          categories: {},
+          validFields: 0,
+          t11: null
+        };
+      }
+      const mode = ["empty", "demo", "user"].includes(state.profileMode) ? state.profileMode : "unknown";
+      if (mode === "demo") {
+        return { status: "demo", mode, categories: {}, validFields: 0, t11: null };
+      }
+      if (mode !== "user") {
+        return { status: "empty", mode, categories: {}, validFields: 0, t11: null };
+      }
+      const categories = {};
+      for (const [category, ids] of Object.entries(FIELD_GROUPS)) {
+        categories[category] = ids.filter(id => savedFieldValue(state.fields, id) !== null).length;
+      }
+      const validFields = [...liveFieldIds].filter(id => savedFieldValue(state.fields, id) !== null).length;
+      const tg = parseResource(savedFieldValue(state.fields, "tgOwned"));
+      const dust = parseResource(savedFieldValue(state.fields, "tgDustOwned"));
+      return {
+        status: validFields ? "user" : "empty",
+        mode,
+        categories,
+        validFields,
+        t11: tg !== null && dust !== null ? assessT11(tg, dust) : null
+      };
+    } catch (_) {
+      return { status: "malformed", mode: "empty", categories: {}, validFields: 0, t11: null };
+    }
+  }
+
+  function readFavorites() {
+    const stored = storageRead(KEYS.favorites, LIMITS.library);
+    if (!stored.value) return [];
+    try {
+      const value = JSON.parse(stored.value);
+      return Array.isArray(value) ? [...new Set(value.filter(id =>
+        typeof id === "string" && Object.hasOwn(CALCULATORS, id)
+      ))] : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function readHistory() {
+    const stored = storageRead(KEYS.history, LIMITS.library);
+    if (!stored.value) return { entries: [], malformed: stored.malformed, unavailable: stored.unavailable };
+    try {
+      const parsed = JSON.parse(stored.value);
+      const items = Array.isArray(parsed) ? parsed :
+        (plainObject(parsed) && Array.isArray(parsed.entries) ? parsed.entries : null);
+      if (!items) return { entries: [], malformed: true, unavailable: false };
+      const entries = items.slice(0, 10).flatMap(item => {
+        if (!plainObject(item) || typeof item.id !== "string" ||
+            !Object.hasOwn(CALCULATORS, item.id) || typeof item.demo !== "boolean") return [];
+        const rawTime = item.time ?? item.timestamp ?? item.createdAt;
+        const time = typeof rawTime === "number" ? rawTime : Date.parse(rawTime);
+        if (!Number.isFinite(time) || time < 0 || time > 8640000000000000) return [];
+        const inputEntries = plainObject(item.inputs) ? Object.entries(item.inputs) : [];
+        const outputEntries = plainObject(item.outputs) ? Object.entries(item.outputs) : [];
+        const validInputs = inputEntries.length > 0 && inputEntries.length <= 50 &&
+          inputEntries.every(([id, value]) =>
+            /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(id) && typeof value === "string" && value.length <= 200
+          );
+        const validOutputs = outputEntries.length > 0 && outputEntries.length <= 50 &&
+          outputEntries.every(([name, value]) =>
+            /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name) && typeof value === "number" && Number.isFinite(value)
+          );
+        const structured = validInputs && validOutputs;
+        const demo = item.demo;
+        return [{
+          id: item.id,
+          time,
+          demo,
+          structured
+        }];
+      });
+      return { entries, malformed: false, unavailable: false };
+    } catch (_) {
+      return { entries: [], malformed: true, unavailable: false };
+    }
+  }
+
+  function getSnapshot() {
+    const player = readPlayer();
+    const history = readHistory();
+    return {
+      player,
+      favorites: readFavorites(),
+      history: history.entries,
+      historyMalformed: history.malformed,
+      historyUnavailable: history.unavailable,
+      liveHistory: history.entries.filter(item => !item.demo).sort((a, b) => b.time - a.time),
+      demoHistoryCount: history.entries.filter(item => item.demo).length
+    };
+  }
+
+  function calculatorLink(id, linkText, options = {}) {
+    const config = CALCULATORS[id];
+    if (!config) return null;
+    const link = document.createElement("a");
+    link.href = `#${id}`;
+    link.textContent = linkText || translate(config.label, "calcDetailsLabel");
+    link.dataset.unifiedCalculator = id;
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      navigateToCalculator(id, config);
+    });
+    if (options.className) link.className = options.className;
+    return link;
+  }
+
+  function navigateToCalculator(id, config = CALCULATORS[id]) {
+    const target = document.getElementById(id);
+    if (!target || !config) return false;
+    if (typeof window.openTab === "function") window.openTab(config.tab);
+    const eventPanel = target.closest(".evsub");
+    if (eventPanel && eventPanel.classList.contains("hidden") &&
+        typeof window.openEventSub === "function") {
+      const trigger = document.querySelector(`#tab-events .subtab[onclick*="${eventPanel.id}"]`);
+      window.openEventSub(eventPanel.id, trigger);
+    }
+    const optimizerPanel = target.closest(".subsec");
+    if (optimizerPanel && optimizerPanel.classList.contains("hidden") &&
+        typeof window.openSubTab === "function") {
+      const trigger = document.querySelector(`#tab-optimizer .subtab[onclick*="${optimizerPanel.id}"]`);
+      window.openSubTab(optimizerPanel.id, trigger);
+    }
+    const card = target.closest(".card, .calculator-card") || target;
+    card.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    return true;
+  }
+
+  function playerStatus(player) {
+    if (player.status === "user") return translate("profileModeUser");
+    if (player.status === "demo") return translate("calcDemoNotice");
+    return translate("unifiedAdvisorEvidenceUnavailable", "profileAuditNeedsData");
+  }
+
+  function makeActivity(parent, snapshot) {
+    const history = snapshot.liveHistory;
+    if (history.length) {
+      const latest = history[0];
+      const heading = document.createElement("h3");
+      heading.textContent = translate("calcHistoryTitle");
+      const link = calculatorLink(latest.id);
+      const time = document.createElement("time");
+      time.dateTime = new Date(latest.time).toISOString();
+      time.textContent = new Date(latest.time).toLocaleString(document.documentElement.lang || undefined);
+      parent.append(heading);
+      if (link) parent.append(link);
+      parent.append(time);
+    }
+  }
+
+  function makeFavorites(parent, snapshot) {
+    if (!snapshot.favorites.length) return;
+    const heading = document.createElement("h3");
+    heading.textContent = translate("calcFavoritesTitle");
+    parent.append(heading);
+    const list = document.createElement("ul");
+    snapshot.favorites.forEach(id => {
+      const item = document.createElement("li");
+      const title = document.getElementById(id)?.closest(".calculator-card")?.querySelector("h2")?.textContent.trim();
+      const link = calculatorLink(id, title || translate(CALCULATORS[id].label, "calcDetailsLabel"));
+      if (link) item.append(link);
+      list.append(item);
+    });
+    parent.append(list);
+  }
+
+  function appendStep(list, description, calculatorId) {
+    const item = document.createElement("li");
+    const text = document.createElement("p");
+    text.textContent = description;
+    const link = calculatorLink(calculatorId);
+    item.append(text);
+    if (link) item.append(link);
+    list.append(item);
+  }
+
+  function t11Diagnosis(player) {
+    if (player.status !== "user" || !player.t11) {
+      return translate("unifiedAdvisorEvidenceUnavailable", "profileAuditNeedsData");
+    }
+    if (player.t11.noKnownShortfall) {
+      return fill("unifiedAdvisorT11NoKnownShortfall", {
+        goldNeed: T11_REFERENCE.gold.toLocaleString(document.documentElement.lang || undefined)
+      }, "calcNextStepHint");
+    }
+    const gap = player.t11.binding;
+    return fill("unifiedAdvisorT11Shortfall", {
+      resource: translate(gap.id === "truegold" ? "pointsTg" : "academyDust"),
+      have: gap.have.toLocaleString(document.documentElement.lang || undefined),
+      need: gap.need.toLocaleString(document.documentElement.lang || undefined),
+      missing: gap.missing.toLocaleString(document.documentElement.lang || undefined),
+      goldNeed: T11_REFERENCE.gold.toLocaleString(document.documentElement.lang || undefined)
+    }, "unifiedAdvisorEvidenceUnavailable");
+  }
+
+  function appendPlan(parent, player) {
+    const heading = document.createElement("h3");
+    heading.textContent = translate("calcNextStepLabel");
+    const list = document.createElement("ol");
+    appendStep(list, t11Diagnosis(player), "tgOut");
+    appendStep(list, translate("calcNextStepHint"), "academyOut");
+    appendStep(list, translate("advisorKvkReference"), "kvkOut");
+    parent.append(heading, list);
+  }
+
+  function appendDemoPlan(parent, assessment) {
+    const demoText = fill("unifiedAdvisorT11Demo", {
+      truegoldHave: DEMO_STOCK.truegold.toLocaleString(document.documentElement.lang || undefined),
+      truegoldNeed: T11_REFERENCE.truegold.toLocaleString(document.documentElement.lang || undefined),
+      truegoldMissing: assessment.gaps[0].missing.toLocaleString(document.documentElement.lang || undefined),
+      dustHave: DEMO_STOCK.dust.toLocaleString(document.documentElement.lang || undefined),
+      dustNeed: T11_REFERENCE.dust.toLocaleString(document.documentElement.lang || undefined),
+      dustMissing: assessment.gaps[1].missing.toLocaleString(document.documentElement.lang || undefined),
+      goldNeed: T11_REFERENCE.gold.toLocaleString(document.documentElement.lang || undefined)
+    }, "calcDemoNotice");
+    const heading = document.createElement("h3");
+    heading.textContent = translate("calcNextStepLabel");
+    const list = document.createElement("ol");
+    appendStep(list, demoText, "tgOut");
+    appendStep(list, translate("calcNextStepHint"), "academyOut");
+    appendStep(list, translate("advisorKvkReference"), "kvkOut");
+    parent.append(heading, list);
+  }
+
+  function makeDemoBriefing(target) {
+    const section = document.createElement("section");
+    const title = document.createElement("h2");
+    title.textContent = translate("calcDemoBadge", "calcShowDemo");
+    const notice = document.createElement("p");
+    notice.textContent = translate("calcDemoNotice");
+    section.append(title, notice);
+    appendDemoPlan(section, assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust));
+    siteLink(section);
+    target.replaceChildren(section);
+    return section.innerText || section.textContent || "";
+  }
+
+  function siteLink(parent) {
+    const siteConfig = window.SITE_CONFIG || {};
+    let siteUrl = siteConfig.productionUrl || siteConfig.appBaseUrl || window.location?.origin;
+    try {
+      const parsed = new URL(siteUrl, window.location.href);
+      if (!["https:", "http:"].includes(parsed.protocol)) return;
+      siteUrl = parsed.href;
+      const link = document.createElement("a");
+      link.href = siteUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = siteUrl;
+      link.setAttribute("aria-label", translate("advisorProTitle"));
+      parent.append(link);
+    } catch (_) {
+      return;
+    }
+  }
+
+  function buildBriefing(options = {}) {
+    if (options.demo === true || demoVisible) {
+      const root = document.createElement("section");
+      const title = document.createElement("h2");
+      title.textContent = translate("calcDemoBadge", "calcShowDemo");
+      const notice = document.createElement("p");
+      notice.textContent = translate("calcDemoNotice");
+      root.append(title, notice);
+      appendDemoPlan(root, assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust));
+      siteLink(root);
+      return { root, snapshot: null, demo: true };
+    }
+    const snapshot = getSnapshot();
+    const root = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = translate("advisorProTitle");
+    root.append(heading);
+    const status = document.createElement("p");
+    status.textContent = playerStatus(snapshot.player);
+    root.append(status);
+    appendPlan(root, snapshot.player);
+    if (snapshot.player.status === "demo") {
+      const disclaimer = document.createElement("p");
+      disclaimer.textContent = translate("calcDemoNotice");
+      root.append(disclaimer);
+    }
+    makeActivity(root, snapshot);
+    makeFavorites(root, snapshot);
+    siteLink(root);
+    return { root, snapshot };
+  }
+
+  function renderBriefing(target = document.getElementById("unifiedBriefing")) {
+    if (!target) return "";
+    const { root } = buildBriefing();
+    target.replaceChildren(...Array.from(root.childNodes));
+    lastBriefing = target.innerText || target.textContent || "";
+    return lastBriefing;
+  }
+
+  function renderMiniBriefing(target = document.getElementById("unifiedMiniBriefing")) {
+    if (!target) return "";
+    if (demoVisible) {
+      const assessment = assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust);
+      const text = fill("unifiedAdvisorT11Demo", {
+      truegoldHave: DEMO_STOCK.truegold.toLocaleString(document.documentElement.lang || undefined),
+      truegoldNeed: T11_REFERENCE.truegold.toLocaleString(document.documentElement.lang || undefined),
+      truegoldMissing: assessment.gaps[0].missing.toLocaleString(document.documentElement.lang || undefined),
+      dustHave: DEMO_STOCK.dust.toLocaleString(document.documentElement.lang || undefined),
+      dustNeed: T11_REFERENCE.dust.toLocaleString(document.documentElement.lang || undefined),
+      dustMissing: assessment.gaps[1].missing.toLocaleString(document.documentElement.lang || undefined),
+      goldNeed: T11_REFERENCE.gold.toLocaleString(document.documentElement.lang || undefined)
+      }, "calcDemoNotice");
+      target.textContent = text;
+      return text;
+    }
+    const player = readPlayer();
+    const text = player.status === "demo" ? translate("calcDemoNotice") : t11Diagnosis(player);
+    target.textContent = text;
+    return text;
+  }
+
+  function renderDemo(target = document.getElementById("unifiedDemo")) {
+    if (!target) return "";
+    if (/^(BUTTON|INPUT|A)$/.test(target.tagName)) {
+      target.textContent = translate(demoVisible ? "calcClearResult" : "calcShowDemo");
+      return target.textContent;
+    }
+    return makeDemoBriefing(target);
+  }
+
+  function renderEnterData(target = document.getElementById("unifiedEnterData")) {
+    if (!target) return "";
+    const label = translate("manualProfileAction");
+    if ("textContent" in target) target.textContent = label;
+    return label;
+  }
+
+  function renderShare(target = document.getElementById("unifiedShare")) {
+    if (!target) return "";
+    const label = translate("advisorProReportCopy");
+    if ("textContent" in target) target.textContent = label;
+    return label;
+  }
+
+  function shareText() {
+    const { root, snapshot, demo } = buildBriefing({ demo: demoVisible });
+    if (demo) return root.innerText || root.textContent || "";
+    const parts = [translate("advisorProTitle"), playerStatus(snapshot.player), t11Diagnosis(snapshot.player)];
+    if (snapshot.liveHistory.length) {
+      const latest = snapshot.liveHistory[0];
+      parts.push(`${translate("calcHistoryTitle")}: ${translate(CALCULATORS[latest.id].label, "calcDetailsLabel")}`);
+    }
+    const site = window.SITE_CONFIG?.productionUrl || window.SITE_CONFIG?.appBaseUrl;
+    if (site) parts.push(`${translate("advisorProTitle")}: ${site}`);
+    return parts.join("\n");
+  }
+
+  async function copyShare() {
+    const text = shareText();
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return true;
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        const toast = translate("calcCopied");
+        if (typeof window.showToast === "function") window.showToast(toast);
+        return true;
+      }
+    } catch (_) {
+      // Clipboard/share can be unavailable or cancelled; keep the live briefing intact.
+    }
+    if (typeof window.showToast === "function") {
+      window.showToast(translate("calcCopyFailed"), "error");
+    }
+    return false;
+  }
+
+  function openDataEntry() {
+    if (typeof window.openTab === "function") window.openTab("audit");
+    if (typeof window.openManualProfile === "function") {
+      window.openManualProfile();
+      return true;
+    }
+    const button = document.getElementById("manualProfileShortcut");
+    if (button) {
+      button.click();
+      return true;
+    }
+    document.dispatchEvent(new CustomEvent("unified-advisor:enter-data"));
+    return false;
+  }
+
+  function renderAll() {
+    renderBriefing();
+    renderMiniBriefing();
+    const demo = document.getElementById("unifiedDemo");
+    if (demo) renderDemo(demo);
+    renderEnterData();
+    renderShare();
+  }
+
+  function scheduleRefresh() {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(renderAll, 450);
+  }
+
+  function handleClick(event) {
+    const trigger = event.target instanceof Element ?
+      event.target.closest("#unifiedDemo, #unifiedEnterData, #unifiedShare") : null;
+    if (!trigger) return;
+    if (trigger.id === "unifiedDemo") {
+      if (!/^(BUTTON|INPUT|A)$/.test(trigger.tagName)) return;
+      event.preventDefault();
+      demoVisible = !demoVisible;
+      renderDemo(trigger);
+      renderAll();
+    } else if (trigger.id === "unifiedEnterData") {
+      event.preventDefault();
+      demoVisible = false;
+      openDataEntry();
+      renderAll();
+    } else if (trigger.id === "unifiedShare") {
+      event.preventDefault();
+      void copyShare();
+    }
+  }
+
+  function handleStorage(event) {
+    if (!event.key || Object.values(KEYS).includes(event.key)) scheduleRefresh();
+  }
+
+  function handleLibraryChange(event) {
+    if (!event.detail?.key || [KEYS.history, KEYS.favorites].includes(event.detail.key)) scheduleRefresh();
+  }
+
+  function handleLanguageChange() {
+    renderAll();
+    const demo = document.getElementById("unifiedDemo");
+    if (demo && /^(BUTTON|INPUT|A)$/.test(demo.tagName)) renderDemo(demo);
+  }
+
+  function init() {
+    if (initialized || typeof document === "undefined") return api;
+    initialized = true;
+    document.addEventListener("click", handleClick);
+    document.addEventListener("input", scheduleRefresh, true);
+    document.addEventListener("change", scheduleRefresh, true);
+    document.addEventListener("click", scheduleRefresh, true);
+    document.addEventListener("unified-advisor:refresh", renderAll);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("doa:calculator-library-change", handleLibraryChange);
+    document.addEventListener("doa:calculator-library-change", handleLibraryChange);
+    window.addEventListener("languagechange", handleLanguageChange);
+    langObserver = new MutationObserver(records => {
+      if (records.some(record => record.attributeName === "lang")) handleLanguageChange();
+    });
+    langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    observer = new MutationObserver(records => {
+      const selectors = "#unifiedBriefing, #unifiedMiniBriefing, #unifiedDemo, #unifiedEnterData, #unifiedShare";
+      const hasMount = records.some(record => Array.from(record.addedNodes).some(node =>
+        node.nodeType === Node.ELEMENT_NODE && (node.matches(selectors) || node.querySelector(selectors))
+      ));
+      if (hasMount) renderAll();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    renderAll();
+    const demo = document.getElementById("unifiedDemo");
+    if (demo && /^(BUTTON|INPUT|A)$/.test(demo.tagName)) renderDemo(demo);
+    return api;
+  }
+
+  function destroy() {
+    if (!initialized) return;
+    document.removeEventListener("click", handleClick);
+    document.removeEventListener("input", scheduleRefresh, true);
+    document.removeEventListener("change", scheduleRefresh, true);
+    document.removeEventListener("click", scheduleRefresh, true);
+    document.removeEventListener("unified-advisor:refresh", renderAll);
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("doa:calculator-library-change", handleLibraryChange);
+    document.removeEventListener("doa:calculator-library-change", handleLibraryChange);
+    window.removeEventListener("languagechange", handleLanguageChange);
+    observer?.disconnect();
+    langObserver?.disconnect();
+    window.clearTimeout(refreshTimer);
+    initialized = false;
+  }
+
+  const api = Object.freeze({
+    init,
+    destroy,
+    refresh: renderAll,
+    getSnapshot,
+    buildBriefing,
+    renderBriefing,
+    renderMiniBriefing,
+    renderDemo,
+    renderEnterData,
+    shareText,
+    copyShare,
+    openDataEntry,
+    navigateToCalculator,
+    renderShare,
+    get requiredTranslationKeys() { return [...REQUIRED_TRANSLATION_KEYS]; },
+    get historyRecordSchema() { return { ...HISTORY_RECORD_SCHEMA }; },
+    get calculatorIds() { return Object.keys(CALCULATORS); },
+    get demoVisible() { return demoVisible; },
+    get lastBriefing() { return lastBriefing; }
+  });
+
+  window.UnifiedAdvisor = api;
+  window.renderUnifiedBriefing = renderBriefing;
+  window.renderUnifiedMiniBriefing = renderMiniBriefing;
+  window.renderUnifiedDemo = renderDemo;
+  window.renderUnifiedEnterData = renderEnterData;
+  window.renderUnifiedShare = renderShare;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();

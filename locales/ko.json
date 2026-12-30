@@ -962,5 +962,20 @@
   "calcPresetBear": "곰 덫",
   "calcPresetRally": "KvK 집결",
   "calcPresetGarrison": "수비대",
-  "calcPresetF2p": "F2P 균형 (예시)"
+  "calcPresetF2p": "F2P 균형 (예시)",
+  "unifiedAdvisorT11Shortfall": "전쟁 아카데미의 병종 1종에 대한 문서화된 T11 기준에서 확인된 자원 중 가장 제약이 큰 자원: {resource} {have}/{need}, 부족량 {missing}입니다. 필요한 Gold는 {goldNeed}이며, 보유 Gold와 기타 선행 조건은 저장되지 않으므로 완전한 준비 여부를 확인할 수 없습니다.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold(TG)와 Dust는 전쟁 아카데미의 병종 1종에 대한 문서화된 T11 기준을 충족합니다. 필요한 Gold는 {goldNeed}이지만, 보유 Gold와 기타 선행 조건은 저장되지 않으므로 준비 완료를 확인할 수 없습니다.",
+  "unifiedAdvisorEvidenceUnavailable": "Truegold(TG)와 Dust의 신뢰할 수 있는 최신 입력값이 없으면 병목 자원을 파악할 수 없습니다.",
+  "unifiedAdvisorT11Demo": "데모 전용 — 전쟁 아카데미의 병종 1종을 위한 설명용 예시이며 플레이어 데이터가 아닙니다: Truegold(TG) {truegoldHave}/{truegoldNeed}(부족량 {truegoldMissing}), Dust {dustHave}/{dustNeed}(부족량 {dustMissing}). 필요한 Gold는 {goldNeed}이며, 보유 Gold와 기타 선행 조건은 저장되지 않습니다.",
+  "unifiedEventTitle": "이벤트 도우미",
+  "unifiedEventChoose": "이벤트 선택",
+  "unifiedEventPhase": "단계 선택",
+  "unifiedEventPhaseChoose": "단계 선택",
+  "unifiedEventPhaseOther": "기타 / 진행 중인 이벤트 확인",
+  "unifiedEventKvk": "KvK / SvS 준비",
+  "unifiedEventHog": "총독의 전당",
+  "unifiedEventCastle": "성 전투",
+  "unifiedEventBear": "곰 덫",
+  "unifiedEventMobilization": "연맹 동원",
+  "unifiedEventNoPhaseAdvice": "이 단계에 대한 전용 조언이 없습니다. 현재 이벤트 규칙을 확인하세요."
 }
