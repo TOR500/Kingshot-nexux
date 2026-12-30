@@ -4,6 +4,31 @@
 let scanQueue = [];
 let detectedData = {};
 let detectedStats = {};
+let detectedHeroes = [];
+const TACTICAL_SNAPSHOT_KEY = "doa_tactical_snapshot_v16a";
+const TACTICAL_GOAL_KEY = "doa_tactical_goal_v16a";
+const COMBAT_STAT_LABELS = {
+  InfantryAttack: "ocrStatInfantryAttack",
+  InfantryDefense: "ocrStatInfantryDefense",
+  InfantryHealth: "ocrStatInfantryHealth",
+  InfantryLethality: "ocrStatInfantryLethality",
+  CavalryAttack: "ocrStatCavalryAttack",
+  CavalryDefense: "ocrStatCavalryDefense",
+  CavalryHealth: "ocrStatCavalryHealth",
+  CavalryLethality: "ocrStatCavalryLethality",
+  ArcherAttack: "ocrStatArcherAttack",
+  ArcherDefense: "ocrStatArcherDefense",
+  ArcherHealth: "ocrStatArcherHealth",
+  ArcherLethality: "ocrStatArcherLethality",
+  AvailableMarches: "ocrStatAvailableMarches",
+  HealingSpeed: "ocrStatHealingSpeed",
+  TrainingSpeed: "ocrStatTrainingSpeed",
+  TeamAttack: "ocrStatTeamAttack"
+};
+const STRING_DETECTED_KEYS = new Set([
+  "audTier", "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3",
+  "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6"
+]);
 const OCR_TIMEOUT_MS = 15000;
 const OCR_IMAGE_TIMEOUT_MS = 30000;
 const OCR_SCRIPT_URLS = [
@@ -334,7 +359,7 @@ function renderScanGallery() {
 
     const img = document.createElement("img");
     img.src = item.url;
-    img.alt = "scan";
+    img.alt = item.name;
 
     const title = document.createElement("div");
     title.style.cssText = "font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
@@ -369,6 +394,7 @@ function clearScanQueue() {
   scanQueue = [];
   detectedData = {};
   detectedStats = {};
+  detectedHeroes = [];
   const gallery = document.getElementById("scanGallery");
   const summary = document.getElementById("scanSummaryBox");
   const progress = document.getElementById("ocrProgressWrap");
@@ -455,12 +481,16 @@ async function runMultiOCR() {
     const rawOutput = document.getElementById("rawOcrOutput");
     if (rawOutput) rawOutput.textContent = fullRawText;
     renderDetectedFields();
+    renderHeroFields();
     const summary = document.getElementById("scanSummaryBox");
     if (summary) summary.classList.remove("hidden");
-    applyDetectedData();
-    if (Object.keys(detectedData).filter(key => DETECTED_FIELD_KEYS.has(key)).length === 0) {
+    renderTacticalReadiness();
+    if (Object.keys(detectedData).filter(key => DETECTED_FIELD_KEYS.has(key)).length === 0 &&
+        !detectedHeroes.some(hero => hero.name)) {
       openManualProfile();
       showToast(t("ocrNoStatsDetected"), "error");
+    } else if (statusTxt) {
+      statusTxt.textContent = t("scanDetectedFields");
     }
   } finally {
     isOcrRunning = false;
@@ -493,15 +523,52 @@ function extractDecimalPattern(text, patterns) {
   return null;
 }
 
-function extractAllLevels(text, minVal, maxVal) {
-  const rx = new RegExp("(?:lv\\.?|lvl|level|poziom|\\+)\\s*(\\d{1,3})", "gi");
-  const out = [];
-  let m;
-  while ((m = rx.exec(text)) !== null) {
-    const n = parseInt(m[1], 10);
-    if (n >= minVal && n <= maxVal) out.push(n);
-  }
-  return out;
+function extractExplicitGearLevel(text, slot) {
+  const aliases = {
+    chest: "(?:chest|chestpiece|body)",
+    gloves: "(?:gloves?|gauntlets?)",
+    helmet: "(?:helmets?|helms?)",
+    boots: "(?:boots?|footwear)"
+  };
+  const match = text.match(new RegExp("\\b" + aliases[slot] + "\\s*(?:(?:level|lvl|lv\\.?)\\s*)?(\\d{1,3})\\b", "i"));
+  return match ? Number(match[1]) : null;
+}
+
+function collectDetectedHeroes(raw) {
+  const codex = window.KINGSHOT_CODEX;
+  if (!codex || !Array.isArray(codex.heroes)) return;
+  const lines = raw.split(/\r?\n/);
+  codex.heroes.forEach(hero => {
+    const name = hero.name.toLocaleLowerCase();
+    const line = lines.find(value => value.toLocaleLowerCase().includes(name));
+    if (!line) return;
+    const normalized = line.toLocaleLowerCase();
+    const start = normalized.indexOf(name);
+    const nextHeroStart = codex.heroes
+      .filter(other => other !== hero)
+      .map(other => normalized.indexOf(other.name.toLocaleLowerCase()))
+      .filter(position => position > start)
+      .sort((a, b) => a - b)[0];
+    const context = normalized.slice(start, nextHeroStart ?? normalized.length);
+    const starsMatch = context.match(/\b([1-5])\s*stars?\b|(?:stars?|★+)\s*([1-5])\b|(?:\b([1-5])\s*★+)/i);
+    const gearMatch = context.match(/(?:hero\s+)?gear[^0-9]{0,12}(?:level|lvl|lv\.?)?\s*(\d{1,3})\b/i);
+    const weaponMatch = context.match(/(?:exclusive\s+weapon|weapon|widget)[^0-9]{0,12}\+?\s*(\d{1,2})\b/i);
+    const existing = detectedHeroes.find(item => item.name.toLocaleLowerCase() === name);
+    const heroData = {
+      name: hero.name,
+      stars: starsMatch ? (starsMatch[1] || starsMatch[2] || starsMatch[3]) : "",
+      gear: gearMatch ? gearMatch[1] : "",
+      weapon: weaponMatch ? weaponMatch[1] : ""
+    };
+    if (existing) Object.assign(existing, Object.fromEntries(
+      Object.entries(heroData).filter(([, value]) => value !== "")
+    ));
+    else {
+      const emptySlot = detectedHeroes.find(item => !item.name);
+      if (emptySlot) Object.assign(emptySlot, heroData);
+      else detectedHeroes.push(heroData);
+    }
+  });
 }
 
 function parseKingshotScreenshot(raw, item) {
@@ -509,18 +576,31 @@ function parseKingshotScreenshot(raw, item) {
   const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l");
   const low = normalized.toLowerCase();
   const statLabels = {
+    InfantryAttack: ["infantry attack", "infantry atk", "infantry +attack", "atak piechoty"],
+    InfantryDefense: ["infantry defense", "infantry defence", "infantry +defense", "obrona piechoty"],
     InfantryHealth: ["infantry health", "infantry hp", "zdrowie piechoty"],
     InfantryLethality: ["infantry lethality", "lethality infantry", "zabojczosc piechoty"],
+    CavalryAttack: ["cavalry attack", "cavalry atk", "cavalry +attack", "atak kawalerii"],
     CavalryDefense: ["cavalry defense", "cavalry defence", "defense cavalry", "obrona kawalerii"],
+    CavalryHealth: ["cavalry health", "cavalry hp", "zdrowie kawalerii"],
+    CavalryLethality: ["cavalry lethality", "lethality cavalry", "zabojczosc kawalerii"],
+    ArcherAttack: ["archer attack", "archer atk", "archer +attack", "atak lucznikow"],
+    ArcherDefense: ["archer defense", "archer defence", "archer +defense", "obrona lucznikow"],
+    ArcherHealth: ["archer health", "archer hp", "zdrowie lucznikow"],
+    ArcherLethality: ["archer lethality", "lethality archer", "zabojczosc lucznikow"],
     AvailableMarches: ["available troop deployments", "available marches", "marches available", "available dispatches", "dostepne wyslanie oddzialow"],
     HealingSpeed: ["healing speed", "healing speed bonus", "predkosc leczenia"],
     TrainingSpeed: ["training speed", "troop training speed", "predkosc szkolenia"],
     TeamAttack: ["team attack", "troop attack", "attack team", "atak druzyny"]
   };
   detectedStats = { ...detectedStats, ...extractLabeledStats(normalized, statLabels) };
+  Object.entries(detectedStats).forEach(([key, value]) => {
+    if (Object.prototype.hasOwnProperty.call(COMBAT_STAT_LABELS, key)) detectedData[key] = value;
+  });
   if (detectedStats.AvailableMarches !== undefined) detectedData.mCap = Math.round(detectedStats.AvailableMarches);
   if (detectedStats.HealingSpeed !== undefined) detectedData.hSpeed = detectedStats.HealingSpeed;
   if (detectedStats.TrainingSpeed !== undefined) detectedData.trSpeed = detectedStats.TrainingSpeed;
+  collectDetectedHeroes(raw);
 
   const power = extractDecimalPattern(normalized, ["(?:power|might|potega|moc)[^0-9]{0,18}(\\d[\\d,.]*)\\s*m?"]);
   const vip = extractNumPattern(normalized, ["(?:vip(?:\\s*(?:level|poziom))?|poziom\\s*vip)[^0-9]{0,10}(\\d{1,2})"]);
@@ -536,68 +616,104 @@ function parseKingshotScreenshot(raw, item) {
   if (tier) detectedData.audTier = "T" + (tier[1] || tier[0].slice(1));
 
   // 1. Governor Charms / Governor Gear
-  if (low.includes("charm") || low.includes("klejnot") || low.includes("talizman") ||
+  if (low.includes("charm") || low.includes("chief gear") || low.includes("klejnot") || low.includes("talizman") ||
       low.includes("governor") || low.includes("guide") || low.includes("design") ||
-      low.includes("satin") || low.includes("sekret")) {
+      low.includes("satin") || low.includes("sekret") || low.includes("alloy") ||
+      low.includes("polish") || low.includes("widget")) {
     item.type = t("scanTypeGovernor");
-    const lvls = extractAllLevels(txt, 1, 22);
-    if (lvls.length > 0) {
-      const slots = [
-        "ch_inf_1","ch_inf_2","ch_inf_3","ch_inf_4","ch_inf_5","ch_inf_6",
-        "ch_arc_1","ch_arc_2","ch_arc_3","ch_arc_4","ch_arc_5","ch_arc_6",
-        "ch_cav_1","ch_cav_2","ch_cav_3","ch_cav_4","ch_cav_5","ch_cav_6"
-      ];
-      slots.forEach((id, idx) => {
-        detectedData[id] = lvls[idx % lvls.length];
-      });
-    }
+    const charmTroops = [
+      ["inf", "(?:infantry|piechot\\w*)"],
+      ["arc", "(?:archers?|lucznik\\w*)"],
+      ["cav", "(?:cavalry|kawaler\\w*)"]
+    ];
+    charmTroops.forEach(([key, troopPattern]) => {
+      const match = normalized.match(new RegExp("\\b" + troopPattern +
+        "\\s+charms?\\s*(?:slot\\s*)?([1-6])[^0-9]{0,8}(?:level|lvl|lv\\.?)?\\s*(\\d{1,2})\\b", "i"));
+      if (match && Number(match[2]) >= 1 && Number(match[2]) <= 22) {
+        detectedData[`ch_${key}_${match[1]}`] = Number(match[2]);
+      }
+    });
     const guides = extractNumPattern(normalized, ["charm\\s*guide[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "guide[s]?[^0-9]{0,10}(\\d[\\d,.]*)", "przewodnik[iow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const designs = extractNumPattern(normalized, ["charm\\s*design[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "design[s]?[^0-9]{0,10}(\\d[\\d,.]*)", "projekt[yow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const designs = extractNumPattern(normalized, ["charm\\s*designs?[^0-9]{0,15}(\\d[\\d,.]*)", "\\bdesigns\\b[^0-9]{0,10}(\\d[\\d,.]*)", "projekt[yow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const satin = extractNumPattern(normalized, ["satin[^0-9]{0,15}(\\d[\\d,.]*)", "satyna[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const threads = extractNumPattern(normalized, ["thread[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "gilded[^0-9]{0,15}(\\d[\\d,.]*)", "nici[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const vision = extractNumPattern(normalized, ["vision[^0-9]{0,15}(\\d[\\d,.]*)", "artisan[^0-9]{0,15}(\\d[\\d,.]*)", "wizja[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const alloy = extractNumPattern(normalized, ["alloy[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const polish = extractNumPattern(normalized, ["polish[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const designPlans = extractNumPattern(normalized, ["design\\s*plans?[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const widgets = extractNumPattern(normalized, ["widgets?[^0-9]{0,15}(\\d[\\d,.]*)"]);
     if (guides !== null) detectedData.cGuides = guides;
     if (designs !== null) detectedData.cDesigns = designs;
     if (satin !== null) detectedData.ggSatin = satin;
     if (threads !== null) detectedData.ggThreads = threads;
     if (vision !== null) detectedData.ggVision = vision;
+    if (alloy !== null) detectedData.inventoryAlloy = alloy;
+    if (polish !== null) detectedData.inventoryPolish = polish;
+    if (designPlans !== null) detectedData.inventoryDesignPlans = designPlans;
+    if (widgets !== null) detectedData.widOwned = widgets;
+    if (widgets !== null) detectedData.kWidget = widgets;
+    const currentRankOptions = Array.from(document.getElementById("chiefGearSlot1")?.options || [])
+      .map(option => option.value).filter(Boolean);
+    const rankAlternation = currentRankOptions.slice().sort((a, b) => b.length - a.length).join("|");
+    if (rankAlternation && /chief\s+gear|governor\s+gear/i.test(low)) {
+      for (let slot = 1; slot <= 6; slot++) {
+        const match = low.match(new RegExp("(?:chief|governor)\\s+gear\\s+(?:slot\\s*)?" + slot +
+          "[^a-z]{0,12}(" + rankAlternation + ")\\b", "i"));
+        if (match) detectedData[`chiefGearSlot${slot}`] = match[1];
+      }
+    }
   }
 
   // 2. Hero Gear & Mastery
-  if (low.includes("mastery") || low.includes("mistrzostwo") || low.includes("forge") ||
+  if (low.includes("mastery") || low.includes("mistrzostwo") || low.includes("forge") || low.includes("hammer") ||
       low.includes("kowal") || low.includes("mithril") || low.includes("lethality") ||
       low.includes("expedition") || low.includes("bohater") || low.includes("infantry") ||
       low.includes("archer") || low.includes("cavalry") || low.includes("piechot") ||
       low.includes("lucznik") || low.includes("kawaler")) {
     item.type = t("scanTypeHero");
-    const gearLvls = extractAllLevels(txt, 10, 100);
     const mastVal = extractNumPattern(normalized, ["(?:mastery|mistrzostwo)[^0-9]{0,10}(\\d{1,2})"]);
     const hammers = extractNumPattern(normalized, ["hammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "forgehammer[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "mlot(?:ki)?[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const mithril = extractNumPattern(txt, ["mithril[^0-9]{0,15}(\\d[\\d,.]*)"]);
 
-    if (low.includes("infantry") || low.includes("piechot") || low.includes("jabel") || low.includes("zoe") || low.includes("eric") || low.includes("alcar") || low.includes("long fei")) {
-      if (gearLvls[0]) detectedData.infC = gearLvls[0];
-      if (gearLvls[1]) detectedData.infG = gearLvls[1];
-      if (gearLvls[2]) detectedData.infH = gearLvls[2];
-      if (gearLvls[3]) detectedData.infB = gearLvls[3];
+    if (low.includes("infantry") || low.includes("piechot")) {
+      const chest = extractExplicitGearLevel(low, "chest");
+      const gloves = extractExplicitGearLevel(low, "gloves");
+      const helmet = extractExplicitGearLevel(low, "helmet");
+      const boots = extractExplicitGearLevel(low, "boots");
+      if (chest !== null) detectedData.infC = chest;
+      if (gloves !== null) detectedData.infG = gloves;
+      if (helmet !== null) detectedData.infH = helmet;
+      if (boots !== null) detectedData.infB = boots;
       if (mastVal) detectedData.infM = mastVal;
-    } else if (low.includes("archer") || low.includes("lucznik") || low.includes("marlin") || low.includes("jaeger") || low.includes("rosa") || low.includes("vivian")) {
-      if (gearLvls[0]) detectedData.arcH = gearLvls[0];
-      if (gearLvls[1]) detectedData.arcB = gearLvls[1];
-      if (gearLvls[2]) detectedData.arcC = gearLvls[2];
-      if (gearLvls[3]) detectedData.arcG = gearLvls[3];
+    } else if (low.includes("archer") || low.includes("lucznik")) {
+      const helmet = extractExplicitGearLevel(low, "helmet");
+      const boots = extractExplicitGearLevel(low, "boots");
+      const chest = extractExplicitGearLevel(low, "chest");
+      const gloves = extractExplicitGearLevel(low, "gloves");
+      if (helmet !== null) detectedData.arcH = helmet;
+      if (boots !== null) detectedData.arcB = boots;
+      if (chest !== null) detectedData.arcC = chest;
+      if (gloves !== null) detectedData.arcG = gloves;
       if (mastVal) detectedData.arcM = mastVal;
-    } else if (low.includes("cavalry") || low.includes("kawaler") || low.includes("hilde") || low.includes("petra") || low.includes("margot") || low.includes("thrud")) {
-      if (gearLvls[0]) detectedData.cavH = gearLvls[0];
-      if (gearLvls[1]) detectedData.cavB = gearLvls[1];
+    } else if (low.includes("cavalry") || low.includes("kawaler")) {
+      const helmet = extractExplicitGearLevel(low, "helmet");
+      const boots = extractExplicitGearLevel(low, "boots");
+      const chest = extractExplicitGearLevel(low, "chest");
+      const gloves = extractExplicitGearLevel(low, "gloves");
+      if (helmet !== null) detectedData.cavH = helmet;
+      if (boots !== null) detectedData.cavB = boots;
+      if (chest !== null) detectedData.cavC = chest;
+      if (gloves !== null) detectedData.cavG = gloves;
       if (mastVal) detectedData.cavM = mastVal;
-    } else if (gearLvls.length >= 2) {
-      if (!detectedData.infC) { detectedData.infC = gearLvls[0]; detectedData.infG = gearLvls[1]; }
-      else if (!detectedData.arcH) { detectedData.arcH = gearLvls[0]; detectedData.arcB = gearLvls[1]; }
-      else if (!detectedData.cavH) { detectedData.cavH = gearLvls[0]; detectedData.cavB = gearLvls[1]; }
     }
-    if (hammers !== null) detectedData.budHam = hammers;
-    if (mithril !== null) detectedData.budMit = mithril;
+    if (hammers !== null) {
+      detectedData.budHam = hammers;
+      detectedData.kHammer = hammers;
+    }
+    if (mithril !== null) {
+      detectedData.budMit = mithril;
+      detectedData.kMithril = mithril;
+    }
   }
 
   // 3. Backpack Speedups & Materials
@@ -607,8 +723,11 @@ function parseKingshotScreenshot(raw, item) {
   const sp3h = extractNumPattern(normalized, ["3\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
   const sp8h = extractNumPattern(normalized, ["8\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
   const sp24h = extractNumPattern(normalized, ["24\\s*(?:h(?:our|r)?|godzin[aey]?)[^0-9]{0,12}(\\d[\\d,.]*)"]);
-  const tg = extractNumPattern(normalized, ["truegold[^0-9]{0,15}(\\d[\\d,.]*)", "fire\\s*crystal[^0-9]{0,15}(\\d[\\d,.]*)", "truegold[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const tg = extractNumPattern(normalized, ["(?<!tempered )truegold(?!\\s*dust)[^0-9]{0,15}(\\d[\\d,.]*)", "(?<!tempered )fire\\s*crystal(?!\\s*dust)[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const ttg = extractNumPattern(normalized, ["tempered\\s*(?:truegold|tg|fire\\s*crystal)[^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const dust = extractNumPattern(normalized, ["truegold\\s*dust[^0-9]{0,15}(\\d[\\d,.]*)", "dust[^0-9]{0,15}(\\d[\\d,.]*)"]);
   const essence = extractNumPattern(normalized, ["essence[^0-9]{0,15}(\\d[\\d,.]*)", "esencj[aei][^0-9]{0,15}(\\d[\\d,.]*)"]);
+  const epic = extractNumPattern(normalized, ["epic\\s*(?:shards?|fragments?)[^0-9]{0,15}(\\d[\\d,.]*)"]);
   const shards = extractNumPattern(normalized, ["mythic[^0-9]{0,15}(\\d[\\d,.]*)", "shard[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "odlamk[iy][^0-9]{0,15}(\\d[\\d,.]*)"]);
 
   if (sp1m !== null || sp5m !== null || sp1h !== null || sp3h !== null || sp8h !== null || sp24h !== null) {
@@ -621,16 +740,23 @@ function parseKingshotScreenshot(raw, item) {
     if (sp24h !== null) detectedData.sp24h = sp24h;
   }
   if (tg !== null) { detectedData.tgOwned = tg; detectedData.kTg = tg; }
+  if (ttg !== null) { detectedData.ttgOwned = ttg; detectedData.kTtg = ttg; }
+  if (dust !== null) detectedData.kDust = dust;
   if (essence !== null) detectedData.kEssence = essence;
+  if (epic !== null) detectedData.kEpic = epic;
   if (shards !== null) { detectedData.shOwned = shards; detectedData.kMythic = shards; }
 }
 
 const DETECTED_FIELD_KEYS = new Set([
-  "audPower", "audVip", "audTier", "trCount", "wTotal",
+  "audPower", "audVip", "audTier", "trCount", "wTotal", "mCap",
   "hSpeed", "trSpeed",
+  ...Object.keys(COMBAT_STAT_LABELS),
+  "inventoryAlloy", "inventoryPolish", "inventoryDesignPlans", "widOwned",
   "infC", "infG", "infH", "infB", "infM", "infMi",
   "arcH", "arcB", "arcC", "arcG", "arcM", "arcMi",
   "cavH", "cavB", "cavC", "cavG", "cavM", "cavMi",
+  "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3",
+  "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6",
   "budHam", "budMit",
   "ch_inf_1", "ch_inf_2", "ch_inf_3", "ch_inf_4", "ch_inf_5", "ch_inf_6",
   "ch_arc_1", "ch_arc_2", "ch_arc_3", "ch_arc_4", "ch_arc_5", "ch_arc_6",
@@ -638,10 +764,18 @@ const DETECTED_FIELD_KEYS = new Set([
   "cGuides", "cDesigns", "cSecrets",
   "ggSatin", "ggThreads", "ggVision",
   "sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h",
-  "tgOwned", "ttgOwned", "kEssence", "shOwned", "petFood", "petMarks", "petMedals"
+  "tgOwned", "ttgOwned", "shOwned", "petFood", "petMarks", "petMedals",
+  "kTg", "kTtg", "kDust", "kMythic", "kEpic", "kEssence", "kHammer", "kMithril", "kWidget"
 ]);
 
 function getDetectedFieldLabel(fieldId) {
+  if (COMBAT_STAT_LABELS[fieldId]) return t(COMBAT_STAT_LABELS[fieldId]);
+  const inventoryLabels = {
+    inventoryAlloy: "scanInventoryAlloy",
+    inventoryPolish: "scanInventoryPolish",
+    inventoryDesignPlans: "scanInventoryDesignPlans"
+  };
+  if (inventoryLabels[fieldId]) return t(inventoryLabels[fieldId]);
   const label = document.querySelector(`label[for="${fieldId}"]`) ||
     document.getElementById(fieldId)?.closest("div")?.querySelector("label");
   if (!label) return fieldId;
@@ -651,25 +785,17 @@ function getDetectedFieldLabel(fieldId) {
 function renderDetectedFields() {
   const grid = document.getElementById("detectedFieldsGrid");
   if (!grid) return;
-  grid.innerHTML = "";
+  grid.replaceChildren();
   const statsGrid = document.getElementById("ocrStatsGrid");
   const statsBlock = document.getElementById("ocrStatsBlock");
   if (statsGrid) {
     statsGrid.replaceChildren();
-    const statLabelKeys = {
-      InfantryHealth: "ocrStatInfantryHealth",
-      InfantryLethality: "ocrStatInfantryLethality",
-      CavalryDefense: "ocrStatCavalryDefense",
-      AvailableMarches: "ocrStatAvailableMarches",
-      HealingSpeed: "ocrStatHealingSpeed",
-      TrainingSpeed: "ocrStatTrainingSpeed",
-      TeamAttack: "ocrStatTeamAttack"
-    };
     Object.entries(detectedStats).forEach(([key, value]) => {
       const line = document.createElement("div");
       line.className = "ocr-stat-item";
+      line.dataset.statKey = key;
       const label = document.createElement("span");
-      label.textContent = t(statLabelKeys[key] || key);
+      label.textContent = t(COMBAT_STAT_LABELS[key] || key);
       const stat = document.createElement("strong");
       stat.textContent = value.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
         (key === "AvailableMarches" ? "" : "%");
@@ -679,27 +805,57 @@ function renderDetectedFields() {
     if (statsBlock) statsBlock.classList.toggle("hidden", Object.keys(detectedStats).length === 0);
   }
   const keys = Object.keys(detectedData).filter(k => DETECTED_FIELD_KEYS.has(k));
+  grid.replaceChildren();
   if (keys.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--accent)">' + t("scanNoFields") + '</div>';
+    const empty = document.createElement("div");
+    empty.className = "scanner-empty";
+    empty.textContent = t("scanNoFields");
+    grid.appendChild(empty);
     return;
   }
   keys.forEach(k => {
     const box = document.createElement("div");
     const lbl = document.createElement("label");
+    const inputId = `detected-${k}`;
+    lbl.htmlFor = inputId;
     lbl.textContent = getDetectedFieldLabel(k) + ":";
-    const inp = document.createElement("input");
-    inp.type = k === "audTier" ? "text" : "number";
-    if (inp.type === "number") inp.step = "any";
+    let inp;
+    const profileInput = document.getElementById(k);
+    if (k.startsWith("chiefGearSlot") && profileInput instanceof HTMLSelectElement) {
+      inp = document.createElement("select");
+      Array.from(profileInput.options).forEach(option => {
+        const copy = document.createElement("option");
+        copy.value = option.value;
+        copy.textContent = option.textContent;
+        inp.appendChild(copy);
+      });
+    } else {
+      inp = document.createElement("input");
+      inp.type = k === "audTier" ? "text" : "number";
+      if (inp.type === "number") {
+        inp.min = "0";
+        inp.max = "1000000000000";
+        inp.step = "any";
+        if (k === "audVip") {
+          inp.min = "1";
+          inp.max = "12";
+        }
+      }
+    }
+    inp.id = inputId;
+    inp.dataset.profileExclude = "true";
     inp.value = detectedData[k];
     inp.addEventListener("input", () => {
-      const profileInput = document.getElementById(k);
       const parsedValue = Number(inp.value);
-      detectedData[k] = k === "audTier" ? inp.value : (Number.isFinite(parsedValue) ? parsedValue : 0);
-      if (profileInput) profileInput.value = detectedData[k];
-      setProfileMode("user");
-      if (typeof markAdvisorHealField === "function") markAdvisorHealField(k);
-      if (typeof runFullAudit === "function") runFullAudit();
-      if (typeof schedulePlayerStateSave === "function") schedulePlayerStateSave();
+      if (STRING_DETECTED_KEYS.has(k)) detectedData[k] = inp.value.trim();
+      else if (inp.value === "" || !Number.isFinite(parsedValue) || parsedValue < 0) delete detectedData[k];
+      else detectedData[k] = parsedValue;
+      if (COMBAT_STAT_LABELS[k]) {
+        if (inp.value === "" || !Number.isFinite(parsedValue) || parsedValue < 0) delete detectedStats[k];
+        else detectedStats[k] = parsedValue;
+        const stat = statsGrid?.querySelector(`[data-stat-key="${k}"] strong`);
+        if (stat) stat.textContent = parsedValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%";
+      }
     });
     box.appendChild(lbl);
     box.appendChild(inp);
@@ -715,24 +871,383 @@ function applyDetectedData() {
       el.value = v;
       count++;
     }
-    if (count > 0) {
-      document.getElementById("manualProfileEditor")?.classList.remove("hidden");
-      setProfileMode("user");
-    }
     if (el && typeof markAdvisorHealField === "function") markAdvisorHealField(k);
   }
-  if (typeof calcTop3Gear === "function") calcTop3Gear();
-  if (typeof calcGovCharms === "function") calcGovCharms();
-  if (typeof calcGovGear === "function") calcGovGear();
-  if (typeof calcBag === "function") calcBag();
-  if (typeof calcKvk === "function") calcKvk();
-  if (typeof calcTruegold === "function") calcTruegold();
-  if (typeof calcTroops === "function") calcTroops();
-  if (typeof calcHeal === "function") calcHeal();
-  if (typeof calcMarch === "function") calcMarch();
-  if (typeof runFullAudit === "function") runFullAudit();
-  if (typeof saveProfileManual === "function") saveProfileManual();
+  if (count > 0) {
+    document.getElementById("manualProfileEditor")?.classList.remove("hidden");
+    setProfileMode("user");
+    if (typeof calcTop3Gear === "function") calcTop3Gear();
+    if (typeof calcGovCharms === "function") calcGovCharms();
+    if (typeof calcGovGear === "function") calcGovGear();
+    if (typeof calcBag === "function") calcBag();
+    if (typeof calcKvk === "function") calcKvk();
+    if (typeof calcTruegold === "function") calcTruegold();
+    if (typeof calcTroops === "function") calcTroops();
+    if (typeof calcHeal === "function") calcHeal();
+    if (typeof calcMarch === "function") calcMarch();
+    if (typeof runFullAudit === "function") runFullAudit();
+    if (typeof saveProfileManual === "function") saveProfileManual();
+  }
   const status = document.getElementById("ocrStatusText");
   if (status) status.textContent = tf("scanApplied", { count });
 }
+
+function readTacticalSnapshot() {
+  try {
+    const snapshot = JSON.parse(localStorage.getItem(TACTICAL_SNAPSHOT_KEY) || "null");
+    if (!snapshot || snapshot.version !== 1 || snapshot.verified !== true ||
+        !snapshot.fields || typeof snapshot.fields !== "object" || Array.isArray(snapshot.fields) ||
+        !Array.isArray(snapshot.heroes) || snapshot.heroes.length > 30) return null;
+    const fields = {};
+    Object.entries(snapshot.fields).forEach(([key, value]) => {
+      if (!DETECTED_FIELD_KEYS.has(key)) return;
+      if (STRING_DETECTED_KEYS.has(key) && typeof value === "string" && value.length <= 12 &&
+          (key !== "audTier" || /^T(?:8|9|10|11)$/.test(value)) &&
+          (!key.startsWith("chiefGearSlot") || window.KINGSHOT_CODEX?.chiefGearRanks.includes(value))) fields[key] = value;
+      else if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1e12) fields[key] = value;
+    });
+    const heroes = snapshot.heroes.filter(hero => hero && typeof hero === "object")
+      .slice(0, 30).map(hero => ({
+        name: typeof hero.name === "string" ? hero.name.slice(0, 40) : "",
+        stars: typeof hero.stars === "string" && /^[1-5]$/.test(hero.stars) ? hero.stars : "",
+        gear: typeof hero.gear === "string" && /^\d{1,3}$/.test(hero.gear) ? hero.gear : "",
+        weapon: typeof hero.weapon === "string" && /^(?:[0-9]|10)$/.test(hero.weapon) ? hero.weapon : ""
+      }));
+    const marchMode = ["bear", "bear_pure", "pvp", "def", "cj", "custom"].includes(snapshot.marchMode) ?
+      snapshot.marchMode : "";
+    const customFormation = Array.isArray(snapshot.customFormation) && snapshot.customFormation.length === 3 &&
+      snapshot.customFormation.every(value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1000) ?
+      snapshot.customFormation : null;
+    return {
+      version: 1,
+      verified: true,
+      demo: snapshot.demo === true,
+      savedAt: typeof snapshot.savedAt === "string" ? snapshot.savedAt : "",
+      fields,
+      heroes,
+      marchMode,
+      customFormation,
+      goal: ["bear", "solo", "hybrid", "arena", "garrison"].includes(snapshot.goal) ? snapshot.goal : ""
+    };
+  } catch {
+    return null;
+  }
+}
+
+function persistTacticalSnapshot(demo = false) {
+  const fields = {};
+  Object.entries(detectedData).forEach(([key, value]) => {
+    if (!DETECTED_FIELD_KEYS.has(key)) return;
+    if (STRING_DETECTED_KEYS.has(key) && typeof value === "string" && value.length <= 12 &&
+        (key !== "audTier" || /^T(?:8|9|10|11)$/.test(value)) &&
+        (!key.startsWith("chiefGearSlot") || window.KINGSHOT_CODEX?.chiefGearRanks.includes(value))) fields[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1e12) fields[key] = value;
+  });
+  const heroes = detectedHeroes.slice(0, 30).map(hero => ({
+    name: String(hero.name || "").trim().slice(0, 40),
+    stars: /^[1-5]$/.test(String(hero.stars || "")) ? String(hero.stars) : "",
+    gear: /^\d{1,3}$/.test(String(hero.gear || "")) ? String(hero.gear) : "",
+    weapon: /^(?:[0-9]|10)$/.test(String(hero.weapon || "")) ? String(hero.weapon) : ""
+  })).filter(hero => hero.name || hero.stars || hero.gear || hero.weapon);
+  const snapshot = {
+    version: 1,
+    verified: true,
+    demo,
+    savedAt: new Date().toISOString(),
+    marchMode: document.getElementById("mMode")?.value || "",
+    customFormation: document.getElementById("mMode")?.value === "custom" ?
+      ["custInf", "custCav", "custArc"].map(id => Number(document.getElementById(id)?.value)) : null,
+    goal: document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "",
+    fields,
+    heroes
+  };
+  try {
+    localStorage.setItem(TACTICAL_SNAPSHOT_KEY, JSON.stringify(snapshot));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function renderHeroFields() {
+  const container = document.getElementById("detectedHeroFields");
+  if (!container) return;
+  while (detectedHeroes.length < 3) detectedHeroes.push({ name: "", stars: "", gear: "", weapon: "" });
+  container.replaceChildren();
+  detectedHeroes.forEach((hero, index) => {
+    const row = document.createElement("div");
+    row.className = "scanner-hero-row";
+    const fields = [
+      ["name", "scanHeroName", "text", ""],
+      ["stars", "scanHeroStars", "number", "1"],
+      ["gear", "scanHeroGear", "number", "0"],
+      ["weapon", "scanHeroWeapon", "number", "0"]
+    ];
+    fields.forEach(([key, labelKey, type, min]) => {
+      const wrapper = document.createElement("div");
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      const id = `scanHero${index}${key}`;
+      label.htmlFor = id;
+      label.textContent = t(labelKey);
+      input.id = id;
+      input.dataset.profileExclude = "true";
+      input.type = type;
+      input.value = hero[key] || "";
+      if (type === "number") {
+        input.min = min;
+        input.max = key === "stars" ? "5" : key === "weapon" ? "10" : "100";
+        input.step = "1";
+      } else {
+        input.maxLength = 40;
+      }
+      input.addEventListener("input", () => {
+        const value = input.value.trim();
+        if (type === "number" && value !== "" &&
+            (!Number.isInteger(Number(value)) || Number(value) < Number(input.min) || Number(value) > Number(input.max))) return;
+        detectedHeroes[index][key] = value;
+      });
+      wrapper.append(label, input);
+      row.appendChild(wrapper);
+    });
+    container.appendChild(row);
+  });
+}
+
+function renderTacticalCodex() {
+  const target = document.getElementById("tacticalCodexContent");
+  const codex = window.KINGSHOT_CODEX;
+  if (!target || !codex) return;
+  target.replaceChildren();
+  const heroesByGeneration = codex.heroes.reduce((groups, hero) => {
+    (groups[hero.generation] ||= []).push(hero.name);
+    return groups;
+  }, {});
+  const blocks = [
+    ["tacticalCodexHeroes", Object.entries(heroesByGeneration)
+      .map(([generation, heroes]) => `${t("heroGenerationShort")} ${generation}: ${heroes.join(", ")}`).join(" · ")],
+    ["battleFormation", codex.troopTypes.map(type => t({
+      infantry: "gearInfantry", cavalry: "gearCavalry", archer: "gearArchers"
+    }[type])).join(" · ")],
+    ["currentStar", codex.heroStarTiers.join(" · ")],
+    ["optHeroGearTitle", codex.heroGearSlots.map(slot => t({
+      chest: "gearChestHp", gloves: "gearGlovesHp", helmet: "gearHelm", boots: "gearBoots"
+    }[slot])).join(" · ")],
+    ["optTabWidgets", codex.exclusiveWeaponLevels.join(" · ")],
+    ["optTabGovGear", codex.chiefGearRanks.join(" · ")],
+    ["optGovGearTitle", codex.charmModel.levels.join(" · ")],
+    [codex.charmModel.note, tf(codex.charmModel.note, {
+      infantry: codex.charmModel.toolWeights.infantry,
+      archer: codex.charmModel.toolWeights.archer,
+      cavalry: codex.charmModel.toolWeights.cavalry
+    })],
+    ["battleFormation", `${t("marchModeBear")} ${codex.referenceFormations.bear.join("/")} · ` +
+      `${t("marchModeBearHigh")} ${codex.referenceFormations.bearHigh.join("/")} · ` +
+      `${t("scanGoalSolo")} ${codex.referenceFormations.pvp.join("/")} · ` +
+      `${t("scanGoalGarrison")} ${codex.referenceFormations.garrison.join("/")}`]
+  ];
+  blocks.forEach(([titleKey, value]) => {
+    const section = document.createElement("section");
+    section.className = "codex-block";
+    const title = document.createElement("h4");
+    title.textContent = t(titleKey);
+    const content = document.createElement("p");
+    content.textContent = value;
+    section.append(title, content);
+    target.appendChild(section);
+  });
+}
+
+function renderTacticalReadiness() {
+  const result = document.getElementById("tacticalReadiness");
+  if (!result) return;
+  const snapshot = readTacticalSnapshot();
+  if (!snapshot) {
+    result.textContent = t("tacticalNoVerifiedSnapshot");
+    return;
+  }
+  if (snapshot.demo) {
+    result.textContent = t("tacticalDemoReadiness");
+    return;
+  }
+  if (!Object.keys(snapshot.fields).length && !snapshot.heroes.some(hero => hero.name)) {
+    result.textContent = t("tacticalNoVerifiedSnapshot");
+    return;
+  }
+  const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
+  if (!goal) {
+    result.textContent = t("tacticalChooseMode");
+    return;
+  }
+  const currentMode = snapshot.marchMode;
+  const currentLabels = {
+    bear: "marchModeBear", bear_pure: "marchModeBearHigh", pvp: "marchModePvp",
+    def: "marchModeDefense", cj: "marchModeCrazyJoe", custom: "marchModeCustom"
+  };
+  let reference = "";
+  if (goal === "bear") reference = "10/10/80";
+  else if (goal === "solo") reference = "50/20/30";
+  else if (goal === "garrison") reference = "60/20/20";
+  const expectedMode = goal === "bear" ? ["bear", "bear_pure"] :
+    goal === "solo" ? ["pvp"] : goal === "garrison" ? ["def"] : [];
+  if (goal === "arena" || goal === "hybrid") {
+    result.textContent = t("tacticalNoModeReference");
+  } else if (currentMode === "custom" && snapshot.customFormation) {
+    const sum = snapshot.customFormation.reduce((total, value) => total + value, 0);
+    const actual = sum > 0 ? snapshot.customFormation.map(value => value * 100 / sum) : null;
+    const references = goal === "bear" ? [
+      window.KINGSHOT_CODEX.referenceFormations.bear,
+      window.KINGSHOT_CODEX.referenceFormations.bearHigh
+    ] : goal === "solo" ? [window.KINGSHOT_CODEX.referenceFormations.pvp] :
+      goal === "garrison" ? [window.KINGSHOT_CODEX.referenceFormations.garrison] : [];
+    const matchesReference = actual && references.some(ratio =>
+      ratio.every((value, index) => Math.abs(value - actual[index]) < 0.000001));
+    if (references.length && !matchesReference) {
+      result.textContent = tf("tacticalFormationMismatch", {
+        current: `${t("marchModeCustom")} ${snapshot.customFormation.join("/")}`,
+        reference: `${references[0].join("/")} — ${t("battleFormation")}`
+      });
+    } else if (!references.length) result.textContent = t("tacticalNoModeReference");
+    else result.textContent = t("tacticalNoMismatch");
+  } else if (reference && expectedMode.length && !expectedMode.includes(currentMode) &&
+      currentLabels[currentMode]) {
+    result.textContent = tf("tacticalFormationMismatch", {
+      current: t(currentLabels[currentMode]),
+      reference: `${reference} — ${t("battleFormation")}`
+    });
+  } else if (goal === "garrison" && !expectedMode.includes(currentMode)) {
+    result.textContent = t("tacticalGarrisonReferenceNote");
+  } else {
+    result.textContent = t("tacticalNoMismatch");
+  }
+}
+
+function applyVerifiedSnapshot() {
+  const invalidTier = detectedData.audTier && !/^T(?:8|9|10|11)$/.test(detectedData.audTier);
+  const invalid = Array.from(document.querySelectorAll("#detectedFieldsGrid input[type='number']"))
+    .some(input => input.value !== "" && (!Number.isFinite(Number(input.value)) ||
+      Number(input.value) < Number(input.min) || Number(input.value) > Number(input.max)));
+  const invalidHero = Array.from(document.querySelectorAll(".scanner-hero-row input[type='number']"))
+    .some(input => input.value !== "" && (!Number.isInteger(Number(input.value)) ||
+      Number(input.value) < Number(input.min) || Number(input.value) > Number(input.max)));
+  if (invalid || invalidHero || invalidTier) {
+    showToast(t("invalidCalcInput"), "error");
+    return;
+  }
+  if (!Object.keys(detectedData).some(key => DETECTED_FIELD_KEYS.has(key)) &&
+      !detectedHeroes.some(hero => hero.name || hero.stars || hero.gear || hero.weapon)) {
+    showToast(t("scanNoFields"), "error");
+    return;
+  }
+  applyDetectedData();
+  const stored = persistTacticalSnapshot();
+  if (!stored) showToast(t("stateSaveError"), "error");
+  renderTacticalReadiness();
+}
+
+function setTacticalGoal(goal) {
+  if (!["bear", "solo", "hybrid", "arena", "garrison"].includes(goal)) return;
+  try { localStorage.setItem(TACTICAL_GOAL_KEY, goal); } catch {}
+  if (!readTacticalSnapshot()) {
+    document.querySelectorAll("[data-tactical-mode]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === goal)));
+  }
+  if (readTacticalSnapshot()) {
+    const snapshot = readTacticalSnapshot();
+    snapshot.goal = goal;
+    try { localStorage.setItem(TACTICAL_SNAPSHOT_KEY, JSON.stringify(snapshot)); } catch {}
+  }
+  document.querySelectorAll("[data-tactical-mode]").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === goal)));
+  renderTacticalReadiness();
+}
+
+function updateTacticalFormationSnapshot() {
+  const snapshot = readTacticalSnapshot();
+  const select = document.getElementById("mMode");
+  if (!snapshot || snapshot.demo || !select) return;
+  snapshot.marchMode = select.value;
+  snapshot.customFormation = select.value === "custom" ?
+    ["custInf", "custCav", "custArc"].map(id => Number(document.getElementById(id)?.value)) : null;
+  try { localStorage.setItem(TACTICAL_SNAPSHOT_KEY, JSON.stringify(snapshot)); } catch {}
+  renderTacticalReadiness();
+}
+
+function loadTacticalDemoSnapshot(demoFields) {
+  detectedData = Object.fromEntries(Object.entries(demoFields || {}).filter(([key]) => DETECTED_FIELD_KEYS.has(key))
+    .map(([key, value]) => [key, key === "audTier" ? String(value) : Number(value)]));
+  detectedStats = {};
+  detectedHeroes = [];
+  const summary = document.getElementById("scanSummaryBox");
+  if (summary) summary.classList.remove("hidden");
+  renderDetectedFields();
+  renderHeroFields();
+  persistTacticalSnapshot(true);
+  renderTacticalReadiness();
+}
+
+function refreshTacticalScanner() {
+  if (!document.getElementById("tab-scanner")) return;
+  if (!document.getElementById("scanSummaryBox")?.classList.contains("hidden")) {
+    renderDetectedFields();
+    renderHeroFields();
+  }
+  renderTacticalCodex();
+  renderTacticalReadiness();
+}
+
+function resetTacticalScanner() {
+  clearScanQueue();
+  detectedData = {};
+  detectedStats = {};
+  detectedHeroes = [];
+  document.getElementById("scanSummaryBox")?.classList.add("hidden");
+  document.querySelectorAll("[data-tactical-mode]").forEach(button => button.setAttribute("aria-pressed", "false"));
+  renderTacticalReadiness();
+}
+
+function initializeTacticalScanner() {
+  const root = document.getElementById("tab-scanner");
+  if (!root || root.dataset.initialized === "true") return;
+  root.dataset.initialized = "true";
+  const goal = localStorage.getItem(TACTICAL_GOAL_KEY);
+  if (["bear", "solo", "hybrid", "arena", "garrison"].includes(goal)) {
+    document.querySelectorAll("[data-tactical-mode]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === goal)));
+  }
+  document.querySelectorAll("[data-tactical-mode]").forEach(button =>
+    button.addEventListener("click", () => setTacticalGoal(button.dataset.tacticalMode)));
+  document.getElementById("scanApplyVerified")?.addEventListener("click", applyVerifiedSnapshot);
+  document.getElementById("scanAddHero")?.addEventListener("click", () => {
+    if (detectedHeroes.length >= 30) return;
+    detectedHeroes.push({ name: "", stars: "", gear: "", weapon: "" });
+    renderHeroFields();
+  });
+  document.getElementById("dropZone")?.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    document.getElementById("multiImgInput")?.click();
+  });
+  document.getElementById("mMode")?.addEventListener("change", updateTacticalFormationSnapshot);
+  ["custInf", "custCav", "custArc"].forEach(id =>
+    document.getElementById(id)?.addEventListener("input", updateTacticalFormationSnapshot));
+  const snapshot = readTacticalSnapshot();
+  if (snapshot) {
+    detectedData = snapshot.fields;
+    detectedHeroes = snapshot.heroes;
+    const summary = document.getElementById("scanSummaryBox");
+    if (summary) summary.classList.remove("hidden");
+    renderDetectedFields();
+    renderHeroFields();
+    if (!goal && snapshot.goal) setTacticalGoal(snapshot.goal);
+  }
+  renderTacticalCodex();
+  renderTacticalReadiness();
+}
+
+window.initializeTacticalScanner = initializeTacticalScanner;
+window.refreshTacticalScanner = refreshTacticalScanner;
+window.resetTacticalScanner = resetTacticalScanner;
+window.loadTacticalDemoSnapshot = loadTacticalDemoSnapshot;
+window.setTacticalGoal = setTacticalGoal;
 
