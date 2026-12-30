@@ -9,6 +9,22 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("advisor event guide opens existing calculators", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const targets = ["bearOut", "kvkOut", "simOut", "kvkOut", "kvkOut"];
+  for (let index = 0; index < targets.length; index++) {
+    await page.locator("#advisorToggle").click();
+    const guide = page.locator("#advisorEventSchedule");
+    if (!await guide.evaluate(node => node.open)) await guide.locator("summary").click();
+    await guide.locator("[data-advisor-event-target]").nth(index).click();
+    await expect(page.locator(`#${targets[index]}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
+    if (targets[index] === "kvkOut") {
+      await expect(page.locator("#kMode")).toHaveValue(index === 3 ? "mobilization" : "kvk");
+    }
+    await expect(page.locator("#miniAndrzej")).toBeHidden();
+  }
+});
+
 test("public player view and quick search stay available without login", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.goto("/");

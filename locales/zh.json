@@ -952,5 +952,6 @@
   "quickSearchLabel": "搜索工具、指南或兑换码",
   "doaMemberCardTitle": "DOA成员卡",
   "doaProgressCardTitle": "DOA进度卡",
-  "quickSearchEmpty": "未找到结果。"
+  "quickSearchEmpty": "未找到结果。",
+  "advisorEventSchedule": "Kingshot 活动指南"
 }

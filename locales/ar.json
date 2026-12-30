@@ -952,5 +952,6 @@
   "quickSearchLabel": "ابحث عن الأدوات أو الأدلة أو الرموز",
   "doaMemberCardTitle": "بطاقة عضو DOA",
   "doaProgressCardTitle": "بطاقة تقدم DOA",
-  "quickSearchEmpty": "لم يتم العثور على نتائج."
+  "quickSearchEmpty": "لم يتم العثور على نتائج.",
+  "advisorEventSchedule": "دليل فعاليات Kingshot"
 }

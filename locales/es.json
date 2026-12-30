@@ -952,5 +952,6 @@
   "quickSearchLabel": "Buscar herramientas, guías o códigos",
   "doaMemberCardTitle": "Tarjeta de miembro DOA",
   "doaProgressCardTitle": "Tarjeta de progreso DOA",
-  "quickSearchEmpty": "No se encontraron resultados."
+  "quickSearchEmpty": "No se encontraron resultados.",
+  "advisorEventSchedule": "Guía de eventos de Kingshot"
 }

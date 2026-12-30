@@ -952,5 +952,6 @@
   "quickSearchLabel": "Werkzeuge, Anleitungen oder Codes suchen",
   "doaMemberCardTitle": "DOA-Mitgliedskarte",
   "doaProgressCardTitle": "DOA-Fortschrittskarte",
-  "quickSearchEmpty": "Keine Ergebnisse gefunden."
+  "quickSearchEmpty": "Keine Ergebnisse gefunden.",
+  "advisorEventSchedule": "Kingshot-Eventübersicht"
 }

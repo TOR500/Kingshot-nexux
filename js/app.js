@@ -1,4 +1,4 @@
-const ASSET_VERSION = "38";
+const ASSET_VERSION = "39";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -79,6 +79,20 @@ function quickSearchNavigate(target) {
   target.scrollIntoView({ block: "center", behavior: "auto" });
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
+}
+
+function openAdvisorCalculator(id, mode) {
+  const card = document.getElementById(id)?.closest(".calculator-card");
+  if (!card) return;
+  if (id === "kvkOut" && ["kvk", "mobilization"].includes(mode)) {
+    const select = document.getElementById("kMode");
+    if (select && select.value !== mode) {
+      select.value = mode;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+  if (!document.getElementById("miniAndrzej")?.classList.contains("hidden")) toggleMiniAndrzej();
+  quickSearchNavigate(card);
 }
 
 function renderQuickSearch() {

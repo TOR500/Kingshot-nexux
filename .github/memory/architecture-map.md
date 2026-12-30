@@ -6,6 +6,7 @@
 - `js/app.js` ładuje `partials/app-screen.html` i partiale ekranów; w obrębie aplikacji cztery główne sekcje używają `.sec[data-tab]`, a nawigacja `.primary-nav .tab[data-section]`.
 - Widok audytu to `#tab-audit`; analiza kończy się w `#auditDashboard`, a podsumowanie statusu i eksport są w `#battleStatusTitle`, `#profileNextStepText`, `#copyAllianceReport` i `#downloadCommanderCard`.
 - Mini-Andrzej jest montowany z `partials/app-screen.html` w `#miniAndrzej`; `js/app.js` obsługuje routing tematów, plan Wargame i stan `aria-pressed`.
+- Przewodnik wydarzeń `#advisorEventSchedule` prowadzi do istniejących kalkulatorów; skrót punktacji wybiera tryb KvK/HoG lub Alliance Mobilization i przywraca zapisane stawki dla danego trybu.
 - `js/ocr.js` kolejkuje pliki wyłącznie w pamięci, lokalnie sprawdza ich jakość, a dopiero podczas rozpoznawania pobiera Tesseract i dane językowe z CDN.
 - `js/calculators.js` zawiera audyt gracza i narzędzia eventowe; dla matematyki gry źródłem prawdy pozostaje `docs/kingshot-mechanics.md`, a ograniczenia wiedzy opisuje `docs/kingshot-meta-encyclopedia.md`.
 
@@ -37,6 +38,7 @@
 - `scripts/i18n-sync.js --set-file <json>` synchronizuje jawnie dostarczone pełne tłumaczenia; `--check` sprawdza parytet.
 - `ASSET_VERSION` w `js/app.js` wersjonuje żądania locale, partiali i modułów; analogiczne parametry głównych CSS/JS są w `index.html`.
 - `sw.js` precachuje wyłącznie statyczne zasoby aplikacji same-origin pod wersjonowanym `CACHE_NAME`, usuwa stare cache i nie zapisuje danych użytkownika ani zewnętrznych runtime OCR.
+- `SITE_CONFIG.productionUrl` pochodzi ze statycznego kanonicznego URL w `index.html`; audyt porównuje z nim wpisy sitemap i adres w robots, niezależnie od lokalnego adresu testowego.
 
 ## Pełna mapa modułów produktu
 

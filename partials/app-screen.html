@@ -19,6 +19,34 @@
     <h2 id="advisorTitle" data-i18n="advisorTitle"></h2>
     <span id="advisorProfileMode" class="badge info" data-i18n="profileModeEmpty"></span>
     <p data-i18n="advisorIntro"></p>
+    <details class="ux-advanced" id="advisorEventSchedule">
+      <summary data-i18n="advisorEventSchedule"></summary>
+      <section>
+        <h3 data-i18n="bearSimTitle"></h3>
+        <p data-i18n="advisorFormation"></p>
+        <button type="button" class="btn-sm" data-advisor-event-target="bearOut" onclick="openAdvisorCalculator('bearOut')" data-i18n="advisorProOpenBear"></button>
+      </section>
+      <section>
+        <h3 data-i18n="tabKvkPrep"></h3>
+        <p data-i18n="advisorKvkReference"></p>
+        <button type="button" class="btn-sm" data-advisor-event-target="kvkOut" onclick="openAdvisorCalculator('kvkOut', 'kvk')" data-i18n="advisorProOpenEvents"></button>
+      </section>
+      <section>
+        <h3 data-i18n="battleTitle"></h3>
+        <p data-i18n="advisorFormation"></p>
+        <button type="button" class="btn-sm" data-advisor-event-target="simOut" onclick="openAdvisorCalculator('simOut')" data-i18n="simulateBattle"></button>
+      </section>
+      <section>
+        <h3 data-i18n="pointsModeMobilization"></h3>
+        <p data-i18n="eventsSectionHint"></p>
+        <button type="button" class="btn-sm" data-advisor-event-target="kvkOut" onclick="openAdvisorCalculator('kvkOut', 'mobilization')" data-i18n="advisorProOpenEvents"></button>
+      </section>
+      <section>
+        <h3 data-i18n="pointsModeKvk"></h3>
+        <p data-i18n="advisorKvkReference"></p>
+        <button type="button" class="btn-sm" data-advisor-event-target="kvkOut" onclick="openAdvisorCalculator('kvkOut', 'kvk')" data-i18n="advisorProOpenEvents"></button>
+      </section>
+    </details>
     <section class="kvk-checklist" aria-labelledby="kvkChecklistTitle">
       <h3 id="kvkChecklistTitle" data-i18n="kvkChecklistTitle"></h3>
       <progress id="kvkChecklistProgress" max="100" value="0" data-i18n-title="kvkChecklistProgress"></progress>

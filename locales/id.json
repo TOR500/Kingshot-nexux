@@ -952,5 +952,6 @@
   "quickSearchLabel": "Cari alat, panduan, atau kode",
   "doaMemberCardTitle": "Kartu anggota DOA",
   "doaProgressCardTitle": "Kartu kemajuan DOA",
-  "quickSearchEmpty": "Tidak ada hasil ditemukan."
+  "quickSearchEmpty": "Tidak ada hasil ditemukan.",
+  "advisorEventSchedule": "Panduan acara Kingshot"
 }

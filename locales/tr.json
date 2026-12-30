@@ -952,5 +952,6 @@
   "quickSearchLabel": "Araç, rehber veya kod ara",
   "doaMemberCardTitle": "DOA üye kartı",
   "doaProgressCardTitle": "DOA ilerleme kartı",
-  "quickSearchEmpty": "Sonuç bulunamadı."
+  "quickSearchEmpty": "Sonuç bulunamadı.",
+  "advisorEventSchedule": "Kingshot etkinlik rehberi"
 }
