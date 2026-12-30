@@ -489,6 +489,32 @@
     render();
   }
 
+  function calculatorCopyText(output) {
+    const copy = output.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+    copy.querySelectorAll(".tactical-icon").forEach(icon => icon.remove());
+    copy.querySelectorAll(".tactical-legacy-glyph").forEach(glyph => {
+      glyph.replaceWith(document.createTextNode(glyph.textContent));
+    });
+    const bounds = output.getBoundingClientRect();
+    Object.assign(copy.style, {
+      position: "fixed",
+      left: "-10000px",
+      top: "0",
+      width: `${bounds.width}px`,
+      opacity: "0",
+      pointerEvents: "none"
+    });
+    copy.setAttribute("aria-hidden", "true");
+    output.insertAdjacentElement("afterend", copy);
+    try {
+      return copy.innerText.trim();
+    } finally {
+      copy.remove();
+    }
+  }
+
   function initializeResultCopy(root = document) {
     const results = [...root.querySelectorAll(".card .res[id]")];
     if (root instanceof Element && root.matches(".card .res[id]")) results.unshift(root);
@@ -507,7 +533,7 @@
         try {
           showCalculatorResultContext(out);
           const demoLabel = out.dataset.calcDemo === "true" ? `${t("calcDemoBadge")}\n` : "";
-          await navigator.clipboard.writeText(`${demoLabel}${out.innerText.trim()}`);
+          await navigator.clipboard.writeText(`${demoLabel}${calculatorCopyText(out)}`);
           showToast(t("calcCopied"), "info");
         } catch (error) {
           showToast(t("calcCopyFailed"), "error");
