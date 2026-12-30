@@ -31,7 +31,11 @@
     <p data-i18n="advisorIntro"></p>
     <section class="kvk-checklist" aria-labelledby="unifiedMiniTitle">
       <h3 id="unifiedMiniTitle" data-i18n="advisorProTitle"></h3>
-      <p id="unifiedMiniBriefing" role="status" aria-live="polite"></p>
+      <div id="unifiedMiniBriefing" role="region" aria-live="polite"></div>
+      <div class="calc-quick-actions">
+        <button type="button" class="btn-sm" id="unifiedMiniShare" data-i18n="unifiedAdvisorShareLabel"></button>
+        <button type="button" class="btn-sm" id="unifiedMiniPng" data-i18n="unifiedAdvisorPngLabel"></button>
+      </div>
     </section>
     <section class="kvk-checklist" data-unified-event hidden>
       <h3 data-i18n="unifiedEventTitle"></h3>
@@ -92,6 +96,8 @@
         <button type="button" class="btn-sm" data-advisor-event-target="kvkOut" onclick="openAdvisorCalculator('kvkOut', 'kvk')" data-i18n="advisorProOpenEvents"></button>
       </section>
     </details>
+    <details class="ux-advanced mini-advisor-tools" id="miniAdvisorTools">
+      <summary data-i18n="unifiedAdvisorToolsSummary"></summary>
     <section class="kvk-checklist" aria-labelledby="kvkChecklistTitle">
       <h3 id="kvkChecklistTitle" data-i18n="kvkChecklistTitle"></h3>
       <progress id="kvkChecklistProgress" max="100" value="0" data-i18n-title="kvkChecklistProgress"></progress>
@@ -131,6 +137,7 @@
         <p data-i18n="wargameMistakes"></p>
       </details>
     </section>
+    </details>
     <button type="button" class="btn-sm" id="onboardingReplay" onclick="openOnboarding()" data-i18n="onboardingTitle"></button>
     <form onsubmit="routeAdvisorQuestion(event)">
       <label for="advisorQuestion" data-i18n="advisorAskLabel"></label>
@@ -240,8 +247,12 @@
 </dialog>
 <section class="sec command-center" data-tab="audit" data-i18n-aria-label="navAuditStart" aria-label="Command Center">
   <section class="kvk-checklist" aria-labelledby="unifiedBriefingTitle">
-    <h2 id="unifiedBriefingTitle" data-i18n="advisorProTitle"></h2>
-    <div id="unifiedBriefing" role="status" aria-live="polite"></div>
+    <h2 id="unifiedBriefingTitle" data-i18n="wargameTitle"></h2>
+    <div id="unifiedBriefing" role="region" aria-live="polite"></div>
+    <div class="calc-quick-actions">
+      <button type="button" class="btn-sm" id="unifiedShare" data-i18n="unifiedAdvisorShareLabel"></button>
+      <button type="button" class="btn-sm" id="unifiedPng" data-i18n="unifiedAdvisorPngLabel"></button>
+    </div>
     <div class="calc-quick-actions">
       <button type="button" class="btn-sm" id="unifiedEnterData" data-i18n="manualProfileAction"></button>
       <button type="button" class="btn" id="unifiedDemo" data-i18n="calcShowDemo"></button>

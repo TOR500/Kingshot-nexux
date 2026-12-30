@@ -95,14 +95,20 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
   await expect(main).toBeVisible();
   await page.locator("#advisorToggle").click();
   await expect(mini).toBeVisible();
-  const noData = await page.evaluate(() => t("unifiedAdvisorEvidenceUnavailable"));
+  await expect(page.locator("#unifiedMiniShare")).toBeVisible();
+  await expect(page.locator("#unifiedMiniPng")).toBeVisible();
+  const noData = await page.evaluate(() => t("unifiedAdvisorNeedHistory"));
   await expect(main).toContainText(noData);
   await expect(mini).toContainText(noData);
+  await expect(main.locator("[data-advisor-mode='empty']")).toBeVisible();
+  await expect(mini.locator("[data-advisor-mode='empty']")).toBeVisible();
 
   await page.locator("#unifiedDemo").click();
   const demoPrefix = await page.evaluate(() => t("unifiedAdvisorT11Demo").split("{")[0].trim());
   await expect(main).toContainText(demoPrefix);
   await expect(mini).toContainText(demoPrefix);
+  await expect(main.locator("[data-advisor-mode='demo']")).toBeVisible();
+  await expect(mini.locator("[data-advisor-mode='demo']")).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), profileKey)).toBe(emptyState);
   await page.locator("#unifiedDemo").click();
   await page.locator("#unifiedEnterData").click();
@@ -133,6 +139,8 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
   const demoProfile = await page.evaluate(() => t("calcDemoNotice"));
   await expect(main).toContainText(demoProfile);
   await expect(mini).toContainText(demoProfile);
+  await expect(main.locator("[data-advisor-mode='demo']")).toBeVisible();
+  await expect(mini.locator("[data-advisor-mode='demo']")).toBeVisible();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).profileMode, profileKey)).toBe("demo");
 
   await page.evaluate(() => {
@@ -155,6 +163,77 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
   await expect(main.locator("img, script")).toHaveCount(0);
   await expect(main).not.toContainText("<script>");
   expect(await page.evaluate(() => window.__advisorHistoryInjected)).toBeUndefined();
+});
+
+test("V13-B advisor identifies saved resource gaps and shares a localized report as text and PNG", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium");
+  await prepareAndLogin(page, { freshProfile: true });
+  const main = page.locator("#unifiedBriefing");
+  await expect(main.locator("[data-advisor-mode='empty']")).toBeVisible();
+  await expect(page.locator("#unifiedEnterData")).toBeVisible();
+  await expect(page.locator("#unifiedDemo")).toBeVisible();
+
+  await page.evaluate(() => {
+    localStorage.setItem("doa_nexus_player_state_v2", JSON.stringify({
+      profileMode: "user",
+      fields: { audPower: { value: "5000000" } }
+    }));
+    localStorage.setItem("doa_calc_history_v1", JSON.stringify([{
+      id: "widgetOut",
+      time: Date.now(),
+      demo: false,
+      inputs: { widgetCurrent: "2", widgetTarget: "4" },
+      outputs: { needed: 25, missing: 9, kvkPts: 200000 }
+    }]));
+    window.dispatchEvent(new StorageEvent("storage", { key: "doa_calc_history_v1" }));
+  });
+  await expect(main.locator("[data-advisor-mode='real']")).toBeVisible();
+  await expect(main.locator(".unified-advisor-verdict")).toContainText("9");
+  await expect(main.locator("[data-unified-best-action]")).toBeVisible();
+  await expect(main.locator("ol li")).toHaveCount(3);
+  for (const id of ["widgetOut", "bagOut", "kvkOut"]) {
+    await expect(main.locator(`a[data-unified-calculator='${id}']`).first()).toBeVisible();
+  }
+  await expect(page.locator("#unifiedShare")).toBeVisible();
+  await expect(page.locator("#unifiedPng")).toBeVisible();
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async text => { window.__unifiedReport = text; }
+    } });
+  });
+  await page.locator("#unifiedShare").click();
+  await expect.poll(() => page.evaluate(() => window.__unifiedReport)).toContain("Wargame Brain 5.0");
+  await expect.poll(() => page.evaluate(() => window.__unifiedReport)).toContain("https://");
+  await page.selectOption("#langSelect", "pl");
+  await expect(main.locator("[data-advisor-mode='real']")).toBeVisible();
+  await page.locator("#advisorToggle").click();
+  await expect(page.locator("#unifiedMiniBriefing [data-advisor-mode='real']")).toBeVisible();
+  await page.locator("#unifiedMiniShare").click();
+  const polishBottleneck = await page.evaluate(() => t("unifiedAdvisorBottleneck").split("{")[0]);
+  await expect.poll(() => page.evaluate(() => window.__unifiedReport)).toContain(polishBottleneck);
+  const png = page.waitForEvent("download");
+  await page.locator("#unifiedMiniPng").click();
+  const download = await png;
+  expect(download.suggestedFilename()).toBe("doa-ai-tactical-briefing.png");
+  const pngBytes = fs.readFileSync(await download.path());
+  expect(pngBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+
+  await page.evaluate(() => {
+    localStorage.setItem("doa_calc_history_v1", JSON.stringify([{
+      id: "kvkOut", time: Date.now(), demo: false, result: "Older display-only result"
+    }]));
+    window.dispatchEvent(new StorageEvent("storage", { key: "doa_calc_history_v1" }));
+  });
+  const needHistory = await page.evaluate(() => t("unifiedAdvisorNeedHistory"));
+  await expect(page.locator("#unifiedBriefing .unified-advisor-verdict")).toContainText(needHistory);
+  await page.locator("#unifiedMiniShare").click();
+  await expect.poll(() => page.evaluate(() => window.__unifiedReport)).toContain(needHistory);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("#miniAdvisorTools")).toBeVisible();
+  expect(await page.locator("#miniAdvisorTools").evaluate(details => details.open)).toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("V13 manual event selection requires a phase, routes to existing tools, and stays localized", async ({ page }, testInfo) => {
@@ -666,6 +745,7 @@ test.describe("Full UX behavioral audit", () => {
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
       await page.click("#advisorToggle");
+      await ensureDetailsOpen(page.locator("#miniAdvisorTools"));
       await expect(page.locator("#kvkChecklistProgress")).toHaveJSProperty("value", 0);
       await expect(page.locator("#kvkChecklistProgressText")).toHaveText("Readiness 0% (0/6)");
       const checklistDetails = page.locator("#miniAndrzej .kvk-checklist details");
@@ -1544,6 +1624,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(commanderDialog).toBeHidden();
     await expect(page.locator("#downloadCommanderCard")).toBeFocused();
     await page.click("#advisorToggle");
+    await ensureDetailsOpen(page.locator("#miniAdvisorTools"));
     await expect(page.locator("#wargamePlan")).toContainText("Day 7:");
     await expect(page.locator("#wargamePlan")).toContainText("not verified universal meta");
     await page.selectOption("#wargameStage", "tg58");

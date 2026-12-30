@@ -60,7 +60,28 @@
     "unifiedAdvisorT11Shortfall",
     "unifiedAdvisorT11NoKnownShortfall",
     "unifiedAdvisorEvidenceUnavailable",
-    "unifiedAdvisorT11Demo"
+    "unifiedAdvisorT11Demo",
+    "unifiedAdvisorStateNoData",
+    "unifiedAdvisorStateDemo",
+    "unifiedAdvisorStateReal",
+    "unifiedAdvisorVerdictTitle",
+    "unifiedAdvisorBottleneck",
+    "unifiedAdvisorNoBottleneck",
+    "unifiedAdvisorNeedHistory",
+    "unifiedAdvisorStepReview",
+    "unifiedAdvisorStepInventory",
+    "unifiedAdvisorStepEvent",
+    "unifiedAdvisorBestAction",
+    "unifiedAdvisorReviewAction",
+    "unifiedAdvisorWidgetGap",
+    "unifiedAdvisorSatinGap",
+    "unifiedAdvisorThreadsGap",
+    "unifiedAdvisorVisionGap",
+    "unifiedAdvisorHammerGap",
+    "unifiedAdvisorShareLabel",
+    "unifiedAdvisorPngLabel",
+    "unifiedAdvisorToolsSummary",
+    "unifiedAdvisorRunDemo"
   ]);
   const HISTORY_RECORD_SCHEMA = Object.freeze({
     id: "allowlisted calculator output id",
@@ -348,6 +369,114 @@
     list.append(item);
   }
 
+  function recordedBottleneck(snapshot) {
+    const supportedGaps = {
+      widgetOut: [{ missing: "missing", needed: "needed", label: "unifiedAdvisorWidgetGap" }],
+      ggOut: [
+        { missing: "missingS", needed: "reqS", label: "unifiedAdvisorSatinGap" },
+        { missing: "missingT", needed: "reqT", label: "unifiedAdvisorThreadsGap" },
+        { missing: "missingV", needed: "reqV", label: "unifiedAdvisorVisionGap" }
+      ],
+      top3Out: [{ missing: "nextMasteryMissing", needed: "nextMasteryCost", label: "unifiedAdvisorHammerGap" }]
+    };
+    for (const entry of snapshot.liveHistory) {
+      const gaps = supportedGaps[entry.id];
+      if (!entry.structured || !gaps) continue;
+      const candidates = gaps.flatMap(gap => {
+        const missing = entry.outputs[gap.missing];
+        const needed = entry.outputs[gap.needed];
+        if (!Number.isFinite(missing) || !Number.isFinite(needed) || needed <= 0 ||
+            missing <= 0 || missing > needed) return [];
+        return [{ ...gap, missing, needed, ratio: missing / needed }];
+      });
+      if (candidates.length) {
+        const binding = candidates.sort((a, b) => b.ratio - a.ratio)[0];
+        return { id: entry.id, ...binding, source: "history" };
+      }
+    }
+    const profileGap = snapshot.player.status === "user" ? snapshot.player.t11?.binding : null;
+    if (profileGap) {
+      return {
+        id: "tgOut",
+        missing: profileGap.missing,
+        needed: profileGap.need,
+        label: profileGap.id === "truegold" ? "pointsTg" : "academyDust",
+        source: "profile"
+      };
+    }
+    return null;
+  }
+
+  function appendEvidencePlan(parent, snapshot, bottleneck) {
+    const historyAction = snapshot.liveHistory.find(entry => entry.structured)?.id;
+    const actionId = bottleneck?.id || historyAction;
+    const heading = document.createElement("h3");
+    const list = document.createElement("ol");
+    if (bottleneck) {
+      heading.textContent = translate("calcNextStepLabel");
+      appendStep(list, translate("unifiedAdvisorStepReview"), actionId);
+      appendStep(list, translate("unifiedAdvisorStepInventory"), "bagOut");
+      appendStep(list, translate("unifiedAdvisorStepEvent"), "kvkOut");
+      const best = calculatorLink(actionId, translate("unifiedAdvisorBestAction"), { className: "btn" });
+      if (best) {
+        best.dataset.unifiedBestAction = "true";
+        parent.append(best);
+      }
+    } else if (historyAction) {
+      heading.textContent = translate("calcNextStepLabel");
+      appendStep(list, translate("unifiedAdvisorReviewAction"), historyAction);
+      appendStep(list, translate("unifiedAdvisorStepInventory"), "bagOut");
+      appendStep(list, translate("unifiedAdvisorStepEvent"), "kvkOut");
+    } else {
+      return;
+    }
+    parent.append(heading, list);
+  }
+
+  function appendVerdict(root, snapshot, options = {}) {
+    const verdict = document.createElement("section");
+    verdict.className = "unified-advisor-verdict";
+    verdict.dataset.advisorMode = options.demo ? "demo" :
+      snapshot && (snapshot.player.status === "user" || snapshot.liveHistory.length) ? "real" : "empty";
+    const badge = document.createElement("span");
+    badge.className = `badge ${options.demo ? "info" : snapshot && verdict.dataset.advisorMode === "real" ? "ok" : "warning"}`;
+    badge.textContent = translate(options.demo ? "unifiedAdvisorStateDemo" :
+      verdict.dataset.advisorMode === "real" ? "unifiedAdvisorStateReal" : "unifiedAdvisorStateNoData");
+    const heading = document.createElement("h3");
+    heading.textContent = translate("unifiedAdvisorVerdictTitle");
+    verdict.append(badge, heading);
+    if (options.demo) {
+      const diagnosis = document.createElement("p");
+      diagnosis.textContent = translate("calcDemoNotice");
+      verdict.append(diagnosis);
+      root.append(verdict);
+      return;
+    }
+    if (!snapshot || verdict.dataset.advisorMode === "empty") {
+      const diagnosis = document.createElement("p");
+      diagnosis.textContent = translate("unifiedAdvisorNeedHistory");
+      verdict.append(diagnosis);
+      root.append(verdict);
+      return;
+    }
+    const bottleneck = recordedBottleneck(snapshot);
+    const diagnosis = document.createElement("p");
+    if (bottleneck) {
+      diagnosis.textContent = fill("unifiedAdvisorBottleneck", {
+        resource: translate(bottleneck.label),
+        missing: bottleneck.missing.toLocaleString(document.documentElement.lang || undefined),
+        needed: bottleneck.needed.toLocaleString(document.documentElement.lang || undefined)
+      }, "unifiedAdvisorEvidenceUnavailable");
+    } else if (snapshot.liveHistory.some(entry => entry.structured)) {
+      diagnosis.textContent = translate("unifiedAdvisorNoBottleneck");
+    } else {
+      diagnosis.textContent = translate("unifiedAdvisorNeedHistory");
+    }
+    verdict.append(diagnosis);
+    root.append(verdict);
+    appendEvidencePlan(root, snapshot, bottleneck);
+  }
+
   function t11Diagnosis(player) {
     if (player.status !== "user" || !player.t11) {
       return translate("unifiedAdvisorEvidenceUnavailable", "profileAuditNeedsData");
@@ -365,16 +494,6 @@
       missing: gap.missing.toLocaleString(document.documentElement.lang || undefined),
       goldNeed: T11_REFERENCE.gold.toLocaleString(document.documentElement.lang || undefined)
     }, "unifiedAdvisorEvidenceUnavailable");
-  }
-
-  function appendPlan(parent, player) {
-    const heading = document.createElement("h3");
-    heading.textContent = translate("calcNextStepLabel");
-    const list = document.createElement("ol");
-    appendStep(list, t11Diagnosis(player), "tgOut");
-    appendStep(list, translate("calcNextStepHint"), "academyOut");
-    appendStep(list, translate("advisorKvkReference"), "kvkOut");
-    parent.append(heading, list);
   }
 
   function appendDemoPlan(parent, assessment) {
@@ -430,33 +549,32 @@
   }
 
   function buildBriefing(options = {}) {
-    if (options.demo === true || demoVisible) {
+    const snapshot = getSnapshot();
+    const demo = options.demo === true || demoVisible || snapshot.player.status === "demo";
+    if (demo) {
       const root = document.createElement("section");
       const title = document.createElement("h2");
-      title.textContent = translate("calcDemoBadge", "calcShowDemo");
+      title.textContent = translate("wargameTitle");
       const notice = document.createElement("p");
       notice.textContent = translate("calcDemoNotice");
       root.append(title, notice);
+      appendVerdict(root, snapshot, { demo: true });
       appendDemoPlan(root, assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust));
       siteLink(root);
-      return { root, snapshot: null, demo: true };
+      return { root, snapshot, demo: true };
     }
-    const snapshot = getSnapshot();
     const root = document.createElement("section");
     const heading = document.createElement("h2");
-    heading.textContent = translate("advisorProTitle");
+    heading.textContent = translate("wargameTitle");
     root.append(heading);
+    appendVerdict(root, snapshot);
     const status = document.createElement("p");
     status.textContent = playerStatus(snapshot.player);
     root.append(status);
-    appendPlan(root, snapshot.player);
-    if (snapshot.player.status === "demo") {
-      const disclaimer = document.createElement("p");
-      disclaimer.textContent = translate("calcDemoNotice");
-      root.append(disclaimer);
+    if (!options.mini) {
+      makeActivity(root, snapshot);
+      makeFavorites(root, snapshot);
     }
-    makeActivity(root, snapshot);
-    makeFavorites(root, snapshot);
     siteLink(root);
     return { root, snapshot };
   }
@@ -471,32 +589,15 @@
 
   function renderMiniBriefing(target = document.getElementById("unifiedMiniBriefing")) {
     if (!target) return "";
-    if (demoVisible) {
-      const assessment = assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust);
-      const text = fill("unifiedAdvisorT11Demo", {
-      truegoldHave: DEMO_STOCK.truegold.toLocaleString(document.documentElement.lang || undefined),
-      truegoldNeed: T11_REFERENCE.truegold.toLocaleString(document.documentElement.lang || undefined),
-      truegoldMissing: assessment.gaps[0].missing.toLocaleString(document.documentElement.lang || undefined),
-      dustHave: DEMO_STOCK.dust.toLocaleString(document.documentElement.lang || undefined),
-      dustNeed: T11_REFERENCE.dust.toLocaleString(document.documentElement.lang || undefined),
-      dustMissing: assessment.gaps[1].missing.toLocaleString(document.documentElement.lang || undefined),
-      goldNeed: T11_REFERENCE.gold.toLocaleString(document.documentElement.lang || undefined)
-      }, "calcDemoNotice");
-      target.textContent = text;
-      return text;
-    }
-    const player = readPlayer();
-    const status = playerStatus(player);
-    const diagnosis = player.status === "demo" ? translate("calcDemoNotice") : t11Diagnosis(player);
-    const text = `${status}\n${diagnosis}`;
-    target.textContent = text;
-    return text;
+    const { root } = buildBriefing({ demo: demoVisible, mini: true });
+    target.replaceChildren(...Array.from(root.childNodes));
+    return target.innerText || target.textContent || "";
   }
 
   function renderDemo(target = document.getElementById("unifiedDemo")) {
     if (!target) return "";
     if (/^(BUTTON|INPUT|A)$/.test(target.tagName)) {
-      target.textContent = translate(demoVisible ? "calcClearResult" : "calcShowDemo");
+      target.textContent = translate(demoVisible ? "calcClearResult" : "unifiedAdvisorRunDemo");
       return target.textContent;
     }
     return makeDemoBriefing(target);
@@ -511,7 +612,7 @@
 
   function renderShare(target = document.getElementById("unifiedShare")) {
     if (!target) return "";
-    const label = translate("advisorProReportCopy");
+    const label = translate("unifiedAdvisorShareLabel");
     if ("textContent" in target) target.textContent = label;
     return label;
   }
@@ -519,12 +620,31 @@
   function shareText() {
     const { root, snapshot, demo } = buildBriefing({ demo: demoVisible });
     if (demo) return root.innerText || root.textContent || "";
-    const parts = [translate("advisorProTitle"), playerStatus(snapshot.player), t11Diagnosis(snapshot.player)];
+    const parts = [translate("wargameTitle"),
+      translate(snapshot.player.status === "user" || snapshot.liveHistory.length ?
+        "unifiedAdvisorStateReal" : "unifiedAdvisorStateNoData")];
+    const bottleneck = recordedBottleneck(snapshot);
+    if (bottleneck) {
+      parts.push(fill("unifiedAdvisorBottleneck", {
+        resource: translate(bottleneck.label),
+        missing: bottleneck.missing.toLocaleString(document.documentElement.lang || undefined),
+        needed: bottleneck.needed.toLocaleString(document.documentElement.lang || undefined)
+      }, "unifiedAdvisorEvidenceUnavailable"));
+      parts.push(
+        `1. ${translate("unifiedAdvisorStepReview")}`,
+        `2. ${translate("unifiedAdvisorStepInventory")}`,
+        `3. ${translate("unifiedAdvisorStepEvent")}`
+      );
+    } else {
+      parts.push(translate(snapshot.liveHistory.some(entry => entry.structured) ?
+        "unifiedAdvisorNoBottleneck" : "unifiedAdvisorNeedHistory"));
+    }
+    if (snapshot.player.status === "user" && snapshot.player.t11) parts.push(t11Diagnosis(snapshot.player));
     if (snapshot.liveHistory.length) {
       const latest = snapshot.liveHistory[0];
       parts.push(`${translate("calcHistoryTitle")}: ${translate(CALCULATORS[latest.id].label, "calcDetailsLabel")}`);
     }
-    const site = window.SITE_CONFIG?.productionUrl || window.SITE_CONFIG?.appBaseUrl;
+    const site = window.SITE_CONFIG?.productionUrl;
     if (site) parts.push(`${translate("advisorProTitle")}: ${site}`);
     return parts.join("\n");
   }
@@ -532,14 +652,14 @@
   async function copyShare() {
     const text = shareText();
     try {
-      if (navigator.share) {
-        await navigator.share({ text });
-        return true;
-      }
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
         const toast = translate("calcCopied");
         if (typeof window.showToast === "function") window.showToast(toast);
+        return true;
+      }
+      if (navigator.share) {
+        await navigator.share({ text });
         return true;
       }
     } catch (_) {
@@ -549,6 +669,43 @@
       window.showToast(translate("calcCopyFailed"), "error");
     }
     return false;
+  }
+
+  function downloadPng() {
+    try {
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 630;
+      const context = canvas.getContext("2d");
+      if (!context) return false;
+      context.scale(scale, scale);
+      context.fillStyle = "#090d16";
+      context.fillRect(0, 0, 600, 315);
+      context.fillStyle = "#f59e0b";
+      context.fillRect(24, 24, 552, 2);
+      context.fillStyle = "#f59e0b";
+      context.font = "bold 18px system-ui, sans-serif";
+      context.fillText(translate("wargameTitle"), 28, 54, 540);
+      context.fillStyle = "#e5e7eb";
+      context.font = "12px system-ui, sans-serif";
+      const lines = shareText().split(/\r?\n/).slice(1, 8);
+      lines.forEach((line, index) => {
+        const value = line.length > 92 ? `${line.slice(0, 89)}…` : line;
+        context.fillText(value, 28, 86 + index * 26, 540);
+      });
+      context.fillStyle = "#38bdf8";
+      context.font = "11px system-ui, sans-serif";
+      const site = window.SITE_CONFIG?.productionUrl;
+      if (site) context.fillText(site, 28, 288, 540);
+      const link = document.createElement("a");
+      link.download = "doa-ai-tactical-briefing.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   function openDataEntry() {
@@ -582,7 +739,7 @@
 
   function handleClick(event) {
     const trigger = event.target instanceof Element ?
-      event.target.closest("#unifiedDemo, #unifiedEnterData, #unifiedShare") : null;
+      event.target.closest("#unifiedDemo, #unifiedEnterData, #unifiedShare, #unifiedMiniShare, #unifiedPng, #unifiedMiniPng") : null;
     if (!trigger) return;
     if (trigger.id === "unifiedDemo") {
       if (!/^(BUTTON|INPUT|A)$/.test(trigger.tagName)) return;
@@ -595,9 +752,14 @@
       demoVisible = false;
       openDataEntry();
       renderAll();
-    } else if (trigger.id === "unifiedShare") {
+    } else if (trigger.id === "unifiedShare" || trigger.id === "unifiedMiniShare") {
       event.preventDefault();
       void copyShare();
+    } else if (trigger.id === "unifiedPng" || trigger.id === "unifiedMiniPng") {
+      event.preventDefault();
+      if (!downloadPng() && typeof window.showToast === "function") {
+        window.showToast(translate("calcCopyFailed"), "error");
+      }
     }
   }
 
@@ -632,7 +794,7 @@
     });
     langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     observer = new MutationObserver(records => {
-      const selectors = "#unifiedBriefing, #unifiedMiniBriefing, #unifiedDemo, #unifiedEnterData, #unifiedShare";
+      const selectors = "#unifiedBriefing, #unifiedMiniBriefing, #unifiedDemo, #unifiedEnterData, #unifiedShare, #unifiedMiniShare, #unifiedPng, #unifiedMiniPng";
       const hasMount = records.some(record => Array.from(record.addedNodes).some(node =>
         node.nodeType === Node.ELEMENT_NODE && (node.matches(selectors) || node.querySelector(selectors))
       ));
@@ -679,6 +841,8 @@
     renderShare,
     get requiredTranslationKeys() { return [...REQUIRED_TRANSLATION_KEYS]; },
     get historyRecordSchema() { return { ...HISTORY_RECORD_SCHEMA }; },
+    getRecordedBottleneck: () => recordedBottleneck(getSnapshot()),
+    downloadPng,
     get calculatorIds() { return Object.keys(CALCULATORS); },
     get demoVisible() { return demoVisible; },
     get lastBriefing() { return lastBriefing; }
