@@ -1892,8 +1892,15 @@ test.describe("Full UX behavioral audit", () => {
     await page.click("#tab-events .subtab[onclick*=\"ev-tg\"]");
     await ensureDetailsOpen(detailsForInput(page, "tgOwned"));
     await ensureDetailsOpen(detailsForInput(page, "tgDustOwned"));
-    await expect(page.locator("#tgOwned + .quick-increment-chips button")).toHaveCount(3);
-    await page.locator("#tgOwned + .quick-increment-chips button").last().click();
+    await expect(page.locator("#tgOwned + .quick-increment-chips button")).toHaveCount(6);
+    await page.fill("#tgOwned", "100");
+    await page.locator("#tgOwned + .quick-increment-chips button").filter({ hasText: "−" }).click();
+    await expect(page.locator("#tgOwned")).toHaveValue("90");
+    await page.locator("#tgOwned + .quick-increment-chips button").filter({ hasText: "+" }).first().click();
+    await expect(page.locator("#tgOwned")).toHaveValue("100");
+    await page.locator("#tgOwned + .quick-increment-chips button").filter({ hasText: "Reset" }).click();
+    await expect(page.locator("#tgOwned")).toHaveValue("");
+    await page.locator("#tgOwned + .quick-increment-chips button").filter({ hasText: "+1K" }).click();
     await expect(page.locator("#tgOwned")).toHaveValue("1000");
     await page.selectOption("#tgCur", "4");
     await page.selectOption("#tgTar", "6");
@@ -1910,6 +1917,9 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#tgOut")).toContainText("13,421");
     await expect(page.locator("#tgOut")).toContainText("5 h");
     await expect(page.locator("#tgOut")).toContainText("2,000");
+    const formulaHelp = page.locator("#tgOut").locator("xpath=following-sibling::details[contains(@class,'calc-result-help')]");
+    await formulaHelp.locator("summary").click();
+    await expect(formulaHelp).toContainText("Choose current and target levels");
 
     await page.click("#tab-events .subtab[onclick*=\"ev-kvk\"]");
     await expect(page.locator("#kvkPlanPoints1")).toHaveAttribute("title", "Planned points");
@@ -1925,5 +1935,62 @@ test.describe("Full UX behavioral audit", () => {
         fields?.kvkPlanPoints1?.value === "3000" &&
         fields?.tgDustOwned?.value === "13421";
     })).toBe(true);
+  });
+
+  test("V15 War Room, goal roadmap, speech briefing, and localized legal footer", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "V15 data and speech behavior is exercised once in the Chromium audit.");
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.locator("#warRoom > summary").click();
+    await page.click("#auditLoadDemo");
+    await page.fill("#audNick", "Alpha");
+    await page.fill("#audPower", "4.2");
+    await page.fill("#audFurnace", "28");
+    await page.selectOption("#warRole", "rally");
+    await page.fill("#warMarchPower", "1.1");
+    await page.fill("#warInfantry", "100");
+    await page.fill("#warCavalry", "200");
+    await page.fill("#warArchers", "300");
+    await page.click("#warGenerateToken");
+    const alphaCode = await page.locator("#warReadinessToken").inputValue();
+    expect(alphaCode).toMatch(/^WR1:[A-Za-z0-9_-]+$/);
+    const bravoCode = await page.evaluate(() => window.V15Tools.encodeToken({
+      name: "Bravo", townCenter: 26, accountPower: 2.3, role: "garrison",
+      composition: { infantry: 10, cavalry: 20, archers: 30 }, demo: false
+    }));
+    await page.fill("#warReadinessCodes", `${alphaCode}\n${bravoCode}`);
+    await page.click("#warImportCodes");
+    await expect(page.locator("#warRoomRows tr")).toHaveCount(2);
+    await expect(page.locator("#warAccountPowerTotal")).toHaveText("6.5 M");
+    await expect(page.locator("#warMarchPowerTotal")).toHaveText("1.1 M (1/2)");
+    await page.selectOption("#warSort", "name");
+    await expect(page.locator("#warRoomRows tr:first-child td:first-child")).toHaveText("Alpha");
+    await page.click("#warExportSummary");
+    await expect(page.locator("#warRoomExport")).toHaveValue(/Alpha/);
+    expect(await page.evaluate(() => localStorage.getItem("doa_war_room_roster_v1"))).not.toContain(alphaCode);
+
+    await page.locator("#personalGoalRoadmap > summary").click();
+    await page.selectOption("#goalMetric", "profile.power");
+    await page.fill("#goalTarget", "5");
+    await expect(page.locator("#goalRoadmapResult")).toContainText("Current: 4.2 M");
+    await expect(page.locator("#goalRoadmapProgress")).toHaveJSProperty("value", 84);
+
+    await page.evaluate(() => {
+      window.__spokenReport = "";
+      Object.defineProperty(window, "speechSynthesis", {
+        configurable: true,
+        value: {
+          cancel() {},
+          speak(utterance) { window.__spokenReport = utterance.text; }
+        }
+      });
+    });
+    await page.click("#unifiedSpeak");
+    await expect.poll(() => page.evaluate(() => window.__spokenReport)).not.toBe("");
+    await page.click("#advisorToggle");
+    await page.click("#unifiedMiniSpeak");
+    await expect.poll(() => page.evaluate(() => window.__spokenReport)).not.toBe("");
+    await expect(page.locator(".legal-footer-copy")).toContainText("Independent fan-made tool");
+    await page.click(".legal-link");
+    await expect(page.locator("#legalDialog")).toContainText("stored only in this browser");
   });
 });

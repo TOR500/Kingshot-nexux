@@ -5,6 +5,15 @@
     "bearOut", "heroCompareOut", "simOut", "raidSyncOut", "marchOut"
   ]);
   const INPUT_SELECTOR = "input:not([type='hidden']), select, textarea";
+  const CALCULATOR_HELP_KEYS = Object.freeze({
+    kvkOut: "pointsModeHint", tgOut: "truegoldCalcHint", advancedTgOut: "advancedTruegoldHelp",
+    academyOut: "academyCalcHelp", bagOut: "calcBagDescription", shardOut: "shardCalcHint",
+    petOut: "petCalcHint", vipOut: "vipCalcHint", top3Out: "optHeroGearHint",
+    widgetOut: "calcWidgetDescription", govOut: "calcCharmDescription", ggOut: "calcGearDescription",
+    troopOut: "troopTrainingHint", healOut: "calcHealingDescription", buildOut: "buildResearchHint",
+    stOut: "storehouseDescription", bearOut: "bearSimHint", heroCompareOut: "heroCompareHint",
+    simOut: "battleHint", raidSyncOut: "raidSyncHint", marchOut: "marchCompositionHint"
+  });
 
   function controlUnit(control, card) {
     const grid = control.closest(".grid2, .grid3, .grid4, .grid6");
@@ -76,6 +85,7 @@
 
   function showCalculatorResultContext(output) {
     output.classList.add("calc-result-tile");
+    ensureCalculatorHelp(output);
     if (!output.textContent.trim() || output.classList.contains("hidden")) return;
     if (output.dataset.calcDemo === "true" && !output.querySelector(":scope > .calc-demo-notice")) {
       const notice = document.createElement("p");
@@ -83,6 +93,24 @@
       notice.dataset.i18n = "calcDemoBadge";
       notice.textContent = t("calcDemoBadge");
       output.prepend(notice);
+    }
+
+    function ensureCalculatorHelp(output) {
+      const key = CALCULATOR_HELP_KEYS[output.id];
+      const card = output.closest(".card");
+      if (!key || !card || card.querySelector(":scope > .calc-result-help")) return;
+      const help = document.createElement("details");
+      help.className = "calc-result-help";
+      const summary = document.createElement("summary");
+      summary.dataset.i18nAriaLabel = "calcFormulaHelp";
+      summary.setAttribute("aria-label", t("calcFormulaHelp"));
+      summary.textContent = "?";
+      const description = document.createElement("p");
+      description.dataset.i18n = key;
+      description.textContent = t(key);
+      help.append(summary, description);
+      const copyRow = card.querySelector(".calc-copy-row");
+      (copyRow || output).insertAdjacentElement("afterend", help);
     }
     if (!output.querySelector(":scope > .calc-next-step")) {
       const nextStep = document.createElement("p");
@@ -192,9 +220,12 @@
   function addQuickIncrementControls(input) {
     if (input.dataset.quickIncrementReady === "true") return;
     input.dataset.quickIncrementReady = "true";
-    input.type = "text";
-    input.inputMode = "decimal";
-    input.addEventListener("change", () => normalizeCompactInput(input));
+    const nativeNumber = input.type === "number";
+    if (!nativeNumber) {
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.addEventListener("change", () => normalizeCompactInput(input));
+    }
 
     const amounts = (input.dataset.quickIncrement || "").split(",")
       .map(value => Number(value.trim()))
@@ -203,23 +234,44 @@
 
     const controls = document.createElement("div");
     controls.className = "quick-increment-chips";
-    amounts.forEach(amount => {
+    const min = input.min === "" ? -Infinity : Number(input.min);
+    const max = input.max === "" ? Infinity : Number(input.max);
+    const step = amounts[0];
+    const update = delta => {
+      const current = input.value.trim() === "" ? 0 : parseCompactNumber(input.value);
+      if (!Number.isFinite(current)) return;
+      input.value = String(Math.max(min, Math.min(max, current + delta)));
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      if (typeof window.savePlayerState === "function") window.savePlayerState(true);
+    };
+    const addControl = (label, key, action) => {
       const button = document.createElement("button");
-      const label = amount >= 1000 && amount % 1000 === 0 ? `+${amount / 1000}K` : `+${amount}`;
       button.type = "button";
       button.textContent = label;
-      button.setAttribute("aria-label", `+${amount.toLocaleString()}`);
-      button.addEventListener("click", () => {
-        const current = input.value.trim() === "" ? 0 : parseCompactNumber(input.value);
-        if (!Number.isFinite(current)) return;
-        const min = input.min === "" ? -Infinity : Number(input.min);
-        const max = input.max === "" ? Infinity : Number(input.max);
-        input.value = String(Math.max(min, Math.min(max, current + amount)));
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-        if (typeof window.savePlayerState === "function") window.savePlayerState(true);
-      });
+      button.dataset.i18nAriaLabel = key;
+      if (key === "quickReset") button.dataset.i18n = key;
+      button.setAttribute("aria-label", t(key));
+      button.addEventListener("click", action);
       controls.appendChild(button);
+    };
+    addControl("−", "quickDecrease", () => update(-step));
+    addControl("+", "quickIncrease", () => update(step));
+    amounts.forEach(amount => {
+      const label = amount >= 1000000 && amount % 1000000 === 0 ? `+${amount / 1000000}M` :
+        amount >= 1000 && amount % 1000 === 0 ? `+${amount / 1000}K` : `+${amount}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.setAttribute("aria-label", `${t("quickIncrease")} ${amount.toLocaleString()}`);
+      button.addEventListener("click", () => update(amount));
+      controls.appendChild(button);
+    });
+    addControl(t("quickReset"), "quickReset", () => {
+      input.value = input.defaultValue;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      if (typeof window.savePlayerState === "function") window.savePlayerState(true);
     });
     input.insertAdjacentElement("afterend", controls);
   }

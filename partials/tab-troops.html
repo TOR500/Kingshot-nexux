@@ -74,8 +74,8 @@
       <div class="grid4">
         <div><label data-i18n="buildBaseHours">Czas bazowy (h):</label><input type="number" id="bH" value="120" min="0"></div>
         <div><label data-i18n="troopSpeedBonus">Bonus szybkości (%):</label><input type="number" id="sB" value="85" min="0"></div>
-        <div><label data-i18n="buildAllianceHelp">Pomoc sojuszu (Help):</label><input type="number" id="bHelps" value="28" min="0" max="40"></div>
-        <div><label data-i18n="buildSpeedupsHours">Przyspieszenia (h):</label><input type="number" id="aS" value="36" min="0"></div>
+        <div><label data-i18n="buildAllianceHelp">Pomoc sojuszu (Help):</label><input type="number" data-quick-increment="1,5,10" id="bHelps" value="28" min="0" max="40"></div>
+        <div><label data-i18n="buildSpeedupsHours">Przyspieszenia (h):</label><input type="number" data-quick-increment="1,10,100" id="aS" value="36" min="0"></div>
       </div>
       <button class="btn" onclick="calcBuild()" data-i18n="buildCalculateBtn">Oblicz czas rzeczywisty</button>
       <div id="buildOut" class="res hidden"></div>
@@ -87,9 +87,9 @@
         Sprawdź, ile surowców powyżej limitu Magazynu (Storehouse) możesz stracić podczas ataku na Twoje miasto w trakcie Kill Event / SvS.
       </p>
       <div class="grid3">
-        <div><label data-i18n="storehouseLimit">Limit ochrony Magazynu (M):</label><input type="number" id="stCap" value="25.0" step="0.5" min="0"></div>
-        <div><label data-i18n="storehouseBreadWood">Chleb / Drewno otwarte (M):</label><input type="number" id="stBw" value="85.0" step="0.5" min="0"></div>
-        <div><label data-i18n="storehouseStoneIron">Kamień / Żelazo otwarte (M):</label><input type="number" id="stSi" value="18.0" step="0.5" min="0"></div>
+        <div><label data-i18n="storehouseLimit">Limit ochrony Magazynu (M):</label><input type="number" data-quick-increment="0.5,5,10" id="stCap" value="25.0" step="0.5" min="0"></div>
+        <div><label data-i18n="storehouseBreadWood">Chleb / Drewno otwarte (M):</label><input type="number" data-quick-increment="0.5,5,10" id="stBw" value="85.0" step="0.5" min="0"></div>
+        <div><label data-i18n="storehouseStoneIron">Kamień / Żelazo otwarte (M):</label><input type="number" data-quick-increment="0.5,5,10" id="stSi" value="18.0" step="0.5" min="0"></div>
       </div>
       <button class="btn info" onclick="calcStorehouse()" data-i18n="storehouseCheckBtn">Sprawdź ryzyko grabieży</button>
       <div id="stOut" class="res hidden"></div>

@@ -129,7 +129,7 @@
               <option value="8">+8</option><option value="10">+10 (MAX)</option>
             </select>
           </div>
-          <div><label data-i18n="optOwnedWidgets">Posiadane Widgety:</label><input type="number" id="widOwned" min="0"></div>
+          <div><label data-i18n="optOwnedWidgets">Posiadane Widgety:</label><input type="number" data-quick-increment="1,10,100" id="widOwned" min="0"></div>
         </div>
         <button class="btn" onclick="calcWidgets()" data-i18n="optCalcWidgets">Oblicz koszt Widgetów</button>
         <div id="widgetOut" class="res hidden"></div>
@@ -183,7 +183,7 @@
         <div class="grid3">
           <div><label data-i18n="optCharmGuides">Charm Guides:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cGuides" min="0"></div>
           <div><label data-i18n="optCharmDesigns">Charm Designs:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="cDesigns" min="0"></div>
-          <div><label data-i18n="optCharmSecrets">Charm Secrets (Lv 12+):</label><input type="number" id="cSecrets" min="0"></div>
+          <div><label data-i18n="optCharmSecrets">Charm Secrets (Lv 12+):</label><input type="number" data-quick-increment="1,10,100" id="cSecrets" min="0"></div>
         </div>
         <button class="btn" onclick="calcGovCharms()" data-i18n="optCalcCharmQueue">Oblicz kolejkę ulepszeń</button>
         <div id="govOut" class="res hidden"></div>
@@ -235,8 +235,8 @@
           <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
         <div class="grid3">
           <div><label data-i18n="optOwnedSatin">Posiadany Satin:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="ggSatin" min="0"></div>
-          <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" id="ggThreads" min="0"></div>
-          <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" id="ggVision" min="0"></div>
+          <div><label data-i18n="optOwnedThreads">Posiadane Threads:</label><input type="number" data-quick-increment="1,10,100" id="ggThreads" min="0"></div>
+          <div><label data-i18n="optOwnedVision">Posiadane Vision:</label><input type="number" data-quick-increment="1,10,100" id="ggVision" min="0"></div>
         </div>
         </details>
         <button class="btn" onclick="calcGovGear()" data-i18n="optCalcGovGear">Oblicz koszt Governor Gear</button>

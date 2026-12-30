@@ -38,7 +38,7 @@
 <script src="js/site-config.js?v=5"></script>
 <script src="js/security.js?v=11"></script>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css?v=38">
+<link rel="stylesheet" href="css/style.css?v=39">
 <link rel="icon" type="image/svg+xml" href="app-icon.svg">
 </head>
 <body>
@@ -71,6 +71,7 @@
   <div id="configLoadStatus" class="login-err hidden" role="status"></div>
   <div id="appScreen" class="hidden" aria-live="polite"></div>
   <footer class="site-footer">
+    <p class="legal-footer-copy" data-i18n="legalFooterNotice"></p>
     <button type="button" class="legal-link" data-i18n="legalNoticeLink" onclick="document.getElementById('legalDialog').showModal()">Legal Notice</button>
   </footer>
 </div>
@@ -104,7 +105,7 @@
 <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="js/data.js?v=13"></script>
-<script src="js/app.js?v=47"></script>
+<script src="js/app.js?v=48"></script>
 <script>
 bootstrapReady = bootstrapReady.then(() => window.SITE_CONFIG.applyUrlLanguage());
 </script>

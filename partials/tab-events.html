@@ -95,21 +95,21 @@
         </div>
         <div class="grid3">
           <div><label data-i18n="pointsSpeed">Przyspieszenia (min):</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="kSpeed" min="0"></div>
-          <div><label data-i18n="pointsTg">Truegold:</label><input type="number" id="kTg" min="0"></div>
-          <div><label data-i18n="pointsTtg">Tempered Truegold:</label><input type="number" id="kTtg" min="0"></div>
+          <div><label data-i18n="pointsTg">Truegold:</label><input type="number" data-quick-increment="10,100,1000" id="kTg" min="0"></div>
+          <div><label data-i18n="pointsTtg">Tempered Truegold:</label><input type="number" data-quick-increment="10,100,1000" id="kTtg" min="0"></div>
         </div>
         <details class="ux-advanced">
           <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
           <div class="grid3">
-          <div><label data-i18n="pointsDust">Truegold Dust:</label><input type="number" id="kDust" min="0"></div>
-          <div><label data-i18n="pointsMythic">Mythic Shards:</label><input type="number" id="kMythic" min="0"></div>
-          <div><label data-i18n="pointsEpic">Epic Shards:</label><input type="number" id="kEpic" min="0"></div>
-          <div><label data-i18n="pointsEssence">Essence Stones:</label><input type="number" id="kEssence" min="0"></div>
-          <div><label data-i18n="pointsHammer">Forgehammers:</label><input type="number" id="kHammer" min="0"></div>
-          <div><label data-i18n="pointsMithril">Mithril:</label><input type="number" id="kMithril" min="0"></div>
-          <div><label data-i18n="pointsWidget">Widgets:</label><input type="number" id="kWidget" min="0"></div>
-          <div><label data-i18n="pointsCharm">Charm Score:</label><input type="number" id="kCharmPts" min="0"></div>
-          <div><label data-i18n="pointsGear">Governor Gear Score:</label><input type="number" id="kGearPts" min="0"></div>
+          <div><label data-i18n="pointsDust">Truegold Dust:</label><input type="number" data-quick-increment="100,1000,10000" id="kDust" min="0"></div>
+          <div><label data-i18n="pointsMythic">Mythic Shards:</label><input type="number" data-quick-increment="1,10,100" id="kMythic" min="0"></div>
+          <div><label data-i18n="pointsEpic">Epic Shards:</label><input type="number" data-quick-increment="1,10,100" id="kEpic" min="0"></div>
+          <div><label data-i18n="pointsEssence">Essence Stones:</label><input type="number" data-quick-increment="1,10,100" id="kEssence" min="0"></div>
+          <div><label data-i18n="pointsHammer">Forgehammers:</label><input type="number" data-quick-increment="1,10,100" id="kHammer" min="0"></div>
+          <div><label data-i18n="pointsMithril">Mithril:</label><input type="number" data-quick-increment="1,10,100" id="kMithril" min="0"></div>
+          <div><label data-i18n="pointsWidget">Widgets:</label><input type="number" data-quick-increment="1,10,100" id="kWidget" min="0"></div>
+          <div><label data-i18n="pointsCharm">Charm Score:</label><input type="number" data-quick-increment="1000,10000,100000" id="kCharmPts" min="0"></div>
+          <div><label data-i18n="pointsGear">Governor Gear Score:</label><input type="number" data-quick-increment="1000,10000,100000" id="kGearPts" min="0"></div>
           </div>
         </details>
         <details style="margin:10px 0">
@@ -198,7 +198,7 @@
         <div class="grid3">
           <div><label data-i18n="researchCurrentLevel">Obecny poziom badań (0–30):</label><input type="number" id="atgCurrent" value="0" min="0" max="30"></div>
           <div><label data-i18n="researchTargetLevel">Docelowy poziom (0–30):</label><input type="number" id="atgTarget" value="10" min="0" max="30"></div>
-          <div><label data-i18n="ownedTemperedTg">Posiadany Tempered Truegold:</label><input type="number" id="atgOwned" value="0" min="0"></div>
+          <div><label data-i18n="ownedTemperedTg">Posiadany Tempered Truegold:</label><input type="number" data-quick-increment="10,100,1000" id="atgOwned" value="0" min="0"></div>
           <div><label data-i18n="atgBaseCostLabel">Własny koszt startowy (poziom 1):</label><input type="number" id="atgBaseCost" value="10" min="1"></div>
           <div><label data-i18n="atgGrowthLabel">Własny mnożnik wzrostu na poziom:</label><input type="number" id="atgGrowth" value="1.12" min="1" step="0.01"></div>
         </div>
@@ -235,12 +235,12 @@
         <h2 data-i18n="backpackTitle">🎒 Kalkulator Plecaka Przyspieszeń</h2>
         <p class="calc-description" data-i18n="calcBagDescription">Enter the number of each speedup in your backpack.</p>
         <div class="grid6">
-          <div><label>1m:</label><input type="number" id="sp1m" min="0"></div>
-          <div><label>5m:</label><input type="number" id="sp5m" min="0"></div>
-          <div><label>1h:</label><input type="number" id="sp1h" min="0"></div>
-          <div><label>3h:</label><input type="number" id="sp3h" min="0"></div>
-          <div><label>8h:</label><input type="number" id="sp8h" min="0"></div>
-          <div><label>24h:</label><input type="number" id="sp24h" min="0"></div>
+          <div><label>1m:</label><input type="number" data-quick-increment="1,10,100" id="sp1m" min="0"></div>
+          <div><label>5m:</label><input type="number" data-quick-increment="1,10,100" id="sp5m" min="0"></div>
+          <div><label>1h:</label><input type="number" data-quick-increment="1,10,100" id="sp1h" min="0"></div>
+          <div><label>3h:</label><input type="number" data-quick-increment="1,10,100" id="sp3h" min="0"></div>
+          <div><label>8h:</label><input type="number" data-quick-increment="1,10,100" id="sp8h" min="0"></div>
+          <div><label>24h:</label><input type="number" data-quick-increment="1,10,100" id="sp24h" min="0"></div>
         </div>
         <button class="btn" onclick="calcBag()" data-i18n="backpackCalcBtn">Sumuj przyspieszenia</button>
         <div class="calc-actions">
@@ -278,7 +278,7 @@
               <option value="4" selected>4★</option><option value="5">5★ (MAX)</option>
             </select>
           </div>
-          <div><label data-i18n="ownedShards">Posiadane Shards:</label><input type="number" id="shOwned" min="0"></div>
+          <div><label data-i18n="ownedShards">Posiadane Shards:</label><input type="number" data-quick-increment="1,10,100" id="shOwned" min="0"></div>
         </div>
         <button class="btn" onclick="calcShards()" data-i18n="shardCalcBtn">Oblicz brakujące odłamki</button>
         <div id="shardOut" class="res hidden"></div>
@@ -292,8 +292,8 @@
         <p class="calc-description" data-i18n="petCalcHint">Enter the pet items in your backpack to estimate your upgrades and KvK Day 3 points.</p>
         <div class="grid3">
           <div><label data-i18n="petFoodLabel">Pet Food w plecaku:</label><input type="text" inputmode="decimal" data-quick-increment="1000,10000,50000" id="petFood" min="0"></div>
-          <div><label data-i18n="petMarksLabel">Taming Marks (1,000 pkt KvK):</label><input type="number" id="petMarks" min="0"></div>
-          <div><label data-i18n="petMedalsLabel">Advancement Medallions (15,000 pkt):</label><input type="number" id="petMedals" min="0"></div>
+          <div><label data-i18n="petMarksLabel">Taming Marks (1,000 pkt KvK):</label><input type="number" data-quick-increment="1,10,100" id="petMarks" min="0"></div>
+          <div><label data-i18n="petMedalsLabel">Advancement Medallions (15,000 pkt):</label><input type="number" data-quick-increment="1,10,100" id="petMedals" min="0"></div>
         </div>
         <button class="btn" onclick="calcPets()" data-i18n="petCalcBtn">Oblicz awans Zwierzaka i punkty KvK Day 3</button>
         <div id="petOut" class="res hidden"></div>
@@ -321,7 +321,7 @@
               <option value="12" data-i18n="vipTwelveMaxShards">VIP 12 (MAX — 3x Mythic Shard)</option>
             </select>
           </div>
-          <div><label data-i18n="vipOwned">Posiadane punkty VIP / Gemy:</label><input type="number" id="vipOwned" min="0"></div>
+          <div><label data-i18n="vipOwned">Posiadane punkty VIP / Gemy:</label><input type="number" data-quick-increment="100,1000,10000" id="vipOwned" min="0"></div>
         </div>
         <button class="btn info" onclick="calcVip()" data-i18n="vipCalcBtn">Oblicz koszt VIP</button>
         <div id="vipOut" class="res hidden"></div>
