@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "診断",
   "advisorProHistoryReport": "レポート",
   "advisorProHistoryAt": "{time}時点",
-  "advisorProHistoryShow": "詳細を表示"
+  "advisorProHistoryShow": "詳細を表示",
+  "transferTitle": "転送コード",
+  "transferPrivacy": "コードにはプロフィールが含まれます。信頼できる端末とのみ共有してください。",
+  "transferCopy": "転送コードをコピー",
+  "transferPaste": "転送コードを貼り付け",
+  "transferImport": "転送コードをインポート",
+  "transferCopied": "転送コードをコピーしました。",
+  "transferError": "コードをコピーできませんでした。JSONエクスポートを使用してください。"
 }

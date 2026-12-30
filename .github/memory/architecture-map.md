@@ -22,6 +22,7 @@
 - `doa_lang` — wybrany język; pakiety są pobierane przez `setLang()` i selektory `data-i18n*`.
 - `doa_nexus_player_state_v2` — lokalny stan pól i preferencji profilu; nie dodawać go ani innych danych gracza do cache Service Workera.
 - Eksport profilu używa formatu JSON v3 i zachowuje zgodność importu v2; obejmuje język, checklistę, historię diagnoz i okno wydarzenia.
+- Kod transferowy `DN1:` zawiera ten sam profil jako gzip/Base64; import ma limit skompresowanego i rozpakowanego wejścia, a pole kodu jest wyłączone z utrwalanych pól.
 - `doa_onboarding_complete_v1` — ukończenie onboardingu.
 - `doa_player_profile_v7` — starszy klucz profilu, usuwany przy resecie.
 - `doa_event_rates_{mode}` i `doa_event_mode` — stawki i tryb eventu.

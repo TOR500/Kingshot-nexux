@@ -215,6 +215,21 @@ async function verifyStateControls(page) {
   });
   await expect(page.locator("#audNick")).toHaveValue("Imported_Warrior");
 
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async value => { window.testTransferCode = value; } }
+    });
+  });
+  await page.locator("#tab-events details").filter({ has: page.locator("[data-i18n='transferTitle']") }).locator("summary").click();
+  await page.locator("[data-i18n='transferCopy']").click();
+  await expect.poll(() => page.evaluate(() => window.testTransferCode)).toMatch(/^DN1:/);
+  const transferCode = await page.evaluate(() => window.testTransferCode);
+  await page.evaluate(() => { document.getElementById("audNick").value = "Changed"; });
+  await page.locator("#playerTransferCode").fill(transferCode);
+  await page.locator("[data-i18n='transferImport']").click();
+  await expect(page.locator("#audNick")).toHaveValue("Imported_Warrior");
+  await expect(page.locator("#playerTransferCode")).toHaveValue("");
   await page.click("#stateResetBtn");
   await expect(page.locator("#resetDialog")).toBeVisible();
   await page.click("#resetDialog [data-i18n='resetConfirmProceed']");
@@ -283,6 +298,16 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("invalid transfer code does not change the profile", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='events']");
+    await page.locator("[data-i18n='transferTitle']").click();
+    await page.locator("#playerTransferCode").fill("DN1:invalid");
+    expect(await page.evaluate(() => capturePlayerState().fields.playerTransferCode)).toBeUndefined();
+    await page.locator("[data-i18n='transferImport']").click();
+    await expect(page.locator("#audNick")).toHaveValue("");
+    await expect(page.locator("#stateStatus")).toHaveText(await page.evaluate(() => t("stateImportError")));
+  });
   test("knowledge hub opens an existing formation calculator", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     const chapter = page.locator("#knowledgeHub details").first();

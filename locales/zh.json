@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "诊断",
   "advisorProHistoryReport": "报告",
   "advisorProHistoryAt": "于 {time}",
-  "advisorProHistoryShow": "显示详情"
+  "advisorProHistoryShow": "显示详情",
+  "transferTitle": "传输代码",
+  "transferPrivacy": "代码包含您的个人资料。请仅与可信设备分享。",
+  "transferCopy": "复制传输代码",
+  "transferPaste": "粘贴传输代码",
+  "transferImport": "导入传输代码",
+  "transferCopied": "传输代码已复制。",
+  "transferError": "无法复制代码。请改用 JSON 导出。"
 }

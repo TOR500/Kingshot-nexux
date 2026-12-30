@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "진단",
   "advisorProHistoryReport": "보고서",
   "advisorProHistoryAt": "{time}에",
-  "advisorProHistoryShow": "세부 정보 표시"
+  "advisorProHistoryShow": "세부 정보 표시",
+  "transferTitle": "전송 코드",
+  "transferPrivacy": "코드에 프로필이 포함됩니다. 신뢰할 수 있는 기기와만 공유하세요.",
+  "transferCopy": "전송 코드 복사",
+  "transferPaste": "전송 코드 붙여넣기",
+  "transferImport": "전송 코드 가져오기",
+  "transferCopied": "전송 코드를 복사했습니다.",
+  "transferError": "코드를 복사할 수 없습니다. JSON 내보내기를 사용하세요."
 }

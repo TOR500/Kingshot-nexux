@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "Diagnosis",
   "advisorProHistoryReport": "Laporan",
   "advisorProHistoryAt": "pada {time}",
-  "advisorProHistoryShow": "Tampilkan detail"
+  "advisorProHistoryShow": "Tampilkan detail",
+  "transferTitle": "Kode transfer",
+  "transferPrivacy": "Kode berisi profil Anda. Bagikan hanya ke perangkat tepercaya.",
+  "transferCopy": "Salin kode transfer",
+  "transferPaste": "Tempel kode transfer",
+  "transferImport": "Impor kode transfer",
+  "transferCopied": "Kode transfer disalin.",
+  "transferError": "Kode tidak dapat disalin. Gunakan ekspor JSON."
 }

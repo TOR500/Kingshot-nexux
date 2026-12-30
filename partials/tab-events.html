@@ -9,6 +9,14 @@
         <button id="stateResetBtn" class="btn-sm danger hidden" onclick="requestResetPlayerState()" data-i18n="stateReset">Reset</button>
         <span id="stateStatus" class="badge info hidden" role="status" aria-live="polite"></span>
       </div>
+      <details class="ux-advanced">
+        <summary data-i18n="transferTitle">Transfer code</summary>
+        <p data-i18n="transferPrivacy">The code contains your profile. Share it only with trusted devices.</p>
+        <button class="btn-sm" type="button" onclick="copyPlayerTransferCode()" data-i18n="transferCopy">Copy transfer code</button>
+        <label for="playerTransferCode" data-i18n="transferPaste">Paste transfer code</label>
+        <textarea id="playerTransferCode" rows="3" maxlength="1400000" spellcheck="false"></textarea>
+        <button class="btn-sm" type="button" onclick="importPlayerTransferCode()" data-i18n="transferImport">Import transfer code</button>
+      </details>
     </div>
     <div class="subtabs">
       <button class="subtab active" onclick="openEventSub('ev-kvk', this)" data-i18n="tabKvkPrep">🏆 KvK Prep & Punkty</button>

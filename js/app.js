@@ -1,4 +1,4 @@
-const ASSET_VERSION = "35";
+const ASSET_VERSION = "36";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -943,7 +943,7 @@ function getPlayerStateControls() {
   if (language) controls.push(language);
   return controls.filter(control => control.id &&
     !["file", "password", "button", "submit", "reset", "image"].includes(control.type) &&
-    !control.readOnly && !["playerStateImportInput", "advisorQuestion"].includes(control.id));
+    !control.readOnly && !["playerStateImportInput", "playerTransferCode", "advisorQuestion"].includes(control.id));
 }
 
 function getControlStateType(control) {
@@ -1320,18 +1320,66 @@ async function importPlayerState(files) {
     if (!files || files.length !== 1 || files[0].size > PLAYER_STATE_MAX_BYTES) {
       throw new Error("Unsupported player state file.");
     }
-    const state = JSON.parse(await files[0].text());
-    if (!state || ![2, 3].includes(state.version)) throw new Error("Unsupported player state version.");
-    const restored = applyPlayerState(state, { restoreSupplemental: true });
-    if (restored === 0) throw new Error("Player state contains no supported fields.");
-    await setLang(currentLang);
-    if (!savePlayerState(true)) throw new Error("Could not persist imported player state.");
-    setPlayerStateStatus("stateImported");
+    await importPlayerStateData(JSON.parse(await files[0].text()));
   } catch (error) {
     console.error("Could not import player state:", error);
     setPlayerStateStatus("stateImportError");
   } finally {
     if (input) input.value = "";
+  }
+}
+
+async function importPlayerStateData(state) {
+  if (!state || ![2, 3].includes(state.version)) throw new Error("Unsupported player state version.");
+  if (applyPlayerState(state, { restoreSupplemental: true }) === 0) throw new Error("Player state contains no supported fields.");
+  await setLang(currentLang);
+  if (!savePlayerState(true)) throw new Error("Could not persist imported player state.");
+  setPlayerStateStatus("stateImported");
+}
+
+async function copyPlayerTransferCode() {
+  try {
+    const bytes = new TextEncoder().encode(JSON.stringify(capturePlayerState()));
+    if (bytes.length > PLAYER_STATE_MAX_BYTES) throw new Error("Player state too large.");
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
+    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < compressed.length; i += 8192) {
+      binary += String.fromCharCode(...compressed.subarray(i, i + 8192));
+    }
+    await navigator.clipboard.writeText("DN1:" + btoa(binary));
+    setPlayerStateStatus("transferCopied");
+  } catch (error) {
+    console.error("Could not copy transfer code:", error);
+    setPlayerStateStatus("transferError");
+  }
+}
+
+async function importPlayerTransferCode() {
+  try {
+    const input = document.getElementById("playerTransferCode");
+    const code = input.value.trim();
+    if (!/^DN1:[A-Za-z0-9+/]+={0,2}$/.test(code) || code.length > 1400000) throw new Error("Invalid transfer code.");
+    const binary = atob(code.slice(4));
+    const compressed = Uint8Array.from(binary, char => char.charCodeAt(0));
+    const reader = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > PLAYER_STATE_MAX_BYTES) {
+        await reader.cancel();
+        throw new Error("Player state too large.");
+      }
+      chunks.push(value);
+    }
+    const contents = await new Blob(chunks).text();
+    await importPlayerStateData(JSON.parse(contents));
+    input.value = "";
+  } catch (error) {
+    setPlayerStateStatus("stateImportError");
   }
 }
 

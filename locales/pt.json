@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "Diagnóstico",
   "advisorProHistoryReport": "Relatório",
   "advisorProHistoryAt": "às {time}",
-  "advisorProHistoryShow": "Mostrar detalhes"
+  "advisorProHistoryShow": "Mostrar detalhes",
+  "transferTitle": "Código de transferência",
+  "transferPrivacy": "O código contém seu perfil. Compartilhe-o apenas com dispositivos confiáveis.",
+  "transferCopy": "Copiar código de transferência",
+  "transferPaste": "Colar código de transferência",
+  "transferImport": "Importar código de transferência",
+  "transferCopied": "Código de transferência copiado.",
+  "transferError": "Não foi possível copiar o código. Use a exportação JSON."
 }

@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "Teşhis",
   "advisorProHistoryReport": "Rapor",
   "advisorProHistoryAt": "{time} tarihinde",
-  "advisorProHistoryShow": "Ayrıntıları göster"
+  "advisorProHistoryShow": "Ayrıntıları göster",
+  "transferTitle": "Aktarım kodu",
+  "transferPrivacy": "Kod profilinizi içerir. Yalnızca güvendiğiniz cihazlarla paylaşın.",
+  "transferCopy": "Aktarım kodunu kopyala",
+  "transferPaste": "Aktarım kodunu yapıştır",
+  "transferImport": "Aktarım kodunu içe aktar",
+  "transferCopied": "Aktarım kodu kopyalandı.",
+  "transferError": "Kod kopyalanamadı. JSON dışa aktarmayı kullanın."
 }
