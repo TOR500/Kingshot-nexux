@@ -1,8 +1,8 @@
 {
-  "name": "Kingshot Nexus Pro",
-  "short_name": "Kingshot Pro",
+  "name": "TITAN NEXUS",
+  "short_name": "TITAN NEXUS",
   "id": "./",
-  "description": "Independent Kingshot fan tools for account planning and alliance workflows.",
+  "description": "Tactical AI & Strategy Calculator — independent tools built for Kingshot commanders.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

@@ -28,6 +28,7 @@
 - `doa_player_profile_v7` — starszy klucz profilu, usuwany przy resecie.
 - `doa_event_rates_{mode}` i `doa_event_mode` — stawki i tryb eventu.
 - `doa_player_view_v1` — lokalna preferencja widoczności narzędzi DOA; nie jest uwierzytelnieniem.
+- `titan_playstyle_v1` — lokalny wybór roli doradcy (F2P, Low-Spender, Rally Leader, Garrison Captain); reset profilu usuwa go, a oba widoki używają tej samej wartości.
 - `doa_advisor_pro_history_v1` — najwyżej pięć lokalnych diagnoz/raportów z ISO UTC; reset profilu usuwa historię.
 - `doa_advisor_pro_event_window_v1` — okno wydarzenia jawnie podane przez gracza w UTC, bez domyślnych terminów; reset usuwa okno.
 - `sessionStorage` `doa_calc_scenarios_v1:{outputId}` — dwa warianty wyniku i wejść dla istniejącego kalkulatora, z oznaczeniem języka i demo; reset usuwa warianty.
@@ -35,6 +36,7 @@
 - `doa_calc_history_v1` — maksymalnie 10 lokalnych wpisów: identyfikator kalkulatora, bezpieczne podsumowanie wyniku, znacznik czasu, tryb demo, wejścia kalkulatora i surowe skończone wyniki liczbowe. Nazwy, listy rosterów i listy graczy nie są utrwalane; wspólny `js/unified-advisor.js` waliduje i udostępnia ustrukturyzowane wpisy obu widokom doradcy. Reset profilu usuwa oba klucze.
 - `js/unified-advisor.js` tworzy ten sam lokalizowany werdykt dla Wargame Brain i Mini-Andrzeja; wykrywa wyłącznie jawne braki z obsługiwanych surowych wyników lub znanego odniesienia T11, bez rankingu nieporównywalnych jednostek. Udostępnianie tekstu i PNG korzysta z raportu bez nazw graczy i wyłącznie z `SITE_CONFIG.productionUrl`.
 - Mini-Andrzej pokazuje najpierw briefing i ręcznie wybrany event; checklistę i Wargame zwija w `#miniAdvisorTools`, aby zmniejszyć pierwszy ekran mobilny.
+- `#titanScenarios` pokazuje zapisane w sesji warianty jednego kalkulatora; `#titanTactics` przenosi referencyjną formację do `#mMode`, bez nadpisywania pojemności marszu.
 
 ## Lokalizacja i cache
 

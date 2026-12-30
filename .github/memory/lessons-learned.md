@@ -17,3 +17,4 @@
 - Pole wklejanego kodu transferowego należy wykluczyć z ogólnego zbierania pól profilu; inaczej kod może zostać zapisany lub dołączony do kolejnego eksportu.
 - Wykrywacz bottleneck może nazywać tylko jawny brak z walidowanego, nie-demo wyniku o znanym schemacie albo udokumentowanego odniesienia profilu; nie porównuj zasobów o różnych jednostkach ani nie nazywaj luki planu globalnym priorytetem konta.
 - Briefing główny i Mini powinny korzystać z jednego generatora raportu. Kopia/PNG może zawierać tylko lokalizowane wnioski, jawne dane obliczenia bez identyfikatorów gracza i kanoniczny adres `SITE_CONFIG.productionUrl`.
+- Rola taktyczna może zmieniać wskazówki, ale nie jest podstawą do wymyślania statystyk, kosztów ani gwarantowanej kontry. Formacje PvP i garnizonu są tylko udokumentowanymi punktami wyjścia.

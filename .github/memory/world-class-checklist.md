@@ -28,3 +28,4 @@
 - [ ] Kod transferowy traktuj jak dane profilu: ostrzegaj przed udostępnianiem, ogranicz rozmiar po dekompresji i nie zapisuj pola kodu w profilu.
 - [ ] Wspólny doradca pokazuje wyraźny stan pusty/demo/realny; bottleneck wynika wyłącznie ze zweryfikowanych jawnych braków i nie porównuje niezgodnych jednostek. Raport tekstowy i Retina PNG zachowują język, oznaczenie demo oraz bezpieczny URL strony.
 - [ ] Mini-Andrzej stawia briefing i ręczny wybór wydarzenia na pierwszym ekranie; dłuższe checklisty/narzędzia są dostępne w zwijanym panelu z celami dotykowymi i poprawnym działaniem klawiatury.
+- [ ] Sprawdź wspólny profil roli, reset i odczyt scenariuszy A/B oraz transfer referencyjnej formacji bez zmiany pojemności marszu; nie przedstawiaj presetów jako gwarantowanych kontr.

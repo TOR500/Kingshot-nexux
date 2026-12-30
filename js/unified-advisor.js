@@ -7,7 +7,8 @@
     player: "doa_nexus_player_state_v2",
     legacyPlayer: "doa_player_profile_v7",
     favorites: "doa_calc_favorites_v1",
-    history: "doa_calc_history_v1"
+    history: "doa_calc_history_v1",
+    playstyle: "titan_playstyle_v1"
   });
   const LIMITS = Object.freeze({ player: 1000000, library: 200000 });
   const T11_REFERENCE = Object.freeze({ truegold: 10324, dust: 13421, gold: 3974000 });
@@ -98,6 +99,112 @@
   let langObserver = null;
   let initialized = false;
   let lastBriefing = "";
+  let currentPlaystyle = "f2p";
+  const PLAYSTYLES = new Set(["f2p", "low", "leader", "garrison"]);
+
+  function readPlaystyle() {
+    const stored = storageRead(KEYS.playstyle, 30);
+    if (PLAYSTYLES.has(stored.value)) currentPlaystyle = stored.value;
+    else if (stored.present) currentPlaystyle = "f2p";
+    return currentPlaystyle;
+  }
+
+  function setPlaystyle(value) {
+    currentPlaystyle = PLAYSTYLES.has(value) ? value : "f2p";
+    try { window.localStorage.setItem(KEYS.playstyle, currentPlaystyle); } catch (_) {}
+    renderAll();
+    window.updateWargamePlan?.();
+  }
+
+  function appendPlaystyle(parent) {
+    const role = readPlaystyle();
+    const paragraph = document.createElement("p");
+    const advice = {
+      f2p: "wargameGemsF2p",
+      low: "wargameGemsLow",
+      leader: "wargameGemsLeader",
+      garrison: "advisorFormation"
+    };
+    paragraph.textContent = translate(advice[role]);
+    parent.append(paragraph);
+    const action = calculatorLink(role === "garrison" ? "marchOut" :
+      role === "leader" ? "raidSyncOut" : "bagOut");
+    if (action) parent.append(action);
+  }
+
+  function renderTools() {
+    const role = readPlaystyle();
+    document.querySelectorAll("[data-playstyle]").forEach(select => { select.value = role; });
+    const select = document.getElementById("titanScenarioCalculator");
+    const results = document.getElementById("titanScenarioResults");
+    if (select && results) {
+      const selected = select.value;
+      const options = Object.keys(CALCULATORS).map(id => {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = document.getElementById(id)?.closest(".calculator-card")
+          ?.querySelector("h2")?.textContent.trim() || translate(CALCULATORS[id].label);
+        return option;
+      });
+      const signature = JSON.stringify(options.map(option => [option.value, option.textContent]));
+      if (select.dataset.optionsSignature !== signature) {
+        select.replaceChildren(...options);
+        if (Object.hasOwn(CALCULATORS, selected)) select.value = selected;
+        select.dataset.optionsSignature = signature;
+      }
+      const scenarios = window.readCalculatorScenarios?.(select.value) || {};
+      const resultSignature = JSON.stringify([select.value, document.documentElement.lang, scenarios]);
+      if (results.dataset.resultSignature !== resultSignature) {
+        results.replaceChildren();
+        for (const slot of ["A", "B"]) {
+          const scenario = scenarios[slot];
+          if (!scenario) continue;
+          const item = document.createElement("p");
+          item.textContent = `${slot}${scenario.demo ? ` · ${translate("calcDemoBadge")}` : ""}: ${scenario.result}`;
+          const inputs = document.createElement("details");
+          const summary = document.createElement("summary");
+          summary.textContent = translate("calcScenarioInputs");
+          const values = document.createElement("p");
+          values.textContent = scenario.inputs.map(input => `${input.label}: ${input.value}`).join(" · ");
+          inputs.append(summary, values);
+          results.append(item, inputs);
+        }
+        if (!results.childNodes.length) results.textContent = translate("calcScenarioUnavailable");
+        results.dataset.resultSignature = resultSignature;
+      }
+    }
+    const tacticalResult = document.getElementById("titanTacticsResult");
+    if (tacticalResult) {
+      const defensive = document.getElementById("titanOpponent")?.value === "rally" || role === "garrison";
+      tacticalResult.textContent = translate(defensive ? "marchModeDefense" : "marchModePvp");
+    }
+  }
+
+  function handleToolsChange(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.matches("[data-playstyle]")) setPlaystyle(target.value);
+    else if (target.matches("#titanScenarioCalculator, #titanOpponent")) renderTools();
+  }
+
+  function handleToolsClick(event) {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("#titanScenarioOpen")) {
+      const id = document.getElementById("titanScenarioCalculator")?.value;
+      if (Object.hasOwn(CALCULATORS, id)) {
+        navigateToCalculator(id);
+        const section = document.querySelector(`[data-calc-scenario-for="${id}"]`);
+        section?.scrollIntoView({ block: "center" });
+      }
+    } else if (event.target.closest("#titanApplyFormation")) {
+      const select = document.getElementById("mMode");
+      if (!select) return;
+      const defensive = document.getElementById("titanOpponent")?.value === "rally" || readPlaystyle() === "garrison";
+      select.value = defensive ? "def" : "pvp";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      navigateToCalculator("marchOut");
+    }
+  }
 
   function translate(key, fallbackKey) {
     const get = typeof window.t === "function" ? window.t : value => value;
@@ -558,6 +665,7 @@
       const notice = document.createElement("p");
       notice.textContent = translate("calcDemoNotice");
       root.append(title, notice);
+      appendPlaystyle(root);
       appendVerdict(root, snapshot, { demo: true });
       appendDemoPlan(root, assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust));
       siteLink(root);
@@ -567,6 +675,7 @@
     const heading = document.createElement("h2");
     heading.textContent = translate("wargameTitle");
     root.append(heading);
+    appendPlaystyle(root);
     appendVerdict(root, snapshot);
     const status = document.createElement("p");
     status.textContent = playerStatus(snapshot.player);
@@ -619,8 +728,8 @@
 
   function shareText() {
     const { root, snapshot, demo } = buildBriefing({ demo: demoVisible });
-    if (demo) return root.innerText || root.textContent || "";
-    const parts = [translate("wargameTitle"),
+    if (demo) return `${window.SITE_CONFIG?.brand || "TITAN NEXUS"}\n${root.innerText || root.textContent || ""}`;
+    const parts = [window.SITE_CONFIG?.brand || "TITAN NEXUS", translate("wargameTitle"),
       translate(snapshot.player.status === "user" || snapshot.liveHistory.length ?
         "unifiedAdvisorStateReal" : "unifiedAdvisorStateNoData")];
     const bottleneck = recordedBottleneck(snapshot);
@@ -686,7 +795,7 @@
       context.fillRect(24, 24, 552, 2);
       context.fillStyle = "#f59e0b";
       context.font = "bold 18px system-ui, sans-serif";
-      context.fillText(translate("wargameTitle"), 28, 54, 540);
+      context.fillText(window.SITE_CONFIG?.brand || "TITAN NEXUS", 28, 54, 540);
       context.fillStyle = "#e5e7eb";
       context.font = "12px system-ui, sans-serif";
       const lines = shareText().split(/\r?\n/).slice(1, 8);
@@ -699,7 +808,7 @@
       const site = window.SITE_CONFIG?.productionUrl;
       if (site) context.fillText(site, 28, 288, 540);
       const link = document.createElement("a");
-      link.download = "doa-ai-tactical-briefing.png";
+      link.download = "titan-nexus-ai-tactical-briefing.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
       return true;
@@ -724,6 +833,7 @@
   }
 
   function renderAll() {
+    renderTools();
     renderBriefing();
     renderMiniBriefing();
     const demo = document.getElementById("unifiedDemo");
@@ -764,6 +874,7 @@
   }
 
   function handleStorage(event) {
+    if (event.key === KEYS.playstyle && !PLAYSTYLES.has(event.newValue)) currentPlaystyle = "f2p";
     if (!event.key || Object.values(KEYS).includes(event.key)) scheduleRefresh();
   }
 
@@ -781,6 +892,8 @@
     if (initialized || typeof document === "undefined") return api;
     initialized = true;
     document.addEventListener("click", handleClick);
+    document.addEventListener("click", handleToolsClick);
+    document.addEventListener("change", handleToolsChange);
     document.addEventListener("input", scheduleRefresh, true);
     document.addEventListener("change", scheduleRefresh, true);
     document.addEventListener("click", scheduleRefresh, true);
@@ -810,6 +923,8 @@
   function destroy() {
     if (!initialized) return;
     document.removeEventListener("click", handleClick);
+    document.removeEventListener("click", handleToolsClick);
+    document.removeEventListener("change", handleToolsChange);
     document.removeEventListener("input", scheduleRefresh, true);
     document.removeEventListener("change", scheduleRefresh, true);
     document.removeEventListener("click", scheduleRefresh, true);
@@ -837,6 +952,7 @@
     shareText,
     copyShare,
     openDataEntry,
+    resetPlaystyle: () => { currentPlaystyle = "f2p"; renderAll(); },
     navigateToCalculator,
     renderShare,
     get requiredTranslationKeys() { return [...REQUIRED_TRANSLATION_KEYS]; },

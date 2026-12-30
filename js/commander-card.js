@@ -4,7 +4,7 @@
   const CARD_WIDTH = 1200;
   const CARD_HEIGHT = 630;
   const PIXEL_RATIO = 2;
-  const CARD_NAME = "doa-commander-card.png";
+  const CARD_NAME = "titan-nexus-commander-card.png";
   let dialog;
   let canvas;
   let accessibleSummary;
@@ -167,7 +167,7 @@
     ctx.font = "700 62px Georgia,serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("D", 48, 56);
+    ctx.fillText("T", 48, 56);
     ctx.restore();
   }
 
@@ -198,7 +198,7 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#f5b041";
     ctx.font = "700 27px system-ui,sans-serif";
-    ctx.fillText("DOA • KINGSHOT NEXUS PRO", 172, 86);
+    ctx.fillText("TITAN NEXUS", 172, 86);
     ctx.fillStyle = "#f8fafc";
     ctx.font = "700 34px system-ui,sans-serif";
     ctx.fillText(translate("battleStatusTitle"), 172, 132);

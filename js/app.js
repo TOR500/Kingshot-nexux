@@ -1,4 +1,4 @@
-const ASSET_VERSION = "46";
+const ASSET_VERSION = "47";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -441,7 +441,8 @@ function getWargamePlanText() {
   const gems = t({
     f2p: "wargameGemsF2p",
     low: "wargameGemsLow",
-    leader: "wargameGemsLeader"
+    leader: "wargameGemsLeader",
+    garrison: "advisorFormation"
   }[profile]);
   return [
     t("wargameTacticalLabel"),
@@ -527,6 +528,7 @@ async function copyAllianceReport() {
   const status = updateBattleStatus();
   if (!status.hasData) return;
   const lines = [
+    window.SITE_CONFIG.brand,
     t("subTitle"),
     currentProfileMode === "demo" && t("profileModeDemo"),
     `${t("commanderRankStatus")} ${document.getElementById("audRankBadge")?.textContent.trim() ||
@@ -963,6 +965,8 @@ function getPlayerStateControls() {
   if (language) controls.push(language);
   return controls.filter(control => control.id &&
     !["file", "password", "button", "submit", "reset", "image"].includes(control.type) &&
+    !control.hasAttribute("data-playstyle") &&
+    !["titanScenarioCalculator", "titanOpponent"].includes(control.id) &&
     !control.readOnly && !["playerStateImportInput", "playerTransferCode", "advisorQuestion"].includes(control.id));
 }
 
@@ -1423,6 +1427,8 @@ function resetPlayerState() {
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;
   localStorage.removeItem(PLAYER_STATE_KEY);
+  localStorage.removeItem("titan_playstyle_v1");
+  window.UnifiedAdvisor?.resetPlaystyle();
   localStorage.removeItem("doa_player_profile_v7");
   EVENT_RATE_MODES.forEach(mode => localStorage.removeItem("doa_event_rates_" + mode));
   localStorage.removeItem("doa_event_mode");

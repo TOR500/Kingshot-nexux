@@ -31,6 +31,13 @@
     <p data-i18n="advisorIntro"></p>
     <section class="kvk-checklist" aria-labelledby="unifiedMiniTitle">
       <h3 id="unifiedMiniTitle" data-i18n="advisorProTitle"></h3>
+      <label for="miniPlaystyle" data-i18n="wargameProfileLabel"></label>
+      <select id="miniPlaystyle" data-playstyle>
+        <option value="f2p" data-i18n="wargameProfileF2p"></option>
+        <option value="low" data-i18n="wargameProfileLow"></option>
+        <option value="leader" data-i18n="wargameProfileLead"></option>
+        <option value="garrison" data-i18n="titanProfileGarrison"></option>
+      </select>
       <div id="unifiedMiniBriefing" role="region" aria-live="polite"></div>
       <div class="calc-quick-actions">
         <button type="button" class="btn-sm" id="unifiedMiniShare" data-i18n="unifiedAdvisorShareLabel"></button>
@@ -125,10 +132,11 @@
         <option value="tg58" data-i18n="wargameStageTg58"></option>
       </select>
       <label for="wargameProfile" data-i18n="wargameProfileLabel"></label>
-      <select id="wargameProfile" onchange="updateWargamePlan()">
+      <select id="wargameProfile" data-playstyle onchange="updateWargamePlan()">
         <option value="f2p" data-i18n="wargameProfileF2p"></option>
         <option value="low" data-i18n="wargameProfileLow"></option>
         <option value="leader" data-i18n="wargameProfileLead"></option>
+        <option value="garrison" data-i18n="titanProfileGarrison"></option>
       </select>
       <div id="wargamePlan" class="res wargame-plan" role="status" aria-live="polite"></div>
       <button type="button" class="btn-sm" id="wargameCopy" onclick="copyWargamePlan()" data-i18n="wargameCopy"></button>
@@ -248,6 +256,13 @@
 <section class="sec command-center" data-tab="audit" data-i18n-aria-label="navAuditStart" aria-label="Command Center">
   <section class="kvk-checklist" aria-labelledby="unifiedBriefingTitle">
     <h2 id="unifiedBriefingTitle" data-i18n="wargameTitle"></h2>
+    <label for="mainPlaystyle" data-i18n="wargameProfileLabel"></label>
+    <select id="mainPlaystyle" data-playstyle>
+      <option value="f2p" data-i18n="wargameProfileF2p"></option>
+      <option value="low" data-i18n="wargameProfileLow"></option>
+      <option value="leader" data-i18n="wargameProfileLead"></option>
+      <option value="garrison" data-i18n="titanProfileGarrison"></option>
+    </select>
     <div id="unifiedBriefing" role="region" aria-live="polite"></div>
     <div class="calc-quick-actions">
       <button type="button" class="btn-sm" id="unifiedShare" data-i18n="unifiedAdvisorShareLabel"></button>
@@ -257,6 +272,27 @@
       <button type="button" class="btn-sm" id="unifiedEnterData" data-i18n="manualProfileAction"></button>
       <button type="button" class="btn" id="unifiedDemo" data-i18n="calcShowDemo"></button>
     </div>
+    <details class="ux-advanced" id="titanScenarios">
+      <summary data-i18n="titanScenarioTitle"></summary>
+      <p data-i18n="titanScenarioHint"></p>
+      <label for="titanScenarioCalculator" data-i18n="calcDetailsLabel"></label>
+      <select id="titanScenarioCalculator"></select>
+      <div id="titanScenarioResults" aria-live="polite"></div>
+      <button type="button" class="btn-sm" id="titanScenarioOpen" data-i18n="calcDetailsLabel"></button>
+    </details>
+    <details class="ux-advanced" id="titanTactics">
+      <summary data-i18n="titanTacticsTitle"></summary>
+      <p data-i18n="titanTacticsHint"></p>
+      <label for="titanOpponent" data-i18n="titanOpponentLabel"></label>
+      <select id="titanOpponent">
+        <option value="infantry" data-i18n="heroInfantry"></option>
+        <option value="cavalry" data-i18n="heroCavalry"></option>
+        <option value="archers" data-i18n="heroArcher"></option>
+        <option value="rally" data-i18n="titanStrongerRally"></option>
+      </select>
+      <p id="titanTacticsResult" aria-live="polite"></p>
+      <button type="button" class="btn-sm" id="titanApplyFormation" data-i18n="titanApply"></button>
+    </details>
   </section>
   <section class="kvk-checklist" id="commandSprintBar" aria-labelledby="commandSprintTitle">
     <h3 id="commandSprintTitle" data-i18n="advisorProSprintTitle"></h3>
