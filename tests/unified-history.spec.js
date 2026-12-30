@@ -80,6 +80,94 @@ test("bag demo uses its actual numeric compute result and non-configured output 
   expect(JSON.stringify(ordinary)).not.toContain("unused private value");
 });
 
+test("eight calculators save their own raw results and only relevant entered inputs, including demo", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const cases = [
+    { id: "petOut", action: "calcPets()", fields: { petFood: "10000", petMarks: "3", petMedals: "2" },
+      inputs: { petFood: "10000", petMarks: "3", petMedals: "2" }, outputs: { pts: 38000 } },
+    { id: "vipOut", action: "calcVip()", fields: { vipCur: "8", vipTar: "10", vipOwned: "1000" },
+      inputs: { vipCur: "8", vipTar: "10", vipOwned: "1000" }, outputs: { neededTotal: 900000, req: 899000 } },
+    { id: "top3Out", action: "calcTop3Gear()", fields: { budHam: "30", budMit: "7", infC: "9", infMi: "88" },
+      inputs: { budHam: "30", budMit: "7", infC: "9" }, absent: ["infMi", "arcMi", "cavMi"],
+      outputs: { hammersSpent: 30, hammersRemaining: 0, masterySteps: 3 } },
+    { id: "widgetOut", action: "calcWidgets()", fields: { widCur: "0", widTar: "2", widOwned: "3" },
+      inputs: { widCur: "0", widTar: "2", widOwned: "3" }, outputs: { needed: 15, missing: 12, kvkPts: 120000 } },
+    { id: "govOut", action: "calcGovCharms()", fields: {
+      ...Object.fromEntries(["inf", "arc", "cav"].flatMap(type =>
+        Array.from({ length: 6 }, (_, index) => [`ch_${type}_${index + 1}`, "1"]))),
+      cGuides: "5", cDesigns: "5", cSecrets: "", chiefGearSlot1: "green", ggSatin: "2000", ggThreads: "25"
+    }, inputs: { ch_inf_1: "1", cGuides: "5", chiefGearSlot1: "green", ggSatin: "2000", ggThreads: "25" },
+    absent: ["cSecrets"], outputs: { upgrades: 1, totalStatGain: 1.5, totalCharmScore: 150, kvkPts: 10500 } },
+    { id: "ggOut", action: "calcGovGear()", fields: { ggCur: "green", ggTar: "purple1", ggPieces: "1", ggSatin: "1000", ggThreads: "10", ggVision: "" },
+      inputs: { ggCur: "green", ggTar: "purple1", ggPieces: "1", ggSatin: "1000" }, absent: ["ggVision"],
+      outputs: { reqS: 14000, reqT: 140, gainScore: 7500, kvkPts: 270000 } },
+    { id: "troopOut", action: "calcTroops()", fields: { trMode: "promo", trFromTier: "t8", trTier: "t10", trCount: "100", trSpeed: "0", trBuff: "0", sp1m: "2", sp5m: "0", sp1h: "0", sp3h: "0", sp8h: "0", sp24h: "0" },
+      inputs: { trMode: "promo", trFromTier: "t8", trCount: "100", sp1m: "2" },
+      outputs: { realSec: 3800, speedMins: 64, troopPts: 44000, bagSpeedMins: 2, bread: 47000 } },
+    { id: "healOut", action: "calcHeal()", fields: { wTotal: "1000", wBatch: "500", hSpeed: "0", hHelps: "1", healAutoWindow: "30", kvkDead: "100", triageGems: "10" },
+      inputs: { wTotal: "1000", wBatch: "500", hHelps: "1", kvkDead: "100" },
+      outputs: { batches: 2, finalBatchSec: 1503, recommendedBatch: 592, kvkSaved: 90, enlistSaved: 70 } }
+  ];
+  for (const item of cases) {
+    await page.evaluate(({ id, fields }) => {
+      openAdvisorCalculator(id);
+      for (const [key, value] of Object.entries(fields)) document.getElementById(key).value = value;
+      const card = document.getElementById(id).closest(".calculator-card");
+      const privateInput = document.createElement("input");
+      privateInput.type = "text";
+      privateInput.value = "private value";
+      card.append(privateInput);
+    }, item);
+    const card = page.locator(`#${item.id}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]");
+    await card.locator(`button[onclick="${item.action}"]`).click();
+    await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]")[0]?.id, HISTORY)).toBe(item.id);
+    const entry = await page.evaluate(key => JSON.parse(localStorage.getItem(key))[0], HISTORY);
+    expect(entry.demo).toBe(false);
+    expect(entry.inputs).toEqual(expect.objectContaining(item.inputs));
+    for (const key of item.absent || []) expect(entry.inputs[key]).toBeUndefined();
+    expect(entry.outputs).toEqual(expect.objectContaining(item.outputs));
+    expect(Object.values(entry.outputs).every(value => Number.isFinite(value))).toBe(true);
+    expect(JSON.stringify(entry)).not.toContain("private value");
+    const oldTime = entry.time;
+    await card.locator("[data-calc-action='demo']").click();
+    await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]")[0]?.demo, HISTORY)).toBe(true);
+    const demo = await page.evaluate(key => JSON.parse(localStorage.getItem(key))[0], HISTORY);
+    expect(demo.id).toBe(item.id);
+    expect(demo.time).toBeGreaterThanOrEqual(oldTime);
+    expect(Object.values(demo.outputs).every(value => Number.isFinite(value))).toBe(true);
+    for (const [key, value] of Object.entries(demo.inputs)) {
+      expect(await page.locator(`#${key}`).inputValue()).toBe(value);
+    }
+    expect(JSON.stringify(demo)).not.toContain("private value");
+  }
+});
+
+test("dependent input changes, invalid fields and ignored troop selections do not misattribute results", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => openAdvisorCalculator("troopOut"));
+  const card = page.locator("#troopOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]");
+  const button = card.locator("button[onclick='calcTroops()']");
+  await page.evaluate(() => {
+    document.getElementById("trMode").value = "new";
+    document.getElementById("sp1m").value = "1";
+  });
+  await button.click();
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]").length, HISTORY)).toBe(1);
+  const first = await page.evaluate(key => JSON.parse(localStorage.getItem(key))[0], HISTORY);
+  expect(first.inputs.trFromTier).toBeUndefined();
+  expect(first.inputs.sp1m).toBe("1");
+  await button.evaluate(element => element.addEventListener("click", () => {
+    document.getElementById("sp1m").value = "5";
+  }, { once: true }));
+  await button.click();
+  await page.waitForTimeout(50);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, HISTORY)).toBe(1);
+  await page.evaluate(() => { document.getElementById("trCount").value = "1000000000001"; });
+  await button.click();
+  await page.waitForTimeout(50);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, HISTORY)).toBe(1);
+});
+
 test("text inputs are not persisted, history stays bounded, and reset cancels pending writes", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await page.evaluate(() => openAdvisorCalculator("tgOut"));

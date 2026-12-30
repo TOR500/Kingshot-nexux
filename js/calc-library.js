@@ -20,6 +20,21 @@
     ["garrison", "calcPresetGarrison", [50, 30, 20]],
     ["f2p", "calcPresetF2p", [50, 20, 30]]
   ];
+  const structuredInputs = {
+    top3Out: () => ["heroOptGoal", "budHam", "budMit",
+      ...["inf", "arc", "cav"].flatMap(type => ["C", "G", "H", "B", "M"].map(part => type + part))],
+    widgetOut: () => ["widCur", "widTar", "widOwned"],
+    govOut: () => ["cGuides", "cDesigns", "cSecrets",
+      ...["inf", "arc", "cav"].flatMap(type => Array.from({ length: 6 }, (_, index) => `ch_${type}_${index + 1}`)),
+      ...Array.from({ length: 6 }, (_, index) => `chiefGearSlot${index + 1}`),
+      ...(["chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3", "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6"]
+        .some(id => document.getElementById(id)?.value) ? ["ggSatin", "ggThreads", "ggVision"] : [])],
+    ggOut: () => ["ggCur", "ggTar", "ggPieces", "ggSatin", "ggThreads", "ggVision"],
+    troopOut: () => ["trMode", "trTier", "trCount", "trSpeed", "trBuff",
+      ...(document.getElementById("trMode")?.value === "promo" ? ["trFromTier"] : []),
+      ...(window.DoaGameMath ? ["sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h"] : [])],
+    healOut: () => ["wTotal", "wBatch", "hSpeed", "hHelps", "healAutoWindow", "kvkDead", "triageGems"]
+  };
 
   function read(key) {
     try {
@@ -215,8 +230,11 @@
         [...card.querySelectorAll("#bearCustomLeader, #bearCustomJoiners")].some(input => input.value.trim())) return null;
     const values = {};
     const demoBag = output.id === "bagOut" && output.dataset.calcDemo === "true";
-    const controls = card.querySelectorAll(demoBag ? "[data-calc-demo-panel] [data-calc-demo-field]" : "input, select, textarea");
+    const controls = structuredInputs[output.id] ?
+      structuredInputs[output.id]().map(id => document.getElementById(id)) :
+      card.querySelectorAll(demoBag ? "[data-calc-demo-panel] [data-calc-demo-field]" : "input, select, textarea");
     for (const control of controls) {
+      if (!control) return null;
       if (output.contains(control) || control.disabled || control.closest("[data-calc-demo-panel]") && !demoBag) continue;
       const value = control.value;
       if (!value) {
@@ -252,6 +270,15 @@
       typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 1e15);
     return values.length && values.length <= 128 ? Object.fromEntries(values) : null;
   }
+
+  window.recordCalculatorComputation = (id, result) => {
+    if (!activeCalculation || activeCalculation.output !== id || !structuredInputs[id]) return;
+    const output = document.getElementById(id);
+    const card = output?.closest(".calculator-card");
+    if (!card) return;
+    activeCalculation.computed = { ...result };
+    activeCalculation.computedInputs = rawInputs(card, output);
+  };
 
   function observeUserCalculation(event) {
     if (!event.isTrusted || !(event.target instanceof Element)) return;
@@ -296,6 +323,8 @@
       });
       const inputs = rawInputs(card, output);
       if (!changed || calculation.failed || calculation.computed?.error || !result || !inputs ||
+          (structuredInputs[output.id] && (!calculation.computed || !calculation.computedInputs ||
+            JSON.stringify(inputs) !== JSON.stringify(calculation.computedInputs))) ||
           !calculation.inputs || JSON.stringify(inputs) !== JSON.stringify(calculation.inputs) ||
           result !== calculation.result || (output.dataset.calcDemo === "true") !== calculation.demo) return;
       const entry = { id: output.id, result, time: Date.now(), demo: output.dataset.calcDemo === "true", inputs };
