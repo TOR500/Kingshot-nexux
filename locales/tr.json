@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "dövme çekici",
   "unifiedAdvisorShareLabel": "Yapay zekâ raporunu paylaş",
   "unifiedAdvisorPngLabel": "Rapor PNG’sini indir",
-  "unifiedAdvisorToolsSummary": "Daha fazla taktik aracı"
+  "unifiedAdvisorToolsSummary": "Daha fazla taktik aracı",
+  "unifiedAdvisorRunDemo": "Yapay zekâ simülasyonunu başlat (DEMO)"
 }

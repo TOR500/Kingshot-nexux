@@ -33,6 +33,8 @@
 - `sessionStorage` `doa_calc_scenarios_v1:{outputId}` — dwa warianty wyniku i wejść dla istniejącego kalkulatora, z oznaczeniem języka i demo; reset usuwa warianty.
 - `doa_calc_favorites_v1` — lokalna lista identyfikatorów ulubionych z 21 istniejących kalkulatorów.
 - `doa_calc_history_v1` — maksymalnie 10 lokalnych wpisów: identyfikator kalkulatora, bezpieczne podsumowanie wyniku, znacznik czasu, tryb demo, wejścia kalkulatora i surowe skończone wyniki liczbowe. Nazwy, listy rosterów i listy graczy nie są utrwalane; wspólny `js/unified-advisor.js` waliduje i udostępnia ustrukturyzowane wpisy obu widokom doradcy. Reset profilu usuwa oba klucze.
+- `js/unified-advisor.js` tworzy ten sam lokalizowany werdykt dla Wargame Brain i Mini-Andrzeja; wykrywa wyłącznie jawne braki z obsługiwanych surowych wyników lub znanego odniesienia T11, bez rankingu nieporównywalnych jednostek. Udostępnianie tekstu i PNG korzysta z raportu bez nazw graczy i wyłącznie z `SITE_CONFIG.productionUrl`.
+- Mini-Andrzej pokazuje najpierw briefing i ręcznie wybrany event; checklistę i Wargame zwija w `#miniAdvisorTools`, aby zmniejszyć pierwszy ekran mobilny.
 
 ## Lokalizacja i cache
 

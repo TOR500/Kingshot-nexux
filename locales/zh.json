@@ -991,11 +991,12 @@
   "unifiedAdvisorBestAction": "最佳行动",
   "unifiedAdvisorReviewAction": "查看最近保存的计算。",
   "unifiedAdvisorWidgetGap": "组件",
-  "unifiedAdvisorSatinGap": "缎缎",
+  "unifiedAdvisorSatinGap": "缎料",
   "unifiedAdvisorThreadsGap": "线",
-  "unifiedAdvisorVisionGap": "幻视",
+  "unifiedAdvisorVisionGap": "工匠远见",
   "unifiedAdvisorHammerGap": "锻造锤",
   "unifiedAdvisorShareLabel": "分享 AI 报告",
   "unifiedAdvisorPngLabel": "下载报告 PNG",
-  "unifiedAdvisorToolsSummary": "更多战术工具"
+  "unifiedAdvisorToolsSummary": "更多战术工具",
+  "unifiedAdvisorRunDemo": "运行 AI 演示模拟"
 }

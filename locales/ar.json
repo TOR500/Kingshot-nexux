@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "مطارق الحدادة",
   "unifiedAdvisorShareLabel": "مشاركة تقرير الذكاء الاصطناعي",
   "unifiedAdvisorPngLabel": "تنزيل التقرير بصيغة PNG",
-  "unifiedAdvisorToolsSummary": "المزيد من الأدوات التكتيكية"
+  "unifiedAdvisorToolsSummary": "المزيد من الأدوات التكتيكية",
+  "unifiedAdvisorRunDemo": "تشغيل محاكاة الذكاء الاصطناعي (عرض توضيحي)"
 }

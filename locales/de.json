@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "Schmiedehämmer",
   "unifiedAdvisorShareLabel": "KI-Bericht teilen",
   "unifiedAdvisorPngLabel": "Bericht als PNG laden",
-  "unifiedAdvisorToolsSummary": "Weitere Taktikwerkzeuge"
+  "unifiedAdvisorToolsSummary": "Weitere Taktikwerkzeuge",
+  "unifiedAdvisorRunDemo": "KI-Simulation starten (DEMO)"
 }

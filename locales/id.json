@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "palu tempa",
   "unifiedAdvisorShareLabel": "Bagikan laporan AI",
   "unifiedAdvisorPngLabel": "Unduh laporan PNG",
-  "unifiedAdvisorToolsSummary": "Alat taktis lainnya"
+  "unifiedAdvisorToolsSummary": "Alat taktis lainnya",
+  "unifiedAdvisorRunDemo": "Jalankan simulasi AI (DEMO)"
 }

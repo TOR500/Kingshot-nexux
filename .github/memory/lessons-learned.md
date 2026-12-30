@@ -15,3 +15,5 @@
 - Statyczny sitemap wymaga rzeczywistego bezwzględnego adresu wdrożenia; względny adres aplikacji w przeglądarce nie rozwiązuje tego wymagania dla crawlera.
 - Skrót wydarzenia do estymatora punktów musi wybrać odpowiedni tryb i wczytać stawki tego trybu; Alliance Mobilization nie używa automatycznie stawek KvK.
 - Pole wklejanego kodu transferowego należy wykluczyć z ogólnego zbierania pól profilu; inaczej kod może zostać zapisany lub dołączony do kolejnego eksportu.
+- Wykrywacz bottleneck może nazywać tylko jawny brak z walidowanego, nie-demo wyniku o znanym schemacie albo udokumentowanego odniesienia profilu; nie porównuj zasobów o różnych jednostkach ani nie nazywaj luki planu globalnym priorytetem konta.
+- Briefing główny i Mini powinny korzystać z jednego generatora raportu. Kopia/PNG może zawierać tylko lokalizowane wnioski, jawne dane obliczenia bez identyfikatorów gracza i kanoniczny adres `SITE_CONFIG.productionUrl`.

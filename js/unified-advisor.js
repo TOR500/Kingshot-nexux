@@ -80,7 +80,8 @@
     "unifiedAdvisorHammerGap",
     "unifiedAdvisorShareLabel",
     "unifiedAdvisorPngLabel",
-    "unifiedAdvisorToolsSummary"
+    "unifiedAdvisorToolsSummary",
+    "unifiedAdvisorRunDemo"
   ]);
   const HISTORY_RECORD_SCHEMA = Object.freeze({
     id: "allowlisted calculator output id",
@@ -495,16 +496,6 @@
     }, "unifiedAdvisorEvidenceUnavailable");
   }
 
-  function appendPlan(parent, player) {
-    const heading = document.createElement("h3");
-    heading.textContent = translate("calcNextStepLabel");
-    const list = document.createElement("ol");
-    appendStep(list, t11Diagnosis(player), "tgOut");
-    appendStep(list, translate("calcNextStepHint"), "academyOut");
-    appendStep(list, translate("advisorKvkReference"), "kvkOut");
-    parent.append(heading, list);
-  }
-
   function appendDemoPlan(parent, assessment) {
     const demoText = fill("unifiedAdvisorT11Demo", {
       truegoldHave: DEMO_STOCK.truegold.toLocaleString(document.documentElement.lang || undefined),
@@ -558,19 +549,20 @@
   }
 
   function buildBriefing(options = {}) {
-    if (options.demo === true || demoVisible) {
+    const snapshot = getSnapshot();
+    const demo = options.demo === true || demoVisible || snapshot.player.status === "demo";
+    if (demo) {
       const root = document.createElement("section");
       const title = document.createElement("h2");
       title.textContent = translate("wargameTitle");
       const notice = document.createElement("p");
       notice.textContent = translate("calcDemoNotice");
       root.append(title, notice);
-      appendVerdict(root, null, { demo: true });
+      appendVerdict(root, snapshot, { demo: true });
       appendDemoPlan(root, assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust));
       siteLink(root);
-      return { root, snapshot: null, demo: true };
+      return { root, snapshot, demo: true };
     }
-    const snapshot = getSnapshot();
     const root = document.createElement("section");
     const heading = document.createElement("h2");
     heading.textContent = translate("wargameTitle");
@@ -605,7 +597,7 @@
   function renderDemo(target = document.getElementById("unifiedDemo")) {
     if (!target) return "";
     if (/^(BUTTON|INPUT|A)$/.test(target.tagName)) {
-      target.textContent = translate(demoVisible ? "calcClearResult" : "calcShowDemo");
+      target.textContent = translate(demoVisible ? "calcClearResult" : "unifiedAdvisorRunDemo");
       return target.textContent;
     }
     return makeDemoBriefing(target);
@@ -712,7 +704,6 @@
       link.click();
       return true;
     } catch (_) {
-      if (typeof window.showToast === "function") window.showToast(translate("calcCopyFailed"), "error");
       return false;
     }
   }

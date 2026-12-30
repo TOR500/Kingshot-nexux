@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "martelli da forgia",
   "unifiedAdvisorShareLabel": "Condividi rapporto IA",
   "unifiedAdvisorPngLabel": "Scarica rapporto PNG",
-  "unifiedAdvisorToolsSummary": "Altri strumenti tattici"
+  "unifiedAdvisorToolsSummary": "Altri strumenti tattici",
+  "unifiedAdvisorRunDemo": "Avvia simulazione IA (DEMO)"
 }

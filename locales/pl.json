@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "młoty kuźnicze",
   "unifiedAdvisorShareLabel": "Udostępnij raport AI",
   "unifiedAdvisorPngLabel": "Pobierz raport PNG",
-  "unifiedAdvisorToolsSummary": "Więcej narzędzi taktycznych"
+  "unifiedAdvisorToolsSummary": "Więcej narzędzi taktycznych",
+  "unifiedAdvisorRunDemo": "Uruchom symulację AI (DEMO)"
 }

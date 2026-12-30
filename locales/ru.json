@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "кузнечные молоты",
   "unifiedAdvisorShareLabel": "Поделиться отчётом ИИ",
   "unifiedAdvisorPngLabel": "Скачать отчёт PNG",
-  "unifiedAdvisorToolsSummary": "Другие тактические инструменты"
+  "unifiedAdvisorToolsSummary": "Другие тактические инструменты",
+  "unifiedAdvisorRunDemo": "Запустить симуляцию ИИ (ДЕМО)"
 }

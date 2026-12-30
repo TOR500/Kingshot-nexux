@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "대장간 망치",
   "unifiedAdvisorShareLabel": "AI 보고서 공유",
   "unifiedAdvisorPngLabel": "보고서 PNG 다운로드",
-  "unifiedAdvisorToolsSummary": "전술 도구 더 보기"
+  "unifiedAdvisorToolsSummary": "전술 도구 더 보기",
+  "unifiedAdvisorRunDemo": "AI 시뮬레이션 실행 (데모)"
 }

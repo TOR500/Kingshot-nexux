@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "martelos de forja",
   "unifiedAdvisorShareLabel": "Compartilhar relatório de IA",
   "unifiedAdvisorPngLabel": "Baixar relatório PNG",
-  "unifiedAdvisorToolsSummary": "Mais ferramentas táticas"
+  "unifiedAdvisorToolsSummary": "Mais ferramentas táticas",
+  "unifiedAdvisorRunDemo": "Executar simulação de IA (DEMO)"
 }

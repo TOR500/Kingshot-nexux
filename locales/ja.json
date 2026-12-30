@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "鍛造ハンマー",
   "unifiedAdvisorShareLabel": "AIレポートを共有",
   "unifiedAdvisorPngLabel": "レポートPNGをダウンロード",
-  "unifiedAdvisorToolsSummary": "その他の戦術ツール"
+  "unifiedAdvisorToolsSummary": "その他の戦術ツール",
+  "unifiedAdvisorRunDemo": "AIシミュレーションを実行（デモ）"
 }

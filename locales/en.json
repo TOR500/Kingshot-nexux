@@ -997,5 +997,6 @@
   "unifiedAdvisorHammerGap": "forgehammers",
   "unifiedAdvisorShareLabel": "Share AI report",
   "unifiedAdvisorPngLabel": "Download report PNG",
-  "unifiedAdvisorToolsSummary": "More tactical tools"
+  "unifiedAdvisorToolsSummary": "More tactical tools",
+  "unifiedAdvisorRunDemo": "Run AI simulation (DEMO)"
 }

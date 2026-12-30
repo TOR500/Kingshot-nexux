@@ -26,3 +26,5 @@
 - [ ] Przed publikacją sitemap podaj rzeczywisty, bezwzględny URL wdrożenia; statyczny plik nie może sam wykryć domeny odwiedzającego.
 - [ ] Przewodnik wydarzeń nie wymyśla terminów; skróty do punktacji wybierają właściwy tryb, a gracz sprawdza stawki w aktywnej edycji.
 - [ ] Kod transferowy traktuj jak dane profilu: ostrzegaj przed udostępnianiem, ogranicz rozmiar po dekompresji i nie zapisuj pola kodu w profilu.
+- [ ] Wspólny doradca pokazuje wyraźny stan pusty/demo/realny; bottleneck wynika wyłącznie ze zweryfikowanych jawnych braków i nie porównuje niezgodnych jednostek. Raport tekstowy i Retina PNG zachowują język, oznaczenie demo oraz bezpieczny URL strony.
+- [ ] Mini-Andrzej stawia briefing i ręczny wybór wydarzenia na pierwszym ekranie; dłuższe checklisty/narzędzia są dostępne w zwijanym panelu z celami dotykowymi i poprawnym działaniem klawiatury.
