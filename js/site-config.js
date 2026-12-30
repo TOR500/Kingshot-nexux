@@ -2,6 +2,7 @@
   "use strict";
 
   const appUrl = new URL("../", document.currentScript.src).href;
+  const productionUrl = document.querySelector('link[rel="canonical"]')?.href || null;
   const languages = Object.freeze(["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]);
   const language = new URL(window.location.href).searchParams.get("lang");
   const urlLanguage = languages.includes(language) ? language : null;
@@ -9,6 +10,7 @@
   if (urlLanguage) pageUrl.searchParams.set("lang", urlLanguage);
   const config = Object.freeze({
     appBaseUrl: appUrl,
+    productionUrl,
     brand: "DOA • Kingshot Nexus Pro",
     appVersion: "34",
     languages,

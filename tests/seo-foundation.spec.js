@@ -51,6 +51,7 @@ test("SEO foundation stays truthful and subpath-safe", async ({ page, request })
 
   const config = await page.evaluate(() => ({
     appBaseUrl: window.SITE_CONFIG.appBaseUrl,
+    productionUrl: window.SITE_CONFIG.productionUrl,
     brand: window.SITE_CONFIG.brand,
     appVersion: window.SITE_CONFIG.appVersion,
     languages: window.SITE_CONFIG.languages,
@@ -58,6 +59,7 @@ test("SEO foundation stays truthful and subpath-safe", async ({ page, request })
   }));
   expect(config).toEqual({
     appBaseUrl: new URL("/", page.url()).href,
+    productionUrl: production,
     brand: "DOA • Kingshot Nexus Pro",
     appVersion: "34",
     languages,

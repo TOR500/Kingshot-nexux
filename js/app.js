@@ -1,4 +1,4 @@
-const ASSET_VERSION = "37";
+const ASSET_VERSION = "40";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -23,6 +23,7 @@ const APP_MODULES = [
   "js/battle.js",
   "js/calc-configs.js",
   "js/calc-engine.js",
+  "js/calc-library.js",
   "js/calculators.js",
   "js/advisor-pro.js",
   "js/commander-card.js",
@@ -79,6 +80,20 @@ function quickSearchNavigate(target) {
   target.scrollIntoView({ block: "center", behavior: "auto" });
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
+}
+
+function openAdvisorCalculator(id, mode) {
+  const card = document.getElementById(id)?.closest(".calculator-card");
+  if (!card) return;
+  if (id === "kvkOut" && ["kvk", "mobilization"].includes(mode)) {
+    const select = document.getElementById("kMode");
+    if (select && select.value !== mode) {
+      select.value = mode;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+  if (!document.getElementById("miniAndrzej")?.classList.contains("hidden")) toggleMiniAndrzej();
+  quickSearchNavigate(card);
 }
 
 function renderQuickSearch() {
@@ -769,6 +784,7 @@ async function setLang(lang) {
     initializeKvkChecklist();
     updateWargamePlan();
     renderOnboarding();
+    window.refreshCalculatorLibrary?.();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
     currentLang = "en";
@@ -1324,6 +1340,7 @@ function resetPlayerState() {
   clearTimeout(playerStateSaveTimer);
   window.clearCommanderCard?.();
   window.clearCalculatorScenarios?.();
+  window.clearCalculatorLibrary?.();
   advisorConfirmedHealFields.clear();
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;

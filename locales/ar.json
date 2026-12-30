@@ -952,5 +952,15 @@
   "quickSearchLabel": "ابحث عن الأدوات أو الأدلة أو الرموز",
   "doaMemberCardTitle": "بطاقة عضو DOA",
   "doaProgressCardTitle": "بطاقة تقدم DOA",
-  "quickSearchEmpty": "لم يتم العثور على نتائج."
+  "quickSearchEmpty": "لم يتم العثور على نتائج.",
+  "advisorEventSchedule": "دليل فعاليات Kingshot",
+  "calcFavoritesTitle": "الآلات الحاسبة المفضلة",
+  "calcFavoriteToggle": "تغيير المفضلة",
+  "calcHistoryTitle": "الحسابات الأخيرة",
+  "calcHistoryEmpty": "لا توجد حسابات بعد.",
+  "calcPresetGuide": "أمثلة اللاعب (مشاة / فرسان / رماة)، وليست توصيات مؤكدة.",
+  "calcPresetBear": "فخ الدب",
+  "calcPresetRally": "حشد KvK",
+  "calcPresetGarrison": "الحامية",
+  "calcPresetF2p": "F2P متوازن (مثال)"
 }

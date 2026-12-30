@@ -952,5 +952,15 @@
   "quickSearchLabel": "Search tools, guides or codes",
   "doaMemberCardTitle": "DOA member card",
   "doaProgressCardTitle": "DOA progress card",
-  "quickSearchEmpty": "No results found."
+  "quickSearchEmpty": "No results found.",
+  "advisorEventSchedule": "Kingshot event guide",
+  "calcFavoritesTitle": "Favorite calculators",
+  "calcFavoriteToggle": "Toggle favorite",
+  "calcHistoryTitle": "Recent calculations",
+  "calcHistoryEmpty": "No calculations yet.",
+  "calcPresetGuide": "Player-requested examples (Inf / Cav / Archers), not verified recommendations.",
+  "calcPresetBear": "Bear Trap",
+  "calcPresetRally": "KvK rally",
+  "calcPresetGarrison": "Garrison",
+  "calcPresetF2p": "F2P balanced (example)"
 }

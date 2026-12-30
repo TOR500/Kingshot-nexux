@@ -952,5 +952,15 @@
   "quickSearchLabel": "Cari alat, panduan, atau kode",
   "doaMemberCardTitle": "Kartu anggota DOA",
   "doaProgressCardTitle": "Kartu kemajuan DOA",
-  "quickSearchEmpty": "Tidak ada hasil ditemukan."
+  "quickSearchEmpty": "Tidak ada hasil ditemukan.",
+  "advisorEventSchedule": "Panduan acara Kingshot",
+  "calcFavoritesTitle": "Kalkulator favorit",
+  "calcFavoriteToggle": "Ubah favorit",
+  "calcHistoryTitle": "Perhitungan terbaru",
+  "calcHistoryEmpty": "Belum ada perhitungan.",
+  "calcPresetGuide": "Contoh pemain (infanteri / kavaleri / pemanah), bukan rekomendasi terverifikasi.",
+  "calcPresetBear": "Perangkap Beruang",
+  "calcPresetRally": "Reli KvK",
+  "calcPresetGarrison": "Garnisun",
+  "calcPresetF2p": "F2P seimbang (contoh)"
 }

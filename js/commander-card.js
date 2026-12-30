@@ -2,7 +2,7 @@
   "use strict";
 
   const CARD_WIDTH = 1200;
-  const CARD_HEIGHT = 760;
+  const CARD_HEIGHT = 630;
   const PIXEL_RATIO = 2;
   const CARD_NAME = "doa-commander-card.png";
   let dialog;
@@ -232,17 +232,17 @@
       [translate("commanderReadiness"), status.kvk]
     ].filter(([, value]) => value);
 
-    let y = 210;
+    let y = 202;
     ctx.font = "600 20px system-ui,sans-serif";
     for (const [label, value] of rows) {
       ctx.fillStyle = "#94a3b8";
       ctx.fillText(fitText(ctx, label, 350), 70, y);
       ctx.fillStyle = "#f8fafc";
       ctx.fillText(fitText(ctx, value, 650), 455, y);
-      y += 43;
+      y += 35;
     }
 
-    const nextY = Math.max(535, y + 6);
+    const nextY = Math.max(485, y + 5);
     ctx.fillStyle = "#38bdf8";
     ctx.font = "700 21px system-ui,sans-serif";
     ctx.fillText(translate("profileNextStep"), 70, nextY);
@@ -252,16 +252,16 @@
 
     ctx.strokeStyle = "rgba(255,255,255,.12)";
     ctx.beginPath();
-    ctx.moveTo(62, 672);
-    ctx.lineTo(1138, 672);
+    ctx.moveTo(62, 568);
+    ctx.lineTo(1138, 568);
     ctx.stroke();
     ctx.fillStyle = "#93c5fd";
     ctx.font = "16px system-ui,sans-serif";
-    ctx.fillText(fitText(ctx, getApplicationUrl(), 1060), 70, 710);
+    ctx.fillText(fitText(ctx, getApplicationUrl(), 1060), 70, 600);
   }
 
   function getApplicationUrl() {
-    const url = new URL(window.location.href);
+    const url = new URL(window.SITE_CONFIG?.appBaseUrl || window.location.href);
     url.hash = "";
     url.search = "";
     return url.toString();
@@ -371,7 +371,13 @@
         return;
       }
       try {
-        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("empty-png-blob")), "image/png");
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = CARD_WIDTH;
+        exportCanvas.height = CARD_HEIGHT;
+        const context = exportCanvas.getContext("2d");
+        if (!context) throw new Error("canvas-unavailable");
+        context.drawImage(canvas, 0, 0, CARD_WIDTH, CARD_HEIGHT);
+        exportCanvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("empty-png-blob")), "image/png");
       } catch (error) {
         reject(error);
       }

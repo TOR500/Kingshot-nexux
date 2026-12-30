@@ -13,13 +13,16 @@
 - [ ] Nie zmieniaj `.github/workflows/` w ramach poprawy produktu bez odrębnego uzasadnienia i zgody.
 - [ ] Symulator `node scripts/audit-calculators-e2e.js` obejmuje dokładnie 21 istniejących kart: opis, demo, zaawansowane pola, skończony wynik i następny krok.
 - [ ] Scenariusze A/B nie nadpisują wyniku ani pól; poprawnie odtwarzają sesję i obsługują uszkodzony/zablokowany storage.
+- [ ] Ulubione i historia nie przechowują HTML ani pól formularza; historia ma maksymalnie 10 pozycji, oznacza demo i prowadzi do odpowiedniej karty.
+- [ ] Przykładowe proporcje gracza nie są przedstawiane jako potwierdzone optymalne ustawienia; referencyjne formacje pozostają zgodne z mechanikami.
 - [ ] Wyszukiwarka rozpoznaje skróty i synonimy, podświetla tekst bez interpretowania HTML i prowadzi do istniejącego narzędzia.
 - [ ] Archiwum zachowuje najwyżej pięć raportów z datą UTC, umożliwia Pokaż/Kopiuj i nie trafia do cache SW.
 - [ ] Szablony R4/R5 używają dynamicznego UTC, a pasek wydarzeń nie wymyśla harmonogramu.
-- [ ] Karta Dowódcy ma modal przed pobraniem, widoczne oznaczenie demo, render Retina 2×, poprawny PNG i fallback Web Share.
+- [ ] Karta Dowódcy ma modal przed pobraniem, widoczne oznaczenie demo, render Retina 2×, PNG 1200×630 i fallback Web Share.
 - [ ] SVG nie dubluje etykiet po zmianie języka; pomoc pozostaje klikalna. Sprawdź wszystkie safe-area i reduced-motion.
 - [ ] Uruchom pełną bramkę: `node scripts/validate-game-math.js`, `node scripts/i18n-sync.js --check`, `node scripts/audit-ux-clarity.js`, `node scripts/visual-critic.js`, `node scripts/audit-calculators-e2e.js`, `npx playwright test`.
 - [ ] Zachowaj dodatkową kontrolę mobilną 390×844, obok 375×812, 412×915, 768×1024 i 1280×800.
 - [ ] Przed commitem sprawdź sekrety; po commicie przeprowadź CodeQL. Limit czasu lub niewykonany test nie oznacza zaliczenia.
 - [ ] Przed publikacją sitemap podaj rzeczywisty, bezwzględny URL wdrożenia; statyczny plik nie może sam wykryć domeny odwiedzającego.
+- [ ] Przewodnik wydarzeń nie wymyśla terminów; skróty do punktacji wybierają właściwy tryb, a gracz sprawdza stawki w aktywnej edycji.
 - [ ] Kod transferowy traktuj jak dane profilu: ostrzegaj przed udostępnianiem, ogranicz rozmiar po dekompresji i nie zapisuj pola kodu w profilu.

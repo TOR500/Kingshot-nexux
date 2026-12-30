@@ -952,5 +952,15 @@
   "quickSearchLabel": "Cerca strumenti, guide o codici",
   "doaMemberCardTitle": "Scheda membro DOA",
   "doaProgressCardTitle": "Scheda progressi DOA",
-  "quickSearchEmpty": "Nessun risultato trovato."
+  "quickSearchEmpty": "Nessun risultato trovato.",
+  "advisorEventSchedule": "Guida agli eventi di Kingshot",
+  "calcFavoritesTitle": "Calcolatori preferiti",
+  "calcFavoriteToggle": "Modifica preferito",
+  "calcHistoryTitle": "Calcoli recenti",
+  "calcHistoryEmpty": "Nessun calcolo recente.",
+  "calcPresetGuide": "Esempi del giocatore (fanteria / cavalleria / arcieri), non raccomandazioni verificate.",
+  "calcPresetBear": "Trappola per orsi",
+  "calcPresetRally": "Raduno KvK",
+  "calcPresetGarrison": "Guarnigione",
+  "calcPresetF2p": "F2P equilibrato (esempio)"
 }

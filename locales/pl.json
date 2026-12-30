@@ -952,5 +952,15 @@
   "quickSearchLabel": "Szukaj narzędzi, poradników lub kodów",
   "doaMemberCardTitle": "Karta członka DOA",
   "doaProgressCardTitle": "Karta postępu DOA",
-  "quickSearchEmpty": "Nie znaleziono wyników."
+  "quickSearchEmpty": "Nie znaleziono wyników.",
+  "advisorEventSchedule": "Przewodnik po wydarzeniach Kingshot",
+  "calcFavoritesTitle": "Ulubione kalkulatory",
+  "calcFavoriteToggle": "Zmień ulubione",
+  "calcHistoryTitle": "Ostatnie obliczenia",
+  "calcHistoryEmpty": "Brak ostatnich obliczeń.",
+  "calcPresetGuide": "Przykłady gracza (piechota / kawaleria / łucznicy), niepotwierdzone rekomendacje.",
+  "calcPresetBear": "Bear Trap",
+  "calcPresetRally": "Rajd KvK",
+  "calcPresetGarrison": "Garnizon",
+  "calcPresetF2p": "F2P zrównoważony (przykład)"
 }

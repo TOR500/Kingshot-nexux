@@ -9,6 +9,79 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("calculator favorites and recent results survive reload and navigate without restoring fields", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => openAdvisorCalculator("tgOut"));
+  const card = page.locator("#tgOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]");
+  const favorite = card.locator("[data-favorite-toggle='tgOut']");
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toBeVisible();
+  for (let index = 0; index < 11; index++) {
+    await card.locator("[data-calc-action='demo']").click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("doa_calc_history_v1") || "[]").length)).toBe(Math.min(index + 1, 10));
+  }
+  const entries = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_calc_history_v1")));
+  expect(entries).toHaveLength(10);
+  expect(entries.every(entry => entry.id === "tgOut" && entry.demo && entry.result && typeof entry.time === "number")).toBe(true);
+  expect(entries.every(entry => !("inputs" in entry) && !("html" in entry))).toBe(true);
+  const englishTitle = await page.locator("#calculatorFavorites [data-favorite-link='tgOut']").textContent();
+  await page.selectOption("#langSelect", "pl");
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).not.toHaveText(englishTitle);
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toHaveText(await card.locator("h2").innerText());
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toBeVisible();
+  await page.locator("#calculatorHistorySection > summary").click();
+  await expect(page.locator("#calculatorHistory [data-history-link='tgOut']")).toHaveCount(10);
+  await page.locator("#calculatorHistory [data-history-link='tgOut']").first().click();
+  await expect(card).toBeVisible();
+  await page.evaluate(() => resetPlayerState());
+  await expect(page.locator("#calculatorFavoritesSection")).toBeHidden();
+  await expect(page.locator("#calculatorHistory [data-history-link]")).toHaveCount(0);
+});
+
+test("player formation examples set march and battle ratios in one tap", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => openAdvisorCalculator("marchOut"));
+  const march = page.locator("#mMode").locator("..").locator(".formation-presets");
+  for (const [name, values] of [["bear", ["50", "20", "30"]], ["rally", ["60", "20", "20"]], ["garrison", ["50", "30", "20"]], ["f2p", ["50", "20", "30"]]]) {
+    await march.locator(`[data-formation-preset='${name}']`).click();
+    await expect(page.locator("#mMode")).toHaveValue("custom");
+    for (const [index, id] of ["custInf", "custCav", "custArc"].entries()) {
+      await expect(page.locator(`#${id}`)).toHaveValue(values[index]);
+    }
+    await expect(page.locator("#marchOut")).not.toContainText(/NaN|Infinity|undefined/);
+  }
+  for (const id of ["simAttForm", "simDefForm"]) {
+    await page.locator(`#${id}`).evaluate(select => {
+      for (let parent = select.parentElement; parent; parent = parent.parentElement) {
+        if (parent.tagName === "DETAILS") parent.open = true;
+      }
+    });
+    const group = page.locator(`#${id}`).locator("..").locator(".formation-presets");
+    await group.locator("[data-formation-preset='garrison']").click();
+    await expect(page.locator(`#${id}`)).toHaveValue("50,30,20");
+  }
+  await expect(page.locator("#mMode").locator("..").locator("[data-i18n='calcPresetGuide']")).toContainText("not verified");
+});
+
+test("advisor event guide opens existing calculators", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const targets = ["bearOut", "kvkOut", "simOut", "kvkOut", "kvkOut"];
+  for (let index = 0; index < targets.length; index++) {
+    await page.locator("#advisorToggle").click();
+    const guide = page.locator("#advisorEventSchedule");
+    if (!await guide.evaluate(node => node.open)) await guide.locator("summary").click();
+    await guide.locator("[data-advisor-event-target]").nth(index).click();
+    await expect(page.locator(`#${targets[index]}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
+    if (targets[index] === "kvkOut") {
+      await expect(page.locator("#kMode")).toHaveValue(index === 3 ? "mobilization" : "kvk");
+    }
+    await expect(page.locator("#miniAndrzej")).toBeHidden();
+  }
+});
+
 test("public player view and quick search stay available without login", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.goto("/");
@@ -1303,10 +1376,27 @@ test.describe("Full UX behavioral audit", () => {
     expect(await commanderDialog.evaluate(dialog => dialog.matches(":modal"))).toBe(true);
     await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Demo");
     await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("width", "2400");
-    await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("height", "1520");
+    await expect(page.locator("#commanderCardCanvas")).toHaveAttribute("height", "1260");
     const download = page.waitForEvent("download");
     await page.locator("#commanderCardDownload").click();
-    expect((await download).suggestedFilename()).toBe("doa-commander-card.png");
+    const downloadedCard = await download;
+    expect(downloadedCard.suggestedFilename()).toBe("doa-commander-card.png");
+    const png = fs.readFileSync(await downloadedCard.path());
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+      Object.defineProperty(navigator, "share", { configurable: true, value: async ({ files }) => {
+        const image = await createImageBitmap(files[0]);
+        window.__sharedCard = { type: files[0].type, width: image.width, height: image.height };
+        image.close();
+      } });
+    });
+    await page.locator("#commanderCardShare").click();
+    await expect.poll(() => page.evaluate(() => window.__sharedCard)).toEqual({
+      type: "image/png", width: 1200, height: 630
+    });
     await page.evaluate(() => {
       Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
     });

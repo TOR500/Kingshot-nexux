@@ -952,5 +952,15 @@
   "quickSearchLabel": "Araç, rehber veya kod ara",
   "doaMemberCardTitle": "DOA üye kartı",
   "doaProgressCardTitle": "DOA ilerleme kartı",
-  "quickSearchEmpty": "Sonuç bulunamadı."
+  "quickSearchEmpty": "Sonuç bulunamadı.",
+  "advisorEventSchedule": "Kingshot etkinlik rehberi",
+  "calcFavoritesTitle": "Favori hesaplayıcılar",
+  "calcFavoriteToggle": "Favoriyi değiştir",
+  "calcHistoryTitle": "Son hesaplamalar",
+  "calcHistoryEmpty": "Henüz hesaplama yok.",
+  "calcPresetGuide": "Oyuncu örnekleri (piyade / süvari / okçu), doğrulanmış öneriler değildir.",
+  "calcPresetBear": "Ayı Tuzağı",
+  "calcPresetRally": "KvK toplanması",
+  "calcPresetGarrison": "Garnizon",
+  "calcPresetF2p": "F2P dengeli (örnek)"
 }

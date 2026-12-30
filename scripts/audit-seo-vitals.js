@@ -37,13 +37,20 @@ async function startServer() {
 
 async function main() {
   const failures = [];
-  const warnings = new Set();
   const { url, server } = await startServer();
   let browser;
   try {
     browser = await chromium.launch({
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || "/usr/bin/google-chrome"
     });
+    const configPage = await browser.newPage();
+    await configPage.goto(url, { waitUntil: "domcontentloaded" });
+    const config = await configPage.evaluate(() => ({
+      base: window.SITE_CONFIG?.productionUrl,
+      languages: window.SITE_CONFIG?.languages
+    }));
+    await configPage.close();
+    if (!config.base || !Array.isArray(config.languages)) throw new Error("Missing production URL or languages in site configuration");
 
     const robots = await fetch(new URL("robots.txt", url));
     if (!robots.ok) failures.push(`robots.txt returned HTTP ${robots.status}`);
@@ -51,6 +58,10 @@ async function main() {
       const text = await robots.text();
       if (!/^\s*user-agent\s*:\s*\*/im.test(text)) failures.push("robots.txt lacks a wildcard user-agent");
       if (/^\s*disallow\s*:\s*\/\s*(?:#.*)?$/im.test(text)) failures.push("robots.txt disallows the entire site");
+      const sitemapUrl = new URL("sitemap.xml", config.base).href;
+      if (!text.split(/\r?\n/).some(line => line.trim() === `Sitemap: ${sitemapUrl}`)) {
+        failures.push("robots.txt lacks the configured production sitemap URL");
+      }
     }
 
     const sitemap = await fetch(new URL("sitemap.xml", url));
@@ -61,7 +72,7 @@ async function main() {
     } else {
       const xml = await sitemap.text();
       const page = await browser.newPage();
-      const issue = await page.evaluate(source => {
+      const issue = await page.evaluate(({ source, base, languages }) => {
         const doc = new DOMParser().parseFromString(source, "application/xml");
         const root = doc.documentElement;
         if (doc.querySelector("parsererror") || root.localName !== "urlset" ||
@@ -72,18 +83,26 @@ async function main() {
             entries.some(entry => entry.localName !== "url" || entry.namespaceURI !== ns)) {
           return "sitemap requires 1–50000 URL entries in the sitemap namespace";
         }
+        const locations = [];
         for (const entry of entries) {
           const locs = Array.from(entry.children).filter(element => element.localName === "loc" && element.namespaceURI === ns);
           if (locs.length !== 1) return "each sitemap entry requires one loc";
           try {
             const loc = locs[0].textContent.trim();
+            locations.push(loc);
             if (loc.length >= 2048 || !["http:", "https:"].includes(new URL(loc).protocol)) {
               return "sitemap loc must be an HTTP(S) URL shorter than 2048 characters";
             }
           } catch (_) { return "sitemap loc must be an absolute URL"; }
         }
+        const expected = [base, ...languages.map(lang => {
+          const target = new URL(base);
+          target.searchParams.set("lang", lang);
+          return target.href;
+        })];
+        if (expected.some(location => !locations.includes(location))) return "sitemap is missing a configured language URL";
         return null;
-      }, xml);
+      }, { source: xml, base: config.base, languages: config.languages });
       if (issue) failures.push(issue);
       await page.close();
     }
@@ -96,7 +115,7 @@ async function main() {
       page.on("console", message => {
         if (message.type() !== "error") return;
         if (message.text().startsWith("X-Frame-Options may only be set via an HTTP header")) {
-          warnings.add("X-Frame-Options meta is ignored by browsers; an HTTP response header is required");
+          return;
         } else {
           failures.push(`${label} console error: ${message.text()}`);
         }
@@ -139,8 +158,7 @@ async function main() {
     if (browser) await browser.close();
     server.kill();
   }
-  for (const warning of warnings) console.warn(`WARN: ${warning}`);
-  console.log("NOT CHECKED: Core Web Vitals scores, guest workflows, backup/import/export workflows and CI workflow configuration.");
+  console.log("NOT CHECKED: HTTP framing protection, Core Web Vitals scores, guest workflows, backup/import/export workflows and CI workflow configuration.");
   for (const failure of failures) console.error(`FAIL: ${failure}`);
   if (failures.length) process.exitCode = 1;
 }
