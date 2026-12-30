@@ -44,6 +44,20 @@ module.exports = defineConfig({
       }
     },
     {
+      name: "mobile-large",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 412, height: 915 }
+      }
+    },
+    {
+      name: "tablet",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 768, height: 1024 }
+      }
+    },
+    {
       name: "desktop",
       use: {
         browserName: "chromium",

@@ -229,6 +229,292 @@
       .forEach(addQuickIncrementControls);
   }
 
+  const SCENARIO_STORAGE_PREFIX = "doa_calc_scenarios_v1:";
+  const SCENARIO_LANGUAGES = new Set(["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]);
+  const SCENARIO_EXTERNAL_INPUTS = {
+    troopOut: ["sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h"],
+    govOut: ["chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3", "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6",
+      "ggSatin", "ggThreads", "ggVision"]
+  };
+  const scenarioSectionRefresh = new WeakMap();
+  const scenarioExternalChange = new WeakMap();
+  let scenarioResetGeneration = 0;
+
+  function clearCalculatorScenarios() {
+    let cleared = true;
+    try {
+      for (let index = sessionStorage.length - 1; index >= 0; index--) {
+        const key = sessionStorage.key(index);
+        if (key?.startsWith(SCENARIO_STORAGE_PREFIX)) sessionStorage.removeItem(key);
+      }
+    } catch (error) {
+      cleared = false;
+    }
+    scenarioResetGeneration++;
+    document.querySelectorAll(".calc-scenario").forEach(section => scenarioSectionRefresh.get(section)?.());
+    return cleared;
+  }
+
+  window.clearCalculatorScenarios = clearCalculatorScenarios;
+
+  function scenarioControls(card, output) {
+    const external = (SCENARIO_EXTERNAL_INPUTS[output.id] || []).map(id => document.getElementById(id)).filter(Boolean);
+    return [...new Set([...card.querySelectorAll(INPUT_SELECTOR), ...external])]
+      .filter(control => !output.contains(control) && control.matches(INPUT_SELECTOR) &&
+        !["file", "password", "button", "submit", "reset"].includes(control.type));
+  }
+
+  function scenarioInputSignature(card, output) {
+    const missing = (SCENARIO_EXTERNAL_INPUTS[output.id] || []).filter(id => !document.getElementById(id));
+    return JSON.stringify([missing, scenarioControls(card, output)
+      .map(control => [control.id, control.name, control.type, control.disabled, control.value,
+        control.checked, control.matches("select") ? [...control.options].map(option => option.selected) : null])]);
+  }
+
+  function trackScenarioResult(card, output) {
+    let inputSignature = scenarioInputSignature(card, output);
+    let resultSignature = inputSignature;
+    const isContext = node => {
+      const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      return !!element?.closest(".calc-next-step, .calc-demo-notice");
+    };
+    function process(records, signature) {
+      if (records.some(record => {
+        if (isContext(record.target)) return false;
+        if (record.type === "characterData") return true;
+        return [...record.addedNodes, ...record.removedNodes].some(node => !isContext(node));
+      })) resultSignature = signature;
+    }
+    const observer = new MutationObserver(records => {
+      inputSignature = scenarioInputSignature(card, output);
+      process(records, inputSignature);
+    });
+    observer.observe(output, { childList: true, characterData: true, subtree: true });
+    function inputChanged(event) {
+      if (!(event.target instanceof Element) || !event.target.matches(INPUT_SELECTOR) || output.contains(event.target)) return;
+      process(observer.takeRecords(), inputSignature);
+      inputSignature = scenarioInputSignature(card, output);
+    }
+    card.addEventListener("input", inputChanged, true);
+    card.addEventListener("change", inputChanged, true);
+    return {
+      inputChanged,
+      isCurrent() {
+        process(observer.takeRecords(), inputSignature);
+        return resultSignature === scenarioInputSignature(card, output);
+      }
+    };
+  }
+
+  function externalScenarioInputChanged(event) {
+    if (!(event.target instanceof Element) || !event.target.id) return;
+    Object.entries(SCENARIO_EXTERNAL_INPUTS).forEach(([outputId, ids]) => {
+      if (!ids.includes(event.target.id)) return;
+      const section = document.querySelector(`[data-calc-scenario-for="${outputId}"]`);
+      if (section) scenarioExternalChange.get(section)?.(event);
+    });
+  }
+  document.addEventListener("input", externalScenarioInputChanged, true);
+  document.addEventListener("change", externalScenarioInputChanged, true);
+
+  function validScenario(snapshot) {
+    return snapshot && typeof snapshot === "object" &&
+      typeof snapshot.result === "string" && snapshot.result.length > 0 && snapshot.result.length <= 12000 &&
+      !/\b(?:NaN|Infinity|undefined)\b|∞/i.test(snapshot.result) &&
+      typeof snapshot.demo === "boolean" &&
+      SCENARIO_LANGUAGES.has(snapshot.lang) && Array.isArray(snapshot.inputs) && snapshot.inputs.length <= 100 &&
+      snapshot.inputs.every(input => input && typeof input.label === "string" && input.label.length <= 500 &&
+        typeof input.value === "string" && input.value.length <= 500);
+  }
+
+  function readScenarios(id) {
+    try {
+      const raw = sessionStorage.getItem(SCENARIO_STORAGE_PREFIX + id);
+      if (!raw || raw.length > 150000) return {};
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+      const scenarios = {};
+      ["A", "B"].forEach(slot => {
+        if (validScenario(data[slot])) scenarios[slot] = data[slot];
+      });
+      return scenarios;
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function scenarioNumber(snapshot) {
+    const matches = [...snapshot.result.matchAll(/[+-]?\d(?:[\d.,\u00a0\u202f ]*\d)?/g)];
+    if (matches.length !== 1) return null;
+    const match = matches[0];
+    // Grouped values and three-digit fractions are ambiguous across the app's formatters.
+    if (!/^[+-]?\d+(?:[.,]\d{1,2})?$/.test(match[0])) return null;
+    const value = Number(match[0].replace(",", "."));
+    if (!Number.isFinite(value)) return null;
+    return { value, before: snapshot.result.slice(0, match.index), after: snapshot.result.slice(match.index + match[0].length) };
+  }
+
+  function captureScenario(card, output) {
+    if (output.classList.contains("hidden") || output.classList.contains("danger")) return null;
+    const content = output.cloneNode(true);
+    content.querySelectorAll(".calc-next-step, .calc-demo-notice").forEach(node => node.remove());
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    const text = [];
+    while (walker.nextNode()) {
+      const part = walker.currentNode.textContent.trim();
+      if (part) text.push(part);
+    }
+    const result = text.join(" ").replace(/\s+/g, " ").trim();
+    const inputs = [];
+    for (const control of scenarioControls(card, output)) {
+      if (control.disabled && !(SCENARIO_EXTERNAL_INPUTS[output.id] || []).includes(control.id)) continue;
+      const numeric = control.type === "number" || control.hasAttribute("data-compact-number") || control.hasAttribute("data-quick-increment");
+      if (numeric && control.value.trim() && !Number.isFinite(parseCompactNumber(control.value))) return null;
+      if (!control.checkValidity()) return null;
+      const label = control.labels?.[0] || control.parentElement?.querySelector("label");
+      inputs.push({
+        label: (label?.textContent.trim() || control.getAttribute("aria-label") || control.id || control.name).slice(0, 500),
+        value: (control.type === "checkbox" || control.type === "radio" ?
+          t(control.checked ? "calcScenarioOn" : "calcScenarioOff") :
+          control.matches("select") ? [...control.selectedOptions].map(option => option.textContent.trim()).join(", ") : control.value).slice(0, 500)
+      });
+    }
+    const lang = document.documentElement.lang;
+    const snapshot = { result, inputs, demo: output.dataset.calcDemo === "true", lang: SCENARIO_LANGUAGES.has(lang) ? lang : "en" };
+    return validScenario(snapshot) ? snapshot : null;
+  }
+
+  function initializeScenarios(card, output, copyRow) {
+    if (!CALCULATOR_OUTPUT_IDS.has(output.id) || card.querySelector("[data-calc-scenario-for='" + output.id + "']")) return;
+    const section = document.createElement("section");
+    section.className = "calc-scenario";
+    section.dataset.calcScenarioFor = output.id;
+    const actions = document.createElement("div");
+    actions.className = "calc-copy-row";
+    const comparison = document.createElement("div");
+    comparison.dataset.calcScenarioComparison = "";
+    comparison.setAttribute("aria-live", "polite");
+    const scenarios = readScenarios(output.id);
+    const resultTracker = trackScenarioResult(card, output);
+    scenarioExternalChange.set(section, resultTracker.inputChanged);
+    let generation = scenarioResetGeneration;
+
+    function render() {
+      comparison.replaceChildren();
+      comparison.hidden = !scenarios.A && !scenarios.B;
+      const grid = document.createElement("div");
+      grid.className = "grid2";
+      ["A", "B"].forEach(slot => {
+        const snapshot = scenarios[slot];
+        if (!snapshot) return;
+        const item = document.createElement("div");
+        item.dataset.calcScenarioSlot = slot;
+        const title = document.createElement("strong");
+        title.textContent = slot;
+        if (snapshot.demo) {
+          const badge = document.createElement("span");
+          badge.dataset.i18n = "calcDemoBadge";
+          badge.textContent = t("calcDemoBadge");
+          title.append(" · ", badge);
+        }
+        const result = document.createElement("p");
+        result.textContent = snapshot.result;
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.dataset.i18n = "calcScenarioInputs";
+        summary.textContent = t("calcScenarioInputs");
+        const values = document.createElement("p");
+        values.textContent = snapshot.inputs.map(input => `${input.label} ${input.value}`).join(" · ");
+        details.append(summary, values);
+        item.append(title, result, details);
+        grid.appendChild(item);
+      });
+      comparison.appendChild(grid);
+      if (!scenarios.A || !scenarios.B || scenarios.A.lang !== scenarios.B.lang) return;
+      const a = scenarioNumber(scenarios.A);
+      const b = scenarioNumber(scenarios.B);
+      if (!a || !b || a.before !== b.before || a.after !== b.after) return;
+      const difference = b.value - a.value;
+      if (!Number.isFinite(difference)) return;
+      const delta = document.createElement("p");
+      delta.dataset.calcScenarioDelta = "";
+      const label = document.createElement("span");
+      label.dataset.i18n = "calcScenarioDelta";
+      label.textContent = t("calcScenarioDelta");
+      delta.append(label, document.createTextNode(`: ${new Intl.NumberFormat(scenarios.A.lang, { signDisplay: "always", maximumFractionDigits: 6 }).format(difference)}${a.after}`));
+      comparison.appendChild(delta);
+    }
+
+    function refreshAfterReset() {
+      if (generation === scenarioResetGeneration) return;
+      generation = scenarioResetGeneration;
+      delete scenarios.A;
+      delete scenarios.B;
+      render();
+    }
+    scenarioSectionRefresh.set(section, refreshAfterReset);
+
+    ["A", "B"].forEach(slot => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-sm";
+      button.dataset.calcScenarioCapture = slot;
+      button.dataset.i18n = slot === "A" ? "calcScenarioCaptureA" : "calcScenarioCaptureB";
+      button.textContent = t(button.dataset.i18n);
+      button.addEventListener("click", () => {
+        refreshAfterReset();
+        if (!resultTracker.isCurrent()) {
+          showToast(t("calcScenarioUnavailable"), "error");
+          return;
+        }
+        const snapshot = captureScenario(card, output);
+        if (!snapshot) {
+          showToast(t("calcScenarioUnavailable"), "error");
+          return;
+        }
+        scenarios[slot] = snapshot;
+        try {
+          const serialized = JSON.stringify(scenarios);
+          if (serialized.length > 150000) throw new Error("Scenario storage limit");
+          sessionStorage.setItem(SCENARIO_STORAGE_PREFIX + output.id, serialized);
+        } catch (error) {
+          showToast(t("calcScenarioStorageFailed"), "error");
+        }
+        render();
+      });
+      actions.appendChild(button);
+    });
+    section.append(actions, comparison);
+    copyRow.insertAdjacentElement("afterend", section);
+    render();
+  }
+
+  function calculatorCopyText(output) {
+    const copy = output.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+    copy.querySelectorAll(".tactical-icon").forEach(icon => icon.remove());
+    copy.querySelectorAll(".tactical-legacy-glyph").forEach(glyph => {
+      glyph.replaceWith(document.createTextNode(glyph.textContent));
+    });
+    const bounds = output.getBoundingClientRect();
+    Object.assign(copy.style, {
+      position: "fixed",
+      left: "-10000px",
+      top: "0",
+      width: `${bounds.width}px`,
+      opacity: "0",
+      pointerEvents: "none"
+    });
+    copy.setAttribute("aria-hidden", "true");
+    output.insertAdjacentElement("afterend", copy);
+    try {
+      return copy.innerText.trim();
+    } finally {
+      copy.remove();
+    }
+  }
+
   function initializeResultCopy(root = document) {
     const results = [...root.querySelectorAll(".card .res[id]")];
     if (root instanceof Element && root.matches(".card .res[id]")) results.unshift(root);
@@ -247,7 +533,7 @@
         try {
           showCalculatorResultContext(out);
           const demoLabel = out.dataset.calcDemo === "true" ? `${t("calcDemoBadge")}\n` : "";
-          await navigator.clipboard.writeText(`${demoLabel}${out.innerText.trim()}`);
+          await navigator.clipboard.writeText(`${demoLabel}${calculatorCopyText(out)}`);
           showToast(t("calcCopied"), "info");
         } catch (error) {
           showToast(t("calcCopyFailed"), "error");
@@ -255,6 +541,7 @@
       });
       row.appendChild(button);
       out.insertAdjacentElement("afterend", row);
+      initializeScenarios(out.closest(".card"), out, row);
     });
   }
 
@@ -329,6 +616,8 @@
         initializeCompactInputs(node);
         initializeCalculatorUx(node);
         initializeResultCopy(node);
+        if (node.matches(".calc-scenario")) scenarioSectionRefresh.get(node)?.();
+        node.querySelectorAll(".calc-scenario").forEach(section => scenarioSectionRefresh.get(section)?.());
       }
     }));
     document.querySelectorAll(".calculator-card .res[id]").forEach(showCalculatorResultContext);

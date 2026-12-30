@@ -1,3 +1,8 @@
 node_modules/
 test-results/
 playwright-report/
+/playwright-transform-cache-*/
+/playwright_chromiumdev_profile-*/
+/playwright-artifacts-*/
+/com.google.Chrome.*/
+/node-compile-cache/

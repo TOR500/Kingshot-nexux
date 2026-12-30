@@ -66,7 +66,11 @@ test("player enters data, explores a demo, calculates and copies a result", asyn
   await expect(output).toContainText("135");
   await expect(output).toContainText(/4[,. \s]?050/);
   await expect(page.locator("#kSpeed")).toHaveValue("135");
-  const result = (await output.innerText()).trim();
   await page.click("#bagOut + .calc-copy-row [data-calc-action='copy']");
-  await expect.poll(() => page.evaluate(() => window.__journeyCopied)).toBe(result);
+  const copiedResult = () => page.evaluate(() => window.__journeyCopied);
+  await expect.poll(copiedResult).toContain(pl.bagSpeedupsTotal);
+  await expect.poll(copiedResult).toContain(pl.bagKvkPoints);
+  await expect.poll(copiedResult).toContain("135");
+  await expect.poll(copiedResult).toContain("4,050");
+  await expect.poll(copiedResult).not.toMatch(/🎒\n|🏆\n/u);
 });

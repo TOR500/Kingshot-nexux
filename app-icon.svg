@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#090d16"/>
-  <text x="256" y="352" text-anchor="middle" font-size="300">👑</text>
+  <path d="M256 430s144-72 144-198V124L256 70l-144 54v108c0 126 144 198 144 198Z"
+    fill="rgba(18,26,43,.82)" stroke="#f59e0b" stroke-width="18" stroke-linejoin="round"/>
+  <path d="m202 250 36 36 78-78" fill="none" stroke="#38bdf8" stroke-width="22"
+    stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
