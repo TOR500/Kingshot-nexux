@@ -12,3 +12,4 @@
 - Scenariusz A/B musi łączyć wynik z polami, które rzeczywiście go wygenerowały; edycja bez ponownego obliczenia nie może zapisywać starego wyniku jako nowego wariantu.
 - Statyczny sitemap wymaga rzeczywistego bezwzględnego adresu wdrożenia; względny adres aplikacji w przeglądarce nie rozwiązuje tego wymagania dla crawlera.
 - Pole wklejanego kodu transferowego należy wykluczyć z ogólnego zbierania pól profilu; inaczej kod może zostać zapisany lub dołączony do kolejnego eksportu.
+- Tracker KvK sumuje pola wszystkich pięciu dni również wtedy, gdy późniejsze dni znajdują się w zamkniętym panelu; nie filtruj ich według widoczności.

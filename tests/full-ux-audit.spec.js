@@ -1475,6 +1475,36 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#mCap")).toHaveValue("156360");
   });
 
+  test("KvK tracker keeps later days accessible and includes them when collapsed", async ({ page }, testInfo) => {
+    test.skip(!["chromium", "mobile"].includes(testInfo.project.name), "Tracker is checked on desktop and mobile.");
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='events']");
+    const tracker = page.locator(".kvk-prep-tracker");
+    const advanced = tracker.locator("details.ux-advanced");
+    await expect(tracker.locator("input:visible")).toHaveCount(4);
+    await expect(advanced).not.toHaveAttribute("open", "");
+    for (let day = 3; day <= 5; day++) {
+      await expect(page.locator(`#kvkPlanPoints${day}`)).toBeHidden();
+    }
+    await ensureDetailsOpen(advanced);
+    for (let day = 1; day <= 5; day++) {
+      await page.fill(`#kvkPlanPoints${day}`, String(day * 1000));
+      await page.check(`#kvkPlanDone${day}`);
+    }
+    await advanced.locator("summary").click();
+    await expect(tracker.locator("input:visible")).toHaveCount(4);
+    await expect(page.locator("#kvkTrackerSummary")).toContainText("5/5");
+    await expect(page.locator("#kvkTrackerSummary")).toContainText("15,000");
+    await expect.poll(async () => page.evaluate(() => {
+      const fields = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"))?.fields;
+      return fields?.kvkPlanDone5?.value === true && fields?.kvkPlanPoints5?.value === "5000";
+    })).toBe(true);
+    await assertNoHorizontalOverflow(page, "KvK tracker");
+    await ensureDetailsOpen(advanced);
+    await expect(page.locator("#kvkPlanPoints5")).toHaveValue("5000");
+    await assertNoHorizontalOverflow(page, "KvK tracker expanded");
+  });
+
   test("Truegold and KvK planners calculate and save real player inputs", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Planner behavior is exercised once in the Chromium audit.");
     await prepareAndLogin(page);
