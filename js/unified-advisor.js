@@ -229,12 +229,17 @@
           );
         const structured = validInputs && validOutputs;
         const demo = item.demo;
-        return [{
+        const entry = {
           id: item.id,
           time,
           demo,
           structured
-        }];
+        };
+        if (structured) {
+          entry.inputs = Object.fromEntries(inputEntries);
+          entry.outputs = Object.fromEntries(outputEntries);
+        }
+        return [entry];
       });
       return { entries, malformed: false, unavailable: false };
     } catch (_) {
@@ -295,6 +300,9 @@
   function playerStatus(player) {
     if (player.status === "user") return translate("profileModeUser");
     if (player.status === "demo") return translate("calcDemoNotice");
+    if (["absent", "empty", "legacy"].includes(player.status)) {
+      return translate("profileAuditNeedsData");
+    }
     return translate("unifiedAdvisorEvidenceUnavailable", "profileAuditNeedsData");
   }
 

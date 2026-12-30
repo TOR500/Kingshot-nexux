@@ -145,6 +145,10 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
     window.dispatchEvent(new StorageEvent("storage", { key: "doa_calc_history_v1" }));
   });
   await expect(main.locator("[data-unified-calculator='tgOut']")).toBeVisible();
+  const historyContext = await page.evaluate(() => window.UnifiedAdvisor.getSnapshot().liveHistory[0]);
+  expect(historyContext.inputs).toEqual({ kMode: "kvk" });
+  expect(historyContext.outputs).toEqual({ points: 1 });
+  expect(historyContext.structured).toBe(true);
   await expect(main.locator("img, script")).toHaveCount(0);
   await expect(main).not.toContainText("<script>");
   expect(await page.evaluate(() => window.__advisorHistoryInjected)).toBeUndefined();
