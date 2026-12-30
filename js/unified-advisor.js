@@ -636,8 +636,8 @@
         `3. ${translate("unifiedAdvisorStepEvent")}`
       );
     } else {
-      parts.push(translate(snapshot.liveHistory.some(entry => entry.structured ?
-        "unifiedAdvisorNoBottleneck" : "unifiedAdvisorNeedHistory")));
+      parts.push(translate(snapshot.liveHistory.some(entry => entry.structured) ?
+        "unifiedAdvisorNoBottleneck" : "unifiedAdvisorNeedHistory"));
     }
     if (snapshot.player.status === "user" && snapshot.player.t11) parts.push(t11Diagnosis(snapshot.player));
     if (snapshot.liveHistory.length) {

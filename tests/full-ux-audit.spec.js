@@ -219,6 +219,17 @@ test("V13-B advisor identifies saved resource gaps and shares a localized report
   const pngBytes = fs.readFileSync(await download.path());
   expect(pngBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
 
+  await page.evaluate(() => {
+    localStorage.setItem("doa_calc_history_v1", JSON.stringify([{
+      id: "kvkOut", time: Date.now(), demo: false, result: "Older display-only result"
+    }]));
+    window.dispatchEvent(new StorageEvent("storage", { key: "doa_calc_history_v1" }));
+  });
+  const needHistory = await page.evaluate(() => t("unifiedAdvisorNeedHistory"));
+  await expect(page.locator("#unifiedBriefing .unified-advisor-verdict")).toContainText(needHistory);
+  await page.locator("#unifiedMiniShare").click();
+  await expect.poll(() => page.evaluate(() => window.__unifiedReport)).toContain(needHistory);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#miniAdvisorTools")).toBeVisible();
   expect(await page.locator("#miniAdvisorTools").evaluate(details => details.open)).toBe(false);
