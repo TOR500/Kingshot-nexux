@@ -962,5 +962,20 @@
   "calcPresetBear": "Trampa de oso",
   "calcPresetRally": "Concentración KvK",
   "calcPresetGarrison": "Guarnición",
-  "calcPresetF2p": "F2P equilibrado (ejemplo)"
+  "calcPresetF2p": "F2P equilibrado (ejemplo)",
+  "unifiedAdvisorT11Shortfall": "Recurso conocido más limitante en la referencia documentada de T11 para un tipo de tropa (Academia de Guerra): {resource} {have}/{need}, faltan {missing}. Oro requerido: {goldNeed}; no se guardan tus reservas de oro ni otros requisitos previos, así que no se puede confirmar que estés listo.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) y Dust alcanzan las referencias documentadas de T11 para un tipo de tropa (Academia de Guerra). Se requieren {goldNeed} de oro, pero no se guardan tus reservas de oro ni otros requisitos previos, así que no se puede confirmar que estés listo.",
+  "unifiedAdvisorEvidenceUnavailable": "No se puede identificar el cuello de botella sin datos actuales fiables de Truegold (TG) y Dust.",
+  "unifiedAdvisorT11Demo": "SOLO DEMO — ejemplo ilustrativo para un tipo de tropa (Academia de Guerra), no son datos de jugador: Truegold (TG) {truegoldHave}/{truegoldNeed} (faltan {truegoldMissing}); Dust {dustHave}/{dustNeed} (faltan {dustMissing}). Oro requerido: {goldNeed}; no se guardan las reservas de oro ni otros requisitos previos.",
+  "unifiedEventTitle": "Asistente de eventos",
+  "unifiedEventChoose": "Elige un evento",
+  "unifiedEventPhase": "Elige una fase",
+  "unifiedEventPhaseChoose": "Elige una fase",
+  "unifiedEventPhaseOther": "Otro / consulta el evento activo",
+  "unifiedEventKvk": "Preparación para KvK / SvS",
+  "unifiedEventHog": "Salón de los Gobernadores",
+  "unifiedEventCastle": "Batalla del Castillo",
+  "unifiedEventBear": "Trampa para osos",
+  "unifiedEventMobilization": "Movilización de la Alianza",
+  "unifiedEventNoPhaseAdvice": "No hay consejos específicos para esta fase; consulta las reglas del evento actual."
 }

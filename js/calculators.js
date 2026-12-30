@@ -508,6 +508,11 @@ function calcTop3Gear() {
   mastQueue.sort((a, b) => (a.m * a.w) - (b.m * b.w));
   const nextMastery = mastQueue[0];
   const nextMasteryCost = nextMastery.m < 20 ? getMasteryHammerCost(nextMastery.m) : 0;
+  window.recordCalculatorComputation?.("top3Out", {
+    priorityLevel: best.lvl, nextPriorityLevel: second.lvl, hammersSpent: budHam - remHam,
+    hammersRemaining: remHam, masterySteps: mastSteps.length, nextMasteryCost,
+    nextMasteryMissing: Math.max(0, nextMasteryCost - remHam), redReady: redReady.length, nearRed: nearRed.length
+  });
   html += '<div class="result-summary-block"><div class="info-box">' +
     tf("gearHammerPlanSummary", {
       available: budHam.toLocaleString(),
@@ -564,6 +569,7 @@ function calcWidgets() {
   for (let i = cur; i < tar; i++) needed += costs[i];
   const kvkPts = needed * 8000;
 
+  window.recordCalculatorComputation?.("widgetOut", { needed, missing: Math.max(0, needed - owned), kvkPts });
   out.classList.remove("danger");
   out.innerHTML = '<div><strong>' + tf("widgetRequired", { current: cur, target: tar }) + '</strong></div>' +
     '<div class="result-summary-block">' +
@@ -762,11 +768,16 @@ function calcGovCharms() {
 
   const out = cGet("govOut");
   if (!out) return;
-  out.classList.remove("hidden");
+  out.classList.remove("hidden", "danger");
   slots.sort((a, b) => (a.lvl * a.w) - (b.lvl * b.w));
   const nextUp = slots[0];
   const nextCost = getCharmStepCost(nextUp.lvl);
 
+  window.recordCalculatorComputation?.("govOut", {
+    upgrades: queue.length, totalStatGain, totalCharmScore, kvkPts: totalCharmScore * 70,
+    guidesRemaining: remG, designsRemaining: remD, secretsRemaining: remS,
+    nextLevel: nextUp.lvl, nextGuides: nextCost.g, nextDesigns: nextCost.d, nextSecrets: nextCost.s
+  });
   let html = recommendationsHtml + '<div><strong>' + tf("charmPriority", { slot: nextUp.label, level: nextUp.lvl }) + '</strong></div>';
   if (queue.length > 0) {
     html += '<div style="margin-top:8px"><strong>' + tf("charmQueue", { count: queue.length }) + '</strong></div>';
@@ -800,6 +811,10 @@ function calcGovGear() {
     reqS += CHIEF_GEAR_STEP_COSTS[i].s * pieces; reqT += CHIEF_GEAR_STEP_COSTS[i].t * pieces;
     reqV += CHIEF_GEAR_STEP_COSTS[i].v * pieces; gainScore += CHIEF_GEAR_STEP_COSTS[i].score * pieces;
   }
+  window.recordCalculatorComputation?.("ggOut", {
+    reqS, reqT, reqV, missingS: Math.max(0, reqS - ownS), missingT: Math.max(0, reqT - ownT),
+    missingV: Math.max(0, reqV - ownV), gainScore, kvkPts: gainScore * 36
+  });
   out.classList.remove("danger");
   out.innerHTML = '<div><strong>' + tf("govGearCost", { count: pieces }) + '</strong></div>' +
     '<div class="result-summary-block">' +
@@ -892,6 +907,10 @@ function calcTroops() {
       h24: cReadInt("sp24h", 0, 0)
     }) : 0;
 
+  window.recordCalculatorComputation?.("troopOut", {
+    realSec, speedMins, troopPts, speedupPts, bagSpeedMins,
+    bread: count * unitBread, wood: count * unitWood, stone: count * unitStone, iron: count * unitIron
+  });
   out.classList.remove("hidden");
   out.classList.remove("danger");
   out.innerHTML =
@@ -943,6 +962,10 @@ function calcHeal() {
 
   const out = cGet("healOut");
   if (!out) return;
+  window.recordCalculatorComputation?.("healOut", {
+    batches, freeBatchSize, freeBatchCount, finalFreeBatch, rawBatchSec, finalBatchSec,
+    recommendedBatch, kvkPct, kvkSaved, enlistSaved
+  });
   out.classList.remove("hidden");
   out.classList.remove("danger");
   const autoWindowSec = autoHelpWindow * 60;
@@ -997,6 +1020,13 @@ function calcBuild() {
     formatSummaryLine(t("buildSpeedupsHours"), speedupsH, needSpeedupsH, value => Number(value).toFixed(1)) +
     "</div>" +
     '<div><strong>' + t("buildRemaining") + '</strong> ' + (remSec === 0 ? '<span style="color:var(--ok)">' + t("buildInstant") + '</span>' : '<span style="color:var(--accent)">' + formatSeconds(remSec) + '</span> ' + tf("buildShortfall", { hours: (remSec / 3600).toFixed(1) })) + '</div>';
+  window.recordCalculatorComputation?.("buildOut", {
+    afterBonusSec: realSecAfterBonus,
+    helpReductionSec: helpRedSec,
+    afterHelpSec,
+    remainingSec: remSec,
+    neededSpeedupsHours: needSpeedupsH
+  });
 }
 
 function calcStorehouse() {
@@ -1023,6 +1053,12 @@ function calcStorehouse() {
       "</div>" +
       '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + t("storehouseAdvice") + '</div>';
   }
+  window.recordCalculatorComputation?.("stOut", {
+    protectedBreadWoodM: bw - riskBw,
+    protectedStoneIronM: si - riskSi,
+    riskBreadWoodM: riskBw,
+    riskStoneIronM: riskSi
+  });
 }
 
 /* ==========================================================================

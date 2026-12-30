@@ -32,7 +32,7 @@
 - `doa_advisor_pro_event_window_v1` — okno wydarzenia jawnie podane przez gracza w UTC, bez domyślnych terminów; reset usuwa okno.
 - `sessionStorage` `doa_calc_scenarios_v1:{outputId}` — dwa warianty wyniku i wejść dla istniejącego kalkulatora, z oznaczeniem języka i demo; reset usuwa warianty.
 - `doa_calc_favorites_v1` — lokalna lista identyfikatorów ulubionych z 21 istniejących kalkulatorów.
-- `doa_calc_history_v1` — maksymalnie 10 lokalnych wpisów: identyfikator kalkulatora, tekst wyniku, znacznik czasu i informacja o demo; wpis prowadzi do kalkulatora, nie odtwarza pól. Reset profilu usuwa oba klucze.
+- `doa_calc_history_v1` — maksymalnie 10 lokalnych wpisów: identyfikator kalkulatora, bezpieczne podsumowanie wyniku, znacznik czasu, tryb demo, wejścia kalkulatora i surowe skończone wyniki liczbowe. Nazwy, listy rosterów i listy graczy nie są utrwalane; wspólny `js/unified-advisor.js` waliduje i udostępnia ustrukturyzowane wpisy obu widokom doradcy. Reset profilu usuwa oba klucze.
 
 ## Lokalizacja i cache
 

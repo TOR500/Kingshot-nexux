@@ -962,5 +962,20 @@
   "calcPresetBear": "Trappola per orsi",
   "calcPresetRally": "Raduno KvK",
   "calcPresetGarrison": "Guarnigione",
-  "calcPresetF2p": "F2P equilibrato (esempio)"
+  "calcPresetF2p": "F2P equilibrato (esempio)",
+  "unifiedAdvisorT11Shortfall": "Risorsa nota più limitante nel riferimento T11 documentato per un tipo di truppa (Accademia di guerra): {resource} {have}/{need}, ne mancano {missing}. Oro richiesto: {goldNeed}; le scorte d’oro possedute e gli altri prerequisiti non vengono salvati, quindi non è possibile confermare la piena preparazione.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) e Dust raggiungono i riferimenti T11 documentati per un tipo di truppa (Accademia di guerra). Servono {goldNeed} unità d’oro, ma le scorte d’oro possedute e gli altri prerequisiti non vengono salvati, quindi non è possibile confermare la preparazione.",
+  "unifiedAdvisorEvidenceUnavailable": "Non è possibile individuare il collo di bottiglia senza dati aggiornati e affidabili su Truegold (TG) e Dust.",
+  "unifiedAdvisorT11Demo": "SOLO DEMO — esempio illustrativo per un tipo di truppa (Accademia di guerra), non sono dati di un giocatore: Truegold (TG) {truegoldHave}/{truegoldNeed} (mancano {truegoldMissing}); Dust {dustHave}/{dustNeed} (mancano {dustMissing}). Oro richiesto: {goldNeed}; le scorte d’oro possedute e gli altri prerequisiti non vengono salvati.",
+  "unifiedEventTitle": "Assistente eventi",
+  "unifiedEventChoose": "Scegli un evento",
+  "unifiedEventPhase": "Scegli una fase",
+  "unifiedEventPhaseChoose": "Scegli una fase",
+  "unifiedEventPhaseOther": "Altro / controlla l’evento attivo",
+  "unifiedEventKvk": "Preparazione a KvK / SvS",
+  "unifiedEventHog": "Sala dei Governatori",
+  "unifiedEventCastle": "Battaglia del Castello",
+  "unifiedEventBear": "Trappola per orsi",
+  "unifiedEventMobilization": "Mobilitazione dell’alleanza",
+  "unifiedEventNoPhaseAdvice": "Non sono disponibili consigli specifici per questa fase; controlla le regole dell’evento in corso."
 }

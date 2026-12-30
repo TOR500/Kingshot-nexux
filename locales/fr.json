@@ -962,5 +962,20 @@
   "calcPresetBear": "Piège à ours",
   "calcPresetRally": "Ralliement KvK",
   "calcPresetGarrison": "Garnison",
-  "calcPresetF2p": "F2P équilibré (exemple)"
+  "calcPresetF2p": "F2P équilibré (exemple)",
+  "unifiedAdvisorT11Shortfall": "Ressource connue la plus contraignante dans la référence T11 documentée pour un type de troupe (Académie de guerre) : {resource} {have}/{need}, manque {missing}. Or requis : {goldNeed} ; votre stock d’or et les autres prérequis ne sont pas enregistrés, la préparation complète ne peut donc pas être confirmée.",
+  "unifiedAdvisorT11NoKnownShortfall": "Le Truegold (TG) et la Dust atteignent les références T11 documentées pour un type de troupe (Académie de guerre). La quantité d’or requise est de {goldNeed}, mais votre stock d’or et les autres prérequis ne sont pas enregistrés : la préparation ne peut donc pas être confirmée.",
+  "unifiedAdvisorEvidenceUnavailable": "Impossible d’identifier le goulot d’étranglement sans données actuelles fiables sur le Truegold (TG) et la Dust.",
+  "unifiedAdvisorT11Demo": "DÉMO UNIQUEMENT — exemple indicatif pour un type de troupe (Académie de guerre), pas des données de joueur : Truegold (TG) {truegoldHave}/{truegoldNeed} (manque {truegoldMissing}) ; Dust {dustHave}/{dustNeed} (manque {dustMissing}). Or requis : {goldNeed} ; le stock d’or possédé et les autres prérequis ne sont pas enregistrés.",
+  "unifiedEventTitle": "Assistant d’événement",
+  "unifiedEventChoose": "Choisir un événement",
+  "unifiedEventPhase": "Choisir une phase",
+  "unifiedEventPhaseChoose": "Choisir une phase",
+  "unifiedEventPhaseOther": "Autre / vérifier l’événement en cours",
+  "unifiedEventKvk": "Préparation KvK / SvS",
+  "unifiedEventHog": "Salle des gouverneurs",
+  "unifiedEventCastle": "Bataille du château",
+  "unifiedEventBear": "Piège à ours",
+  "unifiedEventMobilization": "Mobilisation de l’alliance",
+  "unifiedEventNoPhaseAdvice": "Aucun conseil spécifique à cette phase n’est disponible ; consultez les règles de l’événement en cours."
 }

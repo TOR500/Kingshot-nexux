@@ -82,6 +82,134 @@ test("advisor event guide opens existing calculators", async ({ page }) => {
   }
 });
 
+test("V13 advisor shares empty, demo, and live profile state between main and mini views", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium");
+  await prepareAndLogin(page, { freshProfile: true });
+  const main = page.locator("#unifiedBriefing");
+  const mini = page.locator("#unifiedMiniBriefing");
+  const profileKey = "doa_nexus_player_state_v2";
+  const emptyState = await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"));
+
+  await expect(main).toBeVisible();
+  await page.locator("#advisorToggle").click();
+  await expect(mini).toBeVisible();
+  const noData = await page.evaluate(() => t("unifiedAdvisorEvidenceUnavailable"));
+  await expect(main).toContainText(noData);
+  await expect(mini).toContainText(noData);
+
+  await page.locator("#unifiedDemo").click();
+  const demoPrefix = await page.evaluate(() => t("unifiedAdvisorT11Demo").split("{")[0].trim());
+  await expect(main).toContainText(demoPrefix);
+  await expect(mini).toContainText(demoPrefix);
+  expect(await page.evaluate(key => localStorage.getItem(key), profileKey)).toBe(emptyState);
+  await page.locator("#unifiedDemo").click();
+  await page.locator("#unifiedEnterData").click();
+  await expect(page.locator("#manualProfileEditor")).toBeVisible();
+
+  await page.locator("#audNick").fill('<img src=x onerror="window.__advisorInjected=true">');
+  await page.locator("#audPower").fill("125.5");
+  await expect.poll(() => page.evaluate(key => {
+    const state = JSON.parse(localStorage.getItem(key) || "{}");
+    return state.profileMode;
+  }, profileKey)).toBe("user");
+  const savedProfile = await page.evaluate(() => t("profileModeUser"));
+  await expect(main).toContainText(savedProfile);
+  await expect(mini).toContainText(savedProfile);
+  await expect(main.locator("img, script")).toHaveCount(0);
+  await expect(mini.locator("img, script")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__advisorInjected)).toBeUndefined();
+
+  await page.selectOption("#langSelect", "pl");
+  const polishSavedProfile = await page.evaluate(() => t("profileModeUser"));
+  await expect(main).toContainText(polishSavedProfile);
+  await expect(mini).toContainText(polishSavedProfile);
+
+  await page.evaluate(() => resetPlayerState());
+  await expect.poll(() => page.locator("#auditLoadDemo").isVisible()).toBe(true);
+  await page.locator("#auditLoadDemo").click();
+  const demoProfile = await page.evaluate(() => t("calcDemoNotice"));
+  await expect(main).toContainText(demoProfile);
+  await expect(mini).toContainText(demoProfile);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).profileMode, profileKey)).toBe("demo");
+
+  await page.evaluate(() => {
+    localStorage.setItem("doa_calc_favorites_v1", JSON.stringify(["<img src=x onerror=alert(1)>", "tgOut"]));
+    localStorage.setItem("doa_calc_history_v1", JSON.stringify([{
+      id: "kvkOut",
+      result: '<script>window.__advisorHistoryInjected=true</script>',
+      time: Date.now(),
+      demo: false,
+      inputs: { kMode: "kvk" },
+      outputs: { points: 1 }
+    }]));
+    window.dispatchEvent(new StorageEvent("storage", { key: "doa_calc_history_v1" }));
+  });
+  await expect(main.locator("[data-unified-calculator='tgOut']")).toBeVisible();
+  const historyContext = await page.evaluate(() => window.UnifiedAdvisor.getSnapshot().liveHistory[0]);
+  expect(historyContext.inputs).toEqual({ kMode: "kvk" });
+  expect(historyContext.outputs).toEqual({ points: 1 });
+  expect(historyContext.structured).toBe(true);
+  await expect(main.locator("img, script")).toHaveCount(0);
+  await expect(main).not.toContainText("<script>");
+  expect(await page.evaluate(() => window.__advisorHistoryInjected)).toBeUndefined();
+});
+
+test("V13 manual event selection requires a phase, routes to existing tools, and stays localized", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium");
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.locator("#advisorToggle").click();
+  const event = page.locator("[data-unified-event]");
+  const choice = event.locator("[data-unified-event-choice]");
+  const phase = event.locator("[data-unified-event-phase]");
+  const hint = event.locator("[data-unified-event-hint]");
+  const open = event.locator("[data-unified-event-open]");
+  await expect(event).toBeVisible();
+  await expect(event.locator("[data-unified-event-clock]")).toHaveAttribute("datetime", /\d{4}-\d\d-\d\dT/);
+
+  const routes = [
+    { value: "bear", phase: "other", target: "bearOut", tab: "tactics", hint: "bearSimHint" },
+    { value: "kvk", phase: "other", target: "kvkOut", tab: "events", mode: "kvk", hint: "pointsModeHint" },
+    { value: "castle", phase: "other", target: "simOut", tab: "tactics", hint: "marchCompositionHint" },
+    { value: "hog", phase: "day1", target: "tgOut", tab: "events", hint: "truegoldCalcHint" },
+    { value: "hog", phase: "day2", target: "shardOut", tab: "events", hint: "shardCalcHint" },
+    { value: "hog", phase: "day3", target: "petOut", tab: "events", hint: "kvkChecklistRules" },
+    { value: "hog", phase: "day4", target: "troopOut", tab: "tactics", hint: "kvkChecklistRules" },
+    { value: "hog", phase: "day5", target: "ggOut", tab: "optimizer", hint: "kvkChecklistRules" },
+    { value: "hog", phase: "other", target: "kvkOut", tab: "events", mode: "kvk", hint: "pointsModeHint" },
+    { value: "mobilization", phase: "other", target: "kvkOut", tab: "events", mode: "mobilization", hint: "pointsModeHint" }
+  ];
+  for (const route of routes) {
+    if (!await event.isVisible()) await page.locator("#advisorToggle").click();
+    await choice.selectOption(route.value);
+    await expect(phase).toBeEnabled();
+    await expect(phase).toHaveValue("");
+    await expect(open).toBeDisabled();
+    await phase.selectOption(route.phase);
+    await expect(open).toBeEnabled();
+    await expect(hint).toHaveText(await page.evaluate(key => t(key), route.hint));
+    await open.click();
+    await expect(page.locator(`.sec[data-tab='${route.tab}']`)).toBeVisible();
+    await expect(page.locator(`#${route.target}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
+    if (route.mode) await expect(page.locator("#kMode")).toHaveValue(route.mode);
+  }
+
+  if (!await event.isVisible()) await page.locator("#advisorToggle").click();
+  await choice.selectOption("hog");
+  await phase.selectOption("day1");
+  await page.selectOption("#langSelect", "pl");
+  await expect(phase).toHaveValue("day1");
+  await expect(open).toHaveText(await page.evaluate(() => t("advisorProOpenTruegold")));
+  await expect(hint).toHaveText(await page.evaluate(() => t("truegoldCalcHint")));
+  await open.click();
+  await expect(page.locator("#tgOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
+
+  await expect(phase.locator("option")).toHaveCount(7);
+  await expect(page.locator("#appScreen img")).toHaveCount(0);
+  const savedState = await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2") || "");
+  expect(savedState).not.toContain("day1");
+  expect(savedState).not.toContain("mobilization");
+});
+
 test("public player view and quick search stay available without login", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.goto("/");

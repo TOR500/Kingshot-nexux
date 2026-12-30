@@ -962,5 +962,20 @@
   "calcPresetBear": "فخ الدب",
   "calcPresetRally": "حشد KvK",
   "calcPresetGarrison": "الحامية",
-  "calcPresetF2p": "F2P متوازن (مثال)"
+  "calcPresetF2p": "F2P متوازن (مثال)",
+  "unifiedAdvisorT11Shortfall": "المورد المعروف الأكثر تقييدًا ضمن مرجع T11 الموثّق لنوع واحد من القوات (أكاديمية الحرب): {resource}‏ {have}/{need}، والعجز {missing}. الذهب المطلوب {goldNeed}؛ لا تُحفَظ كمية الذهب المملوكة أو المتطلبات الأخرى، لذا لا يمكن تأكيد الجاهزية الكاملة.",
+  "unifiedAdvisorT11NoKnownShortfall": "يحقق Truegold (TG) وDust مرجع T11 الموثّق لنوع واحد من القوات (أكاديمية الحرب). الذهب المطلوب {goldNeed}، لكن كمية الذهب المملوكة والمتطلبات الأخرى لا تُحفَظ، لذا لا يمكن تأكيد الجاهزية.",
+  "unifiedAdvisorEvidenceUnavailable": "يتعذر تحديد نقطة الاختناق دون بيانات مباشرة وموثوقة لكل من Truegold (TG) وDust.",
+  "unifiedAdvisorT11Demo": "للعرض التجريبي فقط — مثال توضيحي لنوع واحد من القوات (أكاديمية الحرب)، وليس بيانات لاعب: Truegold (TG)‏ {truegoldHave}/{truegoldNeed} (العجز {truegoldMissing})؛ Dust‏ {dustHave}/{dustNeed} (العجز {dustMissing}). الذهب المطلوب {goldNeed}؛ لا تُحفَظ كمية الذهب المملوكة أو المتطلبات الأخرى.",
+  "unifiedEventTitle": "مساعد الفعاليات",
+  "unifiedEventChoose": "اختر فعالية",
+  "unifiedEventPhase": "اختر مرحلة",
+  "unifiedEventPhaseChoose": "اختر مرحلة",
+  "unifiedEventPhaseOther": "أخرى / تحقق من الفعالية الحالية",
+  "unifiedEventKvk": "الاستعداد لـKvK / SvS",
+  "unifiedEventHog": "قاعة الحكام",
+  "unifiedEventCastle": "معركة القلعة",
+  "unifiedEventBear": "فخ الدب",
+  "unifiedEventMobilization": "تعبئة التحالف",
+  "unifiedEventNoPhaseAdvice": "لا تتوفر إرشادات خاصة بهذه المرحلة؛ تحقق من قواعد الفعالية الحالية."
 }

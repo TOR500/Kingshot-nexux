@@ -962,5 +962,20 @@
   "calcPresetBear": "Armadilha de urso",
   "calcPresetRally": "Concentração KvK",
   "calcPresetGarrison": "Guarnição",
-  "calcPresetF2p": "F2P equilibrado (exemplo)"
+  "calcPresetF2p": "F2P equilibrado (exemplo)",
+  "unifiedAdvisorT11Shortfall": "Recurso conhecido mais limitante na referência documentada de T11 para um tipo de tropa (Academia de Guerra): {resource} {have}/{need}, faltam {missing}. Ouro necessário: {goldNeed}; seu estoque de ouro e os demais pré-requisitos não são armazenados, portanto não é possível confirmar a prontidão completa.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) e Dust atingem as referências documentadas de T11 para um tipo de tropa (Academia de Guerra). São necessários {goldNeed} de ouro, mas seu estoque de ouro e os demais pré-requisitos não são armazenados; portanto, não é possível confirmar a prontidão.",
+  "unifiedAdvisorEvidenceUnavailable": "Não é possível identificar o gargalo sem dados atuais confiáveis de Truegold (TG) e Dust.",
+  "unifiedAdvisorT11Demo": "SOMENTE DEMO — exemplo ilustrativo para um tipo de tropa (Academia de Guerra), não são dados de jogador: Truegold (TG) {truegoldHave}/{truegoldNeed} (faltam {truegoldMissing}); Dust {dustHave}/{dustNeed} (faltam {dustMissing}). Ouro necessário: {goldNeed}; o estoque de ouro possuído e os demais pré-requisitos não são armazenados.",
+  "unifiedEventTitle": "Assistente de eventos",
+  "unifiedEventChoose": "Escolha um evento",
+  "unifiedEventPhase": "Escolha uma fase",
+  "unifiedEventPhaseChoose": "Escolha uma fase",
+  "unifiedEventPhaseOther": "Outro / confira o evento ativo",
+  "unifiedEventKvk": "Preparação para KvK / SvS",
+  "unifiedEventHog": "Salão dos Governadores",
+  "unifiedEventCastle": "Batalha do Castelo",
+  "unifiedEventBear": "Armadilha para Ursos",
+  "unifiedEventMobilization": "Mobilização da Aliança",
+  "unifiedEventNoPhaseAdvice": "Não há orientação específica para esta fase; confira as regras do evento atual."
 }

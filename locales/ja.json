@@ -962,5 +962,20 @@
   "calcPresetBear": "熊罠",
   "calcPresetRally": "KvK集結",
   "calcPresetGarrison": "駐屯",
-  "calcPresetF2p": "F2Pバランス（例）"
+  "calcPresetF2p": "F2Pバランス（例）",
+  "unifiedAdvisorT11Shortfall": "戦争アカデミーの兵種1種類を対象とした資料上のT11基準で、既知の資源のうち最も制約の大きい資源：{resource} {have}/{need}、不足 {missing}。必要なGoldは{goldNeed}です。所持Goldやその他の前提条件は保存されないため、完全な準備完了は確認できません。",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold（TG）とDustは、戦争アカデミーの兵種1種類を対象とした、資料に記載されたT11基準を満たしています。必要なGoldは{goldNeed}ですが、所持Goldやその他の前提条件は保存されないため、準備完了は確認できません。",
+  "unifiedAdvisorEvidenceUnavailable": "Truegold（TG）とDustの信頼できる最新データがないため、ボトルネックを特定できません。",
+  "unifiedAdvisorT11Demo": "デモ専用 — 戦争アカデミーの兵種1種類を対象とした説明用サンプルであり、プレイヤーデータではありません：Truegold（TG）{truegoldHave}/{truegoldNeed}（不足 {truegoldMissing}）、Dust {dustHave}/{dustNeed}（不足 {dustMissing}）。必要なGoldは{goldNeed}です。所持Goldやその他の前提条件は保存されません。",
+  "unifiedEventTitle": "イベントアシスタント",
+  "unifiedEventChoose": "イベントを選択",
+  "unifiedEventPhase": "フェーズを選択",
+  "unifiedEventPhaseChoose": "フェーズを選択",
+  "unifiedEventPhaseOther": "その他／開催中のイベントを確認",
+  "unifiedEventKvk": "KvK／SvSの準備",
+  "unifiedEventHog": "統治者の殿堂",
+  "unifiedEventCastle": "城塞戦",
+  "unifiedEventBear": "熊狩り",
+  "unifiedEventMobilization": "同盟動員",
+  "unifiedEventNoPhaseAdvice": "このフェーズ固有のアドバイスはありません。開催中イベントのルールを確認してください。"
 }

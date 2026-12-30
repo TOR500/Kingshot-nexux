@@ -1,4 +1,4 @@
-const CACHE_NAME = "doa-nexus-static-v40";
+const CACHE_NAME = "doa-nexus-static-v45";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",
@@ -19,6 +19,8 @@ const APP_ASSETS = [
   "./js/calc-library.js",
   "./js/calculators.js",
   "./js/advisor-pro.js",
+  "./js/unified-advisor.js",
+  "./js/unified-event.js",
   "./js/commander-card.js",
   "./js/tactical-ui.js",
   "./partials/app-screen.html",

@@ -962,5 +962,20 @@
   "calcPresetBear": "Медвежья ловушка",
   "calcPresetRally": "Сбор KvK",
   "calcPresetGarrison": "Гарнизон",
-  "calcPresetF2p": "F2P баланс (пример)"
+  "calcPresetF2p": "F2P баланс (пример)",
+  "unifiedAdvisorT11Shortfall": "Наиболее дефицитный из известных ресурсов для документированного ориентира T11 на один тип войск (Военная академия): {resource} {have}/{need}, не хватает {missing}. Требуется золота: {goldNeed}; запас золота игрока и другие требования не сохраняются, поэтому полную готовность подтвердить нельзя.",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold (TG) и Dust соответствуют документированным ориентирам T11 для одного типа войск (Военная академия). Требуется золота: {goldNeed}, но запас золота игрока и другие требования не сохраняются, поэтому готовность подтвердить нельзя.",
+  "unifiedAdvisorEvidenceUnavailable": "Невозможно определить узкое место без достоверных актуальных данных о Truegold (TG) и Dust.",
+  "unifiedAdvisorT11Demo": "ТОЛЬКО ДЕМО — наглядный пример для одного типа войск (Военная академия), не данные игрока: Truegold (TG) {truegoldHave}/{truegoldNeed} (не хватает {truegoldMissing}); Dust {dustHave}/{dustNeed} (не хватает {dustMissing}). Требуется золота: {goldNeed}; запас золота игрока и другие требования не сохраняются.",
+  "unifiedEventTitle": "Помощник по событиям",
+  "unifiedEventChoose": "Выберите событие",
+  "unifiedEventPhase": "Выберите этап",
+  "unifiedEventPhaseChoose": "Выберите этап",
+  "unifiedEventPhaseOther": "Другое / проверьте текущее событие",
+  "unifiedEventKvk": "Подготовка к KvK / SvS",
+  "unifiedEventHog": "Зал губернаторов",
+  "unifiedEventCastle": "Битва за замок",
+  "unifiedEventBear": "Медвежья ловушка",
+  "unifiedEventMobilization": "Мобилизация альянса",
+  "unifiedEventNoPhaseAdvice": "Советы для этого этапа недоступны. Проверьте правила текущего события."
 }

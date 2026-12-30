@@ -1,4 +1,4 @@
-const ASSET_VERSION = "40";
+const ASSET_VERSION = "45";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -26,6 +26,8 @@ const APP_MODULES = [
   "js/calc-library.js",
   "js/calculators.js",
   "js/advisor-pro.js",
+  "js/unified-advisor.js",
+  "js/unified-event.js",
   "js/commander-card.js",
   "js/tactical-ui.js"
 ];
@@ -305,11 +307,75 @@ function markAdvisorHealField(id) {
   if (ADVISOR_HEAL_FIELDS.includes(id)) advisorConfirmedHealFields.add(id);
 }
 
+function advisorHasPhrase(question, phrases, normalize) {
+  return phrases.some(phrase => {
+    const needle = normalize(phrase);
+    if (!needle) return false;
+    let index = question.indexOf(needle);
+    while (index !== -1) {
+      const before = question[index - 1] || "";
+      const after = question[index + needle.length] || "";
+      const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(needle);
+      if (cjk || (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after))) return true;
+      index = question.indexOf(needle, index + 1);
+    }
+    return false;
+  });
+}
+
+function advisorCalculatorIntent(question, normalize) {
+  const has = phrases => advisorHasPhrase(question, phrases, normalize);
+  const calculate = has([
+    "calculate", "calculator", "estimate", "how much", "how many", "cost", "costs",
+    "oblicz", "kalkulator", "ile", "koszt", "berechnen", "rechner", "wie viel",
+    "calculer", "calculatrice", "combien", "calcular", "calculadora", "cuanto",
+    "calcolare", "calculadora", "сколько", "рассчитать", "hesapla", "hesaplayici",
+    "كم", "احسب", "hitung", "berapa", "計算", "多少", "计算", "계산"
+  ]);
+  const t10 = has(["t10", "tier 10", "tier10"]);
+  const bear = has(["bear", "bear trap", "bear hunt", "niedzwiedz", "niedzwiedzia", "oso", "ours",
+    "bar", "urso", "orso", "медведь", "медведя", "ayi", "الدب", "beruang", "熊", "곰"]);
+  const kvk = has(["kvk", "hog", "hall of governors", "state versus state", "state vs state"]);
+  const points = has(["points", "point", "punkty", "punktow", "punkte", "puntos", "pontos",
+    "punti", "очки", "очков", "puan", "نقاط", "poin", "ポイント", "积分", "점수"]);
+  const resources = has(["resources", "resource", "rss", "surowce", "surowcow", "zasoby",
+    "ressourcen", "ressources", "recursos", "risorse", "ресурсы", "ресурсов",
+    "kaynak", "الموارد", "sumber daya", "資源", "资源", "자원"]);
+  const protection = has(["protect", "protection", "protected", "loot", "lose", "loss", "storehouse",
+    "ochrona", "ochronic", "strace", "magazyn", "schutz", "proteger", "protection",
+    "защита", "потерять", "koruma", "حماية", "lindungi", "保護", "保护", "보호"]);
+  const stronger = has(["stronger player", "stronger opponent", "stronger enemy", "stronger than me",
+    "silniejszy gracz", "silniejszego gracza", "silniejszy przeciwnik", "silniejszego przeciwnika",
+    "starkerer spieler", "joueur plus fort", "jugador mas fuerte", "jogador mais forte",
+    "giocatore piu forte", "сильнее меня", "сильного игрока", "daha guclu oyuncu",
+    "لاعب اقوى", "pemain lebih kuat", "強い相手", "更强的玩家", "더 강한 플레이어"]);
+  const battle = has(["fight", "battle", "beat", "attack", "defend", "walka", "walczyc", "pokonac",
+    "bitwa", "atak", "kampf", "combattre", "batalla", "luchar", "combate", "бой", "битва",
+    "savas", "قتال", "melawan", "戦い", "战斗", "전투"]);
+  if (t10 && (question === "t10" || calculate || resources ||
+      has(["train", "training", "promote", "promotion", "szkolenie", "szkolic", "promocja"]))) return ["troopOut"];
+  if (bear && (calculate || has(["rally", "formation", "damage", "hunt", "rajd", "formacja", "obrazenia",
+    "caza", "degats", "伤害", "ダメージ", "피해"]))) return ["bearOut"];
+  if (kvk && points && (calculate || has(["earn", "get", "zdobyc"]))) return ["kvkOut", "kvk"];
+  if (resources && protection) return ["stOut"];
+  if (stronger && (battle || calculate)) return ["simOut"];
+  return null;
+}
+
 function routeAdvisorQuestion(event) {
   event.preventDefault();
   const normalize = value => value.normalize("NFKD").replace(/\p{M}/gu, "")
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
   const question = normalize(document.getElementById("advisorQuestion")?.value.trim() || "");
+  const routes = t("advisorKeywords").split(";").map(route => {
+    const [topic, words] = route.split("=");
+    return [topic, words ? words.split("|") : []];
+  });
+  const calculator = advisorCalculatorIntent(question, normalize);
+  if (calculator) {
+    openAdvisorCalculator(...calculator);
+    return;
+  }
   if (/\b(?:tg ?[5-8]|truegold (?:level|levels|cost|costs))\b/.test(question)) {
     showAdvisorTopic("truegold");
     return;
@@ -318,12 +384,10 @@ function routeAdvisorQuestion(event) {
     showAdvisorTopic("events");
     return;
   }
-  const routes = t("advisorKeywords").split(";");
   const stopWords = new Set(["a", "an", "and", "best", "do", "for", "how", "i", "is", "me", "my", "of", "please", "the", "to", "what", "where"]);
   const questionWords = question.split(" ").filter(word => word.length > 2 && !stopWords.has(word));
-  for (const route of routes) {
-    const [topic, words] = route.split("=");
-    const keywords = words ? words.split("|").map(normalize) : [];
+  for (const [topic, words] of routes) {
+    const keywords = words.map(normalize);
     const topicWords = new Set(keywords.flatMap(keyword => keyword.split(" ")));
     const matches = question && keywords.some(keyword => {
       if (question === keyword) return true;
@@ -334,6 +398,18 @@ function routeAdvisorQuestion(event) {
     if (matches) {
       if (topic === "t11") runMiniAndrzej();
       else showAdvisorTopic(topic);
+      return;
+    }
+  }
+  const calculatorRequest = advisorHasPhrase(question, ["calculator", "calculate", "kalkulator", "oblicz",
+    "rechner", "berechnen", "calculatrice", "calculer", "calculadora", "calcular",
+    "рассчитать", "hesapla", "احسب", "hitung", "計算", "计算", "계산"], normalize);
+  if (calculatorRequest) {
+    const targets = { healing: "healOut", formation: "marchOut", joiners: "marchOut", t11: "tgOut" };
+    const matches = routes.filter(([topic, keywords]) => targets[topic] &&
+      keywords.some(keyword => normalize(keyword).length > 2 && advisorHasPhrase(question, [keyword], normalize)));
+    if (matches.length === 1) {
+      openAdvisorCalculator(targets[matches[0][0]]);
       return;
     }
   }
@@ -809,6 +885,8 @@ async function showApp() {
     runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
     runSafeInitStep("compareHeroes", () => compareHeroes());
     runSafeInitStep("initAdvisorPro", () => window.initAdvisorPro());
+    runSafeInitStep("initUnifiedEvent", () => window.initUnifiedEvent?.());
+    runSafeInitStep("initUnifiedAdvisor", () => window.UnifiedAdvisor?.init());
     runSafeInitStep("refreshTacticalIcons", () => window.refreshTacticalIcons());
   }
   initializePlayerStatePersistence();

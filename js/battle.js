@@ -38,6 +38,16 @@ function compareHeroes() {
       return '<tr><th>' + t(label) + '</th><td>' + heroA[key].toLocaleString() + '%</td><td>' +
         heroB[key].toLocaleString() + '%</td><td>' + delta + '</td></tr>';
     }).join("") + '</tbody></table>';
+  const raw = {};
+  metrics.forEach(([, key]) => {
+    const suffix = key[0].toUpperCase() + key.slice(1);
+    raw["a" + suffix] = heroA[key];
+    raw["b" + suffix] = heroB[key];
+    raw[key + "Diff"] = heroA[key] - heroB[key];
+  });
+  window.recordCalculatorComputation?.("heroCompareOut", raw, t("heroCompareDifference") + ": " +
+    metrics.map(([label, key]) => t(label) + " " +
+      (heroA[key] - heroB[key]).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%").join(" · "));
 }
 
 /* ==========================================================================
@@ -170,7 +180,18 @@ function calcBear() {
   html += '<div style="margin-top:6px"><strong>' + t("bearFormation") + '</strong> ' + t("bearRatios") + '</div>';
   html += '<div style="color:var(--muted);font-size:12px;margin-top:4px">💡 ' + notes[genIndex] + ' ' + t("bearJoinerWarning") + '</div>';
   const out = document.getElementById("bearOut");
-  if (out) out.innerHTML = html;
+  if (!out) return;
+  out.innerHTML = html;
+  const formation = window.DoaGameMath?.FORMATIONS?.bear;
+  const generation = genIndex + 1;
+  const roleKey = role === "leader" ? "bearRoleLeader" : role === "joiner" ? "bearRoleJoiner" : "bearRoleBoth";
+  window.recordCalculatorComputation?.("bearOut", {
+    generation,
+    leaderShown: Number(role !== "joiner"),
+    joinerShown: Number(role !== "leader"),
+    presetLineup: Number(Object.hasOwn(BEAR_META_PRESETS, gen)),
+    ...(formation ? { infantryPct: formation[0], cavalryPct: formation[1], archerPct: formation[2] } : {})
+  }, [t("heroGenerationShort") + " " + generation, t(roleKey), formation?.join("/")].filter(Boolean).join(" · "));
 }
 
 function heroMetaGenerationLabel(generation) {
@@ -295,6 +316,17 @@ function calcRaidSync() {
     players.map(player => '<div class="step-item"><strong>' + escapeHtml(player.name) + '</strong><span>' +
       formatUtc(player.launch) + ' <span class="badge info">' + player.seconds + 's</span></span></div>').join("") +
     '</div><div style="margin-top:8px">' + t("raidImpactResult") + ' <strong>' + formatUtc(impact) + '</strong></div>';
+  const marchSeconds = players.map(player => player.seconds);
+  // Historia przyjmuje tylko agregaty z ograniczonej listy (do 100 marszów po maks. 24 h).
+  if (players.length > 100 || marchSeconds.some(seconds => seconds > 86400)) return;
+  const minMarchSeconds = Math.min(...marchSeconds);
+  const maxMarchSeconds = Math.max(...marchSeconds);
+  window.recordCalculatorComputation?.("raidSyncOut", {
+    playerCount: players.length,
+    minMarchSeconds,
+    maxMarchSeconds,
+    launchSpreadSeconds: maxMarchSeconds - minMarchSeconds
+  }, t("raidResultTitle") + " " + players.length + " · " + minMarchSeconds + "–" + maxMarchSeconds + "s");
 }
 
 function generateRallyCallout() {
@@ -457,6 +489,17 @@ function runBattleSim() {
     '<div><strong>⚔️ ' + t("battleResultTitle") + ':</strong> ' + (attWin ? '<span style="color:var(--ok);font-size:15px">' + tf("battleAttackerVictory", { chance: winProb }) + '</span>' : '<span style="color:var(--err);font-size:15px">' + tf("battleDefenseHeld", { chance: 100 - winProb }) + '</span>') + '</div>' +
     '<div style="margin-top:4px">• ' + t("battleAttackPower") + ': <strong>' + Math.round(attEffective).toLocaleString() + '</strong> | ' + t("battleDefensePower") + ': <strong>' + Math.round(defEffective).toLocaleString() + '</strong></div>' +
     '<div style="font-size:12px;color:var(--info);margin-top:4px">💡 ' + t("battleTacticalHint") + ': ' + (aa > 0.5 ? t("battleTipLowInfantry") : (di >= 0.7 ? t("battleTipDefHeavy") : t("battleTipBalanced"))) + '</div>';
+  window.recordCalculatorComputation?.("simOut", {
+    attackerCount: aCnt,
+    defenderCount: dCnt,
+    attackerPower: attEffective,
+    defenderPower: defEffective,
+    ratio,
+    attackerCounterBonus: attCounterBonus,
+    defenderCounterBonus: defCounterBonus,
+    attackerWinChance: winProb,
+    attackerWins: Number(attWin)
+  });
 }
 
 function calcMarch() {
@@ -498,5 +541,16 @@ function calcMarch() {
     html += '<div style="margin-top:6px;color:var(--info)"><strong>' + tf("marchTotalResult", { queues, total: (cap * queues).toLocaleString(), infantry: (i * queues).toLocaleString(), cavalry: (c * queues).toLocaleString(), archers: (a * queues).toLocaleString() }) + '</strong></div>';
   }
   out.innerHTML = html;
+  window.recordCalculatorComputation?.("marchOut", {
+    capacity: cap,
+    queues,
+    infantry: i,
+    cavalry: c,
+    archers: a,
+    totalCapacity: cap * queues,
+    totalInfantry: i * queues,
+    totalCavalry: c * queues,
+    totalArchers: a * queues
+  });
 }
 

@@ -962,5 +962,20 @@
   "calcPresetBear": "熊陷阱",
   "calcPresetRally": "KvK集结",
   "calcPresetGarrison": "驻防",
-  "calcPresetF2p": "F2P均衡（示例）"
+  "calcPresetF2p": "F2P均衡（示例）",
+  "unifiedAdvisorT11Shortfall": "战争学院单一兵种的 T11 记录参考值中，已知资源里最受限制的一项：{resource} {have}/{need}，缺少 {missing}。所需 Gold 为 {goldNeed}；系统不会保存玩家持有的 Gold 数量或其他前置条件，因此无法确认已完全准备就绪。",
+  "unifiedAdvisorT11NoKnownShortfall": "Truegold（TG）和 Dust 已达到战争学院单一兵种的 T11 记录参考值。所需 Gold 为 {goldNeed}，但系统不会保存玩家持有的 Gold 数量或其他前置条件，因此无法确认已准备就绪。",
+  "unifiedAdvisorEvidenceUnavailable": "缺少 Truegold（TG）和 Dust 的可信实时数据，无法判断瓶颈所在。",
+  "unifiedAdvisorT11Demo": "仅供演示 — 战争学院单一兵种的示例，并非玩家数据：Truegold（TG）{truegoldHave}/{truegoldNeed}（缺少 {truegoldMissing}）；Dust {dustHave}/{dustNeed}（缺少 {dustMissing}）。所需 Gold 为 {goldNeed}；系统不会保存玩家持有的 Gold 数量或其他前置条件。",
+  "unifiedEventTitle": "活动助手",
+  "unifiedEventChoose": "选择活动",
+  "unifiedEventPhase": "选择阶段",
+  "unifiedEventPhaseChoose": "选择阶段",
+  "unifiedEventPhaseOther": "其他／查看当前活动",
+  "unifiedEventKvk": "KvK / SvS 备战",
+  "unifiedEventHog": "总督大厅",
+  "unifiedEventCastle": "城堡之战",
+  "unifiedEventBear": "熊陷阱",
+  "unifiedEventMobilization": "联盟动员",
+  "unifiedEventNoPhaseAdvice": "暂无此阶段的专属建议；请查看当前活动规则。"
 }
