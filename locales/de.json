@@ -953,5 +953,14 @@
   "doaMemberCardTitle": "DOA-Mitgliedskarte",
   "doaProgressCardTitle": "DOA-Fortschrittskarte",
   "quickSearchEmpty": "Keine Ergebnisse gefunden.",
-  "advisorEventSchedule": "Kingshot-Eventübersicht"
+  "advisorEventSchedule": "Kingshot-Eventübersicht",
+  "calcFavoritesTitle": "Favorisierte Rechner",
+  "calcFavoriteToggle": "Favorit umschalten",
+  "calcHistoryTitle": "Letzte Berechnungen",
+  "calcHistoryEmpty": "Noch keine Berechnungen.",
+  "calcPresetGuide": "Spielerbeispiele (Infanterie / Kavallerie / Schützen), keine bestätigten Empfehlungen.",
+  "calcPresetBear": "Bärenfalle",
+  "calcPresetRally": "KvK-Rally",
+  "calcPresetGarrison": "Garnison",
+  "calcPresetF2p": "F2P ausgewogen (Beispiel)"
 }

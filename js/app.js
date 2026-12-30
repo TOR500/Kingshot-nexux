@@ -1,4 +1,4 @@
-const ASSET_VERSION = "39";
+const ASSET_VERSION = "40";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -23,6 +23,7 @@ const APP_MODULES = [
   "js/battle.js",
   "js/calc-configs.js",
   "js/calc-engine.js",
+  "js/calc-library.js",
   "js/calculators.js",
   "js/advisor-pro.js",
   "js/commander-card.js",
@@ -783,6 +784,7 @@ async function setLang(lang) {
     initializeKvkChecklist();
     updateWargamePlan();
     renderOnboarding();
+    window.refreshCalculatorLibrary?.();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
     currentLang = "en";
@@ -1338,6 +1340,7 @@ function resetPlayerState() {
   clearTimeout(playerStateSaveTimer);
   window.clearCommanderCard?.();
   window.clearCalculatorScenarios?.();
+  window.clearCalculatorLibrary?.();
   advisorConfirmedHealFields.clear();
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;

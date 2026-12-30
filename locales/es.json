@@ -953,5 +953,14 @@
   "doaMemberCardTitle": "Tarjeta de miembro DOA",
   "doaProgressCardTitle": "Tarjeta de progreso DOA",
   "quickSearchEmpty": "No se encontraron resultados.",
-  "advisorEventSchedule": "Guía de eventos de Kingshot"
+  "advisorEventSchedule": "Guía de eventos de Kingshot",
+  "calcFavoritesTitle": "Calculadoras favoritas",
+  "calcFavoriteToggle": "Alternar favorito",
+  "calcHistoryTitle": "Cálculos recientes",
+  "calcHistoryEmpty": "Todavía no hay cálculos.",
+  "calcPresetGuide": "Ejemplos del jugador (infantería / caballería / arqueros), no son recomendaciones verificadas.",
+  "calcPresetBear": "Trampa de oso",
+  "calcPresetRally": "Concentración KvK",
+  "calcPresetGarrison": "Guarnición",
+  "calcPresetF2p": "F2P equilibrado (ejemplo)"
 }

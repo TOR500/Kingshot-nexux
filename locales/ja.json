@@ -953,5 +953,14 @@
   "doaMemberCardTitle": "DOAメンバーカード",
   "doaProgressCardTitle": "DOA進捗カード",
   "quickSearchEmpty": "検索結果がありません。",
-  "advisorEventSchedule": "Kingshotイベントガイド"
+  "advisorEventSchedule": "Kingshotイベントガイド",
+  "calcFavoritesTitle": "お気に入りの計算機",
+  "calcFavoriteToggle": "お気に入りを切り替え",
+  "calcHistoryTitle": "最近の計算",
+  "calcHistoryEmpty": "計算履歴はまだありません。",
+  "calcPresetGuide": "プレイヤー指定例（歩兵 / 騎兵 / 弓兵）。検証済みの推奨ではありません。",
+  "calcPresetBear": "熊罠",
+  "calcPresetRally": "KvK集結",
+  "calcPresetGarrison": "駐屯",
+  "calcPresetF2p": "F2Pバランス（例）"
 }

@@ -953,5 +953,14 @@
   "doaMemberCardTitle": "DOA成员卡",
   "doaProgressCardTitle": "DOA进度卡",
   "quickSearchEmpty": "未找到结果。",
-  "advisorEventSchedule": "Kingshot 活动指南"
+  "advisorEventSchedule": "Kingshot 活动指南",
+  "calcFavoritesTitle": "收藏的计算器",
+  "calcFavoriteToggle": "切换收藏",
+  "calcHistoryTitle": "最近的计算",
+  "calcHistoryEmpty": "暂无计算记录。",
+  "calcPresetGuide": "玩家指定示例（步兵 / 骑兵 / 弓兵），并非经过验证的建议。",
+  "calcPresetBear": "熊陷阱",
+  "calcPresetRally": "KvK集结",
+  "calcPresetGarrison": "驻防",
+  "calcPresetF2p": "F2P均衡（示例）"
 }

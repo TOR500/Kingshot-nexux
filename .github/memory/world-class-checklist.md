@@ -13,6 +13,8 @@
 - [ ] Nie zmieniaj `.github/workflows/` w ramach poprawy produktu bez odrębnego uzasadnienia i zgody.
 - [ ] Symulator `node scripts/audit-calculators-e2e.js` obejmuje dokładnie 21 istniejących kart: opis, demo, zaawansowane pola, skończony wynik i następny krok.
 - [ ] Scenariusze A/B nie nadpisują wyniku ani pól; poprawnie odtwarzają sesję i obsługują uszkodzony/zablokowany storage.
+- [ ] Ulubione i historia nie przechowują HTML ani pól formularza; historia ma maksymalnie 10 pozycji, oznacza demo i prowadzi do odpowiedniej karty.
+- [ ] Przykładowe proporcje gracza nie są przedstawiane jako potwierdzone optymalne ustawienia; referencyjne formacje pozostają zgodne z mechanikami.
 - [ ] Wyszukiwarka rozpoznaje skróty i synonimy, podświetla tekst bez interpretowania HTML i prowadzi do istniejącego narzędzia.
 - [ ] Archiwum zachowuje najwyżej pięć raportów z datą UTC, umożliwia Pokaż/Kopiuj i nie trafia do cache SW.
 - [ ] Szablony R4/R5 używają dynamicznego UTC, a pasek wydarzeń nie wymyśla harmonogramu.

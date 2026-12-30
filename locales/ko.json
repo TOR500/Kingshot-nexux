@@ -953,5 +953,14 @@
   "doaMemberCardTitle": "DOA 멤버 카드",
   "doaProgressCardTitle": "DOA 진행 카드",
   "quickSearchEmpty": "검색 결과가 없습니다.",
-  "advisorEventSchedule": "Kingshot 이벤트 가이드"
+  "advisorEventSchedule": "Kingshot 이벤트 가이드",
+  "calcFavoritesTitle": "즐겨찾는 계산기",
+  "calcFavoriteToggle": "즐겨찾기 전환",
+  "calcHistoryTitle": "최근 계산",
+  "calcHistoryEmpty": "최근 계산이 없습니다.",
+  "calcPresetGuide": "플레이어 예시 (보병 / 기병 / 궁병), 검증된 추천이 아닙니다.",
+  "calcPresetBear": "곰 덫",
+  "calcPresetRally": "KvK 집결",
+  "calcPresetGarrison": "수비대",
+  "calcPresetF2p": "F2P 균형 (예시)"
 }

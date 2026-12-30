@@ -13,6 +13,16 @@
   <button class="tab" data-section="events" aria-pressed="false" onclick="openTab('events', this)" data-i18n="navEvents">Events & Vault</button>
 </nav>
 
+<section id="calculatorFavoritesSection" class="calculator-library" hidden>
+  <h2 data-i18n="calcFavoritesTitle"></h2>
+  <div id="calculatorFavorites" class="calculator-library-list"></div>
+</section>
+<details class="calculator-library" id="calculatorHistorySection">
+  <summary data-i18n="calcHistoryTitle"></summary>
+  <p id="calculatorHistoryEmpty" data-i18n="calcHistoryEmpty"></p>
+  <ol id="calculatorHistory"></ol>
+</details>
+
 <button type="button" class="advisor-toggle" id="advisorToggle" aria-controls="miniAndrzej" aria-expanded="false" data-i18n-aria-label="advisorTitle" onclick="toggleMiniAndrzej()">?</button>
 <aside class="advisor-panel hidden" id="miniAndrzej" aria-labelledby="advisorTitle">
     <button type="button" class="btn-sm advisor-close" onclick="toggleMiniAndrzej()" data-i18n="dialogClose"></button>

@@ -953,5 +953,14 @@
   "doaMemberCardTitle": "Карточка участника DOA",
   "doaProgressCardTitle": "Карточка прогресса DOA",
   "quickSearchEmpty": "Ничего не найдено.",
-  "advisorEventSchedule": "Путеводитель по событиям Kingshot"
+  "advisorEventSchedule": "Путеводитель по событиям Kingshot",
+  "calcFavoritesTitle": "Избранные калькуляторы",
+  "calcFavoriteToggle": "Добавить или убрать из избранного",
+  "calcHistoryTitle": "Последние расчёты",
+  "calcHistoryEmpty": "Расчётов пока нет.",
+  "calcPresetGuide": "Примеры игрока (пехота / кавалерия / стрелки), не проверенные рекомендации.",
+  "calcPresetBear": "Медвежья ловушка",
+  "calcPresetRally": "Сбор KvK",
+  "calcPresetGarrison": "Гарнизон",
+  "calcPresetF2p": "F2P баланс (пример)"
 }

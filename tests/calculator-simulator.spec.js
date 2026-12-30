@@ -42,6 +42,7 @@ test("all 21 calculator demos provide usable numeric results", async ({ page }) 
       }
 
       await card.locator("[data-calc-action='demo']").click();
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("doa_calc_history_v1") || "[]")[0]?.id)).toBe(outputId);
       await expect(output).toBeVisible();
       await expect(output).toHaveAttribute("data-calc-demo", "true");
       const next = output.locator(".calc-next-step");

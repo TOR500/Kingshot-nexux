@@ -9,6 +9,63 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("calculator favorites and recent results survive reload and navigate without restoring fields", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => openAdvisorCalculator("tgOut"));
+  const card = page.locator("#tgOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]");
+  const favorite = card.locator("[data-favorite-toggle='tgOut']");
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toBeVisible();
+  for (let index = 0; index < 11; index++) {
+    await card.locator("[data-calc-action='demo']").click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("doa_calc_history_v1") || "[]").length)).toBe(Math.min(index + 1, 10));
+  }
+  const entries = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_calc_history_v1")));
+  expect(entries).toHaveLength(10);
+  expect(entries.every(entry => entry.id === "tgOut" && entry.demo && entry.result && typeof entry.time === "number")).toBe(true);
+  expect(entries.every(entry => !("inputs" in entry) && !("html" in entry))).toBe(true);
+  const englishTitle = await page.locator("#calculatorFavorites [data-favorite-link='tgOut']").textContent();
+  await page.selectOption("#langSelect", "pl");
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).not.toHaveText(englishTitle);
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toHaveText(await card.locator("h2").innerText());
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toBeVisible();
+  await page.locator("#calculatorHistorySection > summary").click();
+  await expect(page.locator("#calculatorHistory [data-history-link='tgOut']")).toHaveCount(10);
+  await page.locator("#calculatorHistory [data-history-link='tgOut']").first().click();
+  await expect(card).toBeVisible();
+  await page.evaluate(() => resetPlayerState());
+  await expect(page.locator("#calculatorFavoritesSection")).toBeHidden();
+  await expect(page.locator("#calculatorHistory [data-history-link]")).toHaveCount(0);
+});
+
+test("player formation examples set march and battle ratios in one tap", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => openAdvisorCalculator("marchOut"));
+  const march = page.locator("#mMode").locator("..").locator(".formation-presets");
+  for (const [name, values] of [["bear", ["50", "20", "30"]], ["rally", ["60", "20", "20"]], ["garrison", ["50", "30", "20"]], ["f2p", ["50", "20", "30"]]]) {
+    await march.locator(`[data-formation-preset='${name}']`).click();
+    await expect(page.locator("#mMode")).toHaveValue("custom");
+    for (const [index, id] of ["custInf", "custCav", "custArc"].entries()) {
+      await expect(page.locator(`#${id}`)).toHaveValue(values[index]);
+    }
+    await expect(page.locator("#marchOut")).not.toContainText(/NaN|Infinity|undefined/);
+  }
+  for (const id of ["simAttForm", "simDefForm"]) {
+    await page.locator(`#${id}`).evaluate(select => {
+      for (let parent = select.parentElement; parent; parent = parent.parentElement) {
+        if (parent.tagName === "DETAILS") parent.open = true;
+      }
+    });
+    const group = page.locator(`#${id}`).locator("..").locator(".formation-presets");
+    await group.locator("[data-formation-preset='garrison']").click();
+    await expect(page.locator(`#${id}`)).toHaveValue("50,30,20");
+  }
+  await expect(page.locator("#mMode").locator("..").locator("[data-i18n='calcPresetGuide']")).toContainText("not verified");
+});
+
 test("advisor event guide opens existing calculators", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   const targets = ["bearOut", "kvkOut", "simOut", "kvkOut", "kvkOut"];

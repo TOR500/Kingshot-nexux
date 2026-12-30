@@ -2,6 +2,8 @@
 
 Zakres obejmuje 21 istniejących kalkulatorów w czterech partialach. `index.html` jest powłoką; formularze montuje `js/app.js`. Główny wynik każdego narzędzia ma stabilny identyfikator `.res`; wspólny UX w `js/calc-engine.js` używa go do przykładów, ujawniania pól, następnego kroku i kopiowania. Nie zmieniaj wzorów bez aktualizacji `docs/kingshot-mechanics.md` oraz deterministycznych testów.
 
+Historia w `js/calc-library.js` zapisuje jedynie tekst wyniku, czas, identyfikator i status demo; nie przywraca formularza. Przykładowe presety gracza są wyraźnie oznaczone jako niezweryfikowane i nie zastępują referencyjnych formacji w mechanikach.
+
 Wartości opisane w dokumentach jako „model” albo „estymata” nie są gwarancją mechaniki serwera. Dla kosztów/stats bez potwierdzenia stosuj etykietę estymaty i każ sprawdzić dane w grze.
 
 | Kalkulator | Wynik i istotne selektory DOM | Model / źródło prawdy |

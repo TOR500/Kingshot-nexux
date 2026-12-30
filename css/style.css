@@ -97,6 +97,16 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .calc-next-step { margin: 12px 0 0; padding: 10px; border: 1px solid rgba(56,189,248,.32); border-radius: 9px; background: rgba(56,189,248,.08); color: var(--text); }
 .calc-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .calc-quick-actions > button { min-height: 44px; }
+.calculator-library { margin: 12px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.calculator-library h2 { margin: 0 0 12px; font-size: 1rem; }
+.calculator-library summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.calculator-library-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.calculator-library ol { display: grid; gap: 12px; padding-inline-start: 24px; }
+.calculator-library li { overflow-wrap: anywhere; }
+.calculator-library li span, .calculator-library li time { display: block; margin-top: 4px; }
+.calc-favorite { font-size: 1.25rem; color: var(--legendary); }
+.formation-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.formation-presets p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.875rem; }
 .advisor-toggle { position: fixed; z-index: 1100; inset-inline-end: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border: 1px solid var(--accent); border-radius: 50%; background: var(--card); color: var(--text); font-size: 24px; cursor: pointer; box-shadow: 0 6px 24px #0008; }
 .advisor-panel { position: fixed; z-index: 1101; inset-inline-end: 16px; bottom: calc(146px + env(safe-area-inset-bottom)); width: min(390px, calc(100vw - 32px)); max-height: min(65vh, 580px); overflow-y: auto; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 12px 40px #000a; }
 .advisor-panel h2 { margin-top: 0; }
