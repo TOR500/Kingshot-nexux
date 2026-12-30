@@ -1,4 +1,4 @@
-const ASSET_VERSION = "33";
+const ASSET_VERSION = "35";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);
@@ -13,6 +13,15 @@ const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const PLAYER_STATE_MAX_BYTES = 1000000;
 const PLAYER_STATE_MAX_FIELD_LENGTH = 10000;
 const EVENT_RATE_MODES = ["kvk", "mobilization", "governor"];
+const EVENT_RATE_KEYS = new Set([
+  "speed", "tg", "ttg", "dust", "mythic", "epic", "essence", "hammer",
+  "mithril", "widget", "charm", "gear"
+]);
+const KVK_CHECKLIST_VALUES = new Set(["shield", "scout", "healing", "speedups", "buffs", "rules"]);
+const PLAYER_DIAGNOSIS_HISTORY_KEY = "doa_advisor_pro_history_v1";
+const PLAYER_EVENT_WINDOW_KEY = "doa_advisor_pro_event_window_v1";
+const PLAYER_DIAGNOSIS_HISTORY_LIMIT = 5;
+const PLAYER_DIAGNOSIS_TEXT_LIMIT = 3000;
 const PROTECTED_MODULES = [
   "js/ocr.js",
   "js/game-math.js",
@@ -446,7 +455,8 @@ function advisorHealingAdvice() {
   } catch {
     return t("advisorHealingMissing");
   }
-  if (!state || state.version !== 2 || !state.fields || state.profileMode !== currentProfileMode) return t("advisorHealingMissing");
+  if (!state || ![2, 3].includes(state.version) || !state.fields ||
+      state.profileMode !== currentProfileMode) return t("advisorHealingMissing");
   const confirmed = state.preferences?.advisorHealingConfirmed;
   const values = ADVISOR_HEAL_FIELDS.map(id => {
     const field = state.fields[id];
@@ -953,7 +963,9 @@ function getEventRatePreferences() {
       const safeRates = {};
       Object.entries(rates).forEach(([key, value]) => {
         const number = Number(value);
-        if (Number.isFinite(number) && number >= 0) safeRates[key] = number;
+        if (EVENT_RATE_KEYS.has(key) && Number.isFinite(number) && number >= 0 && number <= 1e12) {
+          safeRates[key] = number;
+        }
       });
       eventRates[mode] = safeRates;
     } catch (error) {
@@ -961,6 +973,44 @@ function getEventRatePreferences() {
     }
   });
   return eventRates;
+}
+
+function getPlayerDiagnosisHistory() {
+  try {
+    const raw = localStorage.getItem(PLAYER_DIAGNOSIS_HISTORY_KEY) || "[]";
+    if (raw.length > 100000) return [];
+    const history = JSON.parse(raw);
+    if (!Array.isArray(history)) return [];
+    return history.filter(item =>
+      item && (item.kind === "diagnosis" || item.kind === "report") &&
+      typeof item.text === "string" && item.text.length <= PLAYER_DIAGNOSIS_TEXT_LIMIT &&
+      typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt))
+    ).slice(0, PLAYER_DIAGNOSIS_HISTORY_LIMIT);
+  } catch {
+    return [];
+  }
+}
+
+function getPlayerEventWindow() {
+  try {
+    const windowValue = JSON.parse(localStorage.getItem(PLAYER_EVENT_WINDOW_KEY) || "null");
+    const start = Date.parse(windowValue?.startUtc || "");
+    const end = Date.parse(windowValue?.endUtc || "");
+    return Number.isFinite(start) && Number.isFinite(end) && end > start ?
+      { startUtc: new Date(start).toISOString(), endUtc: new Date(end).toISOString() } : null;
+  } catch {
+    return null;
+  }
+}
+
+function getKvkChecklistPreferences() {
+  try {
+    const checked = JSON.parse(localStorage.getItem(KVK_CHECKLIST_KEY) || "[]");
+    return Array.isArray(checked) ?
+      [...new Set(checked.filter(value => KVK_CHECKLIST_VALUES.has(value)))] : [];
+  } catch {
+    return [];
+  }
 }
 
 function capturePlayerState() {
@@ -974,11 +1024,20 @@ function capturePlayerState() {
     fields[control.id] = { type, value };
   });
   return {
-    version: 2,
+    version: 3,
     savedAt: new Date().toISOString(),
     profileMode: currentProfileMode,
+    language: currentLang,
     fields,
-    preferences: { eventRates: getEventRatePreferences(), advisorHealingConfirmed: [...advisorConfirmedHealFields] }
+    preferences: {
+      eventRates: getEventRatePreferences(),
+      eventMode: EVENT_RATE_MODES.includes(localStorage.getItem("doa_event_mode")) ?
+        localStorage.getItem("doa_event_mode") : null,
+      advisorHealingConfirmed: [...advisorConfirmedHealFields],
+      kvkChecklist: getKvkChecklistPreferences(),
+      advisorEventWindow: getPlayerEventWindow()
+    },
+    diagnosisHistory: getPlayerDiagnosisHistory()
   };
 }
 
@@ -1007,6 +1066,7 @@ function schedulePlayerStateSave() {
   if (!isMemberAuthenticated()) return;
   clearTimeout(playerStateSaveTimer);
   playerStateSaveTimer = setTimeout(() => {
+    playerStateSaveTimer = null;
     savePlayerState(true);
     if (currentProfileMode !== "empty" || advisorTopic === "healing") refreshLocalizedOutputs();
   }, 250);
@@ -1073,17 +1133,39 @@ function restorePlayerStateFields(fields) {
   return restored;
 }
 
+function hasRestorablePlayerStateField(fields) {
+  const controls = new Map(getPlayerStateControls().map(control => [control.id, control]));
+  return Object.entries(fields).some(([id, field]) => {
+    const control = controls.get(id);
+    if (!control || !field || typeof field !== "object" ||
+        field.type !== getControlStateType(control)) return false;
+    if (field.type === "checkbox" || field.type === "radio") return typeof field.value === "boolean";
+    if (field.type === "select") {
+      const values = control.multiple ? field.value : [field.value];
+      return Array.isArray(values) && !values.some(value =>
+        typeof value !== "string" ||
+        !Array.from(control.options).some(option => option.value === value));
+    }
+    if (typeof field.value !== "string" || field.value.length > PLAYER_STATE_MAX_FIELD_LENGTH) return false;
+    if (control.type !== "number" || field.value === "") return true;
+    const number = Number(field.value);
+    const min = control.min === "" ? -Infinity : Number(control.min);
+    const max = control.max === "" ? Infinity : Number(control.max);
+    return Number.isFinite(number) && number >= min && number <= max;
+  });
+}
+
 function restoreEventRatePreferences(preferences) {
   if (!preferences || typeof preferences !== "object" || !preferences.eventRates ||
       typeof preferences.eventRates !== "object" || Array.isArray(preferences.eventRates)) return false;
   let restored = false;
   EVENT_RATE_MODES.forEach(mode => {
     const rates = preferences.eventRates[mode];
-    if (!rates || typeof rates !== "object" || Array.isArray(rates)) return;
+    if (rates === undefined || !rates || typeof rates !== "object" || Array.isArray(rates)) return;
     const safeRates = {};
     Object.entries(rates).forEach(([key, value]) => {
-      const number = Number(value);
-      if (Number.isFinite(number) && number >= 0) safeRates[key] = number;
+      if (EVENT_RATE_KEYS.has(key) && typeof value === "number" &&
+          Number.isFinite(value) && value >= 0 && value <= 1e12) safeRates[key] = value;
     });
     localStorage.setItem("doa_event_rates_" + mode, JSON.stringify(safeRates));
     restored = true;
@@ -1091,25 +1173,109 @@ function restoreEventRatePreferences(preferences) {
   return restored;
 }
 
-function applyPlayerState(data) {
-  if (!data || data.version !== 2 || !data.fields || typeof data.fields !== "object" ||
-      Array.isArray(data.fields)) return 0;
+function sanitizePlayerDiagnosisHistory(history) {
+  if (!Array.isArray(history) || history.length > PLAYER_DIAGNOSIS_HISTORY_LIMIT) return null;
+  const safeHistory = [];
+  for (const item of history) {
+    if (!item || !["diagnosis", "report"].includes(item.kind) ||
+        typeof item.text !== "string" || !item.text.trim() ||
+        item.text.length > PLAYER_DIAGNOSIS_TEXT_LIMIT ||
+        typeof item.createdAt !== "string" || !Number.isFinite(Date.parse(item.createdAt))) return null;
+    safeHistory.push({ kind: item.kind, text: item.text, createdAt: new Date(item.createdAt).toISOString() });
+  }
+  return safeHistory;
+}
+
+function sanitizePlayerEventWindow(windowValue) {
+  if (windowValue === null) return null;
+  if (!windowValue || typeof windowValue !== "object" || Array.isArray(windowValue) ||
+      typeof windowValue.startUtc !== "string" || typeof windowValue.endUtc !== "string") return undefined;
+  const start = Date.parse(windowValue.startUtc);
+  const end = Date.parse(windowValue.endUtc);
+  return Number.isFinite(start) && Number.isFinite(end) && end > start ?
+    { startUtc: new Date(start).toISOString(), endUtc: new Date(end).toISOString() } : undefined;
+}
+
+function validatePlayerState(data, options = {}) {
+  if (!data || typeof data !== "object" || Array.isArray(data) ||
+      ![2, 3].includes(data.version) || !data.fields || typeof data.fields !== "object" ||
+      Array.isArray(data.fields) || !hasRestorablePlayerStateField(data.fields)) return 0;
+  if (data.version === 3 &&
+      (!SUPPORTED_LANGUAGES.includes(data.language) || !Array.isArray(data.diagnosisHistory) ||
+       !data.preferences || typeof data.preferences !== "object" || Array.isArray(data.preferences) ||
+       !data.preferences.eventRates || typeof data.preferences.eventRates !== "object" ||
+       Array.isArray(data.preferences.eventRates))) return 0;
+  if (data.preferences !== undefined &&
+      (!data.preferences || typeof data.preferences !== "object" || Array.isArray(data.preferences))) return 0;
+
+  const history = data.diagnosisHistory === undefined ? undefined :
+    sanitizePlayerDiagnosisHistory(data.diagnosisHistory);
+  if (data.diagnosisHistory !== undefined && history === null) return 0;
+  const preferences = data.preferences || {};
+  if (preferences.eventMode !== undefined && preferences.eventMode !== null &&
+      !EVENT_RATE_MODES.includes(preferences.eventMode)) return 0;
+  if (preferences.advisorHealingConfirmed !== undefined &&
+      !Array.isArray(preferences.advisorHealingConfirmed)) return 0;
+  if (preferences.kvkChecklist !== undefined &&
+      (!Array.isArray(preferences.kvkChecklist) || preferences.kvkChecklist.length > KVK_CHECKLIST_VALUES.size)) return 0;
+  const eventWindow = preferences.advisorEventWindow === undefined ? undefined :
+    sanitizePlayerEventWindow(preferences.advisorEventWindow);
+  if (preferences.advisorEventWindow !== undefined && eventWindow === undefined) return 0;
+
   const restored = restorePlayerStateFields(data.fields);
   if (["empty", "demo", "user"].includes(data.profileMode)) setProfileMode(data.profileMode);
-  const confirmed = data.preferences?.advisorHealingConfirmed;
+  const confirmed = preferences.advisorHealingConfirmed;
   advisorConfirmedHealFields = new Set(Array.isArray(confirmed) ?
     confirmed.filter(id => ADVISOR_HEAL_FIELDS.includes(id)) :
     ADVISOR_HEAL_FIELDS.filter(id => data.profileMode !== "demo" && data.fields[id]?.value &&
       data.fields[id].value !== document.getElementById(id)?.defaultValue));
-  const lang = data.fields.langSelect;
-  if (lang && lang.type === "select" && SUPPORTED_LANGUAGES.includes(lang.value)) currentLang = lang.value;
-  const ratesRestored = restoreEventRatePreferences(data.preferences);
+  const legacyLanguage = data.fields.langSelect;
+  const language = data.language || (legacyLanguage?.type === "select" ? legacyLanguage.value : "");
+  if (SUPPORTED_LANGUAGES.includes(language)) currentLang = language;
+  const restoreSupplemental = options.restoreSupplemental || data.version === 2;
+  const ratesRestored = restoreSupplemental ? restoreEventRatePreferences(preferences) : false;
+  if (restoreSupplemental && data.version === 3 && preferences.eventRates &&
+      typeof preferences.eventRates === "object" && !Array.isArray(preferences.eventRates)) {
+    EVENT_RATE_MODES.forEach(mode => {
+      if (preferences.eventRates[mode] === undefined) localStorage.removeItem("doa_event_rates_" + mode);
+    });
+  }
+  if (restoreSupplemental && EVENT_RATE_MODES.includes(preferences.eventMode)) {
+    localStorage.setItem("doa_event_mode", preferences.eventMode);
+    const mode = document.getElementById("kMode");
+    if (mode) mode.value = preferences.eventMode;
+  }
+  if ((restoreSupplemental || !localStorage.getItem(KVK_CHECKLIST_KEY)) &&
+      Array.isArray(preferences.kvkChecklist)) {
+    const checklist = [...new Set(preferences.kvkChecklist.filter(value => KVK_CHECKLIST_VALUES.has(value)))];
+    localStorage.setItem(KVK_CHECKLIST_KEY, JSON.stringify(checklist));
+    const checkboxes = [...document.querySelectorAll("#miniAndrzej [data-kvk-check]")];
+    checkboxes.forEach(input => { input.checked = checklist.includes(input.dataset.kvkCheck); });
+    updateKvkChecklistProgress(checklist.length, checkboxes.length);
+  }
+  if ((restoreSupplemental || !localStorage.getItem(PLAYER_EVENT_WINDOW_KEY)) &&
+      preferences.advisorEventWindow !== undefined) {
+    if (eventWindow) localStorage.setItem(PLAYER_EVENT_WINDOW_KEY, JSON.stringify(eventWindow));
+    else localStorage.removeItem(PLAYER_EVENT_WINDOW_KEY);
+  }
+  if (history && (options.restoreSupplemental || !localStorage.getItem(PLAYER_DIAGNOSIS_HISTORY_KEY))) {
+    localStorage.setItem(PLAYER_DIAGNOSIS_HISTORY_KEY, JSON.stringify(history));
+  }
   const mode = document.getElementById("kMode");
   if (mode && EVENT_RATE_MODES.includes(mode.value)) {
-    localStorage.setItem("doa_event_mode", mode.value);
-    if (ratesRestored && typeof loadKvkRates === "function") loadKvkRates();
+    if (restoreSupplemental && (data.version !== 3 || !EVENT_RATE_MODES.includes(preferences.eventMode))) {
+      localStorage.setItem("doa_event_mode", mode.value);
+    }
+    if ((ratesRestored || EVENT_RATE_MODES.includes(preferences.eventMode)) &&
+        typeof loadKvkRates === "function") loadKvkRates();
   }
+  if ((history && (options.restoreSupplemental || !localStorage.getItem(PLAYER_DIAGNOSIS_HISTORY_KEY))) ||
+      preferences.advisorEventWindow !== undefined) window.refreshAdvisorPro?.();
   return restored;
+}
+
+function applyPlayerState(data, options = {}) {
+  return validatePlayerState(data, options);
 }
 
 function restorePlayerState() {
@@ -1120,7 +1286,8 @@ function restorePlayerState() {
     return false;
   }
   try {
-    if (applyPlayerState(JSON.parse(stored)) === 0) {
+    const state = JSON.parse(stored);
+    if (applyPlayerState(state) === 0) {
       console.warn("Saved player state has no supported fields.");
       return false;
     }
@@ -1154,10 +1321,11 @@ async function importPlayerState(files) {
       throw new Error("Unsupported player state file.");
     }
     const state = JSON.parse(await files[0].text());
-    const restored = applyPlayerState(state);
+    if (!state || ![2, 3].includes(state.version)) throw new Error("Unsupported player state version.");
+    const restored = applyPlayerState(state, { restoreSupplemental: true });
     if (restored === 0) throw new Error("Player state contains no supported fields.");
     await setLang(currentLang);
-    savePlayerState(true);
+    if (!savePlayerState(true)) throw new Error("Could not persist imported player state.");
     setPlayerStateStatus("stateImported");
   } catch (error) {
     console.error("Could not import player state:", error);

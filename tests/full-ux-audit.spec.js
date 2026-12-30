@@ -283,6 +283,15 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("knowledge hub opens an existing formation calculator", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    const chapter = page.locator("#knowledgeHub details").first();
+    await chapter.locator("summary").click();
+    await chapter.locator("button").click();
+    await expect(page.locator(".sec[data-tab='tactics']")).toBeVisible();
+    await expect(calculatorCard(page, "marchOut")).toBeVisible();
+    await assertNoHorizontalOverflow(page, "knowledge hub");
+  });
   test("onboarding completes once and can be reopened from help", async ({ page }) => {
     await prepareAndLogin(page, { onboarding: true });
     const dialog = page.locator("#onboardingDialog");

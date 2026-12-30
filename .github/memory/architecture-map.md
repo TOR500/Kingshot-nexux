@@ -21,6 +21,7 @@
 
 - `doa_lang` — wybrany język; pakiety są pobierane przez `setLang()` i selektory `data-i18n*`.
 - `doa_nexus_player_state_v2` — lokalny stan pól i preferencji profilu; nie dodawać go ani innych danych gracza do cache Service Workera.
+- Eksport profilu używa formatu JSON v3 i zachowuje zgodność importu v2; obejmuje język, checklistę, historię diagnoz i okno wydarzenia.
 - `doa_onboarding_complete_v1` — ukończenie onboardingu.
 - `doa_player_profile_v7` — starszy klucz profilu, usuwany przy resecie.
 - `doa_event_rates_{mode}` i `doa_event_mode` — stawki i tryb eventu.
@@ -44,6 +45,7 @@
 | `css/style.css` | Wszystkie style, tokeny, responsywność, SVG, safe-area i reduced-motion |
 | `partials/login-screen.html` | Logowanie, onboarding, dialog prawny |
 | `partials/app-screen.html` | Nawigacja, Mini-Andrzej, centrum dowodzenia i mounty |
+| `partials/knowledge-hub.html` | Zwinięte rozdziały wiedzy i przejścia do istniejących narzędzi |
 | `partials/tab-audit.html` | Profil, analiza gracza, status, Karta Dowódcy |
 | `partials/tab-scanner.html` | Kolejka OCR i przypisanie odczytanych pól |
 | `partials/tab-optimizer.html` | Istniejące kalkulatory rozwoju |
@@ -51,6 +53,7 @@
 | `partials/tab-tactics.html` | Istniejące narzędzia bitewne, rajdy i formacje |
 | `partials/tab-events.html` | Istniejące kalkulatory wydarzeń i stawek |
 | `js/security.js` | Wczesna inicjalizacja zabezpieczeń powłoki |
+| `js/site-config.js` | Adres bazowy aplikacji względem skryptu, marka i metadane dokumentu |
 | `js/data.js` | Stałe konfiguracji i lista języków |
 | `js/app.js` | Auth, partiale, locale, profil, routing, lokalny zapis i bootstrap modułów |
 | `js/game-math.js` | Współdzielone deterministyczne wzory mechanik |
@@ -72,6 +75,7 @@
 - `scripts/i18n-sync.js`, `scripts/check-i18n-parity.js`: synchronizacja i kontrola słowników.
 - `scripts/audit-ux-clarity.js`: opisy, CTA, i18n i przejrzystość ekranów.
 - `scripts/visual-critic.js`: cztery viewporty, tokeny, kontrast i kolizje.
+- `scripts/audit-seo-vitals.js`: kontrola metadanych i układu; brak sitemap z bezwzględnym URL jest błędem, a skrypt nie mierzy wyników Core Web Vitals.
 - `scripts/audit-calculators-e2e.js`: uruchamia symulator 21 kart w istniejącym Playwright.
 - `scripts/audit-performance-hygiene.js`: budżety i higiena ładowania.
 - `tests/full-ux-audit.spec.js`: audyt przepływów, w tym pomoc, LTE i nowe akcje produktu.

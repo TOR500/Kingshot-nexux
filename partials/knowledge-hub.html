@@ -1,0 +1,34 @@
+<section class="card" id="knowledgeHub" aria-labelledby="knowledgeHubTitle">
+  <h2 id="knowledgeHubTitle" data-i18n="advisorProKnowledgeTitle"></h2>
+  <p data-i18n="advisorProKnowledgePlaceholder"></p>
+  <details class="ux-advanced">
+    <summary data-i18n="battleFormation"></summary>
+    <p data-i18n="advisorFormation"></p>
+    <button type="button" class="btn-sm" data-i18n="advisorProOpenFormation" onclick="openTab('tactics'); document.getElementById('marchOut').closest('.card').scrollIntoView({block:'start'})"></button>
+  </details>
+  <details class="ux-advanced">
+    <summary data-i18n="bearRoleJoiner"></summary>
+    <p data-i18n="advisorJoiners"></p>
+    <button type="button" class="btn-sm" data-i18n="advisorProOpenBear" onclick="openTab('tactics'); document.getElementById('bearOut').closest('.card').scrollIntoView({block:'start'})"></button>
+  </details>
+  <details class="ux-advanced">
+    <summary data-i18n="healCalcTitle"></summary>
+    <p data-i18n="advisorHealing"></p>
+    <button type="button" class="btn-sm" data-i18n="advisorProOpenHealing" onclick="openTab('tactics'); document.getElementById('healOut').closest('.card').scrollIntoView({block:'start'})"></button>
+  </details>
+  <details class="ux-advanced">
+    <summary data-i18n="navGearHeroes"></summary>
+    <p data-i18n="advisorGear"></p>
+    <button type="button" class="btn-sm" data-i18n="advisorProOpenGear" onclick="openTab('optimizer'); openSubTab('opt-charms', document.querySelector('#tab-optimizer .subtab[onclick*=opt-charms]')); document.getElementById('govOut').closest('.card').scrollIntoView({block:'start'})"></button>
+  </details>
+  <details class="ux-advanced">
+    <summary data-i18n="tabTruegold"></summary>
+    <p data-i18n="advisorTruegoldReference"></p>
+    <button type="button" class="btn-sm" data-i18n="advisorProOpenTruegold" onclick="openTab('events'); openEventSub('ev-tg', document.querySelector('#tab-events .subtab[onclick*=ev-tg]')); document.getElementById('tgOut').closest('.card').scrollIntoView({block:'start'})"></button>
+  </details>
+  <details class="ux-advanced">
+    <summary data-i18n="navEvents"></summary>
+    <p data-i18n="advisorKvkReference"></p>
+    <button type="button" class="btn-sm" data-i18n="advisorProOpenEvents" onclick="openTab('events'); openEventSub('ev-kvk', document.querySelector('#tab-events .subtab[onclick*=ev-kvk]')); document.getElementById('kvkOut').closest('.card').scrollIntoView({block:'start'})"></button>
+  </details>
+</section>
