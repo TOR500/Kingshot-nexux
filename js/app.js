@@ -1,4 +1,4 @@
-const ASSET_VERSION = "36";
+const ASSET_VERSION = "37";
 const localeCache = new Map();
 let activeLangPack = {};
 let configReady = Promise.resolve(false);

@@ -1113,13 +1113,30 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#bearGen")).toHaveValue("g1");
       await expect(page.locator("#bearRole")).toHaveValue("joiner");
 
+      const rallyCard = page.locator(".rally-coordinator");
+      const rallyAdvanced = rallyCard.locator("details.ux-advanced");
+      await expect(rallyAdvanced).not.toHaveAttribute("open", "");
+      await expect(rallyAdvanced.locator("summary")).toContainText(
+        await page.evaluate(() => t("rallyJoinerLabel"))
+      );
+      await expect(rallyCard.locator("input:visible")).toHaveCount(4);
+      for (let index = 1; index <= 4; index++) {
+        await expect(page.locator(`#rallyJoiner${index}`)).toBeHidden();
+      }
       await page.locator("#rallyTarget").fill("North Gate · Wave 2");
       await page.locator("#rallyImpact").fill("2030-05-10T12:00");
       await page.locator("#rallyTravelSeconds").fill("300");
       await page.locator("#rallyLeader").fill("Leader");
+      await rallyCard.locator("button[onclick='generateRallyCallout()']").click();
+      await expect(page.locator("#rallyCalloutText")).toHaveValue(
+        await page.evaluate(() => t("rallyCalloutError"))
+      );
+      await ensureDetailsOpen(rallyAdvanced);
       for (let index = 1; index <= 4; index++) {
         await page.locator(`#rallyJoiner${index}`).fill(`Joiner ${index}`);
       }
+      await rallyAdvanced.locator("summary").click();
+      await expect(rallyAdvanced).not.toHaveAttribute("open", "");
       await page.evaluate(() => {
         Object.defineProperty(navigator, "clipboard", {
           configurable: true,
@@ -1130,6 +1147,8 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#rallyCalloutOut")).toBeVisible();
       await expect(page.locator("#rallyCalloutText")).toHaveValue(/North Gate · Wave 2/);
       await expect(page.locator("#rallyCalloutText")).toHaveValue(/Joiner 4/);
+      await expect(page.locator("#rallyCalloutText")).toHaveValue(/11:55:00/);
+      await assertNoHorizontalOverflow(page, `rally callout ${viewport.name}`);
       await page.locator(".rally-coordinator button[onclick='copyRallyCallout()']").click();
       await expect.poll(() => page.evaluate(() => window.__copiedRallyCallout)).toContain("North Gate · Wave 2");
       await expect(page.locator("#toastRegion")).toContainText(/callout copied/i);
