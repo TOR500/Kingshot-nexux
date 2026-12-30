@@ -6,6 +6,7 @@
 - Dni 1–5 HoG mają udokumentowane tematy, ale dni 6–7 i harmonogram oszczędzania KvK/SvS zależą od aktywnej edycji; doradca nie może sugerować uniwersalnego planu wydatków.
 - Prewalidacja OCR może ostrzegać o jakości przed uruchomieniem silnika, lecz rozpoznawanie nadal korzysta z istniejącego leniwego loadera Tesseract.
 - Partial kalkulatora jest wstawiany asynchronicznie; wspólny `js/calc-engine.js` obserwuje dodany DOM i musi inicjalizować karty idempotentnie, zachowując `.res[id]` dla wyników i kopiowania.
+- Domyślny podział pól kalkulatora warto zapisać także w partialu: silnik przenosi nadmiarowe pola dopiero po montażu.
 - Wersjonowanie jest rozdzielone: `ASSET_VERSION` w `js/app.js` obejmuje locale/partiale/moduły, bezpośrednie zasoby mają query version w `index.html`, a Service Worker ma osobny `CACHE_NAME` w `sw.js`.
 - Dialog dołączony do `document.body` przeżywa usunięcie `#appScreen`; wylogowanie musi usuwać także jego Canvas i tekst dostępności, aby blokada sesji nie pozostawiała danych profilu na ekranie.
 - Rozdziel rozdzielczość eksportu Canvas od wymiarów podglądu CSS: mobilne skalowanie nie może obniżać jakości pobieranego PNG.

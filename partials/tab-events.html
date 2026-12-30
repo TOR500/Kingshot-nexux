@@ -238,10 +238,15 @@
           <div><label>1m:</label><input type="number" id="sp1m" min="0"></div>
           <div><label>5m:</label><input type="number" id="sp5m" min="0"></div>
           <div><label>1h:</label><input type="number" id="sp1h" min="0"></div>
-          <div><label>3h:</label><input type="number" id="sp3h" min="0"></div>
-          <div><label>8h:</label><input type="number" id="sp8h" min="0"></div>
-          <div><label>24h:</label><input type="number" id="sp24h" min="0"></div>
         </div>
+        <details class="ux-advanced">
+          <summary data-i18n="uxAdvancedSummary">Advanced options</summary>
+          <div class="grid6">
+            <div><label>3h:</label><input type="number" id="sp3h" min="0"></div>
+            <div><label>8h:</label><input type="number" id="sp8h" min="0"></div>
+            <div><label>24h:</label><input type="number" id="sp24h" min="0"></div>
+          </div>
+        </details>
         <button class="btn" onclick="calcBag()" data-i18n="backpackCalcBtn">Sumuj przyspieszenia</button>
         <div class="calc-actions">
           <button type="button" class="btn-sm" data-calc-action="reset" onclick="clearBagResult()" data-i18n="calcClearResult">Clear result</button>

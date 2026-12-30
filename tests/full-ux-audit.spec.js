@@ -801,6 +801,38 @@ test.describe("Full UX behavioral audit", () => {
     expect(snapshot.inputs.some(input => input.label.includes("1m") && input.value === "20")).toBe(true);
   });
 
+  test("backpack advanced speedups remain included when collapsed", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => { openTab("events"); openEventSub("ev-bag"); });
+
+    const card = calculatorCard(page, "bagOut");
+    const advanced = calculatorAdvancedDetails(page, "bagOut");
+    await expect(advanced).toHaveCount(1);
+    await expect(advanced).not.toHaveAttribute("open", "");
+    await expect(advanced).not.toHaveAttribute("data-calculator-advanced", "");
+    for (const id of ["sp1m", "sp5m", "sp1h"]) {
+      await expect(card.locator(`#${id}`)).toBeVisible();
+      await card.locator(`#${id}`).fill("1");
+    }
+    for (const id of ["sp3h", "sp8h", "sp24h"]) {
+      await expect(advanced.locator(`#${id}`)).toBeHidden();
+    }
+    await advanced.locator("summary").click();
+    for (const id of ["sp3h", "sp8h", "sp24h"]) {
+      await advanced.locator(`#${id}`).fill("1");
+    }
+    await advanced.locator("summary").click();
+    await card.locator("button[onclick='calcBag()']").click();
+    await expect(page.locator("#bagOut")).toContainText("2,166");
+    await expect(page.locator("#bagOut")).toContainText("64,980");
+    await expect(page.locator("#kSpeed")).toHaveValue("2166");
+    await advanced.locator("summary").click();
+    for (const id of ["sp3h", "sp8h", "sp24h"]) {
+      await expect(advanced.locator(`#${id}`)).toHaveValue("1");
+    }
+    await assertNoHorizontalOverflow(page, "backpack");
+  });
+
   test("advanced calculator fields stay available for War Academy and charm results", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.click(".tabs .tab[data-section='events']");
