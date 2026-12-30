@@ -1049,5 +1049,10 @@
   "warImportPartial": "Some codes were invalid; valid codes were added.",
   "goalEnterTarget": "Enter your target",
   "warInvalidProfile": "Enter a nickname, account power, town center level, troop composition, and valid role.",
-  "warInvalidCodes": "Paste up to 40 valid readiness codes, one per line."
+  "warInvalidCodes": "Paste up to 40 valid readiness codes, one per line.",
+  "prelaunchBadge": "Updates in progress",
+  "prelaunchTitle": "Available Soon — Updates in Progress",
+  "prelaunchDescription": "TITAN NEXUS is undergoing final AI and system upgrades before global launch.",
+  "prelaunchPreview": "Preview lock screen",
+  "prelaunchReturn": "Return to preview"
 }

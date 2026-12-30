@@ -1,4 +1,4 @@
-const ASSET_VERSION = "49";
+const ASSET_VERSION = "50";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -838,12 +838,15 @@ async function setLang(lang) {
     document.body.dir = direction;
     const sel = document.getElementById("langSelect");
     if (sel) sel.value = currentLang;
+    const prelaunchSelect = document.getElementById("prelaunchLanguage");
+    if (prelaunchSelect) prelaunchSelect.value = currentLang;
 
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
       const translated = t(key);
       if (translated !== key) el.textContent = translated;
     });
+    document.getElementById("prelaunchSubtitle").textContent = t("subTitle");
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
       const key = el.getAttribute("data-i18n-placeholder");
       const translated = t(key);
@@ -907,7 +910,7 @@ async function showApp() {
     if (control) control.classList.remove("hidden");
   });
   openTab("audit");
-  if (!localStorage.getItem(ONBOARDING_KEY)) {
+  if (!document.documentElement.classList.contains("prelaunch-locked") && !localStorage.getItem(ONBOARDING_KEY)) {
     if (returningVisitor) localStorage.setItem(ONBOARDING_KEY, "1");
     else {
       const dialog = document.getElementById("onboardingDialog");

@@ -1049,5 +1049,10 @@
   "warImportPartial": "Einige Codes waren ungültig; gültige wurden hinzugefügt.",
   "goalEnterTarget": "Zielwert eingeben",
   "warInvalidProfile": "Gib Namen, Kontomacht, Rathausstufe, Truppenzusammensetzung und eine gültige Rolle ein.",
-  "warInvalidCodes": "Füge bis zu 40 gültige Bereitschaftscodes ein, einen pro Zeile."
+  "warInvalidCodes": "Füge bis zu 40 gültige Bereitschaftscodes ein, einen pro Zeile.",
+  "prelaunchBadge": "Aktualisierungen laufen",
+  "prelaunchTitle": "Bald verfügbar — Aktualisierungen laufen",
+  "prelaunchDescription": "TITAN NEXUS erhält vor dem weltweiten Start letzte KI- und System-Updates.",
+  "prelaunchPreview": "Sperrbildschirm ansehen",
+  "prelaunchReturn": "Zurück zur Vorschau"
 }

@@ -1049,5 +1049,10 @@
   "warImportPartial": "Część kodów była nieprawidłowa; poprawne dodano.",
   "goalEnterTarget": "Wpisz wartość celu",
   "warInvalidProfile": "Uzupełnij nick, moc konta, poziom TC, skład wojsk i prawidłową rolę.",
-  "warInvalidCodes": "Wklej maksymalnie 40 prawidłowych kodów, po jednym w wierszu."
+  "warInvalidCodes": "Wklej maksymalnie 40 prawidłowych kodów, po jednym w wierszu.",
+  "prelaunchBadge": "Trwają aktualizacje",
+  "prelaunchTitle": "Strona będzie dostępna wkrótce — trwają aktualizacje",
+  "prelaunchDescription": "TITAN NEXUS przechodzi końcowe aktualizacje AI i systemu przed globalnym uruchomieniem.",
+  "prelaunchPreview": "Podgląd ekranu blokady",
+  "prelaunchReturn": "Wróć do podglądu"
 }

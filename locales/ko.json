@@ -1049,5 +1049,10 @@
   "warImportPartial": "일부 코드가 잘못되었습니다. 유효한 코드는 추가했습니다.",
   "goalEnterTarget": "목표 값을 입력하세요",
   "warInvalidProfile": "닉네임, 계정 전투력, 시청 레벨, 병력 구성 및 유효한 역할을 입력하세요.",
-  "warInvalidCodes": "유효한 준비 코드를 한 줄에 하나씩 최대 40개 붙여넣으세요."
+  "warInvalidCodes": "유효한 준비 코드를 한 줄에 하나씩 최대 40개 붙여넣으세요.",
+  "prelaunchBadge": "업데이트 진행 중",
+  "prelaunchTitle": "곧 이용 가능 — 업데이트 진행 중",
+  "prelaunchDescription": "TITAN NEXUS는 글로벌 출시를 앞두고 AI와 시스템을 최종 업그레이드하고 있습니다.",
+  "prelaunchPreview": "대기 화면 미리보기",
+  "prelaunchReturn": "미리보기로 돌아가기"
 }

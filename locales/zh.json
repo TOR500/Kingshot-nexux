@@ -1049,5 +1049,10 @@
   "warImportPartial": "部分代码无效；有效代码已添加。",
   "goalEnterTarget": "输入目标值",
   "warInvalidProfile": "请输入昵称、账号战力、城镇中心等级、部队编成和有效角色。",
-  "warInvalidCodes": "请粘贴最多 40 个有效战备代码，每行一个。"
+  "warInvalidCodes": "请粘贴最多 40 个有效战备代码，每行一个。",
+  "prelaunchBadge": "正在更新",
+  "prelaunchTitle": "即将上线 — 正在更新",
+  "prelaunchDescription": "TITAN NEXUS 正在全球上线前进行最后的 AI 和系统升级。",
+  "prelaunchPreview": "预览等待页面",
+  "prelaunchReturn": "返回预览"
 }

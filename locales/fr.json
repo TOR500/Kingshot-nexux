@@ -1049,5 +1049,10 @@
   "warImportPartial": "Certains codes étaient invalides ; les codes valides ont été ajoutés.",
   "goalEnterTarget": "Saisissez la valeur cible",
   "warInvalidProfile": "Saisissez un nom, la puissance du compte, le niveau du centre-ville, la composition des troupes et un rôle valide.",
-  "warInvalidCodes": "Collez jusqu’à 40 codes valides, un par ligne."
+  "warInvalidCodes": "Collez jusqu’à 40 codes valides, un par ligne.",
+  "prelaunchBadge": "Mises à jour en cours",
+  "prelaunchTitle": "Bientôt disponible — mises à jour en cours",
+  "prelaunchDescription": "TITAN NEXUS reçoit ses dernières mises à niveau de l’IA et du système avant son lancement mondial.",
+  "prelaunchPreview": "Aperçu de l’écran d’attente",
+  "prelaunchReturn": "Retour à l’aperçu"
 }
