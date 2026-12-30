@@ -1,4 +1,4 @@
-const ASSET_VERSION = "52";
+const ASSET_VERSION = "53";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -206,7 +206,7 @@ async function loadPartials(selector) {
 function detectInitialLanguage() {
   const saved = localStorage.getItem("doa_lang");
   if (SUPPORTED_LANGUAGES.includes(saved)) return saved;
-  return "en";
+  return window.SITE_CONFIG?.defaultLanguage || "en";
 }
 let currentLang = detectInitialLanguage();
 let appConfig = DEFAULT_CONFIG;

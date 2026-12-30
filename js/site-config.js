@@ -13,9 +13,9 @@
     productionUrl,
     brand: "TITAN NEXUS",
     appVersion: "34",
+    defaultLanguage: "en",
     languages,
-    prelaunchLock: true, // Set to false for the global launch.
-    applyUrlLanguage: () => urlLanguage ? window.setLang(urlLanguage) : Promise.resolve()
+    prelaunchLock: true // Set to false for the global launch.
   });
   window.SITE_CONFIG = config;
 

@@ -97,6 +97,29 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .calc-next-step { margin: 12px 0 0; padding: 10px; border: 1px solid rgba(56,189,248,.32); border-radius: 9px; background: rgba(56,189,248,.08); color: var(--text); }
 .calc-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .calc-quick-actions > button { min-height: 44px; }
+.calc-tutorial { margin: 0 0 14px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+.calc-tutorial h3 { margin: 0 0 8px; font-size: 0.95rem; }
+.calc-tutorial-visual { display: grid; place-items: center; min-height: 112px; border-radius: 9px; background: #090d16; }
+.calc-tutorial-visual svg { display: block; width: min(100%, 300px); height: auto; animation: calc-tutorial-reveal .28s ease-out; }
+.tutorial-frame { fill: #111a2a; stroke: rgba(255,255,255,.2); }
+.tutorial-screen { fill: #0b1220; stroke: rgba(56,189,248,.6); }
+.tutorial-highlight { fill: rgba(245,176,65,.24); stroke: #f5b041; stroke-width: 1.5; }
+.tutorial-key { fill: #111a2a; stroke: #38bdf8; stroke-width: 1.4; }
+.tutorial-line { fill: rgba(148,163,184,.45); }
+.tutorial-rank { fill: #f5b041; }
+.tutorial-label, .tutorial-rank-number { fill: #f8fafc; font: 700 9px system-ui,sans-serif; }
+.tutorial-rank-number { font-size: 8px; }
+.calc-tutorial-copy { min-height: 3em; margin: 8px 0; color: var(--muted); }
+.calc-tutorial-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.calc-tutorial-controls button { min-height: 44px; }
+.backpack-inventory { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.backpack-inventory-item { padding: 6px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+.backpack-priority-list, .backpack-mistakes { display: grid; gap: 8px; padding-inline-start: 24px; }
+.backpack-priority-item { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); overflow-wrap: anywhere; }
+.backpack-priority-item strong, .backpack-priority-item span { display: block; }
+.backpack-priority-item span { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.backpack-mistakes { margin-top: 10px; color: var(--muted); font-size: 12px; }
+@keyframes calc-tutorial-reveal { from { opacity: .45; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 .calculator-library { margin: 12px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .calculator-library h2 { margin: 0 0 12px; font-size: 1rem; }
 .calculator-library summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
