@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Amulette",
   "scanMockBackpack": "Rucksack",
   "scanGuideTryDemo": "Beispielablauf testen (nur Demodaten)",
-  "scanOptionsTitle": "OCR-Optionen"
+  "scanOptionsTitle": "OCR-Optionen",
+  "accountProgressTitle": "Fortschritt vorher und nachher",
+  "accountProgressHint": "Vergleicht zwei bestätigte Scans ohne Demo von diesem Gerät. Angezeigte Werte sind beobachtet, nicht prognostiziert.",
+  "accountProgressCombat": "Kampfwerte",
+  "accountProgressHeroes": "Heldensterne und Ausrüstung",
+  "accountProgressChiefGear": "Ausrüstung des Oberhaupts",
+  "accountProgressCharms": "Amulette",
+  "accountProgressBackpack": "Verbleibende Rucksackressourcen",
+  "accountProgressNoChanges": "Keine Unterschiede in den erfassten Feldern gefunden.",
+  "accountProgressNotRecorded": "Nicht erfasst",
+  "accountProgressHeroStars": "Sterne",
+  "accountProgressHeroGear": "Ausrüstung",
+  "accountProgressHeroWeapon": "Waffe",
+  "calculatorShortcutsCore": "Wichtige taktische Werkzeuge",
+  "calculatorShortcutsMore": "Weitere taktische Werkzeuge (21)",
+  "calculatorShortcutsHint": "Direkt zu einem vorhandenen Rechner springen. Tabs und Karten bleiben unverändert."
 }

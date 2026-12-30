@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Talismans",
   "scanMockBackpack": "Sac à dos",
   "scanGuideTryDemo": "Tester le parcours exemple (données de démo uniquement)",
-  "scanOptionsTitle": "Options OCR"
+  "scanOptionsTitle": "Options OCR",
+  "accountProgressTitle": "Progression avant / après",
+  "accountProgressHint": "Compare deux scans vérifiés hors démo enregistrés sur cet appareil. Valeurs observées, non projetées.",
+  "accountProgressCombat": "Stats de combat",
+  "accountProgressHeroes": "Étoiles et équipement des héros",
+  "accountProgressChiefGear": "Équipement du chef",
+  "accountProgressCharms": "Talismans",
+  "accountProgressBackpack": "Ressources restantes du sac",
+  "accountProgressNoChanges": "Aucune différence dans les champs suivis.",
+  "accountProgressNotRecorded": "Non renseigné",
+  "accountProgressHeroStars": "Étoiles",
+  "accountProgressHeroGear": "Équipement",
+  "accountProgressHeroWeapon": "Arme",
+  "calculatorShortcutsCore": "Outils tactiques essentiels",
+  "calculatorShortcutsMore": "Plus d’outils tactiques (21)",
+  "calculatorShortcutsHint": "Accédez à un calculateur existant. Les onglets et cartes d’origine restent en place."
 }

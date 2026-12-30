@@ -1,4 +1,4 @@
-const ASSET_VERSION = "55";
+const ASSET_VERSION = "56";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -66,6 +66,12 @@ const QUICK_SEARCH_GUIDE_ALIASES = {
   tabTruegold: "tg truegold true gold",
   navEvents: "kvk svs state versus state"
 };
+const CORE_CALCULATOR_IDS = ["bearOut", "simOut", "raidSyncOut", "marchOut", "heroCompareOut"];
+const ALL_CALCULATOR_IDS = [
+  "kvkOut", "tgOut", "advancedTgOut", "academyOut", "bagOut", "shardOut", "petOut", "vipOut",
+  "top3Out", "widgetOut", "govOut", "ggOut", "troopOut", "healOut", "buildOut", "stOut",
+  "bearOut", "heroCompareOut", "simOut", "raidSyncOut", "marchOut"
+];
 
 function normalizeQuickSearch(value) {
   return value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -99,6 +105,33 @@ function openAdvisorCalculator(id, mode) {
   }
   if (!document.getElementById("miniAndrzej")?.classList.contains("hidden")) toggleMiniAndrzej();
   quickSearchNavigate(card);
+}
+
+function renderCalculatorShortcuts() {
+  const coreLinks = document.getElementById("coreCalculatorShortcuts");
+  const allLinks = document.getElementById("allCalculatorShortcutLinks");
+  if (!coreLinks || !allLinks) return;
+  const wasOpen = document.getElementById("allCalculatorShortcuts")?.open || false;
+  const makeLinks = ids => {
+    const fragment = document.createDocumentFragment();
+    ids.forEach(id => {
+      const card = document.getElementById(id)?.closest(".calculator-card");
+      const title = card?.querySelector("h2")?.textContent.trim();
+      if (!card || !title) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-sm";
+      button.dataset.calculatorShortcut = id;
+      button.textContent = title;
+      button.addEventListener("click", () => quickSearchNavigate(card));
+      fragment.appendChild(button);
+    });
+    return fragment;
+  };
+  coreLinks.replaceChildren(makeLinks(CORE_CALCULATOR_IDS));
+  allLinks.replaceChildren(makeLinks(ALL_CALCULATOR_IDS));
+  const drawer = document.getElementById("allCalculatorShortcuts");
+  if (drawer) drawer.open = wasOpen;
 }
 
 function renderQuickSearch() {
@@ -882,6 +915,7 @@ async function setLang(lang) {
     renderOnboarding();
     window.refreshCalculatorLibrary?.();
     window.refreshTacticalScanner?.();
+    renderCalculatorShortcuts();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
     currentLang = "en";
@@ -917,6 +951,7 @@ async function showApp() {
   setProfileMode(currentProfileMode);
   applyConfigToUI();
   await setLang(currentLang);
+  renderCalculatorShortcuts();
   appScreen.classList.remove("hidden");
   setPlayerView(localStorage.getItem(PLAYER_VIEW_KEY), false);
   ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn"].forEach(id => {
@@ -1451,6 +1486,7 @@ function resetPlayerState() {
   const languageBeforeReset = language ? language.value : currentLang;
   localStorage.removeItem(PLAYER_STATE_KEY);
   localStorage.removeItem("doa_tactical_snapshot_v16a");
+  localStorage.removeItem("doa_tactical_snapshot_previous_v19");
   localStorage.removeItem("doa_tactical_goal_v16a");
   window.resetTacticalScanner?.();
   localStorage.removeItem("titan_playstyle_v1");

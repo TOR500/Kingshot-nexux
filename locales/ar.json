@@ -1151,5 +1151,20 @@
   "scanMockCharms": "التمائم",
   "scanMockBackpack": "حقيبة الظهر",
   "scanGuideTryDemo": "جرّب المسار التجريبي (بيانات تجريبية فقط)",
-  "scanOptionsTitle": "خيارات OCR"
+  "scanOptionsTitle": "خيارات OCR",
+  "accountProgressTitle": "التقدم قبل وبعد",
+  "accountProgressHint": "يقارن بين عمليتي مسح موثقتين وغير تجريبيتين محفوظتين على هذا الجهاز. القيم فعلية وليست توقعات.",
+  "accountProgressCombat": "إحصائيات القتال",
+  "accountProgressHeroes": "نجوم الأبطال ومعداتهم",
+  "accountProgressChiefGear": "معدات القائد",
+  "accountProgressCharms": "التمائم",
+  "accountProgressBackpack": "الموارد المتبقية في الحقيبة",
+  "accountProgressNoChanges": "لم يتم العثور على اختلافات في الحقول المتتبعة.",
+  "accountProgressNotRecorded": "غير مسجل",
+  "accountProgressHeroStars": "النجوم",
+  "accountProgressHeroGear": "المعدات",
+  "accountProgressHeroWeapon": "السلاح",
+  "calculatorShortcutsCore": "الأدوات التكتيكية الأساسية",
+  "calculatorShortcutsMore": "المزيد من الأدوات التكتيكية (21)",
+  "calculatorShortcutsHint": "انتقل إلى أي آلة حاسبة موجودة. تبقى علامات التبويب والبطاقات الأصلية في أماكنها."
 }

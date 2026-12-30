@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Tılsımlar",
   "scanMockBackpack": "Sırt Çantası",
   "scanGuideTryDemo": "Örnek akışı dene (yalnızca demo verileri)",
-  "scanOptionsTitle": "OCR seçenekleri"
+  "scanOptionsTitle": "OCR seçenekleri",
+  "accountProgressTitle": "Önce ve sonra ilerleme",
+  "accountProgressHint": "Bu cihazda kayıtlı, demo olmayan iki doğrulanmış taramayı karşılaştırır. Değerler tahmin değil, gözlemlenmiştir.",
+  "accountProgressCombat": "Savaş istatistikleri",
+  "accountProgressHeroes": "Kahraman yıldızları ve ekipmanı",
+  "accountProgressChiefGear": "Şef Ekipmanı",
+  "accountProgressCharms": "Tılsımlar",
+  "accountProgressBackpack": "Çantada kalan kaynaklar",
+  "accountProgressNoChanges": "İzlenen alanlarda fark bulunamadı.",
+  "accountProgressNotRecorded": "Kaydedilmedi",
+  "accountProgressHeroStars": "Yıldız",
+  "accountProgressHeroGear": "Ekipman",
+  "accountProgressHeroWeapon": "Silah",
+  "calculatorShortcutsCore": "Temel taktik araçları",
+  "calculatorShortcutsMore": "Daha Fazla Taktik Aracı (21)",
+  "calculatorShortcutsHint": "Mevcut herhangi bir hesaplayıcıya geçin. Sekmeler ve kartlar yerinde kalır."
 }

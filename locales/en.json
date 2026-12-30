@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Charms",
   "scanMockBackpack": "Backpack",
   "scanGuideTryDemo": "Try the sample flow (demo data only)",
-  "scanOptionsTitle": "OCR options"
+  "scanOptionsTitle": "OCR options",
+  "accountProgressTitle": "Before vs After progress",
+  "accountProgressHint": "Compares two verified, non-demo scans saved on this device. Values are observed, not projected.",
+  "accountProgressCombat": "Combat stats",
+  "accountProgressHeroes": "Hero stars & gear",
+  "accountProgressChiefGear": "Chief Gear",
+  "accountProgressCharms": "Charms",
+  "accountProgressBackpack": "Remaining backpack resources",
+  "accountProgressNoChanges": "No differences found in the tracked fields.",
+  "accountProgressNotRecorded": "Not recorded",
+  "accountProgressHeroStars": "Stars",
+  "accountProgressHeroGear": "Gear",
+  "accountProgressHeroWeapon": "Weapon",
+  "calculatorShortcutsCore": "Core tactical tools",
+  "calculatorShortcutsMore": "More Tactical Tools (21)",
+  "calculatorShortcutsHint": "Jump to any existing calculator. The original calculator tabs and cards stay in place."
 }

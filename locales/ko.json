@@ -1151,5 +1151,20 @@
   "scanMockCharms": "부적",
   "scanMockBackpack": "배낭",
   "scanGuideTryDemo": "샘플 흐름 체험 (데모 데이터만 사용)",
-  "scanOptionsTitle": "OCR 옵션"
+  "scanOptionsTitle": "OCR 옵션",
+  "accountProgressTitle": "전후 진행 상황",
+  "accountProgressHint": "이 기기에 저장된 데모가 아닌 두 개의 검증된 스캔을 비교합니다. 예측값이 아닌 실제 관측값입니다.",
+  "accountProgressCombat": "전투 능력치",
+  "accountProgressHeroes": "영웅 별과 장비",
+  "accountProgressChiefGear": "영주 장비",
+  "accountProgressCharms": "부적",
+  "accountProgressBackpack": "배낭 잔여 자원",
+  "accountProgressNoChanges": "추적 중인 항목에 차이가 없습니다.",
+  "accountProgressNotRecorded": "기록되지 않음",
+  "accountProgressHeroStars": "별",
+  "accountProgressHeroGear": "장비",
+  "accountProgressHeroWeapon": "무기",
+  "calculatorShortcutsCore": "핵심 전술 도구",
+  "calculatorShortcutsMore": "추가 전술 도구 (21)",
+  "calculatorShortcutsHint": "기존 계산기로 바로 이동합니다. 원래 탭과 카드는 그대로 유지됩니다."
 }

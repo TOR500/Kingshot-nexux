@@ -1151,5 +1151,20 @@
   "scanMockCharms": "チャーム",
   "scanMockBackpack": "バックパック",
   "scanGuideTryDemo": "サンプルの流れを試す（デモデータのみ）",
-  "scanOptionsTitle": "OCRオプション"
+  "scanOptionsTitle": "OCRオプション",
+  "accountProgressTitle": "変更前後の進捗",
+  "accountProgressHint": "この端末に保存されたデモ以外の検証済みスキャンを比較します。予測ではなく実測値です。",
+  "accountProgressCombat": "戦闘ステータス",
+  "accountProgressHeroes": "英雄の星と装備",
+  "accountProgressChiefGear": "大統領装備",
+  "accountProgressCharms": "チャーム",
+  "accountProgressBackpack": "バッグの残り資源",
+  "accountProgressNoChanges": "比較対象の項目に差はありません。",
+  "accountProgressNotRecorded": "未記録",
+  "accountProgressHeroStars": "星",
+  "accountProgressHeroGear": "装備",
+  "accountProgressHeroWeapon": "武器",
+  "calculatorShortcutsCore": "主要な戦術ツール",
+  "calculatorShortcutsMore": "その他の戦術ツール（21）",
+  "calculatorShortcutsHint": "既存の計算ツールへ移動します。元のタブとカードはそのままです。"
 }

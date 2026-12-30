@@ -6,6 +6,7 @@ let detectedData = {};
 let detectedStats = {};
 let detectedHeroes = [];
 const TACTICAL_SNAPSHOT_KEY = "doa_tactical_snapshot_v16a";
+const TACTICAL_PREVIOUS_SNAPSHOT_KEY = "doa_tactical_snapshot_previous_v19";
 const TACTICAL_GOAL_KEY = "doa_tactical_goal_v16a";
 const COMBAT_STAT_LABELS = {
   InfantryAttack: "ocrStatInfantryAttack",
@@ -892,9 +893,11 @@ function applyDetectedData() {
   if (status) status.textContent = tf("scanApplied", { count });
 }
 
-function readTacticalSnapshot() {
+function readTacticalSnapshot(storageKey = TACTICAL_SNAPSHOT_KEY) {
   try {
-    const snapshot = JSON.parse(localStorage.getItem(TACTICAL_SNAPSHOT_KEY) || "null");
+    const raw = localStorage.getItem(storageKey);
+    if (!raw || raw.length > 100000) return null;
+    const snapshot = JSON.parse(raw);
     if (!snapshot || snapshot.version !== 1 || snapshot.verified !== true ||
         !snapshot.fields || typeof snapshot.fields !== "object" || Array.isArray(snapshot.fields) ||
         !Array.isArray(snapshot.heroes) || snapshot.heroes.length > 30) return null;
@@ -935,6 +938,7 @@ function readTacticalSnapshot() {
 }
 
 function persistTacticalSnapshot(demo = false) {
+  const previousSnapshot = readTacticalSnapshot();
   const fields = {};
   Object.entries(detectedData).forEach(([key, value]) => {
     if (!DETECTED_FIELD_KEYS.has(key)) return;
@@ -962,11 +966,97 @@ function persistTacticalSnapshot(demo = false) {
     heroes
   };
   try {
+    if (demo) {
+      localStorage.removeItem(TACTICAL_PREVIOUS_SNAPSHOT_KEY);
+    } else if (previousSnapshot && !previousSnapshot.demo) {
+      localStorage.setItem(TACTICAL_PREVIOUS_SNAPSHOT_KEY, JSON.stringify(previousSnapshot));
+    }
     localStorage.setItem(TACTICAL_SNAPSHOT_KEY, JSON.stringify(snapshot));
+    renderAccountProgressDelta();
     return true;
   } catch {
     return false;
   }
+}
+
+function renderAccountProgressDelta() {
+  const section = document.getElementById("accountProgressComparison");
+  const target = document.getElementById("accountProgressDeltas");
+  if (!section || !target) return;
+  const current = readTacticalSnapshot();
+  const previous = readTacticalSnapshot(TACTICAL_PREVIOUS_SNAPSHOT_KEY);
+  if (!current || current.demo || !previous || previous.demo) {
+    section.classList.add("hidden");
+    target.replaceChildren();
+    return;
+  }
+
+  const groups = [
+    ["accountProgressCombat", Object.keys(COMBAT_STAT_LABELS)],
+    ["accountProgressHeroes", []],
+    ["accountProgressChiefGear", Array.from({ length: 6 }, (_, index) => `chiefGearSlot${index + 1}`)],
+    ["accountProgressCharms", [...new Set([...Object.keys(previous.fields), ...Object.keys(current.fields)])]
+      .filter(key => /^ch_(?:inf|arc|cav)_\d+$/.test(key))],
+    ["accountProgressBackpack", [...new Set([...Object.keys(previous.fields), ...Object.keys(current.fields)])].filter(key =>
+      /^(?:inventory|budHam$|budMit$|cGuides$|cDesigns$|cSecrets$|ggSatin$|ggThreads$|ggVision$|sp(?:1m|5m|1h|3h|8h|24h)$|tgOwned$|ttgOwned$|shOwned$|petFood$|petMarks$|petMedals$|k(?:Tg|Ttg|Dust|Mythic|Epic|Essence|Hammer|Mithril|Widget)$)/.test(key))]
+  ];
+  const formatValue = (value, key) => {
+    if (value === undefined || value === null || value === "") return t("accountProgressNotRecorded");
+    const numeric = typeof value === "number" ? value : Number(value);
+    const formatted = Number.isFinite(numeric) && value !== "" ?
+      numeric.toLocaleString(currentLang, { maximumFractionDigits: 2 }) : String(value);
+    return COMBAT_STAT_LABELS[key] ? `${formatted}%` : formatted;
+  };
+  const row = (label, before, after, key = "") => {
+    const item = document.createElement("div");
+    item.className = "account-progress-delta";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const values = document.createElement("strong");
+    values.className = "tabular-nums";
+    values.textContent = `${formatValue(before, key)} → ${formatValue(after, key)}`;
+    item.append(name, values);
+    return item;
+  };
+  const output = document.createDocumentFragment();
+  groups.forEach(([titleKey, keys]) => {
+    const entries = [];
+    if (titleKey === "accountProgressHeroes") {
+      const oldHeroes = new Map(previous.heroes.filter(hero => hero.name)
+        .map(hero => [hero.name.toLocaleLowerCase(), hero]));
+      current.heroes.filter(hero => hero.name).forEach(hero => {
+        const before = oldHeroes.get(hero.name.toLocaleLowerCase());
+        if (!before) return;
+        const changes = ["stars", "gear", "weapon"].filter(key => before[key] !== hero[key]);
+        if (changes.length) entries.push(row(
+          hero.name,
+          changes.map(key => `${t(`accountProgressHero${key[0].toUpperCase()}${key.slice(1)}`)} ${formatValue(before[key])}`).join(" · "),
+          changes.map(key => `${t(`accountProgressHero${key[0].toUpperCase()}${key.slice(1)}`)} ${formatValue(hero[key])}`).join(" · ")
+        ));
+      });
+    } else {
+      keys.forEach(key => {
+        const before = previous.fields[key];
+        const after = current.fields[key];
+        if (before === undefined && after === undefined || before === after) return;
+        entries.push(row(getDetectedFieldLabel(key), before, after, key));
+      });
+    }
+    if (!entries.length) return;
+    const group = document.createElement("section");
+    group.className = "account-progress-group";
+    const heading = document.createElement("h4");
+    heading.textContent = t(titleKey);
+    group.append(heading, ...entries);
+    output.appendChild(group);
+  });
+  if (!output.childElementCount) {
+    const empty = document.createElement("p");
+    empty.textContent = t("accountProgressNoChanges");
+    output.appendChild(empty);
+  }
+  target.replaceChildren(output);
+  section.classList.remove("hidden");
 }
 
 function renderHeroFields() {
@@ -1411,6 +1501,7 @@ function refreshTacticalScanner() {
   }
   renderTacticalCodex();
   renderTacticalReadiness();
+  renderAccountProgressDelta();
 }
 
 function resetTacticalScanner() {
@@ -1420,6 +1511,7 @@ function resetTacticalScanner() {
   detectedHeroes = [];
   document.getElementById("scanSummaryBox")?.classList.add("hidden");
   document.querySelectorAll("[data-tactical-mode]").forEach(button => button.setAttribute("aria-pressed", "false"));
+  renderAccountProgressDelta();
   renderTacticalReadiness();
 }
 
@@ -1460,6 +1552,7 @@ function initializeTacticalScanner() {
     renderHeroFields();
     if (!goal && snapshot.goal) setTacticalGoal(snapshot.goal);
   }
+  renderAccountProgressDelta();
   renderTacticalCodex();
   renderTacticalReadiness();
 }

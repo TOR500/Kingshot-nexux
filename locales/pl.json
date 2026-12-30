@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Talizmany",
   "scanMockBackpack": "Plecak",
   "scanGuideTryDemo": "Wypróbuj przykładowy plan (tylko dane demo)",
-  "scanOptionsTitle": "Opcje OCR"
+  "scanOptionsTitle": "Opcje OCR",
+  "accountProgressTitle": "Postęp przed i po",
+  "accountProgressHint": "Porównuje dwa zweryfikowane skany bez trybu demo zapisane na tym urządzeniu. To zaobserwowane, nie prognozowane wartości.",
+  "accountProgressCombat": "Statystyki bojowe",
+  "accountProgressHeroes": "Gwiazdki i ekwipunek bohaterów",
+  "accountProgressChiefGear": "Wyposażenie Szefa",
+  "accountProgressCharms": "Talizmany",
+  "accountProgressBackpack": "Pozostałe zasoby w plecaku",
+  "accountProgressNoChanges": "Nie wykryto zmian w porównywanych polach.",
+  "accountProgressNotRecorded": "Brak danych",
+  "accountProgressHeroStars": "Gwiazdki",
+  "accountProgressHeroGear": "Ekwipunek",
+  "accountProgressHeroWeapon": "Broń",
+  "calculatorShortcutsCore": "Najważniejsze narzędzia taktyczne",
+  "calculatorShortcutsMore": "Więcej narzędzi taktycznych (21)",
+  "calculatorShortcutsHint": "Przejdź do dowolnego istniejącego kalkulatora. Oryginalne karty i zakładki pozostają bez zmian."
 }
