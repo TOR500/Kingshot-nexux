@@ -129,6 +129,12 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .wargame-advisor p, .wargame-advisor summary { font-size: 12px; line-height: 1.5; }
 .wargame-advisor select { margin-bottom: 8px; }
 .wargame-plan { white-space: pre-line; font-size: 12px; overflow-wrap: anywhere; }
+.unified-advisor-verdict { margin: 8px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(18,26,43,.82); }
+.unified-advisor-verdict h3 { margin: 8px 0 4px; color: var(--accent); }
+.unified-advisor-verdict p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.mini-advisor-tools { margin: 10px 0; }
+.mini-advisor-tools > summary { min-height: 44px; display: flex; align-items: center; }
+.mini-advisor-tools .wargame-advisor { margin-bottom: 0; }
 .profile-next-step { margin: 12px 0; padding: 12px; border-inline-start: 4px solid var(--info); border-radius: 8px; background: var(--card-2); }
 .profile-next-step p { margin: 4px 0 0; line-height: 1.5; }
 .res.warn { border-left-color: var(--accent); }
