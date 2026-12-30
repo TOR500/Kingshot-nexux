@@ -175,6 +175,7 @@ test("V13 manual event selection requires a phase, routes to existing tools, and
     { value: "mobilization", phase: "other", target: "kvkOut", tab: "events", mode: "mobilization", hint: "pointsModeHint" }
   ];
   for (const route of routes) {
+    if (!await event.isVisible()) await page.locator("#advisorToggle").click();
     await choice.selectOption(route.value);
     await expect(phase).toBeEnabled();
     await expect(phase).toHaveValue("");
@@ -188,6 +189,7 @@ test("V13 manual event selection requires a phase, routes to existing tools, and
     if (route.mode) await expect(page.locator("#kMode")).toHaveValue(route.mode);
   }
 
+  if (!await event.isVisible()) await page.locator("#advisorToggle").click();
   await choice.selectOption("hog");
   await phase.selectOption("day1");
   await page.selectOption("#langSelect", "pl");
