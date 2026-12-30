@@ -35,13 +35,25 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>TITAN NEXUS — Tactical AI &amp; Strategy Calculator</title>
-<script src="js/site-config.js?v=5"></script>
+<script src="js/site-config.js?v=6"></script>
 <script src="js/security.js?v=11"></script>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=41">
 <link rel="icon" type="image/svg+xml" href="app-icon.svg">
 </head>
 <body>
+<main id="prelaunchScreen" class="prelaunch-screen" aria-labelledby="prelaunchTitle">
+  <div class="prelaunch-card">
+    <p class="prelaunch-brand">TITAN NEXUS</p>
+    <p id="prelaunchSubtitle" class="prelaunch-subtitle">Tactical AI &amp; Strategy Calculator</p>
+    <p class="prelaunch-badge" data-i18n="prelaunchBadge"></p>
+    <h1 id="prelaunchTitle" data-i18n="prelaunchTitle"></h1>
+    <p class="prelaunch-description" data-i18n="prelaunchDescription"></p>
+    <label for="prelaunchLanguage" data-i18n="languageLabel"></label>
+    <select id="prelaunchLanguage" class="lang-sel"></select>
+    <button id="prelaunchReturn" class="prelaunch-preview-toggle" type="button" data-i18n="prelaunchReturn" hidden></button>
+  </div>
+</main>
 <div class="container">
   <div class="topbar">
     <div class="brand">
@@ -73,6 +85,7 @@
   <footer class="site-footer">
     <p class="legal-footer-copy" data-i18n="legalFooterNotice"></p>
     <button type="button" class="legal-link" data-i18n="legalNoticeLink" onclick="document.getElementById('legalDialog').showModal()">Legal Notice</button>
+    <button type="button" id="prelaunchPreviewToggle" class="prelaunch-preview-toggle" data-i18n="prelaunchPreview" hidden></button>
   </footer>
 </div>
 
@@ -105,7 +118,7 @@
 <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="js/data.js?v=13"></script>
-<script src="js/app.js?v=49"></script>
+<script src="js/app.js?v=50"></script>
 <script>
 bootstrapReady = bootstrapReady.then(() => window.SITE_CONFIG.applyUrlLanguage());
 </script>

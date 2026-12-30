@@ -1049,5 +1049,10 @@
   "warImportPartial": "Bazı kodlar geçersizdi; geçerli olanlar eklendi.",
   "goalEnterTarget": "Hedef değerini girin",
   "warInvalidProfile": "Ad, hesap gücü, şehir merkezi seviyesi, birlik kompozisyonu ve geçerli bir rol girin.",
-  "warInvalidCodes": "Her satıra bir tane olmak üzere en fazla 40 geçerli kod yapıştırın."
+  "warInvalidCodes": "Her satıra bir tane olmak üzere en fazla 40 geçerli kod yapıştırın.",
+  "prelaunchBadge": "Güncellemeler sürüyor",
+  "prelaunchTitle": "Yakında erişime açılacak — güncellemeler sürüyor",
+  "prelaunchDescription": "TITAN NEXUS, küresel lansmandan önce son yapay zekâ ve sistem güncellemelerinden geçiyor.",
+  "prelaunchPreview": "Bekleme ekranını önizle",
+  "prelaunchReturn": "Önizlemeye dön"
 }

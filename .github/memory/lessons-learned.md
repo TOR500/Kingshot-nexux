@@ -1,5 +1,6 @@
 # Wnioski z wdrożeń
 
+- Ekran przedpremierowy jest wyłącznie warstwą prezentacji: parametr podglądu i `navigator.webdriver` nie chronią zasobów ani danych. Przy blokadzie nie otwieraj dialogu onboardingu nad ekranem.
 - Wiedza doradcy musi wynikać z udokumentowanych mechanik; brak potwierdzonych danych nie uzasadnia wymyślania rekomendacji.
 - Zmiana partialu wymaga sprawdzenia wersji `ASSET_VERSION` w `js/app.js` oraz wersji cache w `sw.js`.
 - Podsumowanie profilu i eksport karty muszą zachować etykietę trybu demo; stan demo nie jest prawdziwym profilem.

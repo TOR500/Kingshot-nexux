@@ -9,6 +9,50 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("prelaunch lock supports languages, preview, and session persistence", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#prelaunchScreen")).toBeVisible();
+  await expect(page.locator("#prelaunchTitle")).toHaveText("Available Soon — Updates in Progress");
+  await expect(page.locator(".container")).toHaveJSProperty("inert", true);
+  for (const language of ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]) {
+    await page.selectOption("#prelaunchLanguage", language);
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await expect(page.locator("#prelaunchTitle")).not.toBeEmpty();
+    await assertNoHorizontalOverflow(page, `prelaunch ${language}`);
+  }
+  await page.selectOption("#prelaunchLanguage", "pl");
+  await expect(page.locator("#prelaunchTitle")).toHaveText("Strona będzie dostępna wkrótce — trwają aktualizacje");
+  await page.goto("/?preview=1");
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  expect(await page.evaluate(() => sessionStorage.getItem("titan_preview_mode"))).toBe("1");
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#prelaunchScreen")).toBeHidden();
+  const onboarding = page.locator("#onboardingDialog");
+  if (await onboarding.isVisible()) await page.evaluate(() => finishOnboarding());
+  await page.locator("#prelaunchPreviewToggle").click();
+  await expect(page.locator("#prelaunchScreen")).toBeVisible();
+  await page.locator("#prelaunchReturn").click();
+  await expect(page.locator("#prelaunchScreen")).toBeHidden();
+  await expect(page.locator(".container")).toHaveJSProperty("inert", false);
+});
+
+test("prelaunch lock bypasses webdriver and respects the launch flag", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#prelaunchScreen")).toBeHidden();
+  await expect(page.locator("#prelaunchPreviewToggle")).toBeHidden();
+  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+  await page.route("**/js/site-config.js?*", async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace("prelaunchLock: true", "prelaunchLock: false");
+    await route.fulfill({ response, body });
+  });
+  await page.reload();
+  await expect(page.locator("#prelaunchScreen")).toBeHidden();
+});
+
 test("TITAN advisor shares role, saved scenarios and reference formation", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await expect(page.locator(".brand h1")).toHaveText("TITAN NEXUS");

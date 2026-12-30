@@ -1049,5 +1049,10 @@
   "warImportPartial": "Beberapa kode tidak valid; kode yang valid telah ditambahkan.",
   "goalEnterTarget": "Masukkan nilai target",
   "warInvalidProfile": "Masukkan nama, kekuatan akun, level Balai Kota, komposisi pasukan, dan peran yang valid.",
-  "warInvalidCodes": "Tempel hingga 40 kode valid, satu kode per baris."
+  "warInvalidCodes": "Tempel hingga 40 kode valid, satu kode per baris.",
+  "prelaunchBadge": "Pembaruan sedang berlangsung",
+  "prelaunchTitle": "Segera hadir — pembaruan sedang berlangsung",
+  "prelaunchDescription": "TITAN NEXUS sedang menjalani peningkatan akhir AI dan sistem sebelum peluncuran global.",
+  "prelaunchPreview": "Pratinjau layar tunggu",
+  "prelaunchReturn": "Kembali ke pratinjau"
 }

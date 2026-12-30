@@ -1049,5 +1049,10 @@
   "warImportPartial": "Algunos códigos no eran válidos; se añadieron los válidos.",
   "goalEnterTarget": "Introduce el valor objetivo",
   "warInvalidProfile": "Introduce nombre, poder de cuenta, nivel del centro urbano, composición de tropas y un rol válido.",
-  "warInvalidCodes": "Pega hasta 40 códigos válidos, uno por línea."
+  "warInvalidCodes": "Pega hasta 40 códigos válidos, uno por línea.",
+  "prelaunchBadge": "Actualizaciones en curso",
+  "prelaunchTitle": "Disponible pronto — actualizaciones en curso",
+  "prelaunchDescription": "TITAN NEXUS está recibiendo las últimas mejoras de IA y del sistema antes de su lanzamiento mundial.",
+  "prelaunchPreview": "Vista previa de la pantalla de espera",
+  "prelaunchReturn": "Volver a la vista previa"
 }

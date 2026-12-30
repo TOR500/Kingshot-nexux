@@ -2,6 +2,7 @@
 
 ## Przepływ aplikacji
 
+- `SITE_CONFIG.prelaunchLock` steruje ekranem `#prelaunchScreen`; `?preview=1` zapisuje podgląd w sesji, a `navigator.webdriver` pozwala audytom otworzyć aplikację. To nie jest uwierzytelnianie.
 - `index.html` rejestruje Service Workera, ładuje `js/security.js`, `js/data.js` i `js/app.js`, a następnie udostępnia mount `#appScreen`.
 - `js/app.js` ładuje `partials/app-screen.html` i partiale ekranów; w obrębie aplikacji cztery główne sekcje używają `.sec[data-tab]`, a nawigacja `.primary-nav .tab[data-section]`.
 - Widok audytu to `#tab-audit`; analiza kończy się w `#auditDashboard`, a podsumowanie statusu i eksport są w `#battleStatusTitle`, `#profileNextStepText`, `#copyAllianceReport` i `#downloadCommanderCard`.
@@ -20,6 +21,7 @@
 
 ## Pamięć przeglądarki
 
+- `sessionStorage` `titan_preview_mode` — sesyjny podgląd aplikacji i przycisk podglądu blokady; nie przechowuje sekretów.
 - `doa_lang` — wybrany język; pakiety są pobierane przez `setLang()` i selektory `data-i18n*`.
 - `doa_nexus_player_state_v2` — lokalny stan pól i preferencji profilu; nie dodawać go ani innych danych gracza do cache Service Workera.
 - Eksport profilu używa formatu JSON v3 i zachowuje zgodność importu v2; obejmuje język, checklistę, historię diagnoz i okno wydarzenia.

@@ -1049,5 +1049,10 @@
   "warImportPartial": "Alguns códigos eram inválidos; os válidos foram adicionados.",
   "goalEnterTarget": "Informe o valor da meta",
   "warInvalidProfile": "Informe nome, poder da conta, nível do centro da cidade, composição das tropas e uma função válida.",
-  "warInvalidCodes": "Cole até 40 códigos válidos, um por linha."
+  "warInvalidCodes": "Cole até 40 códigos válidos, um por linha.",
+  "prelaunchBadge": "Atualizações em andamento",
+  "prelaunchTitle": "Disponível em breve — atualizações em andamento",
+  "prelaunchDescription": "O TITAN NEXUS está recebendo as últimas melhorias de IA e do sistema antes do lançamento global.",
+  "prelaunchPreview": "Prévia da tela de espera",
+  "prelaunchReturn": "Voltar à prévia"
 }
