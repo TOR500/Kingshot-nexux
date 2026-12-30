@@ -267,7 +267,7 @@
       event.preventDefault();
       navigateToCalculator(id, config);
     });
-    if (options.className) link.className = options.className;
+    link.className = options.className || "btn-sm";
     return link;
   }
 
@@ -413,6 +413,7 @@
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = siteUrl;
+      link.className = "btn-sm";
       link.setAttribute("aria-label", translate("advisorProTitle"));
       parent.append(link);
     } catch (_) {

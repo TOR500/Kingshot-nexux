@@ -235,6 +235,8 @@ test("tactical calculators save raw results without names, rosters or player lis
         openAdvisorCalculator(id);
         for (const [key, value] of Object.entries({ ...fields, ...secrets })) document.getElementById(key).value = value;
         document.getElementById(id).closest(".calculator-card").querySelectorAll("details").forEach(node => { node.open = true; });
+        // Odsłania pola własnego składu Gen 6/7 (bez zdarzenia użytkownika nic nie jest zapisywane).
+        if (id === "bearOut") calcBear();
       }, item);
       const card = page.locator(`#${item.id}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]");
       const latest = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]")[0], HISTORY);
