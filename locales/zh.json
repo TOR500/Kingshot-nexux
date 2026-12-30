@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "返回预览",
   "scanStepScreenshots": "1 · 截图",
   "scanStepGoal": "2 · 选择目标",
-  "scanStepReadiness": "3 · 检查准备情况",
-  "scanGuideTitle": "? 截图指南",
+  "scanStepReadiness": "3 · 清晰计划与升级顺序",
+  "scanGuideTitle": "▶ 使用方法：截图指南",
   "scanGuideBody": "截图包括指挥官资料、战斗属性、至少三名英雄（星级、装备、专属武器）、首领装备、护符和背包材料。请在下方核对 OCR 数值。",
   "scanHeroDetailsTitle": "英雄详情",
   "scanHeroDetailsHint": "可编辑识别出的名称和数值。空白表示未读取到清晰且带标签的数值。",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "当前快照支持的背包优先项（请在游戏中核实）：",
   "v17AnswerNoOptimum": "这些字段无法支持伤害排名或替换门槛判断。",
   "v17FirstReview": "优先核实",
-  "v17TopPriorities": "有依据的前三项优先级"
+  "v17TopPriorities": "有依据的前三项优先级",
+  "scanGuideVisualNote": "插图展示需要截取的界面；游戏内布局可能有所不同。",
+  "scanMockProfile": "指挥官档案",
+  "scanMockCombat": "战斗属性",
+  "scanMockHeroes": "至少3名英雄",
+  "scanMockChiefGear": "首领装备",
+  "scanMockCharms": "护身符",
+  "scanMockBackpack": "背包",
+  "scanGuideTryDemo": "试用示例流程（仅演示数据）",
+  "scanOptionsTitle": "OCR 选项"
 }

@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Wróć do podglądu",
   "scanStepScreenshots": "1 · Zrzuty ekranu",
   "scanStepGoal": "2 · Wybierz cel",
-  "scanStepReadiness": "3 · Sprawdź gotowość",
-  "scanGuideTitle": "? Przewodnik zrzutów",
+  "scanStepReadiness": "3 · Jasny plan i kolejność ulepszeń",
+  "scanGuideTitle": "▶ Jak używać: przewodnik po zrzutach",
   "scanGuideBody": "Zrób zrzuty profilu dowódcy, statystyk walki, co najmniej trzech bohaterów (gwiazdki, ekwipunek, broń ekskluzywna), ekwipunku Szefa, Charmów i materiałów z plecaka. OCR może pomylić wartości — sprawdź je poniżej.",
   "scanHeroDetailsTitle": "Szczegóły bohaterów",
   "scanHeroDetailsHint": "Popraw rozpoznane nazwy i wartości. Puste pola oznaczają brak czytelnego, opisanego odczytu.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Priorytety plecaka wynikające z bieżącej migawki (sprawdź w grze):",
   "v17AnswerNoOptimum": "Te pola nie pozwalają ocenić obrażeń ani progu wymiany bohatera.",
   "v17FirstReview": "Najpierw sprawdź",
-  "v17TopPriorities": "3 główne potwierdzone priorytety"
+  "v17TopPriorities": "3 główne potwierdzone priorytety",
+  "scanGuideVisualNote": "Ilustracje pokazują, gdzie zrobić zrzut; układ ekranów w grze może się różnić.",
+  "scanMockProfile": "Profil Dowódcy",
+  "scanMockCombat": "Statystyki bojowe",
+  "scanMockHeroes": "Co najmniej 3 bohaterów",
+  "scanMockChiefGear": "Ekwipunek Szefa",
+  "scanMockCharms": "Talizmany",
+  "scanMockBackpack": "Plecak",
+  "scanGuideTryDemo": "Wypróbuj przykładowy plan (tylko dane demo)",
+  "scanOptionsTitle": "Opcje OCR"
 }

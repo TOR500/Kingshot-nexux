@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Retour à l’aperçu",
   "scanStepScreenshots": "1 · Captures",
   "scanStepGoal": "2 · Choisir un objectif",
-  "scanStepReadiness": "3 · Vérifier la préparation",
-  "scanGuideTitle": "? Guide des captures",
+  "scanStepReadiness": "3 · Plan clair et ordre des améliorations",
+  "scanGuideTitle": "▶ Mode d’emploi : guide des captures",
   "scanGuideBody": "Capturez le profil du commandant, les stats de combat, au moins trois héros (étoiles, équipement, arme exclusive), l’équipement du chef, les charms et les matériaux du sac. Vérifiez les valeurs OCR ci-dessous.",
   "scanHeroDetailsTitle": "Détails des héros",
   "scanHeroDetailsHint": "Corrigez les noms et valeurs reconnus. Un champ vide indique qu’aucune valeur lisible et étiquetée n’a été trouvée.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Priorités du sac étayées par l’instantané (à vérifier en jeu) :",
   "v17AnswerNoOptimum": "Ces champs ne permettent ni classement des dégâts ni seuil de remplacement.",
   "v17FirstReview": "À vérifier d’abord",
-  "v17TopPriorities": "Top 3 des priorités étayées"
+  "v17TopPriorities": "Top 3 des priorités étayées",
+  "scanGuideVisualNote": "Les illustrations indiquent les écrans à capturer ; leur présentation en jeu peut varier.",
+  "scanMockProfile": "Profil du commandant",
+  "scanMockCombat": "Statistiques de combat",
+  "scanMockHeroes": "3 héros ou plus",
+  "scanMockChiefGear": "Équipement du chef",
+  "scanMockCharms": "Talismans",
+  "scanMockBackpack": "Sac à dos",
+  "scanGuideTryDemo": "Tester le parcours exemple (données de démo uniquement)",
+  "scanOptionsTitle": "Options OCR"
 }

@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "العودة إلى المعاينة",
   "scanStepScreenshots": "١ · لقطات الشاشة",
   "scanStepGoal": "٢ · اختر هدفًا",
-  "scanStepReadiness": "٣ · فحص الجاهزية",
-  "scanGuideTitle": "? دليل لقطات الشاشة",
+  "scanStepReadiness": "3 · خطة واضحة وترتيب الترقيات",
+  "scanGuideTitle": "▶ طريقة الاستخدام: دليل لقطات الشاشة",
   "scanGuideBody": "التقط ملف القائد وإحصاءات القتال وصفحات ثلاثة أبطال على الأقل (النجوم والمعدات والسلاح الحصري) ومعدات الرئيس والتمائم ومواد الحقيبة. تحقّق من قيم OCR أدناه.",
   "scanHeroDetailsTitle": "تفاصيل الأبطال",
   "scanHeroDetailsHint": "عدّل الأسماء والقيم المتعرّف عليها. تعني الحقول الفارغة عدم العثور على قيمة واضحة ومُعنونة.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "أولويات الحقيبة المدعومة باللقطة الحالية (تحقّق داخل اللعبة):",
   "v17AnswerNoOptimum": "لا تدعم هذه الحقول ترتيب الضرر أو تحديد متى يجب استبدال بطل.",
   "v17FirstReview": "تحقّق أولاً",
-  "v17TopPriorities": "أفضل 3 أولويات مدعومة"
+  "v17TopPriorities": "أفضل 3 أولويات مدعومة",
+  "scanGuideVisualNote": "توضح الرسوم الشاشات المطلوب التقاطها؛ قد يختلف تصميم اللعبة.",
+  "scanMockProfile": "ملف القائد",
+  "scanMockCombat": "إحصائيات القتال",
+  "scanMockHeroes": "3 أبطال أو أكثر",
+  "scanMockChiefGear": "معدات الرئيس",
+  "scanMockCharms": "التمائم",
+  "scanMockBackpack": "حقيبة الظهر",
+  "scanGuideTryDemo": "جرّب المسار التجريبي (بيانات تجريبية فقط)",
+  "scanOptionsTitle": "خيارات OCR"
 }

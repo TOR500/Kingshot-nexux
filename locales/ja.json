@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "プレビューに戻る",
   "scanStepScreenshots": "1 · スクリーンショット",
   "scanStepGoal": "2 · 目標を選択",
-  "scanStepReadiness": "3 · 準備状況を確認",
-  "scanGuideTitle": "? 撮影ガイド",
+  "scanStepReadiness": "3 · 明確な計画と強化順",
+  "scanGuideTitle": "▶ 使い方：スクリーンショットガイド",
   "scanGuideBody": "司令官プロフィール、戦闘ステータス、英雄3人以上（星・装備・専用武器）、Chief装備、チャーム、バッグ素材を撮影します。OCRの値を下で確認してください。",
   "scanHeroDetailsTitle": "英雄の詳細",
   "scanHeroDetailsHint": "認識された名前と値を編集します。空欄は明確なラベル付きの値を読み取れなかったことを示します。",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "現在のスナップショットで根拠を確認できるバッグ優先項目（ゲーム内で確認）:",
   "v17AnswerNoOptimum": "この情報だけではダメージ順位や交代基準を判断できません。",
   "v17FirstReview": "最初に確認",
-  "v17TopPriorities": "根拠のある優先項目トップ3"
+  "v17TopPriorities": "根拠のある優先項目トップ3",
+  "scanGuideVisualNote": "図は撮影する画面の目安です。ゲーム内のレイアウトは異なる場合があります。",
+  "scanMockProfile": "司令官プロフィール",
+  "scanMockCombat": "戦闘ステータス",
+  "scanMockHeroes": "ヒーロー3人以上",
+  "scanMockChiefGear": "市長装備",
+  "scanMockCharms": "チャーム",
+  "scanMockBackpack": "バックパック",
+  "scanGuideTryDemo": "サンプルの流れを試す（デモデータのみ）",
+  "scanOptionsTitle": "OCRオプション"
 }

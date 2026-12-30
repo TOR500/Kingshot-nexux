@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Önizlemeye dön",
   "scanStepScreenshots": "1 · Ekran görüntüleri",
   "scanStepGoal": "2 · Hedef seçin",
-  "scanStepReadiness": "3 · Hazırlığı kontrol et",
-  "scanGuideTitle": "? Ekran görüntüsü rehberi",
+  "scanStepReadiness": "3 · Net plan ve yükseltme sırası",
+  "scanGuideTitle": "▶ Nasıl kullanılır: ekran görüntüsü rehberi",
   "scanGuideBody": "Komutan profilini, savaş istatistiklerini, en az üç kahraman sayfasını (yıldız, teçhizat, özel silah), Şef teçhizatını, tılsımları ve çanta malzemelerini çekin. OCR değerlerini aşağıda doğrulayın.",
   "scanHeroDetailsTitle": "Kahraman ayrıntıları",
   "scanHeroDetailsHint": "Tanınan adları ve değerleri düzenleyin. Boş alanlar, açıkça etiketlenmiş okunabilir bir değer bulunmadığını gösterir.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Mevcut görüntünün desteklediği çanta öncelikleri (oyunda doğrulayın):",
   "v17AnswerNoOptimum": "Bu alanlar hasar sıralamasını veya değiştirme eşiğini desteklemiyor.",
   "v17FirstReview": "Önce doğrulayın",
-  "v17TopPriorities": "Desteklenen ilk 3 öncelik"
+  "v17TopPriorities": "Desteklenen ilk 3 öncelik",
+  "scanGuideVisualNote": "Çizimler hangi ekranları yakalamanız gerektiğini gösterir; oyun düzeni farklı olabilir.",
+  "scanMockProfile": "Komutan Profili",
+  "scanMockCombat": "Savaş İstatistikleri",
+  "scanMockHeroes": "En az 3 Kahraman",
+  "scanMockChiefGear": "Şef Teçhizatı",
+  "scanMockCharms": "Tılsımlar",
+  "scanMockBackpack": "Sırt Çantası",
+  "scanGuideTryDemo": "Örnek akışı dene (yalnızca demo verileri)",
+  "scanOptionsTitle": "OCR seçenekleri"
 }

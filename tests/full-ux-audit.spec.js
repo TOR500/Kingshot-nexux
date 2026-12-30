@@ -718,6 +718,8 @@ async function verifyOcrFlow(page) {
       }
     };
   });
+  const scannerOptions = page.locator(".scanner-options");
+  if (!(await scannerOptions.getAttribute("open"))) await scannerOptions.locator("summary").click();
   await page.selectOption("#ocrLanguage", "pol");
   const healingSpeedBeforeOcr = await page.locator("#hSpeed").inputValue();
   const trainingSpeedBeforeOcr = await page.locator("#trSpeed").inputValue();
@@ -821,7 +823,26 @@ test.describe("Full UX behavioral audit", () => {
 
   test("scanner modes, explicit demo state, and local codex are accessible", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
+    const scannerPlacement = await page.evaluate(() => {
+      const commandCenter = document.querySelector(".command-center");
+      const steps = document.querySelector(".scanner-steps").getBoundingClientRect();
+      return {
+        first: commandCenter.firstElementChild.id,
+        stepsVisible: steps.bottom <= innerHeight
+      };
+    });
+    expect(scannerPlacement).toEqual({ first: "tabScannerMount", stepsVisible: true });
     await page.locator("#tab-scanner").scrollIntoViewIfNeeded();
+    const flowSteps = await page.evaluate(() => {
+      const upload = document.getElementById("dropZone");
+      const goal = document.getElementById("tacticalGoalSelector");
+      const plan = document.getElementById("tacticalReadiness");
+      return [
+        Boolean(upload.compareDocumentPosition(goal) & Node.DOCUMENT_POSITION_FOLLOWING),
+        Boolean(goal.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING)
+      ];
+    });
+    expect(flowSteps).toEqual([true, true]);
     await expect(page.locator("#tacticalGoalSelector [data-tactical-mode]")).toHaveCount(5);
     for (const mode of ["bear", "solo", "hybrid", "arena", "garrison"]) {
       await page.locator(`[data-tactical-mode="${mode}"]`).click();
@@ -833,8 +854,14 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#tacticalCodexContent")).toContainText("10/10/80");
     await page.locator(".scanner-guide summary").click();
     await expect(page.locator("#scanGuideBody")).toContainText("Commander Profile");
-    await page.locator("#auditLoadDemo").click();
+    const walkthrough = page.locator(".scanner-guide");
+    await expect(walkthrough.locator("figure")).toHaveCount(6);
+    for (const screen of ["Commander Profile", "Combat Stats", "3+ Heroes", "Chief Gear", "Charms", "Backpack"]) {
+      await expect(walkthrough).toContainText(screen);
+    }
+    await walkthrough.locator("#scanGuideTryDemo").click();
     await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");
+    await expect(page.locator("#profileModeBadge")).toContainText("Demo");
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")).demo)).toBe(true);
     await page.reload();
     await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
