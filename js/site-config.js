@@ -2,15 +2,29 @@
   "use strict";
 
   const appUrl = new URL("../", document.currentScript.src).href;
+  const languages = Object.freeze(["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]);
+  const language = new URL(window.location.href).searchParams.get("lang");
+  const urlLanguage = languages.includes(language) ? language : null;
+  const pageUrl = new URL(appUrl);
+  if (urlLanguage) pageUrl.searchParams.set("lang", urlLanguage);
   const config = Object.freeze({
     appBaseUrl: appUrl,
     brand: "DOA • Kingshot Nexus Pro",
-    appVersion: "34"
+    appVersion: "34",
+    languages,
+    applyUrlLanguage: () => urlLanguage ? window.setLang(urlLanguage) : Promise.resolve()
   });
   window.SITE_CONFIG = config;
 
   const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) canonical.setAttribute("href", appUrl);
+  if (canonical) canonical.setAttribute("href", pageUrl.href);
+
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => {
+    const alternate = new URL(appUrl);
+    const lang = link.getAttribute("hreflang");
+    if (languages.includes(lang)) alternate.searchParams.set("lang", lang);
+    link.setAttribute("href", alternate.href);
+  });
 
   let ogUrl = document.querySelector('meta[property="og:url"]');
   if (!ogUrl) {
@@ -18,7 +32,7 @@
     ogUrl.setAttribute("property", "og:url");
     document.head.appendChild(ogUrl);
   }
-  ogUrl.setAttribute("content", appUrl);
+  ogUrl.setAttribute("content", pageUrl.href);
 
   let ogImage = document.querySelector('meta[property="og:image"]');
   if (!ogImage) {
@@ -40,7 +54,7 @@
   if (!existing) {
     const data = {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
+      "@type": "SoftwareApplication",
       "name": config.brand,
       "url": appUrl,
       "description": "An independent fan-made web utility for Kingshot account planning, calculators, OCR, and alliance tools.",

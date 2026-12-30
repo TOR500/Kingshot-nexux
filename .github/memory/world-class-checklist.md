@@ -22,3 +22,4 @@
 - [ ] Zachowaj dodatkową kontrolę mobilną 390×844, obok 375×812, 412×915, 768×1024 i 1280×800.
 - [ ] Przed commitem sprawdź sekrety; po commicie przeprowadź CodeQL. Limit czasu lub niewykonany test nie oznacza zaliczenia.
 - [ ] Przed publikacją sitemap podaj rzeczywisty, bezwzględny URL wdrożenia; statyczny plik nie może sam wykryć domeny odwiedzającego.
+- [ ] Kod transferowy traktuj jak dane profilu: ostrzegaj przed udostępnianiem, ogranicz rozmiar po dekompresji i nie zapisuj pola kodu w profilu.

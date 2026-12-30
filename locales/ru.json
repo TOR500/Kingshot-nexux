@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "Диагностика",
   "advisorProHistoryReport": "Отчёт",
   "advisorProHistoryAt": "в {time}",
-  "advisorProHistoryShow": "Показать подробности"
+  "advisorProHistoryShow": "Показать подробности",
+  "transferTitle": "Код переноса",
+  "transferPrivacy": "Код содержит ваш профиль. Передавайте его только доверенным устройствам.",
+  "transferCopy": "Копировать код переноса",
+  "transferPaste": "Вставьте код переноса",
+  "transferImport": "Импортировать код переноса",
+  "transferCopied": "Код переноса скопирован.",
+  "transferError": "Не удалось скопировать код. Используйте экспорт JSON."
 }

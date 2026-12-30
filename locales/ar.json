@@ -937,5 +937,12 @@
   "advisorProHistoryDiagnosis": "التشخيص",
   "advisorProHistoryReport": "التقرير",
   "advisorProHistoryAt": "في {time}",
-  "advisorProHistoryShow": "اعرض التفاصيل"
+  "advisorProHistoryShow": "اعرض التفاصيل",
+  "transferTitle": "رمز النقل",
+  "transferPrivacy": "يحتوي الرمز على ملفك الشخصي. شاركه مع الأجهزة الموثوقة فقط.",
+  "transferCopy": "نسخ رمز النقل",
+  "transferPaste": "الصق رمز النقل",
+  "transferImport": "استيراد رمز النقل",
+  "transferCopied": "تم نسخ رمز النقل.",
+  "transferError": "تعذر نسخ الرمز. استخدم تصدير JSON بدلاً منه."
 }
