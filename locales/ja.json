@@ -944,5 +944,13 @@
   "transferPaste": "転送コードを貼り付け",
   "transferImport": "転送コードをインポート",
   "transferCopied": "転送コードをコピーしました。",
-  "transferError": "コードをコピーできませんでした。JSONエクスポートを使用してください。"
+  "transferError": "コードをコピーできませんでした。JSONエクスポートを使用してください。",
+  "playerViewLabel": "プレイヤー表示",
+  "playerViewGlobal": "グローバルプレイヤー",
+  "playerViewDoa": "DOAメンバー",
+  "quickSearchTitle": "クイック検索",
+  "quickSearchLabel": "ツール、ガイド、コードを検索",
+  "doaMemberCardTitle": "DOAメンバーカード",
+  "doaProgressCardTitle": "DOA進捗カード",
+  "quickSearchEmpty": "検索結果がありません。"
 }

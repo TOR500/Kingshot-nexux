@@ -944,5 +944,13 @@
   "transferPaste": "الصق رمز النقل",
   "transferImport": "استيراد رمز النقل",
   "transferCopied": "تم نسخ رمز النقل.",
-  "transferError": "تعذر نسخ الرمز. استخدم تصدير JSON بدلاً منه."
+  "transferError": "تعذر نسخ الرمز. استخدم تصدير JSON بدلاً منه.",
+  "playerViewLabel": "عرض اللاعب",
+  "playerViewGlobal": "لاعب عالمي",
+  "playerViewDoa": "عضو DOA",
+  "quickSearchTitle": "بحث سريع",
+  "quickSearchLabel": "ابحث عن الأدوات أو الأدلة أو الرموز",
+  "doaMemberCardTitle": "بطاقة عضو DOA",
+  "doaProgressCardTitle": "بطاقة تقدم DOA",
+  "quickSearchEmpty": "لم يتم العثور على نتائج."
 }

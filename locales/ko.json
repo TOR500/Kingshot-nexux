@@ -944,5 +944,13 @@
   "transferPaste": "전송 코드 붙여넣기",
   "transferImport": "전송 코드 가져오기",
   "transferCopied": "전송 코드를 복사했습니다.",
-  "transferError": "코드를 복사할 수 없습니다. JSON 내보내기를 사용하세요."
+  "transferError": "코드를 복사할 수 없습니다. JSON 내보내기를 사용하세요.",
+  "playerViewLabel": "플레이어 보기",
+  "playerViewGlobal": "전체 플레이어",
+  "playerViewDoa": "DOA 멤버",
+  "quickSearchTitle": "빠른 검색",
+  "quickSearchLabel": "도구, 가이드 또는 코드 검색",
+  "doaMemberCardTitle": "DOA 멤버 카드",
+  "doaProgressCardTitle": "DOA 진행 카드",
+  "quickSearchEmpty": "검색 결과가 없습니다."
 }

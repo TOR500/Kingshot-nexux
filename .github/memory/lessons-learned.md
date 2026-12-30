@@ -7,7 +7,7 @@
 - Prewalidacja OCR może ostrzegać o jakości przed uruchomieniem silnika, lecz rozpoznawanie nadal korzysta z istniejącego leniwego loadera Tesseract.
 - Partial kalkulatora jest wstawiany asynchronicznie; wspólny `js/calc-engine.js` obserwuje dodany DOM i musi inicjalizować karty idempotentnie, zachowując `.res[id]` dla wyników i kopiowania.
 - Wersjonowanie jest rozdzielone: `ASSET_VERSION` w `js/app.js` obejmuje locale/partiale/moduły, bezpośrednie zasoby mają query version w `index.html`, a Service Worker ma osobny `CACHE_NAME` w `sw.js`.
-- Dialog dołączony do `document.body` przeżywa usunięcie `#appScreen`; wylogowanie musi usuwać także jego Canvas i tekst dostępności, aby blokada sesji nie pozostawiała danych profilu na ekranie.
+- Dialog Karty Dowódcy jest dołączony do `document.body`; reset profilu musi usuwać również jego Canvas i tekst dostępności.
 - Rozdziel rozdzielczość eksportu Canvas od wymiarów podglądu CSS: mobilne skalowanie nie może obniżać jakości pobieranego PNG.
 - Scenariusz A/B musi łączyć wynik z polami, które rzeczywiście go wygenerowały; edycja bez ponownego obliczenia nie może zapisywać starego wyniku jako nowego wariantu.
 - Statyczny sitemap wymaga rzeczywistego bezwzględnego adresu wdrożenia; względny adres aplikacji w przeglądarce nie rozwiązuje tego wymagania dla crawlera.

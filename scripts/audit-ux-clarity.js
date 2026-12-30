@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 const { chromium } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
 
-const password = "test-member-pass";
 const languages = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const sections = ["audit", "optimizer", "tactics", "events"];
 
@@ -54,19 +52,14 @@ async function main() {
     for (const language of languages) {
       const translations = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "locales", `${language}.json`), "utf8"));
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
       await page.goto(baseURL, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => window.__appReady === true);
-      await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
       await page.selectOption("#langSelect", language);
       await page.waitForFunction(({ language, title }) =>
         document.documentElement.lang === language &&
-        document.querySelector("#loginScreen [data-i18n='loginTitle']")?.textContent.trim() === title,
-      { language, title: translations.loginTitle });
-      await page.evaluate(hash => {
-        appConfig = { ...appConfig, memberPassHash: hash };
-      }, createHash("sha256").update(password).digest("hex"));
-      await page.fill("#passInput", password);
-      await page.click("button[data-i18n='loginBtn']");
+        document.querySelector(".primary-nav [data-section='audit']")?.textContent.trim() === title,
+      { language, title: translations.navAuditStart });
       await page.locator("#appScreen").waitFor({ state: "visible" });
 
       async function inspect(section, state) {

@@ -269,6 +269,7 @@ function runFullAudit() {
     })
   ].join("\n");
   share.value = shareTxt;
+  updateBattleStatus();
 }
 
 async function copyAuditReport() {

@@ -944,5 +944,13 @@
   "transferPaste": "Вставьте код переноса",
   "transferImport": "Импортировать код переноса",
   "transferCopied": "Код переноса скопирован.",
-  "transferError": "Не удалось скопировать код. Используйте экспорт JSON."
+  "transferError": "Не удалось скопировать код. Используйте экспорт JSON.",
+  "playerViewLabel": "Режим игрока",
+  "playerViewGlobal": "Все игроки",
+  "playerViewDoa": "Участник DOA",
+  "quickSearchTitle": "Быстрый поиск",
+  "quickSearchLabel": "Поиск инструментов, руководств или кодов",
+  "doaMemberCardTitle": "Карточка участника DOA",
+  "doaProgressCardTitle": "Карточка прогресса DOA",
+  "quickSearchEmpty": "Ничего не найдено."
 }

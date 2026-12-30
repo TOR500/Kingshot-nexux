@@ -1,5 +1,4 @@
 const { test, expect } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 
 const LANGUAGES = ["pl", "en", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const MEMBER_PASSWORD = "test-member-pass";
@@ -14,10 +13,6 @@ const I18N_KEYS_TO_GUARD = [
   "stateImport",
   "stateReset"
 ];
-
-function hash(value) {
-  return createHash("sha256").update(value).digest("hex");
-}
 
 function pngSampleBuffer() {
   return Buffer.from(
@@ -46,44 +41,20 @@ async function preparePage(page) {
     }
   });
 
+  await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
-    message: "Aplikacja powinna zakończyć bootstrap przed podmianą hashy testowych"
+    message: "Aplikacja powinna zakończyć bootstrap"
   }).toBe(true);
-  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-  await page.evaluate(({ memberHash }) => {
-    appConfig = { ...appConfig, memberPassHash: memberHash };
-    window.__appReady = true;
-  }, {
-    memberHash: hash(MEMBER_PASSWORD)
-  });
-  await expect(page.locator("#loginScreen")).toBeVisible();
-  await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(0);
-  await expect(page.locator("#appScreen")).toBeEmpty();
-  await page.locator("#appScreen").evaluate(element => element.classList.remove("hidden"));
-  await expect(page.locator("#appScreen")).toBeEmpty();
-  await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(0);
-  await page.locator("#appScreen").evaluate(element => element.classList.add("hidden"));
-  expect(protectedRequests).toEqual([]);
+  await expect(page.locator("#passInput")).toHaveCount(0);
+  await expect(page.locator("#tab-scanner, #tab-events")).toHaveCount(2);
+  await expect(page.locator("#appScreen")).toBeVisible();
   await expect(page.locator(".site-footer .legal-link")).toHaveCount(1);
   await expect(page.locator("#legalDialog")).not.toHaveAttribute("open");
   return { consoleErrors, pageErrors, protectedRequests };
 }
 
-async function loginAs(page, password) {
-  const loginScreen = page.locator("#loginScreen");
-  const passInput = loginScreen.locator("#passInput");
-  const loginButton = loginScreen.locator("button[data-i18n='loginBtn']").first();
-
-  await expect(loginScreen).toBeVisible();
-  await expect(passInput).toBeVisible();
-  await expect(passInput).toBeEditable();
-  await expect(loginButton).toBeVisible();
-  await expect.poll(async () => page.evaluate(() => window.__appReady === true), {
-    message: "Aplikacja powinna zakończyć bootstrap przed logowaniem"
-  }).toBe(true);
-  await passInput.fill(password);
-  await loginButton.click();
+async function loginAs(page) {
   await expect(page.locator("#appScreen")).toBeVisible();
 }
 
@@ -97,7 +68,7 @@ test.describe("Smoke", () => {
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#langSelect")).toHaveValue("en");
-    await expect(page.locator("#loginScreen [data-i18n='loginTitle']")).toHaveText("DOA Alliance Authorization");
+    await expect(page.locator("#playerView")).toHaveValue("global");
     await expect(page.locator("#legalDialogTitle")).toHaveText("Legal Notice");
     expect(await page.evaluate(() => localStorage.getItem("doa_lang"))).toBe("en");
   });
@@ -108,7 +79,7 @@ test.describe("Smoke", () => {
     await expect.poll(() => errors.pageErrors, { message: "pageerror nie powinien wystąpić" }).toEqual([]);
   });
 
-  test("logowanie członka działa przez SHA-256", async ({ page }) => {
+  test("aplikacja jest dostępna bez logowania", async ({ page }) => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
     await expect(page.locator("#saveProfileBtn")).toHaveCount(0);
@@ -116,9 +87,7 @@ test.describe("Smoke", () => {
     await expect(page.locator(".tabs .tab")).toHaveCount(4);
     await expect(page.locator(".mobile-nav")).toHaveCount(0);
     await expect(page.locator("#tab-scanner")).toBeAttached();
-    await page.click("#logoutBtn");
-    await expect(page.locator("#loginScreen")).toBeVisible();
-    await expect(page.locator("#tab-scanner")).toHaveCount(0);
+    await expect(page.locator("#passInput")).toHaveCount(0);
   });
 
   test("stan gracza zapisuje się, odtwarza i obsługuje import/eksport/reset", async ({ page }) => {
@@ -130,6 +99,10 @@ test.describe("Smoke", () => {
     await page.evaluate(() => openTab("optimizer"));
     await page.locator("#opt-heroes details.ux-advanced summary").click();
     await page.locator("#infC").fill("77");
+    await expect.poll(async () => page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
+      return state?.fields.infC.value;
+    })).toBe("77");
     await page.evaluate(() => {
       openTab("events");
       openEventSub("ev-academy");
@@ -147,12 +120,6 @@ test.describe("Smoke", () => {
 
     await page.reload();
     await expect.poll(async () => page.evaluate(() => window.__appReady === true)).toBe(true);
-    await page.evaluate(memberHash => {
-      appConfig = { ...appConfig, memberPassHash: memberHash };
-      sessionStorage.setItem("doa_member_authenticated", memberHash);
-      sessionStorage.setItem("doa_member_last_activity", String(Date.now()));
-    }, hash(MEMBER_PASSWORD));
-    await page.evaluate(() => showApp());
     await expect(page.locator("#audNick")).toHaveValue("Persistent Warrior");
     await expect(page.locator("#infC")).toHaveValue("77");
     await expect(page.locator("#academyTo0")).toHaveValue("9");
@@ -187,7 +154,7 @@ test.describe("Smoke", () => {
     expect(await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2"))).toBeNull();
   });
 
-  test("blokuje skróty view-source i wylogowuje nieaktywną sesję", async ({ page }) => {
+  test("blokuje skróty view-source bez blokowania publicznego dostępu", async ({ page }) => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
     const shortcutsBlocked = await page.evaluate(() => [
@@ -199,12 +166,8 @@ test.describe("Smoke", () => {
     }));
     expect(shortcutsBlocked).toEqual([true, true]);
 
-    await page.evaluate(async () => {
-      sessionStorage.setItem("doa_member_last_activity", String(Date.now() - 31 * 60 * 1000));
-      await showApp();
-    });
-    await expect(page.locator("#loginScreen")).toBeVisible();
-    expect(await page.evaluate(() => sessionStorage.getItem("doa_member_authenticated"))).toBeNull();
+    await page.reload();
+    await expect(page.locator("#appScreen")).toBeVisible();
   });
 
   test("przełączanie wszystkich 14 języków bez surowych kluczy i i18n-loading", async ({ page }) => {
@@ -269,7 +232,7 @@ test.describe("Smoke", () => {
     await expect(page.locator("#tab-events")).toBeAttached();
   });
 
-  test("logowanie członka działa na viewportach 375, 390 i 1280px", async ({ page }) => {
+  test("publiczny dostęp działa na viewportach 375, 390 i 1280px", async ({ page }) => {
     for (const viewport of [
       { width: 375, height: 812 },
       { width: 390, height: 844 },
@@ -292,8 +255,7 @@ test.describe("Smoke", () => {
         return root.scrollWidth <= root.clientWidth;
       });
       expect(noHorizontalScroll, `Poziomy scroll przy szerokości ${viewport.width}px`).toBe(true);
-      await page.click("#logoutBtn");
-      await expect(page.locator("#loginScreen")).toBeVisible();
+      await expect(page.locator("#passInput")).toHaveCount(0);
       expect(errors.protectedRequests.length).toBeGreaterThan(0);
     }
   });

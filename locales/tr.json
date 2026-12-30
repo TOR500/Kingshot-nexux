@@ -944,5 +944,13 @@
   "transferPaste": "Aktarım kodunu yapıştır",
   "transferImport": "Aktarım kodunu içe aktar",
   "transferCopied": "Aktarım kodu kopyalandı.",
-  "transferError": "Kod kopyalanamadı. JSON dışa aktarmayı kullanın."
+  "transferError": "Kod kopyalanamadı. JSON dışa aktarmayı kullanın.",
+  "playerViewLabel": "Oyuncu görünümü",
+  "playerViewGlobal": "Genel oyuncu",
+  "playerViewDoa": "DOA üyesi",
+  "quickSearchTitle": "Hızlı arama",
+  "quickSearchLabel": "Araç, rehber veya kod ara",
+  "doaMemberCardTitle": "DOA üye kartı",
+  "doaProgressCardTitle": "DOA ilerleme kartı",
+  "quickSearchEmpty": "Sonuç bulunamadı."
 }

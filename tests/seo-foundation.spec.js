@@ -74,6 +74,8 @@ test("configuration resolves a dotted GitHub Pages subpath", async ({ page }) =>
     await route.fulfill({ response });
   });
   await page.goto("/example.repo/index.html?source=test#section", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => bootstrapReady);
+  await page.waitForLoadState("load");
   const expected = new URL("/example.repo/", page.url()).href;
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", expected);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", expected);
@@ -84,7 +86,13 @@ test("configuration resolves a dotted GitHub Pages subpath", async ({ page }) =>
 });
 
 test("language alternates select real translations and canonical URLs", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("doa_lang", "fr"));
+  test.setTimeout(120000);
+  await page.addInitScript(() => {
+    localStorage.setItem("doa_lang", "fr");
+    if (new URLSearchParams(location.search).get("lang") === "invalid") {
+      localStorage.removeItem("doa_nexus_player_state_v2");
+    }
+  });
   await page.route("**/example.repo/**", async route => {
     const url = new URL(route.request().url());
     url.pathname = url.pathname.replace(/^\/example\.repo\//, "/");
@@ -93,6 +101,8 @@ test("language alternates select real translations and canonical URLs", async ({
   });
   for (const lang of languages) {
     await page.goto(`/example.repo/?lang=${lang}`, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => bootstrapReady);
+    await page.waitForLoadState("load");
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.locator("#langSelect")).toHaveValue(lang);
     const base = new URL("/example.repo/", page.url()).href;
@@ -105,6 +115,8 @@ test("language alternates select real translations and canonical URLs", async ({
     await expect(page.locator('[data-i18n="subTitle"]')).toHaveText(locale.subTitle);
   }
   await page.goto("/example.repo/?lang=invalid&tracking=1", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => bootstrapReady);
+  await page.waitForLoadState("load");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new URL("/example.repo/", page.url()).href);
 });

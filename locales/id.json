@@ -944,5 +944,13 @@
   "transferPaste": "Tempel kode transfer",
   "transferImport": "Impor kode transfer",
   "transferCopied": "Kode transfer disalin.",
-  "transferError": "Kode tidak dapat disalin. Gunakan ekspor JSON."
+  "transferError": "Kode tidak dapat disalin. Gunakan ekspor JSON.",
+  "playerViewLabel": "Tampilan pemain",
+  "playerViewGlobal": "Pemain global",
+  "playerViewDoa": "Anggota DOA",
+  "quickSearchTitle": "Pencarian cepat",
+  "quickSearchLabel": "Cari alat, panduan, atau kode",
+  "doaMemberCardTitle": "Kartu anggota DOA",
+  "doaProgressCardTitle": "Kartu kemajuan DOA",
+  "quickSearchEmpty": "Tidak ada hasil ditemukan."
 }
