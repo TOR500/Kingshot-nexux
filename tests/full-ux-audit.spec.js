@@ -822,6 +822,7 @@ test.describe("Full UX behavioral audit", () => {
   });
 
   test("Mini-Andrzej uses entered stock and distinguishes demo data", async ({ page }) => {
+    test.setTimeout(120000);
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.evaluate(() => localStorage.clear()).catch(() => {});
@@ -837,6 +838,33 @@ test.describe("Full UX behavioral audit", () => {
       });
       if (viewport.name === "mobile") expect(layout.toggleBottom).toBeLessThanOrEqual(layout.navTop);
       expect(layout.panelFits).toBe(true);
+      if (viewport.name === "mobile") {
+        for (const size of [
+          { width: 375, height: 812 }, { width: 390, height: 844 },
+          { width: 412, height: 915 }, { width: 1280, height: 800 }
+        ]) {
+          await page.setViewportSize(size);
+          for (const expanded of ["true", "false"]) {
+            const hitTarget = await page.locator("#advisorToggle").evaluate(button => {
+              const rect = button.getBoundingClientRect();
+              const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+              return {
+                width: rect.width, height: rect.height,
+                inViewport: rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+                receivesPointer: hit === button || button.contains(hit),
+                expanded: button.getAttribute("aria-expanded")
+              };
+            });
+            expect(hitTarget.width).toBeGreaterThanOrEqual(44);
+            expect(hitTarget.height).toBeGreaterThanOrEqual(44);
+            expect(hitTarget.inViewport).toBe(true);
+            expect(hitTarget.receivesPointer).toBe(true);
+            expect(hitTarget.expanded).toBe(expanded);
+            await page.click("#advisorToggle");
+          }
+        }
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      }
       for (const [topic, snippet] of [["formation", "10/10/80"], ["joiners", "four joiners"], ["ocr", "screenshots"], ["healing", "97 seconds"]]) {
         await page.click(`.tabs .tab[data-section="${topic === "joiners" || topic === "ocr" ? "tactics" : "audit"}"]`);
         await page.locator(`#miniAndrzej [onclick="showAdvisorTopic('${topic}')"]:visible`).click();
