@@ -68,6 +68,8 @@
 | `js/calc-library.js` | Ulubione, tekstowa historia lokalna i przykładowe presety proporcji użytkownika |
 | `js/ocr.js` | Lokalny preprocess i leniwe rozpoznawanie Tesseract |
 | `js/advisor-pro.js` | Wyszukiwarka synonimów, ostatnie diagnozy, szablony R4/R5 i sprint UTC |
+| `js/unified-advisor.js` | Wspólny kontekst profilu i zweryfikowanej historii kalkulatorów dla obu widoków doradcy |
+| `js/unified-event.js` | Zegar UTC i ręczny wybór wydarzenia oraz fazy, z przejściem do istniejących kalkulatorów |
 | `js/commander-card.js` | Dostępny modal podglądu 2×, PNG 1200×630 i Web Share z fallbackiem |
 | `js/tactical-ui.js` | Bezpieczna dekoracja SVG po montowaniu i aktualizacji tłumaczeń |
 | `locales/*.json` | 14 kompletnych słowników |
