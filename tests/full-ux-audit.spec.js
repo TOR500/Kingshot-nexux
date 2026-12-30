@@ -24,7 +24,7 @@ test("calculator favorites and recent results survive reload and navigate withou
   const entries = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_calc_history_v1")));
   expect(entries).toHaveLength(10);
   expect(entries.every(entry => entry.id === "tgOut" && entry.demo && entry.result && typeof entry.time === "number")).toBe(true);
-  expect(entries.every(entry => !("inputs" in entry) && !("html" in entry))).toBe(true);
+  expect(entries.every(entry => entry.inputs.tgCur && Object.values(entry.outputs).every(Number.isFinite) && !("html" in entry))).toBe(true);
   const englishTitle = await page.locator("#calculatorFavorites [data-favorite-link='tgOut']").textContent();
   await page.selectOption("#langSelect", "pl");
   await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).not.toHaveText(englishTitle);
@@ -34,8 +34,10 @@ test("calculator favorites and recent results survive reload and navigate withou
   await expect(page.locator("#calculatorFavorites [data-favorite-link='tgOut']")).toBeVisible();
   await page.locator("#calculatorHistorySection > summary").click();
   await expect(page.locator("#calculatorHistory [data-history-link='tgOut']")).toHaveCount(10);
+  await page.locator("#tgOwned").evaluate(input => { input.value = "42"; });
   await page.locator("#calculatorHistory [data-history-link='tgOut']").first().click();
   await expect(card).toBeVisible();
+  await expect(page.locator("#tgOwned")).toHaveValue("42");
   await page.evaluate(() => resetPlayerState());
   await expect(page.locator("#calculatorFavoritesSection")).toBeHidden();
   await expect(page.locator("#calculatorHistory [data-history-link]")).toHaveCount(0);
@@ -120,6 +122,7 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
   expect(await page.evaluate(() => window.__advisorInjected)).toBeUndefined();
 
   await page.selectOption("#langSelect", "pl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
   const polishSavedProfile = await page.evaluate(() => t("profileModeUser"));
   await expect(main).toContainText(polishSavedProfile);
   await expect(mini).toContainText(polishSavedProfile);
@@ -197,6 +200,7 @@ test("V13 manual event selection requires a phase, routes to existing tools, and
   await choice.selectOption("hog");
   await phase.selectOption("day1");
   await page.selectOption("#langSelect", "pl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
   await expect(phase).toHaveValue("day1");
   await expect(open).toHaveText(await page.evaluate(() => t("advisorProOpenTruegold")));
   await expect(hint).toHaveText(await page.evaluate(() => t("truegoldCalcHint")));
@@ -207,7 +211,12 @@ test("V13 manual event selection requires a phase, routes to existing tools, and
   await expect(page.locator("#appScreen img")).toHaveCount(0);
   const savedState = await page.evaluate(() => localStorage.getItem("doa_nexus_player_state_v2") || "");
   expect(savedState).not.toContain("day1");
-  expect(savedState).not.toContain("mobilization");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await page.locator("#advisorToggle").click();
+  await expect(choice).toHaveValue("");
+  await expect(phase).toHaveValue("");
+  await expect(open).toBeDisabled();
 });
 
 test("public player view and quick search stay available without login", async ({ page }) => {
