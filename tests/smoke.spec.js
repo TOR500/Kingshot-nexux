@@ -423,9 +423,16 @@ test.describe("Smoke", () => {
 
     const navSelector = ".tabs .tab";
     await page.locator(`${navSelector}[data-section='tactics']`).click();
-    await expect(page.locator("#trCount + .quick-increment-chips button")).toHaveCount(3);
-    await page.locator("#trCount + .quick-increment-chips button").first().click();
+    const incrementButtons = page.locator("#trCount + .quick-increment-chips button");
+    await expect(incrementButtons).toHaveCount(6);
+    await incrementButtons.nth(0).click();
+    await expect(page.locator("#trCount")).toHaveValue("14000");
+    await incrementButtons.nth(1).click();
+    await expect(page.locator("#trCount")).toHaveValue("15000");
+    await incrementButtons.nth(2).click();
     await expect(page.locator("#trCount")).toHaveValue("16000");
+    await incrementButtons.nth(5).click();
+    await expect(page.locator("#trCount")).toHaveValue("15000");
     await page.locator("#wTotal").fill("1.5m");
     await page.locator("#tab-troops button[onclick='calcHeal()']").click();
     await expect(page.locator("#wTotal")).toHaveValue("1500000");

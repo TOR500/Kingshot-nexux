@@ -18,6 +18,84 @@
       <button type="button" class="btn ok" id="copyAllianceReport" onclick="copyAllianceReport()" data-i18n="battleStatusCopy"></button>
       <button type="button" class="btn info" id="downloadCommanderCard" onclick="downloadCommanderCard()" data-i18n="commanderPng" disabled></button>
     </section>
+    <section class="card v15-module">
+      <p class="info-box" data-i18n="warRoomPrivacy"></p>
+      <details class="ux-advanced" id="warRoom">
+        <summary><span data-i18n="warRoomTitle"></span></summary>
+      <div class="grid2">
+        <div><label for="warRole" data-i18n="wargameProfileLabel"></label>
+          <select id="warRole" data-profile-exclude>
+            <option value="joiner" data-i18n="rallyJoinerLabel"></option>
+            <option value="rally" data-i18n="wargameProfileLead"></option>
+            <option value="garrison" data-i18n="titanProfileGarrison"></option>
+            <option value="scout" data-i18n="warRoleScout"></option>
+          </select>
+        </div>
+        <div><label for="warMarchPower" data-i18n="warMarchPowerLabel"></label>
+          <input id="warMarchPower" type="number" min="0" max="1000000000" step="0.1" inputmode="decimal" data-profile-exclude>
+        </div>
+      </div>
+      <p class="section-label" data-i18n="warCompositionLabel"></p>
+      <div class="grid3">
+        <div><label for="warInfantry" data-i18n="warInfantry"></label><input id="warInfantry" type="number" min="0" max="10000000" step="1" inputmode="numeric" data-profile-exclude></div>
+        <div><label for="warCavalry" data-i18n="warCavalry"></label><input id="warCavalry" type="number" min="0" max="10000000" step="1" inputmode="numeric" data-profile-exclude></div>
+        <div><label for="warArchers" data-i18n="warArchers"></label><input id="warArchers" type="number" min="0" max="10000000" step="1" inputmode="numeric" data-profile-exclude></div>
+      </div>
+      <div class="calc-quick-actions">
+        <button type="button" class="btn-sm" id="warGenerateToken" data-i18n="warGenerateToken"></button>
+      </div>
+      <label for="warReadinessToken" data-i18n="warReadinessTokenLabel"></label>
+      <textarea id="warReadinessToken" readonly maxlength="6000" data-profile-exclude></textarea>
+      <div class="calc-quick-actions">
+        <button type="button" class="btn-sm" id="warCopyToken" data-i18n="warCopyToken"></button>
+      </div>
+      <label for="warReadinessCodes" data-i18n="warPasteCodesLabel"></label>
+      <textarea id="warReadinessCodes" maxlength="100000" data-profile-exclude></textarea>
+      <button type="button" class="btn" id="warImportCodes" data-i18n="warImportCodes"></button>
+      <div id="warRoomStatus" class="res hidden" role="status" aria-live="polite"></div>
+      <div class="war-room-summary" aria-live="polite">
+        <p><span data-i18n="warAccountPowerTotal"></span> <strong id="warAccountPowerTotal">—</strong></p>
+        <p><span data-i18n="warMarchPowerTotal"></span> <strong id="warMarchPowerTotal">—</strong></p>
+      </div>
+      <label for="warSort" data-i18n="warSortLabel"></label>
+      <select id="warSort" data-profile-exclude>
+        <option value="power" data-i18n="warSortPower"></option>
+        <option value="march" data-i18n="warSortMarch"></option>
+        <option value="tier" data-i18n="warSortTier"></option>
+        <option value="name" data-i18n="warSortName"></option>
+      </select>
+      <div class="table-scroll">
+        <table class="war-room-table">
+          <thead><tr>
+            <th data-i18n="auditNickname"></th><th data-i18n="commanderFurnace"></th>
+            <th data-i18n="auditPower"></th><th data-i18n="wargameProfileLabel"></th>
+            <th data-i18n="warCompositionLabel"></th><th data-i18n="warMarchPowerLabel"></th>
+          </tr></thead>
+          <tbody id="warRoomRows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn-sm" id="warExportSummary" data-i18n="warExportSummary"></button>
+      <textarea id="warRoomExport" class="schedule-output" readonly data-profile-exclude></textarea>
+      </details>
+    </section>
+    <section class="card v15-module">
+      <p class="info-box" data-i18n="goalRoadmapHint"></p>
+      <details class="ux-advanced" id="personalGoalRoadmap">
+        <summary><span data-i18n="goalRoadmapTitle"></span></summary>
+      <label for="goalMetric" data-i18n="goalMetricLabel"></label>
+      <select id="goalMetric" data-profile-exclude>
+        <option value="profile.power" data-i18n="auditPower"></option>
+        <option value="troopOut.bagSpeedMins" data-i18n="pointsSpeed"></option>
+        <option value="troopOut.troopPts" data-i18n="troopKvk"></option>
+        <option value="widgetOut.needed" data-i18n="pointsWidget"></option>
+        <option value="buildOut.remainingSec" data-i18n="buildRemaining"></option>
+      </select>
+      <label for="goalTarget" data-i18n="goalTargetLabel"></label>
+      <input id="goalTarget" type="number" min="0.000001" max="1000000000000" step="any" inputmode="decimal" data-i18n-placeholder="goalTargetPlaceholder" data-profile-exclude>
+      <div id="goalRoadmapResult" class="goal-roadmap-result" role="status" aria-live="polite"></div>
+      <progress id="goalRoadmapProgress" max="100" value="0" data-i18n-title="kvkChecklistProgress"></progress>
+      </details>
+    </section>
     <div class="card">
       <h2>
         <span data-i18n="auditTitle">📊 Audyt Konta, Statystyki i Wykrywacz Błędów Rozwoju</span>

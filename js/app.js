@@ -1,4 +1,4 @@
-const ASSET_VERSION = "47";
+const ASSET_VERSION = "49";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -27,6 +27,7 @@ const APP_MODULES = [
   "js/calculators.js",
   "js/advisor-pro.js",
   "js/unified-advisor.js",
+  "js/v15-tools.js",
   "js/unified-event.js",
   "js/commander-card.js",
   "js/tactical-ui.js"
@@ -686,6 +687,7 @@ function setProfileMode(mode) {
       currentProfileMode === "user" ? "profileModeUser" : "profileModeEmpty");
   }
   if (welcome) welcome.classList.toggle("hidden", currentProfileMode !== "empty");
+  window.refreshV15Tools?.();
 }
 
 function openManualProfile() {
@@ -858,6 +860,7 @@ async function setLang(lang) {
     });
 
     setProfileMode(currentProfileMode);
+    window.refreshV15Tools?.();
     refreshLocalizedOutputs();
     initializeKvkChecklist();
     updateWargamePlan();
@@ -889,6 +892,7 @@ async function showApp() {
     runSafeInitStep("initAdvisorPro", () => window.initAdvisorPro());
     runSafeInitStep("initUnifiedEvent", () => window.initUnifiedEvent?.());
     runSafeInitStep("initUnifiedAdvisor", () => window.UnifiedAdvisor?.init());
+    runSafeInitStep("initV15Tools", () => window.V15Tools?.init());
     runSafeInitStep("refreshTacticalIcons", () => window.refreshTacticalIcons());
   }
   initializePlayerStatePersistence();
@@ -966,6 +970,7 @@ function getPlayerStateControls() {
   return controls.filter(control => control.id &&
     !["file", "password", "button", "submit", "reset", "image"].includes(control.type) &&
     !control.hasAttribute("data-playstyle") &&
+    !control.hasAttribute("data-profile-exclude") &&
     !["titanScenarioCalculator", "titanOpponent"].includes(control.id) &&
     !control.readOnly && !["playerStateImportInput", "playerTransferCode", "advisorQuestion"].includes(control.id));
 }
@@ -1423,6 +1428,7 @@ function resetPlayerState() {
   window.clearCommanderCard?.();
   window.clearCalculatorScenarios?.();
   window.clearCalculatorLibrary?.();
+  window.resetV15Tools?.();
   advisorConfirmedHealFields.clear();
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;

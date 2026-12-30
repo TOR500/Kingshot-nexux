@@ -221,8 +221,23 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .hero-compare-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
 .hero-compare-table th, .hero-compare-table td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
 .hero-compare-table th { color: var(--info); }
-.site-footer { display: flex; justify-content: center; padding: 18px 0 8px; }
+.site-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px max(10px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.legal-footer-copy { max-width: 760px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
 .legal-link { border: 0; padding: 6px; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 11px; cursor: pointer; }
+.v15-module { margin-block: 12px; }
+.v15-module details > summary { color: var(--info); font-weight: 750; }
+.v15-module details > label, .v15-module details > .section-label { display: block; margin-block: 10px 5px; font-size: 12px; font-weight: 700; }
+.war-room-summary { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin: 12px 0; }
+.war-room-summary p { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
+.war-room-summary strong, .goal-roadmap-result { font-variant-numeric: tabular-nums; }
+.war-room-table { min-width: 620px; border-collapse: collapse; width: 100%; font-size: 12px; }
+.war-room-table th, .war-room-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: start; }
+.war-room-table th { color: var(--info); }
+.goal-roadmap-result { min-height: 44px; display: flex; align-items: center; margin: 10px 0 4px; padding: 10px 12px; border-inline-start: 3px solid var(--accent); border-radius: 8px; background: var(--card-2); line-height: 1.5; }
+#goalRoadmapProgress { width: 100%; height: 12px; accent-color: var(--accent); }
+.calc-result-help { margin: 8px 0; padding: 0; background: transparent; border: 0; }
+.calc-result-help summary { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px; border: 1px solid var(--border); border-radius: 50%; }
+.calc-result-help p { max-width: 70ch; margin: 4px 0 0; padding: 8px 12px; border-inline-start: 2px solid var(--info); border-radius: 6px; background: var(--card-2); line-height: 1.5; }
 .app-dialog { width: min(480px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 18px; color: var(--text); background: var(--card); box-shadow: 0 24px 80px rgba(0,0,0,.6); }
 .app-dialog::backdrop { background: rgba(3,7,18,.72); backdrop-filter: blur(4px); }
 .dialog-content { padding: 22px; }
@@ -261,7 +276,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .vault-label { color: var(--accent); font-size: 13px; font-weight: 800; }
 .vault-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .scan-reset { display: block; margin: 0 0 10px auto; }
-.quick-increment-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: -4px 0 8px; }
+.quick-increment-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 4px; margin: 4px 0 8px; }
 .quick-increment-chips button { min-height: 44px; border: 1px solid var(--border); border-radius: 7px; background: var(--card-2); color: var(--info); font-size: 11px; font-weight: 700; cursor: pointer; }
 .quick-increment-chips button:active { background: var(--card-3); }
 .kvk-plan-grid { display: grid; gap: 8px; }
