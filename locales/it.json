@@ -944,5 +944,13 @@
   "transferPaste": "Incolla codice di trasferimento",
   "transferImport": "Importa codice di trasferimento",
   "transferCopied": "Codice di trasferimento copiato.",
-  "transferError": "Impossibile copiare il codice. Usa l’esportazione JSON."
+  "transferError": "Impossibile copiare il codice. Usa l’esportazione JSON.",
+  "playerViewLabel": "Vista giocatore",
+  "playerViewGlobal": "Giocatore globale",
+  "playerViewDoa": "Membro DOA",
+  "quickSearchTitle": "Ricerca rapida",
+  "quickSearchLabel": "Cerca strumenti, guide o codici",
+  "doaMemberCardTitle": "Scheda membro DOA",
+  "doaProgressCardTitle": "Scheda progressi DOA",
+  "quickSearchEmpty": "Nessun risultato trovato."
 }

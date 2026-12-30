@@ -9,6 +9,73 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("public player view and quick search stay available without login", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#appScreen")).toBeVisible();
+  await expect(page.locator("#passInput")).toHaveCount(0);
+  await expect(page.locator("#playerView")).toHaveValue("global");
+  for (const id of ["doaReportTemplates", "doaMemberCard", "doaProgressCard"]) {
+    await expect(page.locator(`#${id}`)).toBeHidden();
+  }
+  await expect(page.locator("#downloadCommanderCard")).toBeAttached();
+
+  await page.locator("#quickSearchOpen").click();
+  await expect(page.locator("#quickSearchDialog")).toBeVisible();
+  await expect(page.locator("#quickSearchResults button")).toHaveCount(30);
+  await expect(page.locator("#quickSearchResults [data-search-calculator]")).toHaveCount(21);
+  for (const query of ["tg", "svs", "kvk", "rally", "garrison", "bear", "vip", "VIP777"]) {
+    await page.locator("#quickSearchInput").fill(query);
+    expect(await page.locator("#quickSearchResults button").count(), query).toBeGreaterThan(0);
+  }
+  await page.locator("#quickSearchInput").fill("<img src=x>");
+  await expect(page.locator("#quickSearchResults")).toHaveText("No results found.");
+  await expect(page.locator("#quickSearchResults img")).toHaveCount(0);
+  await page.locator("#quickSearchInput").fill("VIP777");
+  await page.locator("#quickSearchResults button").first().click();
+  await expect(page.locator(".gift-codes-drawer")).toHaveAttribute("open", "");
+  await expect(page.locator(".gift-codes-drawer")).toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(page.locator("#quickSearchDialog")).toBeVisible();
+  await page.locator("#quickSearchInput").fill("truegold");
+  await page.locator("#quickSearchResults button").first().click();
+  await expect(page.locator(".sec[data-tab='events']")).toBeVisible();
+
+  await page.selectOption("#playerView", "doa");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#playerView")).toHaveValue("doa");
+  await page.locator("#advisorToggle").click();
+  await page.locator("#advisorPro > summary").click();
+  await expect(page.locator("#doaReportTemplates")).toBeVisible();
+  await expect(page.locator("#doaMemberCard")).toBeVisible();
+  await expect(page.locator("#doaProgressCard")).toBeVisible();
+  await page.locator("#advisorToggle").click();
+  await page.selectOption("#playerView", "global");
+  await page.locator("#advisorToggle").click();
+  for (const id of ["doaReportTemplates", "doaMemberCard", "doaProgressCard"]) {
+    await expect(page.locator(`#${id}`)).toBeHidden();
+  }
+});
+
+test("quick search opens every existing calculator", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium");
+  test.setTimeout(90000);
+  await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await page.locator("#quickSearchOpen").click();
+  const ids = await page.locator("[data-search-calculator]").evaluateAll(buttons =>
+    buttons.map(button => button.dataset.searchCalculator));
+  expect(new Set(ids).size).toBe(21);
+  for (const id of ids) {
+    await page.locator(`[data-search-calculator="${id}"]`).click();
+    await expect(page.locator(`#${id}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
+    await page.locator("#quickSearchOpen").click();
+  }
+});
+
 function pngSampleBuffer() {
   return Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgAExxN8AAAAASUVORK5CYII=",
@@ -343,7 +410,6 @@ test.describe("Full UX behavioral audit", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await page.click("#advisorToggle");
-    await page.click("#logoutBtn");
     await prepareAndLogin(page, { onboarding: true });
     await expect(dialog).toBeHidden();
   });
@@ -424,7 +490,7 @@ test.describe("Full UX behavioral audit", () => {
       await page.click("#advisorToggle");
     }
 
-    await page.click("#logoutBtn");
+    await expect(page.locator("#appScreen")).toBeVisible();
   });
 
   test("advisor quick topics follow the selected tab and the player report uses saved values", async ({ page }) => {
@@ -477,6 +543,7 @@ test.describe("Full UX behavioral audit", () => {
 
   test("advisor pro searches knowledge, tracks event windows and manages report history", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
+    await page.selectOption("#playerView", "doa");
     await page.click("#advisorToggle");
     await ensureDetailsOpen(page.locator("#advisorPro"));
     await page.evaluate(() => {
@@ -851,7 +918,7 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#kvkTrackerSummary")).toContainText("1/5");
       await expect.poll(() => row.evaluate(element => getComputedStyle(element).borderInlineStartColor)).not.toBe(before);
       await assertNoHorizontalOverflow(page, `tactical dock ${viewport.name}`);
-      await page.click("#logoutBtn");
+      await expect(page.locator("#appScreen")).toBeVisible();
     }
   });
 
@@ -956,7 +1023,7 @@ test.describe("Full UX behavioral audit", () => {
       await page.click("#advisorToggle");
       await expect(page.locator("#advisorResult")).toContainText("Enter a valid");
       await page.click("#advisorToggle");
-      await page.click("#logoutBtn");
+      await expect(page.locator("#appScreen")).toBeVisible();
     }
   });
 
@@ -1270,16 +1337,16 @@ test.describe("Full UX behavioral audit", () => {
       .toHaveAttribute("aria-pressed", "false");
   });
 
-  test("logout removes an open commander card and its profile summary", async ({ page }) => {
+  test("reset removes an open commander card and its profile summary", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.locator("#auditLoadDemo").click();
     await page.locator("#downloadCommanderCard").click();
     await expect(page.locator("#commanderCardModal")).toBeVisible();
     await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Demo");
-    await page.evaluate(() => logout());
+    await page.evaluate(() => resetPlayerState());
     await expect(page.locator("#commanderCardModal")).toHaveCount(0);
     await expect(page.locator("#commanderCardAccessibleSummary")).toHaveCount(0);
-    await expect(page.locator("#loginScreen")).toBeVisible();
+    await expect(page.locator("#appScreen")).toBeVisible();
     expect(await page.evaluate(() => !document.activeElement || document.activeElement.isConnected)).toBe(true);
   });
 
@@ -1449,8 +1516,7 @@ test.describe("Full UX behavioral audit", () => {
       await assertNoNaNOrUndefined(page, `${viewport.name} final`);
       expect(consoleErrors, `${viewport.name}: console errors`).toEqual([]);
       expect(pageErrors, `${viewport.name}: uncaught page errors`).toEqual([]);
-      await page.click("#logoutBtn");
-      await expect(page.locator("#loginScreen")).toBeVisible();
+      await expect(page.locator("#appScreen")).toBeVisible();
       await page.evaluate(() => {
         localStorage.clear();
         sessionStorage.clear();

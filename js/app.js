@@ -1,15 +1,10 @@
-const ASSET_VERSION = "36";
+const ASSET_VERSION = "37";
 const localeCache = new Map();
 let activeLangPack = {};
-let configReady = Promise.resolve(false);
-let partialsReady = Promise.resolve(false);
-const LOGIN_INIT_TIMEOUT_MS = 3000;
-const MEMBER_SESSION_KEY = "doa_member_authenticated";
-const MEMBER_ACTIVITY_KEY = "doa_member_last_activity";
+const PLAYER_VIEW_KEY = "doa_player_view_v1";
 const PLAYER_STATE_KEY = "doa_nexus_player_state_v2";
 const ONBOARDING_KEY = "doa_onboarding_complete_v1";
 const returningVisitor = Boolean(localStorage.getItem("doa_lang") || localStorage.getItem(PLAYER_STATE_KEY) || localStorage.getItem("doa_player_profile_v7"));
-const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const PLAYER_STATE_MAX_BYTES = 1000000;
 const PLAYER_STATE_MAX_FIELD_LENGTH = 10000;
 const EVENT_RATE_MODES = ["kvk", "mobilization", "governor"];
@@ -22,7 +17,7 @@ const PLAYER_DIAGNOSIS_HISTORY_KEY = "doa_advisor_pro_history_v1";
 const PLAYER_EVENT_WINDOW_KEY = "doa_advisor_pro_event_window_v1";
 const PLAYER_DIAGNOSIS_HISTORY_LIMIT = 5;
 const PLAYER_DIAGNOSIS_TEXT_LIMIT = 3000;
-const PROTECTED_MODULES = [
+const APP_MODULES = [
   "js/ocr.js",
   "js/game-math.js",
   "js/battle.js",
@@ -33,17 +28,105 @@ const PROTECTED_MODULES = [
   "js/commander-card.js",
   "js/tactical-ui.js"
 ];
-let protectedModulesPromise = null;
-let inactivityTimer = null;
-let lastActivityAt = 0;
-let lastActivityStoredAt = 0;
-let activityListenersReady = false;
+let appModulesPromise = null;
 let playerStateSaveTimer = null;
 let playerStateStatusTimer = null;
 let playerStatePersistenceReady = false;
 let lastPlayerStateExportAt = 0;
 let currentProfileMode = "empty";
 let onboardingStep = 0;
+
+function setPlayerView(view, persist = true) {
+  const selected = view === "doa" ? "doa" : "global";
+  document.getElementById("playerView").value = selected;
+  document.querySelectorAll("[data-doa-only]").forEach(element => {
+    element.classList.toggle("hidden", selected !== "doa");
+  });
+  if (persist) {
+    try { localStorage.setItem(PLAYER_VIEW_KEY, selected); } catch (_) {}
+  }
+}
+
+const QUICK_SEARCH_ALIASES = {
+  kvkOut: "kvk svs state versus state",
+  tgOut: "tg truegold true gold", advancedTgOut: "tg truegold true gold",
+  vipOut: "vip", bearOut: "bear bear trap rally",
+  raidSyncOut: "rally raid", marchOut: "garrison rally formation svs kvk",
+  simOut: "rally garrison battle", heroCompareOut: "garrison rally bear"
+};
+const QUICK_SEARCH_GUIDE_ALIASES = {
+  battleFormation: "formation rally garrison svs kvk",
+  bearRoleJoiner: "bear rally",
+  tabTruegold: "tg truegold true gold",
+  navEvents: "kvk svs state versus state"
+};
+
+function normalizeQuickSearch(value) {
+  return value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function quickSearchNavigate(target) {
+  const section = target.closest(".sec");
+  if (section) openTab(section.dataset.tab);
+  const eventSub = target.closest(".evsub");
+  if (eventSub) openEventSub(eventSub.id, document.querySelector(`#tab-events .subtab[onclick*="${eventSub.id}"]`));
+  const optimizerSub = target.closest(".subsec");
+  if (optimizerSub) openSubTab(optimizerSub.id, document.querySelector(`#tab-optimizer .subtab[onclick*="${optimizerSub.id}"]`));
+  for (let ancestor = target; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor.tagName === "DETAILS") ancestor.open = true;
+  }
+  document.getElementById("quickSearchDialog").close();
+  target.scrollIntoView({ block: "center", behavior: "auto" });
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
+function renderQuickSearch() {
+  const query = normalizeQuickSearch(document.getElementById("quickSearchInput").value);
+  const results = document.getElementById("quickSearchResults");
+  results.replaceChildren();
+  const items = [...document.querySelectorAll("#appScreen .calculator-card")].map(target => {
+    const id = target.querySelector(".res[id]")?.id;
+    const title = target.querySelector("h2")?.textContent.trim();
+    return { id, target, title, aliases: QUICK_SEARCH_ALIASES[id] || "" };
+  });
+  document.querySelectorAll("#knowledgeHub details").forEach(target => {
+    const summary = target.querySelector("summary");
+    items.push({ target, title: summary?.textContent.trim(),
+      aliases: `${target.textContent} ${QUICK_SEARCH_GUIDE_ALIASES[summary?.dataset.i18n] || ""}` });
+  });
+  (Array.isArray(appConfig.codes) ? appConfig.codes : []).forEach(code => {
+    if (typeof code === "string" && code.trim()) items.push({
+      target: document.querySelector(".gift-codes-drawer"), title: code.trim(), aliases: t("activeGiftCodes")
+    });
+  });
+  items.filter(item => item.target && item.title &&
+    normalizeQuickSearch(`${item.title} ${item.aliases}`).includes(query)).forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-sm";
+    if (item.id) button.dataset.searchCalculator = item.id;
+    button.textContent = item.title;
+    button.addEventListener("click", () => quickSearchNavigate(item.target));
+    results.appendChild(button);
+  });
+  if (!results.childElementCount) results.textContent = t("quickSearchEmpty");
+}
+
+function openQuickSearch() {
+  const dialog = document.getElementById("quickSearchDialog");
+  if (!dialog.open) dialog.showModal();
+  document.getElementById("quickSearchInput").value = "";
+  renderQuickSearch();
+  document.getElementById("quickSearchInput").focus();
+}
+
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    if (window.__appReady) openQuickSearch();
+  }
+});
 
 function renderOnboarding() {
   const step = document.getElementById("onboardingStep");
@@ -111,105 +194,23 @@ let appConfig = DEFAULT_CONFIG;
 let currentKvkDay = 1;
 let sharedProfileLoaded = false;
 let bootstrapReady = Promise.resolve();
-const loginEncoder = new TextEncoder();
-
-async function sha256Hex(value) {
-  const data = loginEncoder.encode(String(value || ""));
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
-}
-
-async function normalizeAuthConfig(rawConfig) {
-  const config = rawConfig && typeof rawConfig === "object" ? { ...rawConfig } : {};
-  const normalizeHash = value => {
-    const hash = typeof value === "string" ? value.trim().toLowerCase() : "";
-    return /^[a-f0-9]{64}$/.test(hash) ? hash : "";
-  };
-  return {
-    ...config,
-    memberPassHash: normalizeHash(config.memberPassHash)
-  };
-}
-
-function isMemberAuthenticated() {
-  return Boolean(appConfig.memberPassHash) &&
-    sessionStorage.getItem(MEMBER_SESSION_KEY) === appConfig.memberPassHash;
-}
-
-function scheduleSessionLock() {
-  clearTimeout(inactivityTimer);
-  if (!isMemberAuthenticated() || !lastActivityAt) return;
-  const remaining = Math.max(0, SESSION_IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt));
-  inactivityTimer = setTimeout(enforceSessionInactivity, remaining);
-}
-
-function enforceSessionInactivity() {
-  if (!isMemberAuthenticated()) return;
-  const remaining = SESSION_IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt);
-  if (remaining <= 0) {
-    logout();
-    return;
-  }
-  scheduleSessionLock();
-}
-
-function recordSessionActivity() {
-  if (!isMemberAuthenticated()) return;
-  const now = Date.now();
-  lastActivityAt = now;
-  if (now - lastActivityStoredAt >= 1000) {
-    sessionStorage.setItem(MEMBER_ACTIVITY_KEY, String(now));
-    lastActivityStoredAt = now;
-  }
-  scheduleSessionLock();
-}
-
-function startSessionInactivityLock() {
-  if (!isMemberAuthenticated()) return false;
-  const now = Date.now();
-  const storedActivity = Number(sessionStorage.getItem(MEMBER_ACTIVITY_KEY));
-  if (Number.isFinite(storedActivity) && storedActivity > 0) {
-    lastActivityAt = storedActivity;
-    lastActivityStoredAt = storedActivity;
-  } else {
-    lastActivityAt = now;
-    lastActivityStoredAt = now;
-    sessionStorage.setItem(MEMBER_ACTIVITY_KEY, String(now));
-  }
-  if (now - lastActivityAt >= SESSION_IDLE_TIMEOUT_MS) {
-    logout();
-    return false;
-  }
-  if (!activityListenersReady) {
-    ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"].forEach(eventName => {
-      document.addEventListener(eventName, recordSessionActivity, { capture: true, passive: true });
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") enforceSessionInactivity();
-    });
-    activityListenersReady = true;
-  }
-  scheduleSessionLock();
-  return true;
-}
-
-async function loadProtectedModules() {
-  if (protectedModulesPromise) return protectedModulesPromise;
-  protectedModulesPromise = (async () => {
-    for (const modulePath of PROTECTED_MODULES) {
+async function loadAppModules() {
+  if (appModulesPromise) return appModulesPromise;
+  appModulesPromise = (async () => {
+    for (const modulePath of APP_MODULES) {
       await new Promise((resolve, reject) => {
         const script = document.createElement("script");
         script.src = modulePath + "?v=" + ASSET_VERSION;
         script.onload = resolve;
-        script.onerror = () => reject(new Error("Cannot load protected module: " + modulePath));
+        script.onerror = () => reject(new Error("Cannot load application module: " + modulePath));
         document.body.appendChild(script);
       });
     }
   })();
   try {
-    await protectedModulesPromise;
+    await appModulesPromise;
   } catch (error) {
-    protectedModulesPromise = null;
+    appModulesPromise = null;
     throw error;
   }
 }
@@ -415,6 +416,14 @@ function updateBattleStatus() {
   put("battleStatusTruegold", truegold);
   put("battleStatusSpeedups", speedups);
   put("battleStatusKvk", kvk);
+  put("doaMemberName", name);
+  put("doaMemberPower", power);
+  put("doaProgressKvk", kvk);
+  put("doaProgressScore", currentProfileMode !== "empty" &&
+    !document.getElementById("auditDashboard")?.classList.contains("hidden") ?
+    document.getElementById("audScoreVal")?.textContent.trim() : "");
+  put("doaCardMode", t(currentProfileMode === "demo" ? "profileModeDemo" :
+    currentProfileMode === "empty" ? "profileModeEmpty" : "profileModeUser"));
   const hasData = Boolean(name || power || furnace || tier || truegold || speedups || kvk);
   const copy = document.getElementById("copyAllianceReport");
   if (copy) copy.disabled = !hasData;
@@ -493,6 +502,7 @@ function toggleMiniAndrzej() {
   if (!panel || !toggle) return;
   const open = panel.classList.toggle("hidden") === false;
   toggle.setAttribute("aria-expanded", String(open));
+  if (open) updateBattleStatus();
   updateAdvisorTopics();
   updateAdvisorExample();
   if (open && !document.getElementById("advisorResult")?.classList.contains("hidden")) {
@@ -726,7 +736,7 @@ async function setLang(lang) {
     currentLang = SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
     activeLangPack = await loadLocalePack(currentLang);
     localStorage.setItem("doa_lang", currentLang);
-    if (isMemberAuthenticated()) schedulePlayerStateSave();
+    if (playerStatePersistenceReady) schedulePlayerStateSave();
     document.documentElement.lang = currentLang;
     const direction = currentLang === "ar" ? "rtl" : "ltr";
     document.documentElement.dir = direction;
@@ -772,110 +782,26 @@ async function setLang(lang) {
   }
 }
 
-function togglePass() {
-  const inp = document.getElementById("passInput");
-  inp.type = (inp.type === "password") ? "text" : "password";
-}
-
-function waitWithTimeout(promise, timeoutMs) {
-  return Promise.race([
-    Promise.resolve(promise).catch(() => false),
-    new Promise(resolve => setTimeout(resolve, timeoutMs))
-  ]);
-}
-
-async function waitForLoginReadiness() {
-  await Promise.resolve(partialsReady).catch(() => false);
-  if (window.__appReady !== true) {
-    await waitWithTimeout(configReady, LOGIN_INIT_TIMEOUT_MS);
-  }
-}
-
-async function doLogin() {
-  await waitForLoginReadiness();
-  const passInput = document.getElementById("passInput");
-  const err = document.getElementById("loginErr");
-  if (!passInput || !err) return;
-  const val = passInput.value.trim();
-  if (!val || typeof crypto === "undefined" || !crypto.subtle) {
-    err.classList.remove("hidden");
-    return;
-  }
-  const enteredHash = await sha256Hex(val);
-  if (!appConfig.memberPassHash || enteredHash !== appConfig.memberPassHash) {
-    err.classList.remove("hidden");
-    return;
-  }
-  try {
-    sessionStorage.setItem(MEMBER_SESSION_KEY, enteredHash);
-    sessionStorage.setItem(MEMBER_ACTIVITY_KEY, String(Date.now()));
-    if (!isMemberAuthenticated()) throw new Error("Member session validation failed");
-    err.classList.add("hidden");
-    await showApp();
-  } catch (error) {
-    sessionStorage.removeItem(MEMBER_SESSION_KEY);
-    const appScreen = document.getElementById("appScreen");
-    appScreen.replaceChildren();
-    delete appScreen.dataset.protectedLoaded;
-    appScreen.classList.add("hidden");
-    const status = document.getElementById("configLoadStatus");
-    if (status) {
-      status.textContent = tf("configLoadError", { error: error.message || "unknown" });
-      status.classList.remove("hidden");
-    }
-    console.error("Could not initialize the member application:", error);
-  }
-}
-
-function logout() {
-  window.clearCommanderCard?.();
-  clearTimeout(inactivityTimer);
-  lastActivityAt = 0;
-  lastActivityStoredAt = 0;
-  sessionStorage.removeItem(MEMBER_SESSION_KEY);
-  sessionStorage.removeItem(MEMBER_ACTIVITY_KEY);
-  const appScreen = document.getElementById("appScreen");
-  appScreen.replaceChildren();
-  delete appScreen.dataset.protectedLoaded;
-  const passInput = document.getElementById("passInput");
-  if (passInput) passInput.value = "";
-  appScreen.classList.add("hidden");
-  document.getElementById("logoutBtn").classList.add("hidden");
-  ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn", "stateStatus"].forEach(id => {
-    const control = document.getElementById(id);
-    if (control) control.classList.add("hidden");
-  });
-  document.getElementById("loginScreen").classList.remove("hidden");
-}
-
 async function showApp() {
-  if (!isMemberAuthenticated()) throw new Error("Member authentication required");
-  if (!startSessionInactivityLock()) return;
   const appScreen = document.getElementById("appScreen");
-  if (appScreen.dataset.protectedLoaded !== "true") {
-    await loadProtectedModules();
+  if (appScreen.dataset.appLoaded !== "true") {
+    await loadAppModules();
     await loadPartialInto(appScreen, "partials/app-screen.html");
     await loadPartials("#appScreen [data-partial]");
-    appScreen.dataset.protectedLoaded = "true";
+    appScreen.dataset.appLoaded = "true";
     runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
     runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
     runSafeInitStep("compareHeroes", () => compareHeroes());
     runSafeInitStep("initAdvisorPro", () => window.initAdvisorPro());
     runSafeInitStep("refreshTacticalIcons", () => window.refreshTacticalIcons());
   }
-  if (!isMemberAuthenticated()) {
-    appScreen.replaceChildren();
-    delete appScreen.dataset.protectedLoaded;
-    throw new Error("Member authentication expired");
-  }
   initializePlayerStatePersistence();
   restorePlayerState();
   setProfileMode(currentProfileMode);
   applyConfigToUI();
   await setLang(currentLang);
-  document.getElementById("loginScreen").classList.add("hidden");
   appScreen.classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
+  setPlayerView(localStorage.getItem(PLAYER_VIEW_KEY), false);
   ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn"].forEach(id => {
     const control = document.getElementById(id);
     if (control) control.classList.remove("hidden");
@@ -1063,7 +989,7 @@ function savePlayerState(silent = true) {
 }
 
 function schedulePlayerStateSave() {
-  if (!isMemberAuthenticated()) return;
+  if (!playerStatePersistenceReady) return;
   clearTimeout(playerStateSaveTimer);
   playerStateSaveTimer = setTimeout(() => {
     playerStateSaveTimer = null;
@@ -1092,7 +1018,7 @@ function initializePlayerStatePersistence() {
   document.addEventListener("input", saveOnChange);
   document.addEventListener("change", saveOnChange);
   window.addEventListener("beforeunload", () => {
-    if (isMemberAuthenticated()) savePlayerState(true);
+    if (playerStatePersistenceReady) savePlayerState(true);
   });
   playerStatePersistenceReady = true;
 }
@@ -1542,7 +1468,7 @@ async function loadRemoteConfig() {
         typeof data.schedule !== "string" || typeof data.rules !== "string") {
       throw new Error(t("configInvalidFormat"));
     }
-    appConfig = await normalizeAuthConfig({ ...DEFAULT_CONFIG, ...data });
+    appConfig = { ...DEFAULT_CONFIG, ...data };
     return true;
   } catch (error) {
     const status = document.getElementById("configLoadStatus");
@@ -1605,14 +1531,11 @@ function runSafeInitStep(stepName, step) {
 async function bootstrapApp() {
   window.__appReady = false;
   document.documentElement.classList.add("i18n-loading");
-  partialsReady = loadPartials("#loginMount");
-  await partialsReady;
   await setLang(currentLang);
-  document.getElementById("loginMount").classList.remove("hidden");
-  configReady = loadRemoteConfig();
-  await configReady;
-  if (isMemberAuthenticated()) await showApp();
+  await loadRemoteConfig();
+  await showApp();
   window.__appReady = true;
+  document.getElementById("quickSearchOpen").disabled = false;
 }
 
 function registerOfflineApp() {

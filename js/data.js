@@ -1,5 +1,4 @@
 const DEFAULT_CONFIG = {
-  memberPassHash: "4b0ce9b6fc536559aff9e615a09ccde980906ff747052b2d31a0439d2168e788",
   schedule: "🐻 Bear Trap: Tuesday & Friday 19:00 UTC\n⚔️ Crazy Joe: Thursday 18:30 UTC\n🏰 Foundry / Canyon: Saturday 19:00 UTC\n👑 Sunfire Castle / KvK: Saturday 12:00 UTC",
   rules: "1. When joining Bear Trap rallies, use ONLY Chenko, Yeonwoo, Amane, Margot, or Vivian as 1st captain.\n2. Do not attack allies or NAP-protected farms.\n3. Send gathering marches before logging off.\n4. Use Batch Healing (2,500–3,000 troops) during SvS/Castle battles.",
   codes: ["VIP777", "KS27TGS", "FORTHEKINGDOM"]

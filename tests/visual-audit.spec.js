@@ -1,17 +1,9 @@
 const { test, expect } = require("@playwright/test");
 
-const PASSWORD = "test-member-pass";
-const MEMBER_HASH = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c9dfb9";
-
 async function signIn(page) {
+  await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
-  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-  await page.evaluate(hash => {
-    appConfig = { ...appConfig, memberPassHash: hash };
-  }, MEMBER_HASH);
-  await page.fill("#passInput", PASSWORD);
-  await page.click("button[data-i18n='loginBtn']");
   await expect(page.locator("#appScreen")).toBeVisible();
 }
 
@@ -124,15 +116,14 @@ test("offline and lazy OCR audit", async ({ page }, testInfo) => {
   });
   await expect.poll(() => ocrRequests.length).toBeGreaterThan(0);
   expect(ocrRequests.some(url => /tesseract\.js@5\/dist\/tesseract\.min\.js/.test(url))).toBe(true);
-  await page.click("#logoutBtn");
-  await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#appScreen")).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await page.context().setOffline(true);
   await page.reload();
-  await expect(page.locator("#loginScreen")).toBeVisible();
+  await expect(page.locator("#appScreen")).toBeVisible();
   await expect(page.locator("#langSelect")).toBeVisible();
   await expect(page.locator("link[rel='manifest']")).toHaveAttribute("href", "manifest.json");
   await page.context().setOffline(false);

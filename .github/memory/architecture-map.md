@@ -11,7 +11,7 @@
 
 ## Istotne selektory DOM
 
-- Start i auth: `#loginScreen`, `#appScreen`, `#passInput`, `#langSelect`.
+- Start i widok: `#appScreen`, `#langSelect`, `#playerView`, `#quickSearchOpen`, `#quickSearchDialog`.
 - Profil i audyt: `#profileModeBadge`, `#profileWelcome`, `#manualProfileEditor`, `#auditDashboard`, `#auditFindings`, `#auditShareText`, `#profileNextStepText`.
 - Doradca: `#advisorToggle`, `#miniAndrzej`, `#advisorTopics`, `#advisorResult`, `#wargameStage`, `#wargameProfile`, `#wargamePlan`.
 - OCR: `#multiImgInput`, `#dropZone`, `#scanGallery`, `#ocrProgressWrap`, `#scanSummaryBox`.
@@ -26,7 +26,7 @@
 - `doa_onboarding_complete_v1` — ukończenie onboardingu.
 - `doa_player_profile_v7` — starszy klucz profilu, usuwany przy resecie.
 - `doa_event_rates_{mode}` i `doa_event_mode` — stawki i tryb eventu.
-- `sessionStorage` `doa_member_authenticated` oraz `doa_member_last_activity` — stan i bezczynność bieżącej sesji.
+- `doa_player_view_v1` — lokalna preferencja widoczności narzędzi DOA; nie jest uwierzytelnieniem.
 - `doa_advisor_pro_history_v1` — najwyżej pięć lokalnych diagnoz/raportów z ISO UTC; reset profilu usuwa historię.
 - `doa_advisor_pro_event_window_v1` — okno wydarzenia jawnie podane przez gracza w UTC, bez domyślnych terminów; reset usuwa okno.
 - `sessionStorage` `doa_calc_scenarios_v1:{outputId}` — dwa warianty wyniku i wejść dla istniejącego kalkulatora, z oznaczeniem języka i demo; reset usuwa warianty.
@@ -44,7 +44,6 @@
 | --- | --- |
 | `index.html` | Powłoka, CSP, viewport iOS, wersjonowane style i bootstrap |
 | `css/style.css` | Wszystkie style, tokeny, responsywność, SVG, safe-area i reduced-motion |
-| `partials/login-screen.html` | Logowanie, onboarding, dialog prawny |
 | `partials/app-screen.html` | Nawigacja, Mini-Andrzej, centrum dowodzenia i mounty |
 | `partials/knowledge-hub.html` | Zwinięte rozdziały wiedzy i przejścia do istniejących narzędzi |
 | `partials/tab-audit.html` | Profil, analiza gracza, status, Karta Dowódcy |
@@ -56,7 +55,7 @@
 | `js/security.js` | Wczesna inicjalizacja zabezpieczeń powłoki |
 | `js/site-config.js` | Adres bazowy aplikacji względem skryptu, marka i metadane dokumentu |
 | `js/data.js` | Stałe konfiguracji i lista języków |
-| `js/app.js` | Auth, partiale, locale, profil, routing, lokalny zapis i bootstrap modułów |
+| `js/app.js` | Publiczny bootstrap, partiale, locale, wyszukiwanie, profil, routing i lokalny zapis |
 | `js/game-math.js` | Współdzielone deterministyczne wzory mechanik |
 | `js/calculators.js` | Analiza gracza i istniejące obliczenia ekonomiczne/eventowe |
 | `js/battle.js` | Istniejące obliczenia bojowe i narzędzia taktyczne |
@@ -88,4 +87,4 @@
 - `scripts/update-codes.js`, `scripts/weekly-deep-clean.js`, `scripts/weekly-roadmap.js`: utrzymanie danych i raportów.
 - `scripts/*.test.js`, `tests/kingshot-intel-issue.test.js`: testy istniejących skryptów Node.
 
-Nowe moduły produktu są ładowane wyłącznie po uwierzytelnieniu przez `PROTECTED_MODULES`. Nie dodają backendu ani kalkulatorów; dane diagnoz i scenariuszy pozostają w pamięci przeglądarki, poza cache PWA.
+Moduły produktu są ładowane przy publicznym starcie. Tryb DOA zmienia wyłącznie widoczność kart i szablonów sojuszu; dane diagnoz i scenariuszy pozostają w pamięci przeglądarki, poza cache PWA.

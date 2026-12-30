@@ -179,10 +179,8 @@ async function auditVisiblePage(page, label) {
 
 async function main() {
   const live = Boolean(process.env.LIVE_SITE_URL);
-  if (live && !process.env.LIVE_MEMBER_PASSWORD) throw new Error("LIVE_MEMBER_PASSWORD is required for live audit");
   const local = live ? null : await localServer();
   const url = live ? process.env.LIVE_SITE_URL : local.url;
-  const password = live ? process.env.LIVE_MEMBER_PASSWORD : "test-member-pass";
   let browser;
   try {
     const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH ||
@@ -190,19 +188,18 @@ async function main() {
     browser = await chromium.launch({ headless: true, executablePath });
     for (const viewport of viewports) {
       const page = await browser.newPage({ viewport });
+      await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
       await page.goto(url, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => window.__appReady === true);
-      await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-      if (!live) {
-        const hash = "020b62ef5e11466a10a8c8aa056c5058817c71bb705e1670acd487ec50c9dfb9";
-        await page.evaluate(value => { appConfig = { ...appConfig, memberPassHash: value }; }, hash);
-      }
-      await page.locator("#passInput").evaluate((input, value) => {
-        input.value = value;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      }, password);
-      await page.locator("button[data-i18n='loginBtn']").click();
       await page.locator("#appScreen").waitFor({ state: "visible" });
+      await page.locator("#quickSearchOpen").click();
+      await auditVisiblePage(page, `${viewport.width}x${viewport.height} search`);
+      await page.locator("#quickSearchDialog button[data-i18n='dialogClose']").click();
+      await page.locator("#playerView").selectOption("doa");
+      await page.locator("#advisorToggle").click();
+      await page.locator("#advisorPro > summary").click();
+      await auditVisiblePage(page, `${viewport.width}x${viewport.height} DOA`);
+      await page.locator("#advisorToggle").click();
       for (const section of ["audit", "optimizer", "tactics", "events"]) {
         await page.locator(`.tabs .tab[data-section="${section}"]`).click();
         await page.waitForTimeout(220);

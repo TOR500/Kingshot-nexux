@@ -31,7 +31,6 @@ test.use({
 
 test.beforeEach(async ({ page }, testInfo) => {
   testInfo.setTimeout(180000);
-  expect(password, "Set the LIVE_MEMBER_PASSWORD secret for real live-site login.").toBeTruthy();
   const errors = [];
   const pendingConsoleStacks = [];
   page.on("pageerror", error => errors.push(redact(`Uncaught JavaScript error:\n${error.stack || error.message}`)));
@@ -54,25 +53,11 @@ test.beforeEach(async ({ page }, testInfo) => {
   testInfo.liveErrors = errors;
   testInfo.pendingConsoleStacks = pendingConsoleStacks;
 
+  await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   const response = await page.goto(site, { waitUntil: "domcontentloaded" });
   expect(response && response.ok(), "Live site must return a successful HTTP response.").toBeTruthy();
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
-  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-  await expect(page.locator("#loginScreen")).toBeVisible();
-  // Avoid Playwright's fill action log containing the secret.
-  await page.locator("#passInput").evaluate((input, value) => {
-    input.value = value;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }, password);
-  try {
-    await page.locator("#loginScreen button[data-i18n='loginBtn']").click();
-    await expect(page.locator("#appScreen"), "Real member login must succeed.").toBeVisible();
-  } finally {
-    await page.evaluate(() => {
-      const input = document.getElementById("passInput");
-      if (input) input.value = "";
-    });
-  }
+  await expect(page.locator("#appScreen"), "Public application must be visible.").toBeVisible();
 });
 
 test.afterEach(async ({ page }, testInfo) => {

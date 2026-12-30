@@ -944,5 +944,13 @@
   "transferPaste": "粘贴传输代码",
   "transferImport": "导入传输代码",
   "transferCopied": "传输代码已复制。",
-  "transferError": "无法复制代码。请改用 JSON 导出。"
+  "transferError": "无法复制代码。请改用 JSON 导出。",
+  "playerViewLabel": "玩家视图",
+  "playerViewGlobal": "全球玩家",
+  "playerViewDoa": "DOA成员",
+  "quickSearchTitle": "快速搜索",
+  "quickSearchLabel": "搜索工具、指南或兑换码",
+  "doaMemberCardTitle": "DOA成员卡",
+  "doaProgressCardTitle": "DOA进度卡",
+  "quickSearchEmpty": "未找到结果。"
 }

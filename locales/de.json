@@ -944,5 +944,13 @@
   "transferPaste": "Übertragungscode einfügen",
   "transferImport": "Übertragungscode importieren",
   "transferCopied": "Übertragungscode kopiert.",
-  "transferError": "Code konnte nicht kopiert werden. Nutze den JSON-Export."
+  "transferError": "Code konnte nicht kopiert werden. Nutze den JSON-Export.",
+  "playerViewLabel": "Spieleransicht",
+  "playerViewGlobal": "Globaler Spieler",
+  "playerViewDoa": "DOA-Mitglied",
+  "quickSearchTitle": "Schnellsuche",
+  "quickSearchLabel": "Werkzeuge, Anleitungen oder Codes suchen",
+  "doaMemberCardTitle": "DOA-Mitgliedskarte",
+  "doaProgressCardTitle": "DOA-Fortschrittskarte",
+  "quickSearchEmpty": "Keine Ergebnisse gefunden."
 }

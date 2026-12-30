@@ -38,7 +38,7 @@
 <script src="js/site-config.js?v=3"></script>
 <script src="js/security.js?v=11"></script>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=34">
 <link rel="icon" type="image/svg+xml" href="app-icon.svg">
 </head>
 <body>
@@ -58,17 +58,32 @@
         <option value="ar">🇸🇦 العربية</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ko">🇰🇷 한국어</option>
         <option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option>
       </select>
-      <button id="logoutBtn" class="btn-sm danger hidden" onclick="logout()" data-i18n="logout">Logout</button>
+      <label class="hidden" for="playerView" data-i18n="playerViewLabel"></label>
+      <select id="playerView" class="lang-sel" data-i18n-aria-label="playerViewLabel" onchange="setPlayerView(this.value)">
+        <option value="global" data-i18n="playerViewGlobal"></option>
+        <option value="doa" data-i18n="playerViewDoa"></option>
+      </select>
+      <button type="button" class="btn-sm" id="quickSearchOpen" data-i18n-aria-label="quickSearchTitle" onclick="openQuickSearch()" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg></button>
     </div>
   </div>
 
-  <div id="loginMount" class="hidden" data-partial="partials/login-screen.html"></div>
+  <div id="sharedProfileStatus" class="login-err hidden" role="status" aria-live="polite"></div>
+  <div id="configLoadStatus" class="login-err hidden" role="status"></div>
   <div id="appScreen" class="hidden" aria-live="polite"></div>
   <footer class="site-footer">
     <button type="button" class="legal-link" data-i18n="legalNoticeLink" onclick="document.getElementById('legalDialog').showModal()">Legal Notice</button>
   </footer>
 </div>
 
+<dialog id="quickSearchDialog" class="app-dialog" aria-labelledby="quickSearchTitle">
+  <div class="dialog-content">
+    <h2 id="quickSearchTitle" data-i18n="quickSearchTitle"></h2>
+    <label for="quickSearchInput" data-i18n="quickSearchLabel"></label>
+    <input id="quickSearchInput" type="search" autocomplete="off" maxlength="180" oninput="renderQuickSearch()">
+    <div id="quickSearchResults" class="quick-search-results" aria-live="polite"></div>
+    <button type="button" class="btn-sm" onclick="document.getElementById('quickSearchDialog').close()" data-i18n="dialogClose"></button>
+  </div>
+</dialog>
 <dialog id="legalDialog" class="app-dialog" aria-labelledby="legalDialogTitle">
   <div class="dialog-content">
     <h2 id="legalDialogTitle" data-i18n="legalNoticeTitle">Legal Notice</h2>
@@ -88,8 +103,8 @@
 </dialog>
 <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<script src="js/data.js?v=12"></script>
-<script src="js/app.js?v=36"></script>
+<script src="js/data.js?v=13"></script>
+<script src="js/app.js?v=37"></script>
 <script>
 bootstrapReady = bootstrapReady.then(() => window.SITE_CONFIG.applyUrlLanguage());
 </script>

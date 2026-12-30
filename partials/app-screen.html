@@ -110,7 +110,7 @@
         </form>
         <p data-i18n="advisorProEventWindowHint"></p>
       </section>
-      <section class="kvk-checklist" aria-labelledby="advisorProReportTitle">
+      <section class="kvk-checklist hidden" id="doaReportTemplates" data-doa-only aria-labelledby="advisorProReportTitle">
         <h3 id="advisorProReportTitle" data-i18n="advisorProReportTitle"></h3>
         <label for="advisorReportTemplate" data-i18n="advisorProReportTemplateLabel"></label>
         <select id="advisorReportTemplate">
@@ -131,6 +131,17 @@
         <div id="advisorReportPreview" class="res hidden" role="status" aria-live="polite"></div>
         <button type="button" class="btn-sm" id="advisorReportCopy" data-i18n="advisorProReportCopy" disabled></button>
         <button type="button" class="btn-sm" id="advisorReportReset" data-i18n="advisorProReportReset"></button>
+      </section>
+      <section class="kvk-checklist hidden" id="doaMemberCard" data-doa-only aria-labelledby="doaMemberCardTitle">
+        <h3 id="doaMemberCardTitle" data-i18n="doaMemberCardTitle"></h3>
+        <p><span data-i18n="auditNickname"></span> <strong id="doaMemberName">—</strong></p>
+        <p><span data-i18n="auditPower"></span> <strong id="doaMemberPower">—</strong></p>
+        <p id="doaCardMode"></p>
+      </section>
+      <section class="kvk-checklist hidden" id="doaProgressCard" data-doa-only aria-labelledby="doaProgressCardTitle">
+        <h3 id="doaProgressCardTitle" data-i18n="doaProgressCardTitle"></h3>
+        <p><span data-i18n="auditScoreLabel"></span> <strong id="doaProgressScore">—</strong></p>
+        <p><span data-i18n="auditKvkReadiness"></span> <strong id="doaProgressKvk">—</strong></p>
       </section>
       <section class="kvk-checklist" aria-labelledby="advisorProHistoryTitle">
         <h3 id="advisorProHistoryTitle" data-i18n="advisorProHistoryTitle"></h3>

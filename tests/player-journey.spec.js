@@ -1,10 +1,10 @@
 const { test, expect } = require("@playwright/test");
-const { createHash } = require("node:crypto");
 const en = require("../locales/en.json");
 const pl = require("../locales/pl.json");
 
 test("player enters data, explores a demo, calculates and copies a result", async ({ page }) => {
   await page.addInitScript(() => {
+    localStorage.setItem("doa_onboarding_complete_v1", "1");
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText: async text => { window.__journeyCopied = text; } }
@@ -12,13 +12,6 @@ test("player enters data, explores a demo, calculates and copies a result", asyn
   });
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
-  await page.evaluate(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-  const hash = createHash("sha256").update("test-member-pass").digest("hex");
-  await page.evaluate(memberPassHash => {
-    appConfig = { ...appConfig, memberPassHash };
-  }, hash);
-  await page.fill("#passInput", "test-member-pass");
-  await page.click("button[data-i18n='loginBtn']");
   await expect(page.locator("#appScreen")).toBeVisible();
 
   await page.selectOption("#langSelect", "en");
