@@ -1020,6 +1020,13 @@ function calcBuild() {
     formatSummaryLine(t("buildSpeedupsHours"), speedupsH, needSpeedupsH, value => Number(value).toFixed(1)) +
     "</div>" +
     '<div><strong>' + t("buildRemaining") + '</strong> ' + (remSec === 0 ? '<span style="color:var(--ok)">' + t("buildInstant") + '</span>' : '<span style="color:var(--accent)">' + formatSeconds(remSec) + '</span> ' + tf("buildShortfall", { hours: (remSec / 3600).toFixed(1) })) + '</div>';
+  window.recordCalculatorComputation?.("buildOut", {
+    afterBonusSec: realSecAfterBonus,
+    helpReductionSec: helpRedSec,
+    afterHelpSec,
+    remainingSec: remSec,
+    neededSpeedupsHours: needSpeedupsH
+  });
 }
 
 function calcStorehouse() {
@@ -1046,6 +1053,12 @@ function calcStorehouse() {
       "</div>" +
       '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + t("storehouseAdvice") + '</div>';
   }
+  window.recordCalculatorComputation?.("stOut", {
+    protectedBreadWoodM: bw - riskBw,
+    protectedStoneIronM: si - riskSi,
+    riskBreadWoodM: riskBw,
+    riskStoneIronM: riskSi
+  });
 }
 
 /* ==========================================================================

@@ -33,8 +33,21 @@
     troopOut: () => ["trMode", "trTier", "trCount", "trSpeed", "trBuff",
       ...(document.getElementById("trMode")?.value === "promo" ? ["trFromTier"] : []),
       ...(window.DoaGameMath ? ["sp1m", "sp5m", "sp1h", "sp3h", "sp8h", "sp24h"] : [])],
-    healOut: () => ["wTotal", "wBatch", "hSpeed", "hHelps", "healAutoWindow", "kvkDead", "triageGems"]
+    healOut: () => ["wTotal", "wBatch", "hSpeed", "hHelps", "healAutoWindow", "kvkDead", "triageGems"],
+    buildOut: () => ["bH", "sB", "bHelps", "aS"],
+    stOut: () => ["stCap", "stBw", "stSi"],
+    // Listy pól pomijają nazwy, rostery, listy graczy i inne dane tekstowe.
+    bearOut: () => ["bearGen", "bearRole"],
+    heroCompareOut: () => ["A", "B"].flatMap(side =>
+      ["Gen", "Class", "Attack", "Lethality", "Damage"].map(field => "hero" + side + field)),
+    simOut: () => ["simAttCnt", "simAttTier", "simAttStat", "simAttForm",
+      "simDefCnt", "simDefTier", "simDefStat", "simDefForm"],
+    raidSyncOut: () => [],
+    marchOut: () => ["mCap", "mMode", "mQueues",
+      ...(document.getElementById("mMode")?.value === "custom" ? ["custInf", "custCav", "custArc"] : [])]
   };
+  // Widoczny wynik może zawierać nazwy, więc historia zapisuje tylko bezpieczne podsumowanie.
+  const summaryOnly = new Set(["bearOut", "heroCompareOut", "raidSyncOut"]);
 
   function read(key) {
     try {
@@ -225,9 +238,6 @@
   }
 
   function rawInputs(card, output) {
-    if (output.id === "heroCompareOut" || output.id === "raidSyncOut") return null;
-    if (output.id === "bearOut" && ["g6", "g7"].includes(card.querySelector("#bearGen")?.value) &&
-        [...card.querySelectorAll("#bearCustomLeader, #bearCustomJoiners")].some(input => input.value.trim())) return null;
     const values = {};
     const demoBag = output.id === "bagOut" && output.dataset.calcDemo === "true";
     const controls = structuredInputs[output.id] ?
@@ -271,13 +281,14 @@
     return values.length && values.length <= 128 ? Object.fromEntries(values) : null;
   }
 
-  window.recordCalculatorComputation = (id, result) => {
+  window.recordCalculatorComputation = (id, result, summary) => {
     if (!activeCalculation || activeCalculation.output !== id || !structuredInputs[id]) return;
     const output = document.getElementById(id);
     const card = output?.closest(".calculator-card");
     if (!card) return;
     activeCalculation.computed = { ...result };
     activeCalculation.computedInputs = rawInputs(card, output);
+    activeCalculation.summary = typeof summary === "string" ? summary.slice(0, 400) : "";
   };
 
   function observeUserCalculation(event) {
@@ -327,10 +338,18 @@
             JSON.stringify(inputs) !== JSON.stringify(calculation.computedInputs))) ||
           !calculation.inputs || JSON.stringify(inputs) !== JSON.stringify(calculation.inputs) ||
           result !== calculation.result || (output.dataset.calcDemo === "true") !== calculation.demo) return;
-      const entry = { id: output.id, result, time: Date.now(), demo: output.dataset.calcDemo === "true", inputs };
+      const safeResult = summaryOnly.has(output.id) ? calculation.summary : result;
+      if (!safeResult) return;
+      const entry = { id: output.id, result: safeResult, time: Date.now(), demo: output.dataset.calcDemo === "true", inputs };
       const outputs = numericOutputs(calculation);
       if (outputs) entry.outputs = outputs;
-      const next = [entry, ...history()].slice(0, LIMIT);
+      const previous = history();
+      const last = previous[0];
+      // Wpisywanie nazwy nie może zapełniać historii identycznymi wynikami.
+      if (summaryOnly.has(output.id) && last &&
+          JSON.stringify([last.id, last.demo, last.result, last.inputs, last.outputs]) ===
+          JSON.stringify([entry.id, entry.demo, entry.result, entry.inputs, entry.outputs])) previous.shift();
+      const next = [entry, ...previous].slice(0, LIMIT);
       if (write(HISTORY, next)) render();
     }, 0);
     timers.set(card, calculation);

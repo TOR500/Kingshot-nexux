@@ -477,7 +477,9 @@
       return text;
     }
     const player = readPlayer();
-    const text = player.status === "demo" ? translate("calcDemoNotice") : t11Diagnosis(player);
+    const status = playerStatus(player);
+    const diagnosis = player.status === "demo" ? translate("calcDemoNotice") : t11Diagnosis(player);
+    const text = `${status}\n${diagnosis}`;
     target.textContent = text;
     return text;
   }

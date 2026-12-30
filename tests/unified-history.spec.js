@@ -54,7 +54,7 @@ test("invalid or unchanged calculations never associate stale output with new in
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).length, HISTORY)).toBe(1);
 });
 
-test("bag demo uses its actual numeric compute result and non-configured output stays text-only", async ({ page }) => {
+test("bag demo uses its actual numeric compute result and build capture excludes unrelated text", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await page.evaluate(() => openAdvisorCalculator("bagOut"));
   const bag = page.locator("#bagOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]");
@@ -76,7 +76,7 @@ test("bag demo uses its actual numeric compute result and non-configured output 
   await build.locator("button[onclick='calcBuild()']").click();
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]")[0]?.id, HISTORY)).toBe("buildOut");
   const ordinary = await page.evaluate(key => JSON.parse(localStorage.getItem(key))[0], HISTORY);
-  expect(ordinary.outputs).toBeUndefined();
+  expect(ordinary.outputs.afterHelpSec).toBeGreaterThan(0);
   expect(JSON.stringify(ordinary)).not.toContain("unused private value");
 });
 
@@ -194,4 +194,90 @@ test("text inputs are not persisted, history stays bounded, and reset cancels pe
   expect(await page.evaluate(() => window.libraryChanges)).toEqual([
     { key: FAVORITES, action: "remove" }, { key: HISTORY, action: "remove" }
   ]);
+});
+
+test("tactical calculators save raw results without names, rosters or player lists, including demo", async ({ page }) => {
+  test.setTimeout(90000);
+  await prepareAndLogin(page, { freshProfile: true });
+  const cases = [
+    { id: "buildOut", action: "calcBuild()", fields: { bH: "10", sB: "100", bHelps: "0", aS: "2" },
+      inputs: { bH: "10", sB: "100", bHelps: "0", aS: "2" },
+      outputs: { afterHelpSec: 18000, remainingSec: 10800, neededSpeedupsHours: 5 } },
+    { id: "stOut", action: "calcStorehouse()", fields: { stCap: "20", stBw: "50", stSi: "4" },
+      inputs: { stCap: "20", stBw: "50", stSi: "4" },
+      outputs: { protectedBreadWoodM: 20, protectedStoneIronM: 4, riskBreadWoodM: 30, riskStoneIronM: 0 } },
+    { id: "bearOut", trigger: "#bearCustomJoiners", fields: { bearGen: "g6", bearRole: "leader" },
+      secrets: { bearCustomLeader: "SecretLead", bearCustomJoiners: "SecretJoin" },
+      inputs: { bearGen: "g6", bearRole: "leader" },
+      outputs: { generation: 6, leaderShown: 1, joinerShown: 0, presetLineup: 0, infantryPct: 10, cavalryPct: 10, archerPct: 80 } },
+    { id: "heroCompareOut", trigger: "#heroADamage", fields: {
+      heroAGen: "3", heroAClass: "infantry", heroAAttack: "120", heroALethality: "30", heroBGen: "4", heroBClass: "archer",
+      heroBAttack: "100", heroBLethality: "50", heroBDamage: "5" },
+      secrets: { heroAName: "SecretAlpha", heroBName: "SecretBeta" }, typed: "10",
+      inputs: { heroAGen: "3", heroBClass: "archer", heroAAttack: "120", heroADamage: "10" },
+      outputs: { aAttack: 120, bAttack: 100, attackDiff: 20, lethalityDiff: -20, damageDiff: 5 } },
+    { id: "simOut", action: "runBattleSim()", fields: {
+      simAttCnt: "100000", simAttTier: "1.50", simAttStat: "100", simAttForm: "50,20,30",
+      simDefCnt: "100000", simDefTier: "1.50", simDefStat: "100", simDefForm: "50,20,30" },
+      inputs: { simAttCnt: "100000", simDefForm: "50,20,30" },
+      outputs: { attackerCount: 100000, defenderCount: 100000, attackerWins: 0 } },
+    { id: "raidSyncOut", action: "calcRaidSync()", fields: { raidImpact: "2027-01-01T12:00:00" },
+      secrets: { raidPlayers: "SecretOne, 300\nSecretTwo, 420" }, inputs: {},
+      outputs: { playerCount: 2, minMarchSeconds: 300, maxMarchSeconds: 420, launchSpreadSeconds: 120 } },
+    { id: "marchOut", trigger: "#mCap", typed: "100000", fields: { mMode: "pvp", mQueues: "2" },
+      inputs: { mCap: "100000", mMode: "pvp", mQueues: "2" }, absent: ["custInf"],
+      outputs: { infantry: 50000, cavalry: 20000, archers: 30000, totalCapacity: 200000 } }
+  ];
+  for (const item of cases) {
+    await test.step(item.id, async () => {
+      await page.evaluate(({ id, fields, secrets }) => {
+        localStorage.removeItem("doa_calc_history_v1");
+        openAdvisorCalculator(id);
+        for (const [key, value] of Object.entries({ ...fields, ...secrets })) document.getElementById(key).value = value;
+        document.getElementById(id).closest(".calculator-card").querySelectorAll("details").forEach(node => { node.open = true; });
+      }, item);
+      const card = page.locator(`#${item.id}`).locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]");
+      const latest = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]")[0], HISTORY);
+      if (item.action) await card.locator(`button[onclick="${item.action}"]`).click();
+      else await page.locator(item.trigger).fill(item.typed || item.secrets.bearCustomJoiners + "x");
+      await expect.poll(async () => (await latest())?.id).toBe(item.id);
+      const entry = await latest();
+      expect(entry.demo).toBe(false);
+      expect(entry.inputs).toEqual(expect.objectContaining(item.inputs));
+      for (const key of item.absent || []) expect(entry.inputs[key]).toBeUndefined();
+      expect(entry.outputs).toEqual(expect.objectContaining(item.outputs));
+      expect(JSON.stringify(entry)).not.toContain("Secret");
+
+      await card.locator("[data-calc-action='demo']").click();
+      await expect.poll(async () => (await latest())?.demo).toBe(true);
+      const demo = await latest();
+      expect(demo.id).toBe(item.id);
+      expect(Object.keys(demo.outputs).sort()).toEqual(expect.arrayContaining(Object.keys(item.outputs).sort()));
+      expect(Object.values(demo.outputs).every(value => Number.isFinite(value))).toBe(true);
+      const stored = await page.evaluate(key => localStorage.getItem(key), HISTORY);
+      expect(stored).not.toContain("Secret");
+      expect(stored).not.toMatch(/Player \d|Name|Custom|raidPlayers/);
+    });
+  }
+});
+
+test("typing a hero name does not flood history and oversized raid lists are not recorded", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    openAdvisorCalculator("heroCompareOut");
+    for (const side of ["A", "B"]) document.getElementById(`hero${side}Class`).value = "cavalry";
+    document.getElementById("heroBName").value = "SecretBeta";
+  });
+  await page.locator("#heroAName").pressSequentially("SecretAlpha", { delay: 20 });
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]").length, HISTORY)).toBe(1);
+  await page.evaluate(() => {
+    localStorage.removeItem("doa_calc_history_v1");
+    openAdvisorCalculator("raidSyncOut");
+    document.getElementById("raidImpact").value = "2027-01-01T12:00:00";
+    document.getElementById("raidPlayers").value = "A, 300\nB, 90000";
+  });
+  await page.locator('button[onclick="calcRaidSync()"]').click();
+  await expect(page.locator("#raidSyncOut")).toContainText("90000s");
+  await page.waitForTimeout(50);
+  expect(await page.evaluate(key => localStorage.getItem(key), HISTORY)).toBeNull();
 });

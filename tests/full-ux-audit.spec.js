@@ -124,6 +124,8 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
   await expect(main).toContainText(polishSavedProfile);
   await expect(mini).toContainText(polishSavedProfile);
 
+  await page.evaluate(() => resetPlayerState());
+  await expect.poll(() => page.locator("#auditLoadDemo").isVisible()).toBe(true);
   await page.locator("#auditLoadDemo").click();
   const demoProfile = await page.evaluate(() => t("calcDemoNotice"));
   await expect(main).toContainText(demoProfile);
