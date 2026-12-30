@@ -8,6 +8,7 @@
 - Widok audytu to `#tab-audit`; analiza kończy się w `#auditDashboard`, a podsumowanie statusu i eksport są w `#battleStatusTitle`, `#profileNextStepText`, `#copyAllianceReport` i `#downloadCommanderCard`.
 - Mini-Andrzej jest montowany z `partials/app-screen.html` w `#miniAndrzej`; `js/app.js` obsługuje routing tematów, plan Wargame i stan `aria-pressed`.
 - Przewodnik wydarzeń `#advisorEventSchedule` prowadzi do istniejących kalkulatorów; skrót punktacji wybiera tryb KvK/HoG lub Alliance Mobilization i przywraca zapisane stawki dla danego trybu.
+- `partials/app-screen.html` umieszcza `#tabScannerMount` jako pierwszy element Command Center, by główny przepływ był widoczny przed Wargame i narzędziami dodatkowymi. `partials/tab-scanner.html` prowadzi od zrzutów w `#dropZone` przez cel `#tacticalGoalSelector` do statusu/planu; `#scanGuideTryDemo` ładuje jawny profil demo, nie uruchamia OCR. Przewodnik pokazuje sześć ilustracyjnych ekranów do przechwycenia.
 - `js/ocr.js` kolejkuje pliki wyłącznie w pamięci, lokalnie sprawdza ich jakość, a dopiero podczas rozpoznawania pobiera Tesseract i dane językowe z CDN. Odczyty OCR pozostają szkicem do ręcznej weryfikacji; dopiero akcja `#scanApplyVerified` aktualizuje pasujące wejścia kalkulatorów.
 - `js/kingshot-codex.js` udostępnia `window.KINGSHOT_CODEX`: nazwy bohaterów z referencji aplikacji, typy wojsk, zakresy gwiazdek/ekwipunku/broni, rangi Chief Gear, wagi kolejki Charmów oznaczone jako model kalkulatora, udokumentowane formacje oraz `backpackGoalRules` dla pięciu celów, bez dopisywania brakujących bonusów.
 - `js/calculators.js` zawiera audyt gracza i narzędzia eventowe; dla matematyki gry źródłem prawdy pozostaje `docs/kingshot-mechanics.md`, a ograniczenia wiedzy opisuje `docs/kingshot-meta-encyclopedia.md`.
@@ -17,7 +18,7 @@
 - Start i widok: `#appScreen`, `#langSelect`, `#playerView`, `#quickSearchOpen`, `#quickSearchDialog`.
 - Profil i audyt: `#profileModeBadge`, `#profileWelcome`, `#manualProfileEditor`, `#auditDashboard`, `#auditFindings`, `#auditShareText`, `#profileNextStepText`.
 - Doradca: `#advisorToggle`, `#miniAndrzej`, `#advisorTopics`, `#advisorResult`, `#wargameStage`, `#wargameProfile`, `#wargamePlan`.
-- OCR: `#multiImgInput`, `#dropZone`, `#scanGallery`, `#ocrProgressWrap`, `#scanSummaryBox`, `#detectedFieldsGrid`, `#detectedHeroFields`, `#scanApplyVerified`, `#tacticalGoalSelector`, `#tacticalReadiness`, `#tacticalCodex`.
+- OCR: `#multiImgInput`, `#dropZone`, `#scanGallery`, `#ocrProgressWrap`, `#scanSummaryBox`, `#detectedFieldsGrid`, `#detectedHeroFields`, `#scanApplyVerified`, `#scanGuideTryDemo`, `#tacticalGoalSelector`, `#tacticalReadiness`, `#tacticalCodex`.
 - Event i ustawienia: `#ev-*`, `[data-calc-action]`, `#stateSaveBtn`, `#stateExportBtn`, `#stateImportBtn`, `#stateResetBtn`.
 
 ## Pamięć przeglądarki

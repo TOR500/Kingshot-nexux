@@ -25,25 +25,67 @@
         <li data-i18n="scanStepReadiness"></li>
       </ol>
       <h3 class="scanner-step-title" data-i18n="scanStepScreenshots"></h3>
-      <div class="grid2">
-        <div>
-          <label for="ocrLanguage" data-i18n="scanOcrLanguage">OCR language</label>
-          <select id="ocrLanguage" onchange="resetOcrWorker()">
-            <option value="eng" data-i18n="scanOcrEnglish">English · fast</option>
-            <option value="pol" data-i18n="scanOcrPolish">Polish + English · on demand</option>
-          </select>
-        </div>
-      </div>
-      <details class="ux-advanced scanner-guide">
-        <summary class="btn-sm" data-i18n="scanGuideTitle"></summary>
-        <p id="scanGuideBody" data-i18n="scanGuideBody"></p>
-      </details>
       <label id="dropZone" class="drop-zone" for="multiImgInput" tabindex="0">
         <div style="font-size:28px;margin-bottom:6px">🖼️ ➕ 📄</div>
         <strong style="color:var(--accent);font-size:14px" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
+      <section class="scanner-tactical-step" aria-labelledby="scanGoalTitle">
+        <h3 id="scanGoalTitle" class="scanner-step-title" data-i18n="scanStepGoal"></h3>
+        <p data-i18n="scanGoalHint"></p>
+        <div id="tacticalGoalSelector" class="tactical-goals" role="group" data-i18n-aria-label="marchMode">
+          <button type="button" data-tactical-mode="bear" data-i18n="marchModeBear" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="solo" data-i18n="scanGoalSolo" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="hybrid" data-i18n="scanGoalHybrid" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="arena" data-i18n="scanGoalArena" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="garrison" data-i18n="scanGoalGarrison" aria-pressed="false"></button>
+        </div>
+      </section>
+      <section class="scanner-tactical-step" aria-labelledby="scanReadinessTitle">
+        <h3 id="scanReadinessTitle" class="scanner-step-title" data-i18n="scanStepReadiness"></h3>
+        <p id="tacticalReadiness" class="tactical-readiness" role="status" aria-live="polite"></p>
+      </section>
+      <details class="ux-advanced scanner-guide">
+        <summary class="btn-sm" data-i18n="scanGuideTitle"></summary>
+        <p id="scanGuideBody" data-i18n="scanGuideBody"></p>
+        <p class="scanner-guide-visual-note" data-i18n="scanGuideVisualNote"></p>
+        <div class="scanner-guide-visuals">
+          <figure>
+            <svg viewBox="0 0 120 72" aria-hidden="true"><rect class="scan-mock-window" x="8" y="6" width="104" height="60" rx="7"/><circle class="scan-mock-accent" cx="30" cy="29" r="10"/><rect class="scan-mock-line" x="47" y="21" width="48" height="5" rx="2"/><rect class="scan-mock-line" x="47" y="31" width="34" height="4" rx="2"/><rect class="scan-mock-card" x="17" y="46" width="86" height="12" rx="3"/></svg>
+            <figcaption data-i18n="scanMockProfile"></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 72" aria-hidden="true"><rect class="scan-mock-window" x="8" y="6" width="104" height="60" rx="7"/><rect class="scan-mock-accent" x="18" y="17" width="7" height="39" rx="3"/><rect class="scan-mock-line" x="32" y="18" width="62" height="5" rx="2"/><rect class="scan-mock-card" x="32" y="28" width="66" height="7" rx="3"/><rect class="scan-mock-card" x="32" y="40" width="54" height="7" rx="3"/><rect class="scan-mock-card" x="32" y="52" width="72" height="5" rx="2"/></svg>
+            <figcaption data-i18n="scanMockCombat"></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 72" aria-hidden="true"><rect class="scan-mock-window" x="8" y="6" width="104" height="60" rx="7"/><circle class="scan-mock-accent" cx="31" cy="27" r="9"/><circle class="scan-mock-accent" cx="60" cy="27" r="9"/><circle class="scan-mock-accent" cx="89" cy="27" r="9"/><rect class="scan-mock-line" x="19" y="43" width="24" height="5" rx="2"/><rect class="scan-mock-line" x="48" y="43" width="24" height="5" rx="2"/><rect class="scan-mock-line" x="77" y="43" width="24" height="5" rx="2"/><rect class="scan-mock-card" x="20" y="54" width="80" height="4" rx="2"/></svg>
+            <figcaption data-i18n="scanMockHeroes"></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 72" aria-hidden="true"><rect class="scan-mock-window" x="8" y="6" width="104" height="60" rx="7"/><rect class="scan-mock-line" x="20" y="14" width="80" height="5" rx="2"/><rect class="scan-mock-card" x="21" y="25" width="20" height="18" rx="4"/><rect class="scan-mock-accent" x="50" y="25" width="20" height="18" rx="4"/><rect class="scan-mock-card" x="79" y="25" width="20" height="18" rx="4"/><rect class="scan-mock-line" x="26" y="51" width="68" height="5" rx="2"/></svg>
+            <figcaption data-i18n="scanMockChiefGear"></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 72" aria-hidden="true"><rect class="scan-mock-window" x="8" y="6" width="104" height="60" rx="7"/><rect class="scan-mock-line" x="20" y="14" width="80" height="5" rx="2"/><rect class="scan-mock-card" x="21" y="25" width="15" height="13" rx="3"/><rect class="scan-mock-accent" x="42" y="25" width="15" height="13" rx="3"/><rect class="scan-mock-card" x="63" y="25" width="15" height="13" rx="3"/><rect class="scan-mock-accent" x="84" y="25" width="15" height="13" rx="3"/><rect class="scan-mock-card" x="31" y="45" width="15" height="13" rx="3"/><rect class="scan-mock-accent" x="52" y="45" width="15" height="13" rx="3"/><rect class="scan-mock-card" x="73" y="45" width="15" height="13" rx="3"/></svg>
+            <figcaption data-i18n="scanMockCharms"></figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 120 72" aria-hidden="true"><rect class="scan-mock-window" x="8" y="6" width="104" height="60" rx="7"/><rect class="scan-mock-line" x="20" y="14" width="80" height="5" rx="2"/><rect class="scan-mock-card" x="20" y="25" width="18" height="16" rx="3"/><rect class="scan-mock-accent" x="45" y="25" width="18" height="16" rx="3"/><rect class="scan-mock-card" x="70" y="25" width="18" height="16" rx="3"/><rect class="scan-mock-accent" x="32" y="47" width="18" height="11" rx="3"/><rect class="scan-mock-card" x="58" y="47" width="30" height="5" rx="2"/></svg>
+            <figcaption data-i18n="scanMockBackpack"></figcaption>
+          </figure>
+        </div>
+        <button type="button" class="btn" id="scanGuideTryDemo" onclick="tryDemoScannerFlow()" data-i18n="scanGuideTryDemo"></button>
+      </details>
+      <details class="ux-advanced scanner-options">
+        <summary data-i18n="scanOptionsTitle"></summary>
+        <label for="ocrLanguage" data-i18n="scanOcrLanguage">OCR language</label>
+        <select id="ocrLanguage" onchange="resetOcrWorker()">
+          <option value="eng" data-i18n="scanOcrEnglish">English · fast</option>
+          <option value="pol" data-i18n="scanOcrPolish">Polish + English · on demand</option>
+        </select>
+      </details>
       <button type="button" id="manualProfileShortcut" class="btn-sm" onclick="openManualProfile()" data-i18n="manualProfileAction">Enter values manually</button>
       <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
       <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
@@ -74,21 +116,6 @@
           <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
         </details>
       </div>
-      <section class="scanner-tactical-step" aria-labelledby="scanGoalTitle">
-        <h3 id="scanGoalTitle" class="scanner-step-title" data-i18n="scanStepGoal"></h3>
-        <p data-i18n="scanGoalHint"></p>
-        <div id="tacticalGoalSelector" class="tactical-goals" role="group" data-i18n-aria-label="marchMode">
-          <button type="button" data-tactical-mode="bear" data-i18n="marchModeBear" aria-pressed="false"></button>
-          <button type="button" data-tactical-mode="solo" data-i18n="scanGoalSolo" aria-pressed="false"></button>
-          <button type="button" data-tactical-mode="hybrid" data-i18n="scanGoalHybrid" aria-pressed="false"></button>
-          <button type="button" data-tactical-mode="arena" data-i18n="scanGoalArena" aria-pressed="false"></button>
-          <button type="button" data-tactical-mode="garrison" data-i18n="scanGoalGarrison" aria-pressed="false"></button>
-        </div>
-      </section>
-      <section class="scanner-tactical-step" aria-labelledby="scanReadinessTitle">
-        <h3 id="scanReadinessTitle" class="scanner-step-title" data-i18n="scanStepReadiness"></h3>
-        <p id="tacticalReadiness" class="tactical-readiness" role="status" aria-live="polite"></p>
-      </section>
       <section id="tacticalSquadBuilder" class="scanner-tactical-step tactical-squad-builder" aria-labelledby="tacticalSquadTitle">
         <h3 id="tacticalSquadTitle" class="scanner-step-title" data-i18n="v17SquadTitle"></h3>
         <p data-i18n="v17SquadNote"></p>

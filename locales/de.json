@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Zurück zur Vorschau",
   "scanStepScreenshots": "1 · Screenshots",
   "scanStepGoal": "2 · Ziel wählen",
-  "scanStepReadiness": "3 · Bereitschaft prüfen",
-  "scanGuideTitle": "? Screenshot-Anleitung",
+  "scanStepReadiness": "3 · Klarer Plan und Ausbaureihenfolge",
+  "scanGuideTitle": "▶ Anleitung: Screenshot-Rundgang",
   "scanGuideBody": "Fotografiere Kommandantenprofil, Kampfwerte, mindestens drei Helden (Sterne, Ausrüstung, exklusive Waffe), Chief Gear, Charms und Rucksackmaterialien. OCR kann Werte verfehlen; prüfe sie unten.",
   "scanHeroDetailsTitle": "Heldendetails",
   "scanHeroDetailsHint": "Bearbeite erkannte Namen und Werte. Leere Felder bedeuten, dass kein klar beschrifteter Wert erkannt wurde.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Belegte Rucksack-Prioritäten aus dem aktuellen Snapshot (im Spiel prüfen):",
   "v17AnswerNoOptimum": "Diese Felder belegen weder eine Schadensrangfolge noch eine Austauschschwelle.",
   "v17FirstReview": "Zuerst prüfen",
-  "v17TopPriorities": "Top 3 belegte Prioritäten"
+  "v17TopPriorities": "Top 3 belegte Prioritäten",
+  "scanGuideVisualNote": "Die Illustrationen zeigen, welche Bereiche du erfassen solltest; Spielansichten können abweichen.",
+  "scanMockProfile": "Kommandantenprofil",
+  "scanMockCombat": "Kampfwerte",
+  "scanMockHeroes": "Mindestens 3 Helden",
+  "scanMockChiefGear": "Ausrüstung des Oberhaupts",
+  "scanMockCharms": "Amulette",
+  "scanMockBackpack": "Rucksack",
+  "scanGuideTryDemo": "Beispielablauf testen (nur Demodaten)",
+  "scanOptionsTitle": "OCR-Optionen"
 }

@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Voltar à prévia",
   "scanStepScreenshots": "1 · Capturas",
   "scanStepGoal": "2 · Escolha um objetivo",
-  "scanStepReadiness": "3 · Verificar prontidão",
-  "scanGuideTitle": "? Guia de capturas",
+  "scanStepReadiness": "3 · Plano claro e ordem de melhorias",
+  "scanGuideTitle": "▶ Como usar: guia de capturas",
   "scanGuideBody": "Capture o perfil do comandante, atributos de combate, pelo menos três heróis (estrelas, equipamento e arma exclusiva), equipamento do chefe, charms e materiais da mochila. Confira os valores do OCR abaixo.",
   "scanHeroDetailsTitle": "Detalhes dos heróis",
   "scanHeroDetailsHint": "Edite nomes e valores reconhecidos. Campos vazios indicam que não foi encontrado um valor legível e identificado.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Prioridades da mochila sustentadas pelo instantâneo (confirme no jogo):",
   "v17AnswerNoOptimum": "Estes dados não sustentam ranking de dano nem limite para substituição.",
   "v17FirstReview": "Verifique primeiro",
-  "v17TopPriorities": "3 principais prioridades sustentadas"
+  "v17TopPriorities": "3 principais prioridades sustentadas",
+  "scanGuideVisualNote": "As ilustrações mostram quais telas capturar; o layout do jogo pode variar.",
+  "scanMockProfile": "Perfil do comandante",
+  "scanMockCombat": "Estatísticas de combate",
+  "scanMockHeroes": "3 ou mais heróis",
+  "scanMockChiefGear": "Equipamento do Chefe",
+  "scanMockCharms": "Amuletos",
+  "scanMockBackpack": "Mochila",
+  "scanGuideTryDemo": "Testar o fluxo de exemplo (somente dados de demonstração)",
+  "scanOptionsTitle": "Opções de OCR"
 }

@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Return to preview",
   "scanStepScreenshots": "1 · Screenshots",
   "scanStepGoal": "2 · Choose a goal",
-  "scanStepReadiness": "3 · Readiness check",
-  "scanGuideTitle": "? Screenshot guide",
+  "scanStepReadiness": "3 · Clear plan & upgrade order",
+  "scanGuideTitle": "▶ How to Use: screenshot walkthrough",
   "scanGuideBody": "Capture Commander Profile, Combat Stats, at least three Hero pages (stars, gear, exclusive weapon), Chief Gear, Charms, and Backpack materials. OCR may miss or misread values; verify them below.",
   "scanHeroDetailsTitle": "Hero details",
   "scanHeroDetailsHint": "Edit recognized names and values. Blank fields mean the screenshot did not contain a clear, labeled value.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Supported backpack priorities from the current snapshot (verify in game):",
   "v17AnswerNoOptimum": "No damage ranking or replacement threshold is supported by these fields.",
   "v17FirstReview": "Fix First · verify",
-  "v17TopPriorities": "Top 3 Supported Priorities"
+  "v17TopPriorities": "Top 3 Supported Priorities",
+  "scanGuideVisualNote": "Illustrations show where to capture each screen; in-game layouts may vary.",
+  "scanMockProfile": "Commander Profile",
+  "scanMockCombat": "Combat Stats",
+  "scanMockHeroes": "3+ Heroes",
+  "scanMockChiefGear": "Chief Gear",
+  "scanMockCharms": "Charms",
+  "scanMockBackpack": "Backpack",
+  "scanGuideTryDemo": "Try the sample flow (demo data only)",
+  "scanOptionsTitle": "OCR options"
 }

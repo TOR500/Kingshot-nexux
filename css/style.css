@@ -396,6 +396,18 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scanner-step-title { margin: 18px 0 8px; font-size: 15px; }
 .scanner-guide { margin: 8px 0; }
 .scanner-guide summary, .scanner-editor summary, .scanner-codex summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.scanner-guide-visual-note { margin: 10px 0; color: var(--muted); font-size: 12px; }
+.scanner-guide-visuals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.scanner-guide-visuals figure { min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
+.scanner-guide-visuals svg { display: block; width: 100%; height: auto; }
+.scan-mock-window { fill: #0b1220; stroke: rgba(56,189,248,.6); }
+.scan-mock-line { fill: rgba(148,163,184,.65); }
+.scan-mock-card { fill: rgba(148,163,184,.3); }
+.scan-mock-accent { fill: rgba(245,176,65,.55); stroke: #f5b041; }
+.scanner-guide-visuals figcaption { min-height: 2.8em; margin-top: 5px; color: var(--text); font-size: 11px; font-weight: 700; line-height: 1.4; text-align: center; }
+.scanner-guide > .btn { margin-top: 10px; }
+.scanner-options { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
+.scanner-options summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--info); font-weight: 700; }
 .drop-zone { display: block; min-height: 88px; }
 .drop-zone:focus-visible, .tactical-goals button:focus-visible, .scanner-codex summary:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 .scanner-editor { margin: 12px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
@@ -419,6 +431,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 @media (max-width: 520px) {
   .scanner-steps { gap: 5px; }
   .scanner-steps li { padding: 8px 6px; font-size: 11px; }
+  .scanner-guide-visuals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scanner-hero-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .card h2 .tactical-icon, .card h3 .tactical-icon, .res strong .tactical-icon { color: var(--legendary); }

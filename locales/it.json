@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Torna all’anteprima",
   "scanStepScreenshots": "1 · Schermate",
   "scanStepGoal": "2 · Scegli un obiettivo",
-  "scanStepReadiness": "3 · Controlla la preparazione",
-  "scanGuideTitle": "? Guida agli screenshot",
+  "scanStepReadiness": "3 · Piano chiaro e ordine dei potenziamenti",
+  "scanGuideTitle": "▶ Come usarlo: guida agli screenshot",
   "scanGuideBody": "Acquisisci profilo comandante, statistiche di combattimento, almeno tre eroi (stelle, equipaggiamento e arma esclusiva), equipaggiamento del capo, charm e materiali dello zaino. Verifica i valori OCR qui sotto.",
   "scanHeroDetailsTitle": "Dettagli eroi",
   "scanHeroDetailsHint": "Correggi nomi e valori rilevati. I campi vuoti indicano che non è stato riconosciuto un valore chiaro ed etichettato.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Priorità zaino supportate dall’istantanea (verifica nel gioco):",
   "v17AnswerNoOptimum": "Questi dati non supportano una classifica dei danni né una soglia di sostituzione.",
   "v17FirstReview": "Da verificare prima",
-  "v17TopPriorities": "Prime 3 priorità supportate"
+  "v17TopPriorities": "Prime 3 priorità supportate",
+  "scanGuideVisualNote": "Le illustrazioni indicano quali schermate acquisire; la disposizione nel gioco può variare.",
+  "scanMockProfile": "Profilo del comandante",
+  "scanMockCombat": "Statistiche di combattimento",
+  "scanMockHeroes": "Almeno 3 eroi",
+  "scanMockChiefGear": "Equipaggiamento del Capo",
+  "scanMockCharms": "Amuleti",
+  "scanMockBackpack": "Zaino",
+  "scanGuideTryDemo": "Prova il flusso di esempio (solo dati demo)",
+  "scanOptionsTitle": "Opzioni OCR"
 }

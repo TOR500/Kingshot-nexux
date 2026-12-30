@@ -1,4 +1,4 @@
-const ASSET_VERSION = "54";
+const ASSET_VERSION = "55";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -729,6 +729,14 @@ function loadDemoProfile() {
   refreshLocalizedOutputs();
   if (typeof runFullAudit === "function") runFullAudit();
   savePlayerState(true);
+}
+
+function tryDemoScannerFlow() {
+  loadDemoProfile();
+  const target = document.getElementById("tacticalSquadBuilder");
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const behavior = reducedMotion ? "auto" : "smooth";
+  target?.scrollIntoView({ behavior, block: "start" });
 }
 
 const PROFILE_SOURCE_IDS = new Set([

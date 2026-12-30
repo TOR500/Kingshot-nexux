@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Volver a la vista previa",
   "scanStepScreenshots": "1 · Capturas",
   "scanStepGoal": "2 · Elige un objetivo",
-  "scanStepReadiness": "3 · Revisar preparación",
-  "scanGuideTitle": "? Guía de capturas",
+  "scanStepReadiness": "3 · Plan claro y orden de mejoras",
+  "scanGuideTitle": "▶ Cómo usarlo: guía de capturas",
   "scanGuideBody": "Captura el perfil del comandante, las estadísticas de combate, al menos tres héroes (estrellas, equipo y arma exclusiva), equipo del jefe, charms y materiales de la mochila. Revisa abajo los valores OCR.",
   "scanHeroDetailsTitle": "Detalles de héroes",
   "scanHeroDetailsHint": "Edita los nombres y valores detectados. Los campos vacíos indican que no se reconoció un valor claro y etiquetado.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Prioridades de mochila respaldadas por la captura (verifica en el juego):",
   "v17AnswerNoOptimum": "Estos datos no respaldan una clasificación de daño ni un umbral de reemplazo.",
   "v17FirstReview": "Revisar primero",
-  "v17TopPriorities": "3 prioridades respaldadas principales"
+  "v17TopPriorities": "3 prioridades respaldadas principales",
+  "scanGuideVisualNote": "Las ilustraciones indican qué pantallas capturar; el diseño del juego puede variar.",
+  "scanMockProfile": "Perfil del comandante",
+  "scanMockCombat": "Estadísticas de combate",
+  "scanMockHeroes": "3 héroes o más",
+  "scanMockChiefGear": "Equipo del jefe",
+  "scanMockCharms": "Amuletos",
+  "scanMockBackpack": "Mochila",
+  "scanGuideTryDemo": "Probar el flujo de ejemplo (solo datos de demostración)",
+  "scanOptionsTitle": "Opciones de OCR"
 }

@@ -1057,8 +1057,8 @@
   "prelaunchReturn": "Kembali ke pratinjau",
   "scanStepScreenshots": "1 · Tangkapan layar",
   "scanStepGoal": "2 · Pilih tujuan",
-  "scanStepReadiness": "3 · Periksa kesiapan",
-  "scanGuideTitle": "? Panduan tangkapan layar",
+  "scanStepReadiness": "3 · Rencana jelas dan urutan peningkatan",
+  "scanGuideTitle": "▶ Cara menggunakan: panduan tangkapan layar",
   "scanGuideBody": "Abadikan Profil Komandan, Statistik Pertempuran, minimal tiga halaman Hero (bintang, perlengkapan, senjata eksklusif), Gear Chief, Charm, dan bahan Tas. Periksa nilai OCR di bawah.",
   "scanHeroDetailsTitle": "Detail Hero",
   "scanHeroDetailsHint": "Edit nama dan nilai yang dikenali. Kolom kosong berarti tidak ada nilai berlabel yang terbaca jelas.",
@@ -1142,5 +1142,14 @@
   "v17AnswerInventoryOnly": "Prioritas inventaris yang didukung snapshot saat ini (verifikasi di game):",
   "v17AnswerNoOptimum": "Bidang ini tidak mendukung peringkat damage atau ambang penggantian.",
   "v17FirstReview": "Periksa dahulu",
-  "v17TopPriorities": "3 prioritas teratas yang didukung"
+  "v17TopPriorities": "3 prioritas teratas yang didukung",
+  "scanGuideVisualNote": "Ilustrasi menunjukkan layar yang perlu diambil; tata letak dalam game dapat berbeda.",
+  "scanMockProfile": "Profil Komandan",
+  "scanMockCombat": "Statistik Tempur",
+  "scanMockHeroes": "Minimal 3 Hero",
+  "scanMockChiefGear": "Perlengkapan Kepala",
+  "scanMockCharms": "Jimat",
+  "scanMockBackpack": "Ransel",
+  "scanGuideTryDemo": "Coba alur contoh (hanya data demo)",
+  "scanOptionsTitle": "Opsi OCR"
 }
