@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Амулеты",
   "scanMockBackpack": "Рюкзак",
   "scanGuideTryDemo": "Попробовать пример (только демоданные)",
-  "scanOptionsTitle": "Настройки OCR"
+  "scanOptionsTitle": "Настройки OCR",
+  "accountProgressTitle": "Прогресс: до и после",
+  "accountProgressHint": "Сравнение двух проверенных сканирований без демо на этом устройстве. Показаны фактические, а не прогнозируемые значения.",
+  "accountProgressCombat": "Боевые характеристики",
+  "accountProgressHeroes": "Звёзды и снаряжение героев",
+  "accountProgressChiefGear": "Снаряжение главы",
+  "accountProgressCharms": "Талисманы",
+  "accountProgressBackpack": "Остаток ресурсов в рюкзаке",
+  "accountProgressNoChanges": "В отслеживаемых полях изменений нет.",
+  "accountProgressNotRecorded": "Не записано",
+  "accountProgressHeroStars": "Звёзды",
+  "accountProgressHeroGear": "Снаряжение",
+  "accountProgressHeroWeapon": "Оружие",
+  "calculatorShortcutsCore": "Основные тактические инструменты",
+  "calculatorShortcutsMore": "Другие тактические инструменты (21)",
+  "calculatorShortcutsHint": "Переход к любому существующему калькулятору. Исходные вкладки и карточки остаются на месте."
 }

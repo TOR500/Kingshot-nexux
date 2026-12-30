@@ -24,3 +24,5 @@
 - Mapa celów może pokazywać tylko obsługiwane metryki z jawnie nazwanymi jednostkami oraz aktualną moc profilu lub najnowszy zweryfikowany, nie-demo surowy wynik; edycja celu nie jest wynikiem kalkulatora.
 - Web Speech API jest opcjonalne: odczyt używa aktywnego kodu locale i ograniczonego tekstu raportu, a brak `speechSynthesis`/`SpeechSynthesisUtterance` musi kończyć się dostępnym, lokalizowanym komunikatem.
 - Wspólny `.calc-help` jest zarządzany przez `js/calculators.js`; nowe podpowiedzi wyników muszą używać odrębnej klasy, aby nie zostały nadpisane przez istniejący generator instrukcji.
+- Porównanie progresu skanera zapisuje baseline tylko z poprzedniego zweryfikowanego snapshotu non-demo; jawny tryb demo unieważnia baseline, aby przypadkowo nie porównywać danych przykładowych z kontem.
+- Skróty do kalkulatorów powinny używać istniejącego `quickSearchNavigate()` i stabilnych identyfikatorów `.res`; zachowuje to nawigację po zakładkach i nie zmienia DOM-u 21 kart.

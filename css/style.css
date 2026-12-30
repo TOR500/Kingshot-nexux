@@ -268,6 +268,16 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .hero-compare-table th, .hero-compare-table td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
 .hero-compare-table th { color: var(--info); }
 .site-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px max(10px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.calculator-shortcuts, .account-progress-comparison { margin: 12px 0; padding: 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: rgba(18,26,43,.82); backdrop-filter: blur(12px); }
+.calculator-shortcuts h3, .account-progress-comparison h3 { margin-top: 0; }
+.calculator-shortcut-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.calculator-shortcut-list button { min-height: 44px; }
+.calculator-shortcuts details > p, .account-progress-comparison > p { color: var(--muted); }
+.account-progress-deltas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.account-progress-group { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(9,13,22,.5); }
+.account-progress-group h4 { margin: 0 0 8px; color: var(--info); }
+.account-progress-delta { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.account-progress-delta strong { text-align: end; font-variant-numeric: tabular-nums; }
 .legal-footer-copy { max-width: 760px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
 .legal-link, .prelaunch-preview-toggle { border: 0; padding: 6px; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 11px; cursor: pointer; }
 .v15-module { margin-block: 12px; }

@@ -1151,5 +1151,20 @@
   "scanMockCharms": "护身符",
   "scanMockBackpack": "背包",
   "scanGuideTryDemo": "试用示例流程（仅演示数据）",
-  "scanOptionsTitle": "OCR 选项"
+  "scanOptionsTitle": "OCR 选项",
+  "accountProgressTitle": "升级前后进度",
+  "accountProgressHint": "比较此设备上保存的两次已验证非演示扫描。显示实际变化，不作预测。",
+  "accountProgressCombat": "战斗属性",
+  "accountProgressHeroes": "英雄星级与装备",
+  "accountProgressChiefGear": "领主装备",
+  "accountProgressCharms": "护符",
+  "accountProgressBackpack": "背包剩余资源",
+  "accountProgressNoChanges": "跟踪字段未发现差异。",
+  "accountProgressNotRecorded": "未记录",
+  "accountProgressHeroStars": "星级",
+  "accountProgressHeroGear": "装备",
+  "accountProgressHeroWeapon": "武器",
+  "calculatorShortcutsCore": "核心战术工具",
+  "calculatorShortcutsMore": "更多战术工具（21）",
+  "calculatorShortcutsHint": "跳转到任一现有计算器。原有标签页和卡片保持不变。"
 }

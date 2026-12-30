@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Amuletos",
   "scanMockBackpack": "Mochila",
   "scanGuideTryDemo": "Probar el flujo de ejemplo (solo datos de demostración)",
-  "scanOptionsTitle": "Opciones de OCR"
+  "scanOptionsTitle": "Opciones de OCR",
+  "accountProgressTitle": "Progreso antes y después",
+  "accountProgressHint": "Compara dos escaneos verificados sin demo guardados en este dispositivo. Valores observados, no proyectados.",
+  "accountProgressCombat": "Estadísticas de combate",
+  "accountProgressHeroes": "Estrellas y equipo de héroes",
+  "accountProgressChiefGear": "Equipo del jefe",
+  "accountProgressCharms": "Amuletos",
+  "accountProgressBackpack": "Recursos restantes de la mochila",
+  "accountProgressNoChanges": "No se encontraron diferencias en los campos registrados.",
+  "accountProgressNotRecorded": "Sin registrar",
+  "accountProgressHeroStars": "Estrellas",
+  "accountProgressHeroGear": "Equipo",
+  "accountProgressHeroWeapon": "Arma",
+  "calculatorShortcutsCore": "Herramientas tácticas principales",
+  "calculatorShortcutsMore": "Más herramientas tácticas (21)",
+  "calculatorShortcutsHint": "Ve a cualquier calculadora existente. Las pestañas y tarjetas originales no cambian."
 }

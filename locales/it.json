@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Amuleti",
   "scanMockBackpack": "Zaino",
   "scanGuideTryDemo": "Prova il flusso di esempio (solo dati demo)",
-  "scanOptionsTitle": "Opzioni OCR"
+  "scanOptionsTitle": "Opzioni OCR",
+  "accountProgressTitle": "Progressi prima e dopo",
+  "accountProgressHint": "Confronta due scansioni verificate non demo salvate su questo dispositivo. Valori osservati, non previsti.",
+  "accountProgressCombat": "Statistiche di combattimento",
+  "accountProgressHeroes": "Stelle ed equipaggiamento eroi",
+  "accountProgressChiefGear": "Equipaggiamento del Capo",
+  "accountProgressCharms": "Amuleti",
+  "accountProgressBackpack": "Risorse rimanenti nello zaino",
+  "accountProgressNoChanges": "Nessuna differenza nei campi monitorati.",
+  "accountProgressNotRecorded": "Non registrato",
+  "accountProgressHeroStars": "Stelle",
+  "accountProgressHeroGear": "Equipaggiamento",
+  "accountProgressHeroWeapon": "Arma",
+  "calculatorShortcutsCore": "Strumenti tattici principali",
+  "calculatorShortcutsMore": "Altri strumenti tattici (21)",
+  "calculatorShortcutsHint": "Vai a un calcolatore esistente. Schede e card originali restano al loro posto."
 }

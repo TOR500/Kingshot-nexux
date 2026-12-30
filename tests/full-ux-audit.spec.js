@@ -797,6 +797,49 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("tactical shortcut drawer preserves all calculator cards and opens the requested tool", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await expect(page.locator(".calculator-card")).toHaveCount(21);
+    expect(await page.locator("#allCalculatorShortcuts").evaluate(element => element.open)).toBe(false);
+    await expect(page.locator("#coreCalculatorShortcuts [data-calculator-shortcut]")).toHaveCount(5);
+    await page.locator("#allCalculatorShortcuts summary").click();
+    await expect(page.locator("#allCalculatorShortcutLinks [data-calculator-shortcut]")).toHaveCount(21);
+    const originalTab = await page.locator("#simOut").evaluate(element => element.closest(".sec").dataset.tab);
+    const simCard = page.locator("#simOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]");
+    await page.locator("#allCalculatorShortcutLinks [data-calculator-shortcut='simOut']").click();
+    await expect(simCard).toBeVisible();
+    await expect(page.locator(".sec[data-tab='tactics']")).toBeVisible();
+    expect(await page.locator("#simOut").evaluate(element => element.closest(".sec").dataset.tab)).toBe(originalTab);
+    await expect(page.locator(".calculator-card")).toHaveCount(21);
+  });
+
+  test("progress delta compares verified real scans and excludes demo snapshots", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      window.loadTacticalDemoSnapshot({ InfantryAttack: 20, inventoryAlloy: 5 });
+      localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+        version: 1, verified: true, demo: false, savedAt: "2026-01-01T00:00:00.000Z",
+        marchMode: "", customFormation: null, goal: "",
+        fields: { InfantryAttack: 10, inventoryAlloy: 10 }, heroes: []
+      }));
+    });
+    await page.locator("#scanApplyVerified").click();
+    await expect(page.locator("#accountProgressComparison")).toBeVisible();
+    await expect(page.locator("#accountProgressDeltas")).toContainText("Infantry Attack");
+    await expect(page.locator("#accountProgressDeltas")).toContainText("10% → 20%");
+    await expect(page.locator("#accountProgressDeltas")).toContainText("10 → 5");
+    const [current, previous] = await page.evaluate(() => [
+      JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")),
+      JSON.parse(localStorage.getItem("doa_tactical_snapshot_previous_v19"))
+    ]);
+    expect(current.demo).toBe(false);
+    expect(previous.demo).toBe(false);
+    expect(previous.fields.InfantryAttack).toBe(10);
+    await page.evaluate(() => window.loadTacticalDemoSnapshot({ InfantryAttack: 99 }));
+    expect(await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_previous_v19"))).toBeNull();
+    await expect(page.locator("#accountProgressComparison")).toBeHidden();
+  });
+
   test("existing calculator cards have offline, step-controlled tutorials", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await expect.poll(() => page.locator(".calculator-card [data-i18n='calcHowToUse']").count()).toBe(21);

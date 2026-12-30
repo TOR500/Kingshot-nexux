@@ -1151,5 +1151,20 @@
   "scanMockCharms": "Jimat",
   "scanMockBackpack": "Ransel",
   "scanGuideTryDemo": "Coba alur contoh (hanya data demo)",
-  "scanOptionsTitle": "Opsi OCR"
+  "scanOptionsTitle": "Opsi OCR",
+  "accountProgressTitle": "Progres sebelum dan sesudah",
+  "accountProgressHint": "Membandingkan dua pemindaian terverifikasi non-demo yang tersimpan di perangkat ini. Nilai adalah hasil pengamatan, bukan proyeksi.",
+  "accountProgressCombat": "Statistik pertempuran",
+  "accountProgressHeroes": "Bintang dan perlengkapan hero",
+  "accountProgressChiefGear": "Perlengkapan Kepala",
+  "accountProgressCharms": "Jimat",
+  "accountProgressBackpack": "Sisa sumber daya tas",
+  "accountProgressNoChanges": "Tidak ada perbedaan pada bidang yang dilacak.",
+  "accountProgressNotRecorded": "Tidak tercatat",
+  "accountProgressHeroStars": "Bintang",
+  "accountProgressHeroGear": "Perlengkapan",
+  "accountProgressHeroWeapon": "Senjata",
+  "calculatorShortcutsCore": "Alat taktis utama",
+  "calculatorShortcutsMore": "Alat Taktis Lainnya (21)",
+  "calculatorShortcutsHint": "Buka kalkulator yang sudah ada. Tab dan kartu aslinya tetap di tempat."
 }
