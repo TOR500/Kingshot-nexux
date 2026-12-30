@@ -9,6 +9,21 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("new visitors start in English and a manually selected language persists", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "language", { configurable: true, value: "pl-PL" }));
+  await page.goto("/?lang=pl");
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("#langSelect")).toHaveValue("en");
+  await expect(page.locator("#prelaunchLanguage")).toHaveValue("en");
+  expect(await page.evaluate(() => localStorage.getItem("doa_lang"))).toBe("en");
+  await page.selectOption("#langSelect", "pl");
+  await expect(page.locator("#prelaunchLanguage")).toHaveValue("pl");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+});
+
 test("prelaunch lock supports languages, preview, and session persistence", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   await page.goto("/");
@@ -780,6 +795,30 @@ async function verifyOcrFlow(page) {
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("existing calculator cards have offline, step-controlled tutorials", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await expect.poll(() => page.locator(".calculator-card [data-i18n='calcHowToUse']").count()).toBe(21);
+    await page.evaluate(() => openAdvisorCalculator("buildOut"));
+    const card = page.locator("#buildOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]");
+    const toggle = card.locator("[data-i18n='calcHowToUse']");
+    await toggle.click();
+    const tutorial = card.locator(".calc-tutorial");
+    await expect(tutorial).toBeVisible();
+    await expect(tutorial).toContainText(await page.evaluate(() => t("scanGuideBody")));
+    await expect(tutorial.locator(".calc-tutorial-visual svg")).toHaveCount(1);
+    await expect(tutorial.locator("img, video, iframe")).toHaveCount(0);
+    await tutorial.locator("[data-calc-tutorial-step='1']").click();
+    await expect(tutorial).toHaveAttribute("data-step", "2");
+    await expect(tutorial).toContainText("Ctrl+V");
+    await tutorial.locator("[data-i18n='calcTutorialPlay']").click();
+    await page.waitForTimeout(3100);
+    await expect(tutorial).toHaveAttribute("data-step", "3");
+    await tutorial.locator("[data-i18n='calcTutorialPause']").click();
+    const pausedAt = await tutorial.getAttribute("data-step");
+    await page.waitForTimeout(3100);
+    await expect(tutorial).toHaveAttribute("data-step", pausedAt);
+  });
+
   test("scanner modes, explicit demo state, and local codex are accessible", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.locator("#tab-scanner").scrollIntoViewIfNeeded();
@@ -802,6 +841,39 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");
     await page.evaluate(() => resetPlayerState());
     expect(await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_v16a"))).toBeNull();
+  });
+
+  test("backpack allocator ranks only verified snapshot data and flags unmodeled materials", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+        version: 1, verified: true, demo: false, savedAt: "", marchMode: "", customFormation: null,
+        goal: "bear",
+        fields: {
+          budHam: 20, budMit: 3, inventoryAlloy: 7, inventoryPolish: 4, inventoryDesignPlans: 2,
+          widOwned: 20, cGuides: 100, cDesigns: 100, cSecrets: 0,
+          arcH: 10, arcB: 8, arcC: 12, arcG: 11, infC: 14, infG: 13, cavH: 15,
+          ch_arc_1: 1, ggSatin: 2000, ggThreads: 25, ggVision: 0, chiefGearSlot1: "green"
+        },
+        heroes: [{ name: "Amane", stars: "3", gear: "20", weapon: "0" }]
+      }));
+      setTacticalGoal("bear");
+    });
+    const list = page.locator("#backpackPriorityList");
+    await expect(list).toContainText("Amane");
+    await expect(list).toContainText("0 → 1");
+    await expect(page.locator("#backpackInventory")).toContainText("7");
+    await expect(page.locator("#backpackMistakes")).toContainText(await page.evaluate(() => t("backpackUnmodeledMaterials")));
+    await expect(page.locator("#backpackAllocator")).not.toContainText(/NaN|Infinity|undefined/);
+    await page.locator("[data-tactical-mode='solo']").click();
+    await expect(list).toContainText("Amane");
+    await page.locator("[data-tactical-mode='hybrid']").click();
+    await expect(page.locator("#backpackMistakes")).toContainText(await page.evaluate(() => t("backpackUnverifiedMode")));
+    await page.locator("[data-tactical-mode='arena']").click();
+    await expect(page.locator("#backpackMistakes")).toContainText(await page.evaluate(() => t("backpackUnverifiedMode")));
+    await page.locator("[data-tactical-mode='garrison']").click();
+    await expect(list).not.toContainText("Amane");
+    await expect(page.locator("#backpackMistakes")).toContainText(await page.evaluate(() => t("backpackNoRoleMatch")));
   });
 
   test("invalid transfer code does not change the profile", async ({ page }) => {

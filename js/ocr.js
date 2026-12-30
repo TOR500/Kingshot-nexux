@@ -1058,27 +1058,229 @@ function renderTacticalCodex() {
   });
 }
 
+function renderBackpackAllocator(snapshot, goal) {
+  const inventory = document.getElementById("backpackInventory");
+  const priorities = document.getElementById("backpackPriorityList");
+  const mistakes = document.getElementById("backpackMistakes");
+  if (!inventory || !priorities || !mistakes) return;
+  inventory.replaceChildren();
+  priorities.replaceChildren();
+  mistakes.replaceChildren();
+
+  const resourceKeys = [
+    ["pointsHammer", "budHam"],
+    ["pointsMithril", "budMit"],
+    ["scanInventoryAlloy", "inventoryAlloy"],
+    ["scanInventoryPolish", "inventoryPolish"],
+    ["scanInventoryDesignPlans", "inventoryDesignPlans"],
+    ["optCharmGuides", "cGuides"],
+    ["optCharmDesigns", "cDesigns"],
+    ["pointsMythic", "shOwned"],
+    ["pointsWidget", "widOwned"]
+  ];
+  const values = snapshot?.fields || {};
+  resourceKeys.forEach(([labelKey, field]) => {
+    const item = document.createElement("span");
+    item.className = "backpack-inventory-item";
+    const value = Number.isFinite(values[field]) && values[field] >= 0 ?
+      values[field].toLocaleString(currentLang) : t("backpackUnknown");
+    item.textContent = `${t(labelKey).replace(/[:：]\s*$/, "")}: ${value}`;
+    inventory.appendChild(item);
+  });
+
+  const warning = key => {
+    const item = document.createElement("li");
+    item.textContent = t(key);
+    mistakes.appendChild(item);
+  };
+  if (!snapshot) {
+    warning("backpackNoSnapshot");
+    return;
+  }
+  if (snapshot.demo) {
+    warning("backpackDemoOnly");
+    return;
+  }
+  if (!goal) {
+    warning("backpackChooseGoal");
+    return;
+  }
+
+  const codex = window.KINGSHOT_CODEX;
+  const goalRule = codex?.backpackGoalRules?.[goal] || {};
+  const candidates = [];
+  const addCandidate = (category, target, before, after, detail, meta = {}) => {
+    candidates.push({ category, target, before, after, detail, ...meta });
+  };
+  const focusMode = goalRule.gearFocus || "balanced";
+  const gearWeights = {
+    balanced: { inf: 1, arc: 1, cav: 1.25, secondary: 1.65 },
+    bear: { inf: 1.2, arc: 0.9, cav: 1.05, secondary: 1.7 },
+    pvp: { inf: 0.9, arc: 1.05, cav: 1.3, secondary: 1.6 }
+  }[focusMode];
+  const gearSlots = [
+    ["infC", "backpackInfantry", "gearChestHp", "inf", true],
+    ["infG", "backpackInfantry", "gearGlovesHp", "inf", true],
+    ["infH", "backpackInfantry", "gearHelm", "inf", false],
+    ["infB", "backpackInfantry", "gearBoots", "inf", false],
+    ["arcH", "backpackArchers", "gearHelmLethality", "arc", true],
+    ["arcB", "backpackArchers", "gearBootsLethality", "arc", true],
+    ["arcC", "backpackArchers", "gearChestHp", "arc", false],
+    ["arcG", "backpackArchers", "gearGlovesHp", "arc", false],
+    ["cavH", "backpackCavalry", "gearHelmLethality", "cav", true],
+    ["cavB", "backpackCavalry", "gearBootsLethality", "cav", true],
+    ["cavC", "backpackCavalry", "gearChestHp", "cav", false],
+    ["cavG", "backpackCavalry", "gearGlovesHp", "cav", false]
+  ];
+  const gear = gearSlots.filter(([key]) => Number.isFinite(values[key]) && values[key] >= 0 && values[key] < 100)
+    .map(([key, troopKey, pieceKey, troop, primary]) => ({
+      troopKey, pieceKey, level: values[key],
+      score: values[key] * (primary ? gearWeights[troop] : gearWeights.secondary)
+    })).sort((a, b) => a.score - b.score);
+  const gearTarget = goalRule.preferredTroop ?
+    gear.find(item => item.troopKey === (goalRule.preferredTroop === "archer" ? "backpackArchers" : "")) :
+    gear[0];
+  if (gearTarget) addCandidate(
+    "heroGear",
+    `${t(gearTarget.troopKey)} · ${t(gearTarget.pieceKey)}`,
+    gearTarget.level,
+    gearTarget.level + 1,
+    t("backpackGearImpact"),
+    { order: 0 }
+  );
+
+  const widgetCosts = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+  const scannedHeroes = (snapshot.heroes || []).map(hero => {
+    const known = codex?.heroes.find(entry => entry.name.toLocaleLowerCase() === hero.name.toLocaleLowerCase());
+    return { ...hero, codexHero: known };
+  });
+  const goalHeroes = scannedHeroes.filter(hero => !goalRule.preferredTroop && !goalRule.preferredRoles?.length ||
+    (goalRule.preferredTroop && hero.codexHero?.troop === goalRule.preferredTroop) ||
+    (goalRule.preferredRoles?.length && goalRule.preferredRoles.some(role => hero.codexHero?.roles.includes(role))));
+  const knownHeroes = goalHeroes.filter(hero =>
+    hero.codexHero && /^\d{1,2}$/.test(hero.weapon) && Number(hero.weapon) < 10);
+  const weapon = knownHeroes.sort((a, b) => Number(a.weapon) - Number(b.weapon))[0];
+  const widgetCount = values.widOwned;
+  if (weapon && Number.isFinite(widgetCount)) {
+    const level = Number(weapon.weapon);
+    const cost = widgetCosts[level];
+    if (cost && widgetCount >= cost) {
+      addCandidate("weapon", `${weapon.name} · ${t("backpackExclusiveWeapon")}`, level, level + 1,
+        tf("backpackWeaponImpact", {
+          cost: cost.toLocaleString(currentLang),
+          remaining: (widgetCount - cost).toLocaleString(currentLang)
+        }), { order: 1 });
+    }
+  }
+
+  const charmResources = { guides: values.cGuides || 0, designs: values.cDesigns || 0, secrets: values.cSecrets || 0 };
+  const charmWeights = codex?.charmModel?.toolWeights || { infantry: 1, archer: 0.98, cavalry: 1.22 };
+  const charms = [];
+  [["inf", "infantry", "backpackInfantry"], ["arc", "archer", "backpackArchers"],
+    ["cav", "cavalry", "backpackCavalry"]].forEach(([prefix, type, troopKey]) => {
+    for (let slot = 1; slot <= 6; slot++) {
+      const level = values[`ch_${prefix}_${slot}`];
+      if (!Number.isInteger(level) || level < 1 || level >= 22) continue;
+      charms.push({ level, slot, troopKey, weight: charmWeights[type] });
+    }
+  });
+  const nextCharm = charms.sort((a, b) => a.level * a.weight - b.level * b.weight)[0];
+  if (nextCharm && typeof getCharmStepCost === "function") {
+    const cost = getCharmStepCost(nextCharm.level);
+    if (charmResources.guides >= cost.g && charmResources.designs >= cost.d &&
+        charmResources.secrets >= cost.s) {
+      addCandidate("charm", `${t(nextCharm.troopKey)} · ${t("backpackCharm")} #${nextCharm.slot}`,
+        nextCharm.level, nextCharm.level + 1,
+        tf("backpackCharmImpact", {
+          guides: cost.g.toLocaleString(currentLang), designs: cost.d.toLocaleString(currentLang),
+          stat: cost.stat.toLocaleString(currentLang),
+          guidesLeft: (charmResources.guides - cost.g).toLocaleString(currentLang),
+          designsLeft: (charmResources.designs - cost.d).toLocaleString(currentLang)
+        }), { order: 2 });
+    }
+  }
+
+  if (typeof CHIEF_GEAR_TIERS !== "undefined" && typeof CHIEF_GEAR_STEP_COSTS !== "undefined") {
+    const gearInventory = {
+      satin: values.ggSatin || 0, threads: values.ggThreads || 0, vision: values.ggVision || 0
+    };
+    const chiefOptions = Array.from({ length: 6 }, (_, index) => {
+      const rank = values[`chiefGearSlot${index + 1}`];
+      const rankIndex = CHIEF_GEAR_TIERS.indexOf(rank);
+      if (rankIndex < 0 || rankIndex >= CHIEF_GEAR_STEP_COSTS.length) return null;
+      const cost = CHIEF_GEAR_STEP_COSTS[rankIndex];
+      const affordable = gearInventory.satin >= cost.s && gearInventory.threads >= cost.t &&
+        gearInventory.vision >= cost.v;
+      const ratio = (cost.score * 36) / Math.max(1, cost.s + cost.t + cost.v);
+      return { slot: index + 1, rankIndex, cost, affordable, ratio };
+    }).filter(Boolean).sort((a, b) => b.ratio - a.ratio);
+    const chief = chiefOptions.find(item => item.affordable);
+    if (chief) {
+      addCandidate("chiefGear", `${t("optimizerChiefSlot")} ${chief.slot}`,
+        t(CHIEF_GEAR_TIER_KEYS[chief.rankIndex]), t(CHIEF_GEAR_TIER_KEYS[chief.rankIndex + 1]),
+        tf("backpackChiefImpact", {
+          satin: chief.cost.s.toLocaleString(currentLang),
+          threads: chief.cost.t.toLocaleString(currentLang),
+          vision: chief.cost.v.toLocaleString(currentLang),
+          satinLeft: (gearInventory.satin - chief.cost.s).toLocaleString(currentLang),
+          threadsLeft: (gearInventory.threads - chief.cost.t).toLocaleString(currentLang),
+          visionLeft: (gearInventory.vision - chief.cost.v).toLocaleString(currentLang)
+        }), { order: 3 });
+    }
+  }
+
+  const modeOrder = goal === "garrison" ? ["weapon", "heroGear", "charm", "chiefGear"] :
+    goal === "bear" ? ["heroGear", "weapon", "charm", "chiefGear"] :
+      ["heroGear", "weapon", "charm", "chiefGear"];
+  candidates.sort((a, b) => modeOrder.indexOf(a.category) - modeOrder.indexOf(b.category) ||
+    a.order - b.order);
+  candidates.slice(0, 4).forEach((candidate, index) => {
+    const item = document.createElement("li");
+    item.className = "backpack-priority-item";
+    const heading = document.createElement("strong");
+    heading.textContent = `${index + 1}. ${candidate.target} · ${candidate.before} → ${candidate.after}`;
+    const detail = document.createElement("span");
+    detail.textContent = candidate.detail;
+    item.append(heading, detail);
+    priorities.appendChild(item);
+  });
+  if (!candidates.length) warning("backpackNoAffordableTarget");
+  if (!goalRule.gearFocus) warning("backpackUnverifiedMode");
+  if (values.shOwned > 0) warning("backpackShardWarning");
+  if (["inventoryAlloy", "inventoryPolish", "inventoryDesignPlans"].some(key =>
+    Number.isFinite(values[key]) && values[key] > 0)) warning("backpackUnmodeledMaterials");
+  if ((goalRule.preferredTroop || goalRule.preferredRoles?.length) &&
+      snapshot.heroes.some(hero => hero.name) && !goalHeroes.length) warning("backpackNoRoleMatch");
+  if (snapshot.heroes.some(hero => hero.name && !codex?.heroes.some(entry =>
+    entry.name.toLocaleLowerCase() === hero.name.toLocaleLowerCase()))) warning("backpackUnknownHero");
+}
+
 function renderTacticalReadiness() {
   const result = document.getElementById("tacticalReadiness");
   if (!result) return;
   const snapshot = readTacticalSnapshot();
   if (!snapshot) {
     result.textContent = t("tacticalNoVerifiedSnapshot");
+    renderBackpackAllocator(null, "");
     return;
   }
   if (snapshot.demo) {
     result.textContent = t("tacticalDemoReadiness");
+    renderBackpackAllocator(snapshot, "");
     return;
   }
   if (!Object.keys(snapshot.fields).length && !snapshot.heroes.some(hero => hero.name)) {
     result.textContent = t("tacticalNoVerifiedSnapshot");
+    renderBackpackAllocator(snapshot, "");
     return;
   }
   const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
   if (!goal) {
     result.textContent = t("tacticalChooseMode");
+    renderBackpackAllocator(snapshot, "");
     return;
   }
+  renderBackpackAllocator(snapshot, goal);
   const currentMode = snapshot.marchMode;
   const currentLabels = {
     bear: "marchModeBear", bear_pure: "marchModeBearHigh", pvp: "marchModePvp",

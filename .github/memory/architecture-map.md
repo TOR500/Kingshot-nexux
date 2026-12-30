@@ -9,7 +9,7 @@
 - Mini-Andrzej jest montowany z `partials/app-screen.html` w `#miniAndrzej`; `js/app.js` obsługuje routing tematów, plan Wargame i stan `aria-pressed`.
 - Przewodnik wydarzeń `#advisorEventSchedule` prowadzi do istniejących kalkulatorów; skrót punktacji wybiera tryb KvK/HoG lub Alliance Mobilization i przywraca zapisane stawki dla danego trybu.
 - `js/ocr.js` kolejkuje pliki wyłącznie w pamięci, lokalnie sprawdza ich jakość, a dopiero podczas rozpoznawania pobiera Tesseract i dane językowe z CDN. Odczyty OCR pozostają szkicem do ręcznej weryfikacji; dopiero akcja `#scanApplyVerified` aktualizuje pasujące wejścia kalkulatorów.
-- `js/kingshot-codex.js` udostępnia `window.KINGSHOT_CODEX`: nazwy bohaterów z referencji aplikacji, typy wojsk, zakresy gwiazdek/ekwipunku/broni, rangi Chief Gear, wagi kolejki Charmów oznaczone jako model kalkulatora oraz udokumentowane formacje bez dopisywania brakujących bonusów.
+- `js/kingshot-codex.js` udostępnia `window.KINGSHOT_CODEX`: nazwy bohaterów z referencji aplikacji, typy wojsk, zakresy gwiazdek/ekwipunku/broni, rangi Chief Gear, wagi kolejki Charmów oznaczone jako model kalkulatora, udokumentowane formacje oraz `backpackGoalRules` dla pięciu celów, bez dopisywania brakujących bonusów.
 - `js/calculators.js` zawiera audyt gracza i narzędzia eventowe; dla matematyki gry źródłem prawdy pozostaje `docs/kingshot-mechanics.md`, a ograniczenia wiedzy opisuje `docs/kingshot-meta-encyclopedia.md`.
 
 ## Istotne selektory DOM
@@ -39,10 +39,12 @@
 - `doa_calc_history_v1` — maksymalnie 10 lokalnych wpisów: identyfikator kalkulatora, bezpieczne podsumowanie wyniku, znacznik czasu, tryb demo, wejścia kalkulatora i surowe skończone wyniki liczbowe. Nazwy, listy rosterów i listy graczy nie są utrwalane; wspólny `js/unified-advisor.js` waliduje i udostępnia ustrukturyzowane wpisy obu widokom doradcy. Reset profilu usuwa oba klucze.
 - `doa_war_room_roster_v1` — wyłącznie lokalna lista maks. 40 zweryfikowanych graczy z kodów `WR1:`; nie przechowuje surowych kodów. `doa_v15_tools_settings_v1` zachowuje lokalną rolę, jawny skład/moc marszu i cel gracza; reset profilu usuwa obie wartości.
 - `doa_tactical_snapshot_v16a` przechowuje wyłącznie jawnie zatwierdzone pola OCR/edytowane dane bohaterów, aktualny preset marszu i oznaczenie demo; nie zapisuje obrazów ani surowego tekstu OCR. `doa_tactical_goal_v16a` przechowuje wybór celu; reset profilu usuwa oba klucze.
+- Skaner pokazuje priorytety plecaka wyłącznie z zatwierdzonego snapshotu i wybranego celu; `js/ocr.js` używa kosztów istniejących modeli kalkulatorów i nie przypisuje zgadywanych celów stopom, materiałowi polerskiemu, planom ani odłamkom bez obsługiwanego kosztu.
 - `js/v15-tools.js` obsługuje tokeny gotowości Base64/JSON, lokalny War Room i mapę celów. Suma mocy kont korzysta z wpisanej mocy profilu w M; suma mocy marszu uwzględnia wyłącznie oddzielnie wpisane wartości, a wpisy demo nie wchodzą do sum.
 - War Room używa `#warRoom`, `#warReadinessCodes`, `#warRoomRows` i `#warRoomExport`; mapa celów używa `#personalGoalRoadmap`, `#goalMetric`, `#goalTarget` i `#goalRoadmapProgress`. Mapa czerpie tylko z mocy profilu albo walidowanych, nie-demo wyników `doa_calc_history_v1`.
 - Odczyt raportu głównego i Mini-Andrzeja korzysta z `window.speechSynthesis` w `js/v15-tools.js`; język głosu pochodzi z `document.documentElement.lang`, a brak API pokazuje lokalizowany toast.
 - `js/calc-engine.js` dodaje dostępne przyciski pigułek do oznaczonych `data-quick-increment` pól oraz `?` z wyjaśnieniem przypisanym do stabilnego ID wyniku. Nowe klucze i nota stopki prawnej należą do wszystkich 14 słowników.
+- `js/calc-engine.js` dekoruje 21 istniejących kart kalkulatorów lekkim samouczkiem SVG/CSS; sterowanie krokami i odtwarzaniem działa bez zewnętrznych multimediów.
 - `js/unified-advisor.js` tworzy ten sam lokalizowany werdykt dla Wargame Brain i Mini-Andrzeja; wykrywa wyłącznie jawne braki z obsługiwanych surowych wyników lub znanego odniesienia T11, bez rankingu nieporównywalnych jednostek. Udostępnianie tekstu i PNG korzysta z raportu bez nazw graczy i wyłącznie z `SITE_CONFIG.productionUrl`.
 - Mini-Andrzej pokazuje najpierw briefing i ręcznie wybrany event; checklistę i Wargame zwija w `#miniAdvisorTools`, aby zmniejszyć pierwszy ekran mobilny.
 - `#titanScenarios` pokazuje zapisane w sesji warianty jednego kalkulatora; `#titanTactics` przenosi referencyjną formację do `#mMode`, bez nadpisywania pojemności marszu.
@@ -50,6 +52,7 @@
 ## Lokalizacja i cache
 
 - `setLang()` w `js/app.js` ładuje `locales/{lang}.json`, aktualizuje `data-i18n`, placeholdery, tytuły i etykiety ARIA oraz odświeża wyniki.
+- `doa_lang` jest jedynym źródłem języka startowego po ręcznym wyborze; nowa przeglądarka zaczyna po angielsku, a parametr `?lang=` nie nadpisuje wyboru ani domyślnego języka UI.
 - `scripts/i18n-sync.js --set-file <json>` synchronizuje jawnie dostarczone pełne tłumaczenia; `--check` sprawdza parytet.
 - `ASSET_VERSION` w `js/app.js` wersjonuje żądania locale, partiali i modułów; analogiczne parametry głównych CSS/JS są w `index.html`.
 - `sw.js` precachuje wyłącznie statyczne zasoby aplikacji same-origin pod wersjonowanym `CACHE_NAME`, usuwa stare cache i nie zapisuje danych użytkownika ani zewnętrznych runtime OCR.

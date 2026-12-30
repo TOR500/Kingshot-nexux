@@ -149,6 +149,146 @@
     }
   }
 
+  const tutorialTimers = new WeakMap();
+  const tutorialStepKeys = ["scanGuideBody", "calcTutorialPasteInstructions", "calcTutorialReadOrder"];
+
+  function renderTutorialIllustration(target, step) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 300 112");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-hidden", "true");
+    const rect = (x, y, width, height, className, radius = 6) => {
+      const shape = document.createElementNS(ns, "rect");
+      shape.setAttribute("x", x);
+      shape.setAttribute("y", y);
+      shape.setAttribute("width", width);
+      shape.setAttribute("height", height);
+      shape.setAttribute("rx", radius);
+      shape.setAttribute("class", className);
+      svg.appendChild(shape);
+    };
+    const text = (x, y, value, className) => {
+      const label = document.createElementNS(ns, "text");
+      label.setAttribute("x", x);
+      label.setAttribute("y", y);
+      label.setAttribute("class", className);
+      label.textContent = value;
+      svg.appendChild(label);
+    };
+
+    rect(58, 7, 184, 98, "tutorial-frame", 12);
+    rect(69, 18, 162, 76, "tutorial-screen", 6);
+    if (step === 0) {
+      rect(79, 28, 142, 14, "tutorial-highlight", 4);
+      rect(82, 49, 58, 34, "tutorial-line", 4);
+      rect(148, 49, 62, 8, "tutorial-line", 4);
+      rect(148, 62, 52, 8, "tutorial-line", 4);
+      rect(148, 75, 42, 8, "tutorial-line", 4);
+    } else if (step === 1) {
+      rect(82, 28, 136, 50, "tutorial-highlight", 6);
+      rect(91, 43, 37, 22, "tutorial-key", 5);
+      rect(135, 43, 72, 22, "tutorial-key", 5);
+      rect(106, 82, 89, 5, "tutorial-line", 3);
+    } else {
+      rect(82, 27, 136, 15, "tutorial-highlight", 4);
+      [0, 1, 2].forEach(index => {
+        const y = 49 + index * 15;
+        rect(84, y, 13, 11, "tutorial-rank", 5);
+        text(88, y + 9, String(index + 1), "tutorial-rank-number");
+        rect(104, y + 2, 108 - index * 12, 7, "tutorial-line", 4);
+      });
+    }
+    target.replaceChildren(svg);
+  }
+
+  function setTutorialStep(card, step) {
+    const tutorial = card.querySelector(":scope > .calc-tutorial");
+    if (!tutorial) return;
+    const current = Math.max(0, Math.min(2, step));
+    tutorial.dataset.step = String(current + 1);
+    const copy = tutorial.querySelector(".calc-tutorial-copy");
+    copy.dataset.i18n = tutorialStepKeys[current];
+    copy.textContent = t(tutorialStepKeys[current]);
+    tutorial.querySelectorAll("[data-calc-tutorial-step]").forEach(button => {
+      const active = Number(button.dataset.calcTutorialStep) === current;
+      button.setAttribute("aria-pressed", String(active));
+    });
+    renderTutorialIllustration(tutorial.querySelector(".calc-tutorial-visual"), current);
+  }
+
+  function stopTutorial(card) {
+    const timer = tutorialTimers.get(card);
+    if (timer) window.clearInterval(timer);
+    tutorialTimers.delete(card);
+  }
+
+  function initializeCalculatorTutorial(card, output) {
+    if (card.querySelector(":scope > .calc-tutorial")) return;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "btn-sm";
+    toggle.dataset.i18n = "calcHowToUse";
+    toggle.textContent = t("calcHowToUse");
+    toggle.setAttribute("aria-expanded", "false");
+    const tutorialId = `calcTutorial-${output.id}`;
+    toggle.setAttribute("aria-controls", tutorialId);
+
+    const panel = document.createElement("section");
+    panel.className = "calc-tutorial hidden";
+    panel.id = tutorialId;
+    panel.dataset.step = "1";
+    const heading = document.createElement("h3");
+    heading.dataset.i18n = "calcTutorialTitle";
+    heading.textContent = t("calcTutorialTitle");
+    const visual = document.createElement("div");
+    visual.className = "calc-tutorial-visual";
+    const copy = document.createElement("p");
+    copy.className = "calc-tutorial-copy";
+    copy.setAttribute("aria-live", "polite");
+    const controls = document.createElement("div");
+    controls.className = "calc-tutorial-controls";
+    const controlButton = (key, action) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-sm";
+      button.dataset.i18n = key;
+      button.textContent = t(key);
+      button.addEventListener("click", action);
+      return button;
+    };
+    const stepButtons = tutorialStepKeys.map((_, index) => controlButton(
+      `calcTutorialStep${index + 1}`,
+      () => {
+        stopTutorial(card);
+        setTutorialStep(card, index);
+      }
+    ));
+    stepButtons.forEach((button, index) => {
+      button.dataset.calcTutorialStep = String(index);
+    });
+    const play = controlButton("calcTutorialPlay", () => {
+      stopTutorial(card);
+      tutorialTimers.set(card, window.setInterval(() => {
+        const next = Number(panel.dataset.step) % 3;
+        setTutorialStep(card, next);
+      }, 3000));
+    });
+    const pause = controlButton("calcTutorialPause", () => stopTutorial(card));
+    controls.append(...stepButtons, play, pause);
+    panel.append(heading, visual, copy, controls);
+
+    toggle.addEventListener("click", () => {
+      const open = panel.classList.toggle("hidden") === false;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (!open) stopTutorial(card);
+    });
+    const actions = card.querySelector(":scope > .calc-quick-actions");
+    (actions || card).appendChild(toggle);
+    card.appendChild(panel);
+    setTutorialStep(card, 0);
+  }
+
   function initializeCalculatorCard(card) {
     const output = card.querySelector(".res[id]");
     if (!output || !CALCULATOR_OUTPUT_IDS.has(output.id)) return;
@@ -187,6 +327,7 @@
 
     const description = card.querySelector(":scope > .calc-description");
     (description || heading || card.firstElementChild)?.insertAdjacentElement("afterend", actions);
+    initializeCalculatorTutorial(card, output);
     addAdvancedCalculatorFields(card);
     output.classList.add("calc-result-tile");
     showCalculatorResultContext(output);

@@ -42,6 +42,15 @@
       bearHigh: Object.freeze([5, 5, 90]),
       pvp: Object.freeze([50, 20, 30]),
       garrison: Object.freeze([60, 20, 20])
+    }),
+    backpackGoalRules: Object.freeze({
+      bear: Object.freeze({ formation: "bear", preferredTroop: "archer", gearFocus: "bear" }),
+      solo: Object.freeze({ formation: "pvp", gearFocus: "pvp" }),
+      hybrid: Object.freeze({ formation: null, gearFocus: null }),
+      arena: Object.freeze({ formation: null, gearFocus: null }),
+      garrison: Object.freeze({
+        formation: "garrison", preferredRoles: Object.freeze(["garrison", "leader"]), gearFocus: null
+      })
     })
   });
 })(window);

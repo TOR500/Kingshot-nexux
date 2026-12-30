@@ -87,38 +87,50 @@ test("configuration resolves a dotted GitHub Pages subpath", async ({ page }) =>
   expect(data.image).toBe(new URL("app-icon.svg", expected).href);
 });
 
-test("language alternates select real translations and canonical URLs", async ({ page }) => {
+test("language alternates select real translations and canonical URLs", async ({ browser }, testInfo) => {
   test.setTimeout(120000);
-  await page.addInitScript(() => {
-    localStorage.setItem("doa_lang", "fr");
-    if (new URLSearchParams(location.search).get("lang") === "invalid") {
-      localStorage.removeItem("doa_nexus_player_state_v2");
+  const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
+  const page = await context.newPage();
+  try {
+    await page.route("**/example.repo/**", async route => {
+      const url = new URL(route.request().url());
+      url.pathname = url.pathname.replace(/^\/example\.repo\//, "/");
+      const response = await route.fetch({ url: url.href });
+      await route.fulfill({ response });
+    });
+    await page.goto("/example.repo/?lang=pl", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => bootstrapReady);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.selectOption("#langSelect", "pl");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+    await expect(page.locator("#langSelect")).toHaveValue("pl");
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("doa_lang"))).toBe("pl");
+    let selectedLang = "pl";
+    for (const lang of languages) {
+      await page.goto(`/example.repo/?lang=${lang}`, { waitUntil: "domcontentloaded" });
+      await page.evaluate(() => bootstrapReady);
+      await page.waitForLoadState("load");
+      await expect(page.locator("html")).toHaveAttribute("lang", selectedLang);
+      await page.selectOption("#langSelect", lang);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.locator("#langSelect")).toHaveValue(lang);
+      await expect.poll(() => page.evaluate(() => localStorage.getItem("doa_lang"))).toBe(lang);
+      selectedLang = lang;
+      const base = new URL("/example.repo/", page.url()).href;
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${base}?lang=${lang}`);
+      for (const alternate of languages) {
+        await expect(page.locator(`link[hreflang="${alternate}"]`)).toHaveAttribute("href", `${base}?lang=${alternate}`);
+      }
+      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", base);
+      const locale = await (await page.request.get(`/locales/${lang}.json`)).json();
+      await expect(page.locator('[data-i18n="subTitle"]')).toHaveText(locale.subTitle);
     }
-  });
-  await page.route("**/example.repo/**", async route => {
-    const url = new URL(route.request().url());
-    url.pathname = url.pathname.replace(/^\/example\.repo\//, "/");
-    const response = await route.fetch({ url: url.href });
-    await route.fulfill({ response });
-  });
-  for (const lang of languages) {
-    await page.goto(`/example.repo/?lang=${lang}`, { waitUntil: "domcontentloaded" });
+    await page.goto("/example.repo/?lang=invalid&tracking=1", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => bootstrapReady);
     await page.waitForLoadState("load");
-    await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    await expect(page.locator("#langSelect")).toHaveValue(lang);
-    const base = new URL("/example.repo/", page.url()).href;
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${base}?lang=${lang}`);
-    for (const alternate of languages) {
-      await expect(page.locator(`link[hreflang="${alternate}"]`)).toHaveAttribute("href", `${base}?lang=${alternate}`);
-    }
-    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", base);
-    const locale = await (await page.request.get(`/locales/${lang}.json`)).json();
-    await expect(page.locator('[data-i18n="subTitle"]')).toHaveText(locale.subTitle);
+    await expect(page.locator("html")).toHaveAttribute("lang", selectedLang);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new URL("/example.repo/", page.url()).href);
+  } finally {
+    await context.close();
   }
-  await page.goto("/example.repo/?lang=invalid&tracking=1", { waitUntil: "domcontentloaded" });
-  await page.evaluate(() => bootstrapReady);
-  await page.waitForLoadState("load");
-  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new URL("/example.repo/", page.url()).href);
 });
