@@ -1,4 +1,4 @@
-const ASSET_VERSION = "50";
+const ASSET_VERSION = "52";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -18,6 +18,7 @@ const PLAYER_EVENT_WINDOW_KEY = "doa_advisor_pro_event_window_v1";
 const PLAYER_DIAGNOSIS_HISTORY_LIMIT = 5;
 const PLAYER_DIAGNOSIS_TEXT_LIMIT = 3000;
 const APP_MODULES = [
+  "js/kingshot-codex.js",
   "js/ocr.js",
   "js/game-math.js",
   "js/battle.js",
@@ -722,6 +723,7 @@ function loadDemoProfile() {
   });
   document.getElementById("manualProfileEditor")?.classList.remove("hidden");
   setProfileMode("demo");
+  window.loadTacticalDemoSnapshot?.(demoFields);
   refreshLocalizedOutputs();
   if (typeof runFullAudit === "function") runFullAudit();
   savePlayerState(true);
@@ -869,6 +871,7 @@ async function setLang(lang) {
     updateWargamePlan();
     renderOnboarding();
     window.refreshCalculatorLibrary?.();
+    window.refreshTacticalScanner?.();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
     currentLang = "en";
@@ -891,6 +894,7 @@ async function showApp() {
     appScreen.dataset.appLoaded = "true";
     runSafeInitStep("initializeTacticalTools", () => initializeTacticalTools());
     runSafeInitStep("loadSharedProfileFromHash", () => loadSharedProfileFromHash());
+    runSafeInitStep("initializeTacticalScanner", () => window.initializeTacticalScanner?.());
     runSafeInitStep("compareHeroes", () => compareHeroes());
     runSafeInitStep("initAdvisorPro", () => window.initAdvisorPro());
     runSafeInitStep("initUnifiedEvent", () => window.initUnifiedEvent?.());
@@ -1436,6 +1440,9 @@ function resetPlayerState() {
   const language = document.getElementById("langSelect");
   const languageBeforeReset = language ? language.value : currentLang;
   localStorage.removeItem(PLAYER_STATE_KEY);
+  localStorage.removeItem("doa_tactical_snapshot_v16a");
+  localStorage.removeItem("doa_tactical_goal_v16a");
+  window.resetTacticalScanner?.();
   localStorage.removeItem("titan_playstyle_v1");
   window.UnifiedAdvisor?.resetPlaystyle();
   localStorage.removeItem("doa_player_profile_v7");

@@ -1,0 +1,47 @@
+(function (root) {
+  "use strict";
+
+  const heroes = [
+    ["Jabel", 1, "cavalry", "mythic", ["garrison"]],
+    ["Chenko", 1, "cavalry", "epic", ["joiner"]],
+    ["Amane", 1, "archer", "epic", ["joiner"]],
+    ["Yeonwoo", 1, "archer", "epic", ["joiner"]],
+    ["Zoe", 2, "infantry", "mythic", ["garrison"]],
+    ["Hilde", 2, "cavalry", "mythic", ["garrison", "joiner"]],
+    ["Marlin", 2, "archer", "mythic", ["leader"]],
+    ["Petra", 3, null, null, []],
+    ["Eric", 3, null, null, []],
+    ["Jaeger", 3, null, null, []],
+    ["Alcar", 4, null, null, []],
+    ["Rosa", 4, null, null, []],
+    ["Margot", 4, null, null, []],
+    ["Vivian", 5, null, null, []],
+    ["Thrud", 5, null, null, []],
+    ["Long Fei", 5, null, null, []]
+  ].map(([name, generation, troop, rarity, roles]) =>
+    Object.freeze({ name, generation, troop, rarity, roles: Object.freeze(roles) }));
+
+  root.KINGSHOT_CODEX = Object.freeze({
+    heroes: Object.freeze(heroes),
+    troopTypes: Object.freeze(["infantry", "cavalry", "archer"]),
+    heroStarTiers: Object.freeze([1, 2, 3, 4, 5]),
+    heroGearSlots: Object.freeze(["chest", "gloves", "helmet", "boots"]),
+    exclusiveWeaponLevels: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+    chiefGearRanks: Object.freeze([
+      "green", "blue", "purple", "purple1", "purple2", "purple3",
+      "gold", "gold1", "gold2", "gold3", "red", "red3"
+    ]),
+    charmModel: Object.freeze({
+      slotsPerTroop: 6,
+      levels: Object.freeze(Array.from({ length: 22 }, (_, index) => index + 1)),
+      toolWeights: Object.freeze({ infantry: 1, archer: 0.98, cavalry: 1.22 }),
+      note: "tacticalCodexCharmModelNote"
+    }),
+    referenceFormations: Object.freeze({
+      bear: Object.freeze([10, 10, 80]),
+      bearHigh: Object.freeze([5, 5, 90]),
+      pvp: Object.freeze([50, 20, 30]),
+      garrison: Object.freeze([60, 20, 20])
+    })
+  });
+})(window);

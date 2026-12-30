@@ -379,7 +379,7 @@ test.describe("Smoke", () => {
     }
   });
 
-  test("OCR automatycznie uzupełnia profil i uruchamia audyt po wyborze zdjęcia", async ({ page }) => {
+  test("OCR pokazuje szkic do weryfikacji i stosuje tylko potwierdzone wartości", async ({ page }) => {
     await preparePage(page);
     await loginAs(page, MEMBER_PASSWORD);
     await page.evaluate(() => {
@@ -403,14 +403,21 @@ test.describe("Smoke", () => {
       { name: "governor-charms.png", mimeType: "image/png", buffer: pngSampleBuffer() }
     ]);
 
+    await expect(page.locator("#audPower")).toHaveValue("");
+    await expect(page.locator("#detected-audPower")).toHaveValue("80.5");
+    await page.locator("#scanApplyVerified").click();
     await expect(page.locator("#audPower")).toHaveValue("80.5");
     await expect(page.locator("#audVip")).toHaveValue("9");
     await expect(page.locator("#audTier")).toHaveValue("T11");
     await expect(page.locator("#trCount")).toHaveValue("15000");
     await expect(page.locator("#wTotal")).toHaveValue("1500000");
-    await expect(page.locator("#auditDashboard")).toBeVisible();
+    await expect(page.locator("#auditDashboard")).toBeHidden();
     const savedProfile = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_nexus_player_state_v2")));
     expect(savedProfile.fields.audVip.value).toBe("9");
+    const snapshot = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")));
+    expect(snapshot.verified).toBe(true);
+    expect(snapshot.fields.audVip).toBe(9);
+    expect(snapshot.fields).not.toHaveProperty("ch_inf_1");
   });
 
   test("duże liczby obsługują skróty i szybkie przyrosty", async ({ page }) => {

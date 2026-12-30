@@ -8,7 +8,8 @@
 - Widok audytu to `#tab-audit`; analiza kończy się w `#auditDashboard`, a podsumowanie statusu i eksport są w `#battleStatusTitle`, `#profileNextStepText`, `#copyAllianceReport` i `#downloadCommanderCard`.
 - Mini-Andrzej jest montowany z `partials/app-screen.html` w `#miniAndrzej`; `js/app.js` obsługuje routing tematów, plan Wargame i stan `aria-pressed`.
 - Przewodnik wydarzeń `#advisorEventSchedule` prowadzi do istniejących kalkulatorów; skrót punktacji wybiera tryb KvK/HoG lub Alliance Mobilization i przywraca zapisane stawki dla danego trybu.
-- `js/ocr.js` kolejkuje pliki wyłącznie w pamięci, lokalnie sprawdza ich jakość, a dopiero podczas rozpoznawania pobiera Tesseract i dane językowe z CDN.
+- `js/ocr.js` kolejkuje pliki wyłącznie w pamięci, lokalnie sprawdza ich jakość, a dopiero podczas rozpoznawania pobiera Tesseract i dane językowe z CDN. Odczyty OCR pozostają szkicem do ręcznej weryfikacji; dopiero akcja `#scanApplyVerified` aktualizuje pasujące wejścia kalkulatorów.
+- `js/kingshot-codex.js` udostępnia `window.KINGSHOT_CODEX`: nazwy bohaterów z referencji aplikacji, typy wojsk, zakresy gwiazdek/ekwipunku/broni, rangi Chief Gear, wagi kolejki Charmów oznaczone jako model kalkulatora oraz udokumentowane formacje bez dopisywania brakujących bonusów.
 - `js/calculators.js` zawiera audyt gracza i narzędzia eventowe; dla matematyki gry źródłem prawdy pozostaje `docs/kingshot-mechanics.md`, a ograniczenia wiedzy opisuje `docs/kingshot-meta-encyclopedia.md`.
 
 ## Istotne selektory DOM
@@ -16,7 +17,7 @@
 - Start i widok: `#appScreen`, `#langSelect`, `#playerView`, `#quickSearchOpen`, `#quickSearchDialog`.
 - Profil i audyt: `#profileModeBadge`, `#profileWelcome`, `#manualProfileEditor`, `#auditDashboard`, `#auditFindings`, `#auditShareText`, `#profileNextStepText`.
 - Doradca: `#advisorToggle`, `#miniAndrzej`, `#advisorTopics`, `#advisorResult`, `#wargameStage`, `#wargameProfile`, `#wargamePlan`.
-- OCR: `#multiImgInput`, `#dropZone`, `#scanGallery`, `#ocrProgressWrap`, `#scanSummaryBox`.
+- OCR: `#multiImgInput`, `#dropZone`, `#scanGallery`, `#ocrProgressWrap`, `#scanSummaryBox`, `#detectedFieldsGrid`, `#detectedHeroFields`, `#scanApplyVerified`, `#tacticalGoalSelector`, `#tacticalReadiness`, `#tacticalCodex`.
 - Event i ustawienia: `#ev-*`, `[data-calc-action]`, `#stateSaveBtn`, `#stateExportBtn`, `#stateImportBtn`, `#stateResetBtn`.
 
 ## Pamięć przeglądarki
@@ -37,6 +38,7 @@
 - `doa_calc_favorites_v1` — lokalna lista identyfikatorów ulubionych z 21 istniejących kalkulatorów.
 - `doa_calc_history_v1` — maksymalnie 10 lokalnych wpisów: identyfikator kalkulatora, bezpieczne podsumowanie wyniku, znacznik czasu, tryb demo, wejścia kalkulatora i surowe skończone wyniki liczbowe. Nazwy, listy rosterów i listy graczy nie są utrwalane; wspólny `js/unified-advisor.js` waliduje i udostępnia ustrukturyzowane wpisy obu widokom doradcy. Reset profilu usuwa oba klucze.
 - `doa_war_room_roster_v1` — wyłącznie lokalna lista maks. 40 zweryfikowanych graczy z kodów `WR1:`; nie przechowuje surowych kodów. `doa_v15_tools_settings_v1` zachowuje lokalną rolę, jawny skład/moc marszu i cel gracza; reset profilu usuwa obie wartości.
+- `doa_tactical_snapshot_v16a` przechowuje wyłącznie jawnie zatwierdzone pola OCR/edytowane dane bohaterów, aktualny preset marszu i oznaczenie demo; nie zapisuje obrazów ani surowego tekstu OCR. `doa_tactical_goal_v16a` przechowuje wybór celu; reset profilu usuwa oba klucze.
 - `js/v15-tools.js` obsługuje tokeny gotowości Base64/JSON, lokalny War Room i mapę celów. Suma mocy kont korzysta z wpisanej mocy profilu w M; suma mocy marszu uwzględnia wyłącznie oddzielnie wpisane wartości, a wpisy demo nie wchodzą do sum.
 - War Room używa `#warRoom`, `#warReadinessCodes`, `#warRoomRows` i `#warRoomExport`; mapa celów używa `#personalGoalRoadmap`, `#goalMetric`, `#goalTarget` i `#goalRoadmapProgress`. Mapa czerpie tylko z mocy profilu albo walidowanych, nie-demo wyników `doa_calc_history_v1`.
 - Odczyt raportu głównego i Mini-Andrzeja korzysta z `window.speechSynthesis` w `js/v15-tools.js`; język głosu pochodzi z `document.documentElement.lang`, a brak API pokazuje lokalizowany toast.
@@ -78,6 +80,7 @@
 | `js/calc-engine.js` | Idempotentne UX 21 kart, demo, zaawansowane pola, kopiowanie i scenariusze A/B |
 | `js/calc-library.js` | Ulubione, tekstowa historia lokalna i przykładowe presety proporcji użytkownika |
 | `js/ocr.js` | Lokalny preprocess i leniwe rozpoznawanie Tesseract |
+| `js/kingshot-codex.js` | Referencyjne dane bohaterów, typów wojsk, rang/slotów oraz źródłowych formacji taktycznych |
 | `js/advisor-pro.js` | Wyszukiwarka synonimów, ostatnie diagnozy, szablony R4/R5 i sprint UTC |
 | `js/unified-advisor.js` | Wspólny kontekst profilu i zweryfikowanej historii kalkulatorów dla obu widoków doradcy |
 | `js/unified-event.js` | Zegar UTC i ręczny wybór wydarzenia oraz fazy, z przejściem do istniejących kalkulatorów |

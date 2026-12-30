@@ -678,7 +678,7 @@ async function verifyOcrFlow(page) {
     let capture = 0;
     const charmLevels = Array.from({ length: 18 }, () => "Charm Level 4").join(" ");
     const texts = [
-      "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000 Infantry Chest Lv 60 Gloves Lv 58 Helmet Lv 40 Boots Lv 40 Mastery 6",
+      "Power 80.5M VIP 9 Troop Tier T11 Troops 15,000 Wounded 1,500,000 Infantry Chest Lv 60 Gloves Lv 58 Helmet Lv 40 Boots Lv 40 Mastery 6; Jabel 5 stars Hero Gear Lv 40 Exclusive Weapon +3; Chenko 4 stars Hero Gear Lv 30 Exclusive Weapon +2; Amane 3 stars Hero Gear Lv 25 Exclusive Weapon +1; Chief Gear Slot 1 Gold",
       "Archer Helmet Lv 65 Boots Lv 65 Chest Lv 45 Gloves Lv 45 Mastery 7",
       charmLevels,
       "Moc 80.5M Poziom VIP 9 Poziom wojsk T11 Wojska 15,000 Ranni 1,500,000 Mithril 12 Zdrowie Piechoty 346.1% Zabójczość Piechoty 156 360 Obrona Kawalerii 478.8% Dostępne wysłanie oddziałów 4 Prędkość leczenia 120.5% Prędkość szkolenia 95% Atak drużyny 320%"
@@ -704,23 +704,40 @@ async function verifyOcrFlow(page) {
     };
   });
   await page.selectOption("#ocrLanguage", "pol");
+  const healingSpeedBeforeOcr = await page.locator("#hSpeed").inputValue();
+  const trainingSpeedBeforeOcr = await page.locator("#trSpeed").inputValue();
   await page.setInputFiles("#multiImgInput", [
     { name: "account-stats-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
     { name: "account-archer-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
     { name: "governor-charms.png", mimeType: "image/png", buffer: pngSampleBuffer() },
     { name: "account-polish.png", mimeType: "image/png", buffer: pngSampleBuffer() }
   ]);
-  await expect(page.locator("#audPower")).toHaveValue("80.5");
-  await expect(page.locator("#audVip")).toHaveValue("9");
-  await expect(page.locator("#audTier")).toHaveValue("T11");
-  await expect(page.locator("#trCount")).toHaveValue("15000");
-  await expect(page.locator("#wTotal")).toHaveValue("1500000");
-  await expect(page.locator("#budMit")).toHaveValue("12");
-  await expect(page.locator("#infH")).toHaveValue("40");
-  await expect(page.locator("#arcC")).toHaveValue("45");
-  await expect(page.locator("#ch_cav_6")).toHaveValue("4");
-  await expect(page.locator("#hSpeed")).toHaveValue("120.5");
-  await expect(page.locator("#trSpeed")).toHaveValue("95");
+  await expect(page.locator("#audPower")).toHaveValue("");
+  await expect(page.locator("#scanSummaryBox")).toBeVisible();
+  await expect(page.locator("#detected-audPower")).toHaveValue("80.5");
+  await expect(page.locator("#detected-ch_cav_6")).toHaveCount(0);
+  await expect(page.locator("#scanHero0name")).toHaveValue("Jabel");
+  await expect(page.locator("#scanHero0stars")).toHaveValue("5");
+  await expect(page.locator("#scanHero0weapon")).toHaveValue("3");
+  await expect(page.locator("#scanHero1name")).toHaveValue("Chenko");
+  await expect(page.locator("#scanHero1stars")).toHaveValue("4");
+  await expect(page.locator("#scanHero2name")).toHaveValue("Amane");
+  await expect(page.locator("#scanHero2stars")).toHaveValue("3");
+  expect(await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_v16a"))).toBeNull();
+  await expect(page.locator("#audVip")).toHaveValue("");
+  await expect(page.locator("#detected-audVip")).toHaveValue("9");
+  await expect(page.locator("#detected-audTier")).toHaveValue("T11");
+  await expect(page.locator("#detected-chiefGearSlot1")).toHaveValue("gold");
+  await expect(page.locator("#detected-trCount")).toHaveValue("15000");
+  await expect(page.locator("#detected-wTotal")).toHaveValue("1500000");
+  await expect(page.locator("#detected-budMit")).toHaveValue("12");
+  await expect(page.locator("#detected-infH")).toHaveValue("40");
+  await expect(page.locator("#detected-arcC")).toHaveValue("45");
+  await expect(page.locator("#infH")).toHaveValue("");
+  await expect(page.locator("#hSpeed")).toHaveValue(healingSpeedBeforeOcr);
+  await expect(page.locator("#trSpeed")).toHaveValue(trainingSpeedBeforeOcr);
+  await expect(page.locator("#detected-hSpeed")).toHaveValue("120.5");
+  await expect(page.locator("#detected-trSpeed")).toHaveValue("95");
   await expect(page.locator("#ocrStatsGrid")).toContainText("346.1%");
   await expect(page.locator("#ocrStatsGrid")).toContainText("156,360");
   await expect(page.locator("#ocrStatsGrid")).toContainText("478.8%");
@@ -728,12 +745,65 @@ async function verifyOcrFlow(page) {
   expect(await page.evaluate(() => window.__ocrCanvasCheck.width)).toBeLessThanOrEqual(1200);
   expect(await page.evaluate(() => window.__ocrCanvasCheck.grayscale)).toBe(true);
   expect(await page.evaluate(() => window.__ocrProgressAtHalf)).toMatch(/^4\/4 · \d+%$/);
-  await expect(page.locator("#auditDashboard")).toBeVisible();
-  await expect(page.locator("#auditShareText")).toBeVisible();
+  await page.locator("#scanApplyVerified").click();
+  await expect(page.locator("#audPower")).toHaveValue("80.5");
+  await expect(page.locator("#audVip")).toHaveValue("9");
+  await expect(page.locator("#audTier")).toHaveValue("T11");
+  await expect(page.locator("#chiefGearSlot1")).toHaveValue("gold");
+  await expect(page.locator("#hSpeed")).toHaveValue("120.5");
+  await expect(page.locator("#trSpeed")).toHaveValue("95");
+  await expect(page.locator("#trCount")).toHaveValue("15000");
+  await expect(page.locator("#wTotal")).toHaveValue("1500000");
+  await expect(page.locator("#budMit")).toHaveValue("12");
+  await expect(page.locator("#infH")).toHaveValue("40");
+  await expect(page.locator("#arcC")).toHaveValue("45");
+  await expect(page.locator("#ch_cav_6")).toHaveValue("");
+  const snapshot = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")));
+  expect(snapshot.verified).toBe(true);
+  expect(snapshot.demo).toBe(false);
+  expect(snapshot.fields.InfantryHealth).toBe(346.1);
+  expect(snapshot.fields.CavalryDefense).toBe(478.8);
+  expect(snapshot.fields.chiefGearSlot1).toBe("gold");
+  expect(snapshot.heroes.map(hero => [hero.name, hero.stars, hero.gear, hero.weapon])).toEqual([
+    ["Jabel", "5", "40", "3"], ["Chenko", "4", "30", "2"], ["Amane", "3", "25", "1"]
+  ]);
+  await page.click(".tabs .tab[data-section='tactics']");
+  await page.selectOption("#mMode", "pvp");
+  await page.click(".tabs .tab[data-section='audit']");
+  await page.locator('[data-tactical-mode="garrison"]').click();
+  await expect(page.locator("#tacticalReadiness")).toContainText("60/20/20");
+  await expect(page.locator("#auditDashboard")).toBeHidden();
+  await page.selectOption("#langSelect", "pl");
+  await expect(page.locator("#ocrStatsGrid")).toContainText("Zdrowie piechoty");
+  await page.selectOption("#langSelect", "en");
   await assertNoNaNOrUndefined(page, "po OCR");
 }
 
 test.describe("Full UX behavioral audit", () => {
+  test("scanner modes, explicit demo state, and local codex are accessible", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.locator("#tab-scanner").scrollIntoViewIfNeeded();
+    await expect(page.locator("#tacticalGoalSelector [data-tactical-mode]")).toHaveCount(5);
+    for (const mode of ["bear", "solo", "hybrid", "arena", "garrison"]) {
+      await page.locator(`[data-tactical-mode="${mode}"]`).click();
+      await expect(page.locator(`[data-tactical-mode="${mode}"]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#tacticalReadiness")).toContainText("Upload screenshots");
+    }
+    await page.locator("#tacticalCodex").locator("summary").click();
+    await expect(page.locator("#tacticalCodexContent")).toContainText("Jabel");
+    await expect(page.locator("#tacticalCodexContent")).toContainText("10/10/80");
+    await page.locator(".scanner-guide summary").click();
+    await expect(page.locator("#scanGuideBody")).toContainText("Commander Profile");
+    await page.locator("#auditLoadDemo").click();
+    await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")).demo)).toBe(true);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+    await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");
+    await page.evaluate(() => resetPlayerState());
+    expect(await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_v16a"))).toBeNull();
+  });
+
   test("invalid transfer code does not change the profile", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.click(".tabs .tab[data-section='events']");
@@ -1926,6 +1996,8 @@ test.describe("Full UX behavioral audit", () => {
       mimeType: "image/png",
       buffer: pngSampleBuffer()
     });
+    await expect(page.locator("#scanApplyVerified")).toBeVisible();
+    await page.locator("#scanApplyVerified").click();
     await expect(page.locator("#mCap")).toHaveValue("156360");
   });
 

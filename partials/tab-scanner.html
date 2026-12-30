@@ -19,6 +19,12 @@
       <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDescription">
         Wybierz z galerii zrzuty ekranu z ekwipunkiem Szefa, bohaterami lub plecakiem. Dane zostaną rozpoznane i użyte do uzupełnienia kalkulatorów oraz audytu.
       </p>
+      <ol class="scanner-steps">
+        <li data-i18n="scanStepScreenshots"></li>
+        <li data-i18n="scanStepGoal"></li>
+        <li data-i18n="scanStepReadiness"></li>
+      </ol>
+      <h3 class="scanner-step-title" data-i18n="scanStepScreenshots"></h3>
       <div class="grid2">
         <div>
           <label for="ocrLanguage" data-i18n="scanOcrLanguage">OCR language</label>
@@ -28,12 +34,16 @@
           </select>
         </div>
       </div>
-      <div id="dropZone" class="drop-zone" onclick="document.getElementById('multiImgInput').click()">
+      <details class="ux-advanced scanner-guide">
+        <summary class="btn-sm" data-i18n="scanGuideTitle"></summary>
+        <p id="scanGuideBody" data-i18n="scanGuideBody"></p>
+      </details>
+      <label id="dropZone" class="drop-zone" for="multiImgInput" tabindex="0">
         <div style="font-size:28px;margin-bottom:6px">🖼️ ➕ 📄</div>
         <strong style="color:var(--accent);font-size:14px" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
-      </div>
+      </label>
       <button type="button" id="manualProfileShortcut" class="btn-sm" onclick="openManualProfile()" data-i18n="manualProfileAction">Enter values manually</button>
       <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
       <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
@@ -47,14 +57,42 @@
       <div id="scanSummaryBox" class="res hidden">
         <strong style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
+        <details class="ux-advanced scanner-editor">
+          <summary data-i18n="scanHeroDetailsTitle"></summary>
+          <p data-i18n="scanHeroDetailsHint"></p>
+          <div id="detectedHeroFields" class="scanner-hero-fields"></div>
+          <button type="button" class="btn-sm" id="scanAddHero" data-i18n="scanAddHero"></button>
+        </details>
         <div id="ocrStatsBlock" class="hidden">
           <strong class="ocr-stats-title" data-i18n="ocrDetectedStats">Recognized combat stats</strong>
           <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
         </div>
+        <p class="scanner-verification-note" data-i18n="scanVerificationNote"></p>
+        <button type="button" class="btn" id="scanApplyVerified" data-i18n="scanApplyVerified"></button>
         <details style="margin-top:10px;font-size:12px;color:var(--muted)">
           <summary style="cursor:pointer;color:var(--info)" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
           <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
         </details>
       </div>
+      <section class="scanner-tactical-step" aria-labelledby="scanGoalTitle">
+        <h3 id="scanGoalTitle" class="scanner-step-title" data-i18n="scanStepGoal"></h3>
+        <p data-i18n="scanGoalHint"></p>
+        <div id="tacticalGoalSelector" class="tactical-goals" role="group" data-i18n-aria-label="marchMode">
+          <button type="button" data-tactical-mode="bear" data-i18n="marchModeBear" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="solo" data-i18n="scanGoalSolo" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="hybrid" data-i18n="scanGoalHybrid" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="arena" data-i18n="scanGoalArena" aria-pressed="false"></button>
+          <button type="button" data-tactical-mode="garrison" data-i18n="scanGoalGarrison" aria-pressed="false"></button>
+        </div>
+      </section>
+      <section class="scanner-tactical-step" aria-labelledby="scanReadinessTitle">
+        <h3 id="scanReadinessTitle" class="scanner-step-title" data-i18n="scanStepReadiness"></h3>
+        <p id="tacticalReadiness" class="tactical-readiness" role="status" aria-live="polite"></p>
+      </section>
+      <details class="ux-advanced scanner-codex" id="tacticalCodex">
+        <summary data-i18n="tacticalCodexTitle"></summary>
+        <p data-i18n="tacticalCodexHint"></p>
+        <div id="tacticalCodexContent"></div>
+      </details>
     </div>
   </div>
