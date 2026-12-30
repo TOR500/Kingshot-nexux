@@ -1090,7 +1090,15 @@ function renderBackpackAllocator(snapshot, goal) {
 
   const warning = key => {
     const item = document.createElement("li");
-    item.textContent = t(key);
+    if (["backpackUnknownHero", "backpackUnmodeledMaterials", "backpackNoRoleMatch"].includes(key)) {
+      item.className = "tactical-fix-first";
+      const badge = document.createElement("strong");
+      badge.className = "badge warning";
+      badge.textContent = t("v17FirstReview");
+      const message = document.createElement("span");
+      message.textContent = t(key);
+      item.append(badge, message);
+    } else item.textContent = t(key);
     mistakes.appendChild(item);
   };
   if (!snapshot) {
@@ -1262,22 +1270,26 @@ function renderTacticalReadiness() {
   if (!snapshot) {
     result.textContent = t("tacticalNoVerifiedSnapshot");
     renderBackpackAllocator(null, "");
+    window.refreshTacticalAdvisor?.();
     return;
   }
   if (snapshot.demo) {
     result.textContent = t("tacticalDemoReadiness");
     renderBackpackAllocator(snapshot, "");
+    window.refreshTacticalAdvisor?.();
     return;
   }
   if (!Object.keys(snapshot.fields).length && !snapshot.heroes.some(hero => hero.name)) {
     result.textContent = t("tacticalNoVerifiedSnapshot");
     renderBackpackAllocator(snapshot, "");
+    window.refreshTacticalAdvisor?.();
     return;
   }
   const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
   if (!goal) {
     result.textContent = t("tacticalChooseMode");
     renderBackpackAllocator(snapshot, "");
+    window.refreshTacticalAdvisor?.();
     return;
   }
   renderBackpackAllocator(snapshot, goal);
@@ -1322,6 +1334,7 @@ function renderTacticalReadiness() {
   } else {
     result.textContent = t("tacticalNoMismatch");
   }
+  window.refreshTacticalAdvisor?.();
 }
 
 function applyVerifiedSnapshot() {
@@ -1361,6 +1374,8 @@ function setTacticalGoal(goal) {
   }
   document.querySelectorAll("[data-tactical-mode]").forEach(button =>
     button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === goal)));
+  const modeSelect = document.getElementById("wargameCombatMode");
+  if (modeSelect) modeSelect.value = goal;
   renderTacticalReadiness();
 }
 
@@ -1416,6 +1431,8 @@ function initializeTacticalScanner() {
   if (["bear", "solo", "hybrid", "arena", "garrison"].includes(goal)) {
     document.querySelectorAll("[data-tactical-mode]").forEach(button =>
       button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === goal)));
+    const modeSelect = document.getElementById("wargameCombatMode");
+    if (modeSelect) modeSelect.value = goal;
   }
   document.querySelectorAll("[data-tactical-mode]").forEach(button =>
     button.addEventListener("click", () => setTacticalGoal(button.dataset.tacticalMode)));
@@ -1452,4 +1469,5 @@ window.refreshTacticalScanner = refreshTacticalScanner;
 window.resetTacticalScanner = resetTacticalScanner;
 window.loadTacticalDemoSnapshot = loadTacticalDemoSnapshot;
 window.setTacticalGoal = setTacticalGoal;
+window.readTacticalSnapshot = readTacticalSnapshot;
 

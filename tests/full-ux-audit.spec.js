@@ -876,6 +876,72 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#backpackMistakes")).toContainText(await page.evaluate(() => t("backpackNoRoleMatch")));
   });
 
+  test("V17 squad, contextual Q&A, and share output stay bounded to the verified snapshot", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+        version: 1, verified: true, demo: false, savedAt: "", marchMode: "", customFormation: null,
+        goal: "bear",
+        fields: {
+          budHam: 20, budMit: 3, widOwned: 20, cGuides: 100, cDesigns: 100, cSecrets: 0,
+          arcH: 10, arcB: 8, arcC: 12, arcG: 11, infC: 14, infG: 13, cavH: 15,
+          ch_arc_1: 1
+        },
+        heroes: [
+          { name: "Jabel", stars: "2", gear: "20", weapon: "" },
+          { name: "Amane", stars: "3", gear: "25", weapon: "0" },
+          { name: "Zoe", stars: "2", gear: "20", weapon: "1" },
+          { name: "Marlin", stars: "3", gear: "25", weapon: "1" },
+          { name: "Hilde", stars: "2", gear: "20", weapon: "1" }
+        ]
+      }));
+      setTacticalGoal("bear");
+    });
+    await expect(page.locator("#tacticalSquadRecommendation li")).toHaveCount(5);
+    await expect(page.locator("#tacticalSquadRecommendation li").first()).toContainText("Amane");
+    await expect(page.locator("#tacticalSquadRecommendation li").first()).toContainText("Backline candidate");
+    await expect(page.locator("#tacticalSquadBuilder")).toContainText("not a guaranteed optimum");
+    await expect(page.locator("#tacticalSquadBuilder .tactical-fix-first")).toContainText("Jabel");
+
+    await page.locator("#advisorToggle").click();
+    await ensureDetailsOpen(page.locator("#miniAdvisorTools"));
+    await page.selectOption("#wargameCombatMode", "solo");
+    await page.locator("#wargameQuestion").fill("What should I check for Solo PvP?");
+    await page.locator("#wargameQuestion").press("Enter");
+    await expect(page.locator("#wargameAnswer")).toContainText("50/20/30");
+    await expect(page.locator("#wargameAnswer")).toContainText("not an optimum");
+    await page.locator("[data-i18n='v17QuestionSpend']").click();
+    await expect(page.locator("#wargameAnswer")).toContainText("Supported backpack priorities");
+    await expect(page.locator("#wargameAnswer")).not.toContainText(/NaN|undefined|Infinity/);
+
+    for (const language of ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"]) {
+      await page.selectOption("#langSelect", language);
+      await expect(page.locator("#tacticalSquadTitle")).not.toHaveText("v17SquadTitle");
+      await expect(page.locator("#tacticalSquadBuilder")).not.toContainText("TODO_v17");
+    }
+    await page.selectOption("#langSelect", "en");
+    const discordLines = await page.evaluate(() => TacticalAdvisor.getDiscordLines().join("\n"));
+    expect(discordLines).toContain("Solo PvP Strike");
+    expect(discordLines).toContain("Amane");
+    expect(discordLines).toContain("Top 3 Supported Priorities");
+    const discordExport = await page.evaluate(() => UnifiedAdvisor.shareText());
+    expect(discordExport).toContain("50/20/30");
+    expect(discordExport).toContain("Amane");
+    expect(discordExport).toContain("Top 3 Supported Priorities");
+    await page.evaluate(() => {
+      document.getElementById("audNick").value = "Verified commander";
+      setProfileMode("user");
+      updateBattleStatus();
+    });
+    await page.locator("#downloadCommanderCard").click();
+    await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Amane");
+    await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("50/20/30");
+    for (const width of [375, 390, 412, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 800 });
+      await assertNoHorizontalOverflow(page, `V17 tactical panel ${width}px`);
+    }
+  });
+
   test("invalid transfer code does not change the profile", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await page.click(".tabs .tab[data-section='events']");

@@ -728,7 +728,12 @@
 
   function shareText() {
     const { root, snapshot, demo } = buildBriefing({ demo: demoVisible });
-    if (demo) return `${window.SITE_CONFIG?.brand || "TITAN NEXUS"}\n${root.innerText || root.textContent || ""}`;
+    const tacticalLines = window.TacticalAdvisor?.getDiscordLines() || [];
+    if (demo) return [
+      window.SITE_CONFIG?.brand || "TITAN NEXUS",
+      root.innerText || root.textContent || "",
+      ...tacticalLines
+    ].filter(Boolean).join("\n");
     const parts = [window.SITE_CONFIG?.brand || "TITAN NEXUS", translate("wargameTitle"),
       translate(snapshot.player.status === "user" || snapshot.liveHistory.length ?
         "unifiedAdvisorStateReal" : "unifiedAdvisorStateNoData")];
@@ -749,6 +754,7 @@
         "unifiedAdvisorNoBottleneck" : "unifiedAdvisorNeedHistory"));
     }
     if (snapshot.player.status === "user" && snapshot.player.t11) parts.push(t11Diagnosis(snapshot.player));
+    parts.push(...tacticalLines);
     if (snapshot.liveHistory.length) {
       const latest = snapshot.liveHistory[0];
       parts.push(`${translate("calcHistoryTitle")}: ${translate(CALCULATORS[latest.id].label, "calcDetailsLabel")}`);

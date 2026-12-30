@@ -30,6 +30,7 @@
       rank: document.getElementById("audRankBadge")?.textContent.trim() || "",
       nextStep: document.getElementById("profileNextStepText")?.textContent.trim() ||
         translate("profileNextStepEmpty"),
+      tactical: window.TacticalAdvisor?.getBrief() || null,
       mode: getProfileMode(),
       hasData: Boolean(status.hasData)
     };
@@ -228,36 +229,90 @@
       [translate("commanderFurnace"), status.furnace],
       [translate("auditTroopTier"), status.tier],
       [translate("ownedTruegold"), status.truegold],
-      [translate("pointsSpeed"), status.speedups],
       [translate("commanderReadiness"), status.kvk]
     ].filter(([, value]) => value);
 
     let y = 202;
-    ctx.font = "600 20px system-ui,sans-serif";
+    ctx.font = "600 17px system-ui,sans-serif";
     for (const [label, value] of rows) {
       ctx.fillStyle = "#94a3b8";
-      ctx.fillText(fitText(ctx, label, 350), 70, y);
+      ctx.fillText(fitText(ctx, label, 240), 70, y);
       ctx.fillStyle = "#f8fafc";
-      ctx.fillText(fitText(ctx, value, 650), 455, y);
-      y += 35;
+      ctx.fillText(fitText(ctx, value, 270), 320, y);
+      y += 31;
     }
 
-    const nextY = Math.max(485, y + 5);
+    const nextY = Math.max(448, y + 8);
     ctx.fillStyle = "#38bdf8";
-    ctx.font = "700 21px system-ui,sans-serif";
+    ctx.font = "700 18px system-ui,sans-serif";
     ctx.fillText(translate("profileNextStep"), 70, nextY);
     ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui,sans-serif";
-    wrapText(ctx, status.nextStep, 70, nextY + 34, 1040, 27, 2);
+    ctx.font = "15px system-ui,sans-serif";
+    wrapText(ctx, status.nextStep, 70, nextY + 26, 500, 22, 3);
+
+    const tactical = status.tactical;
+    const columnX = 650;
+    const columnWidth = 480;
+    let tacticalY = 202;
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 17px system-ui,sans-serif";
+    ctx.fillText(fitText(ctx, translate("scanStepGoal"), columnWidth), columnX, tacticalY);
+    tacticalY += 25;
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "600 16px system-ui,sans-serif";
+    const tacticalMode = tactical?.modeLabel || translate("backpackUnknown");
+    const tacticalFormation = tactical?.formation ?
+      ` · ${translate("battleFormation")}: ${tactical.formation}` : "";
+    ctx.fillText(fitText(ctx, `${tacticalMode}${tacticalFormation}`, columnWidth), columnX, tacticalY);
+    tacticalY += 32;
+    if (tactical?.demo) {
+      ctx.fillStyle = "#a855f7";
+      ctx.font = "700 13px system-ui,sans-serif";
+      ctx.fillText(fitText(ctx, translate("v17AnswerDemo"), columnWidth), columnX, tacticalY);
+      tacticalY += 20;
+    }
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 17px system-ui,sans-serif";
+    ctx.fillText(fitText(ctx, translate("v17SquadTitle"), columnWidth), columnX, tacticalY);
+    tacticalY += 22;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "14px system-ui,sans-serif";
+    const heroes = tactical?.heroes || [];
+    if (heroes.length) {
+      heroes.forEach(hero => {
+        ctx.fillText(fitText(ctx, `${hero.name} · ${translate(hero.positionKey)}`, columnWidth), columnX, tacticalY);
+        tacticalY += 22;
+      });
+    } else {
+      ctx.fillText(fitText(ctx, translate("v17SquadNoHeroes"), columnWidth), columnX, tacticalY);
+      tacticalY += 22;
+    }
+    tacticalY = Math.max(tacticalY + 5, 414);
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "700 15px system-ui,sans-serif";
+    ctx.fillText(fitText(ctx, translate("v17FirstReview"), columnWidth), columnX, tacticalY);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "13px system-ui,sans-serif";
+    tacticalY = wrapText(ctx, tactical?.firstReview || translate("v17NoSupportedTrap"),
+      columnX, tacticalY + 19, columnWidth, 18, 2);
+    tacticalY = Math.max(tacticalY + 3, 474);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 15px system-ui,sans-serif";
+    ctx.fillText(fitText(ctx, translate("v17TopPriorities"), columnWidth), columnX, tacticalY);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "12px system-ui,sans-serif";
+    (tactical?.priorities || []).slice(0, 3).forEach((priority, index) => {
+      ctx.fillText(fitText(ctx, `${index + 1}. ${priority}`, columnWidth), columnX, tacticalY + 20 + index * 19);
+    });
 
     ctx.strokeStyle = "rgba(255,255,255,.12)";
     ctx.beginPath();
-    ctx.moveTo(62, 568);
-    ctx.lineTo(1138, 568);
+    ctx.moveTo(62, 574);
+    ctx.lineTo(1138, 574);
     ctx.stroke();
     ctx.fillStyle = "#93c5fd";
     ctx.font = "16px system-ui,sans-serif";
-    ctx.fillText(fitText(ctx, getApplicationUrl(), 1060), 70, 600);
+    ctx.fillText(fitText(ctx, getApplicationUrl(), 1060), 70, 604);
   }
 
   function getApplicationUrl() {
@@ -282,6 +337,7 @@
       translate(status.mode === "demo" ? "profileModeDemo" : "profileModeUser"),
       ...items.map(([label, value]) => `${label} ${value}`),
       `${translate("profileNextStep")} ${status.nextStep}`,
+      ...(window.TacticalAdvisor?.getDiscordLines() || []),
       getApplicationUrl()
     ].join(". ");
     canvas.setAttribute("aria-label", `${translate("battleStatusTitle")}. ${accessibleSummary.textContent}`);

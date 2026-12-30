@@ -139,6 +139,25 @@
         <option value="leader" data-i18n="wargameProfileLead"></option>
         <option value="garrison" data-i18n="titanProfileGarrison"></option>
       </select>
+      <label for="wargameCombatMode" data-i18n="scanStepGoal"></label>
+      <select id="wargameCombatMode" onchange="setTacticalGoal(this.value)">
+        <option value="bear" data-i18n="marchModeBear"></option>
+        <option value="solo" data-i18n="scanGoalSolo"></option>
+        <option value="hybrid" data-i18n="scanGoalHybrid"></option>
+        <option value="arena" data-i18n="scanGoalArena"></option>
+        <option value="garrison" data-i18n="scanGoalGarrison"></option>
+      </select>
+      <div class="tactical-question-chips">
+        <button type="button" class="btn-sm" data-i18n="v17QuestionBear" onclick="askTacticalQuestion('bear')"></button>
+        <button type="button" class="btn-sm" data-i18n="v17QuestionSolo" onclick="askTacticalQuestion('solo')"></button>
+        <button type="button" class="btn-sm" data-i18n="v17QuestionSpend" onclick="askTacticalQuestion('spend')"></button>
+      </div>
+      <form class="tactical-question-form" onsubmit="return submitTacticalQuestion(event)">
+        <label for="wargameQuestion" data-i18n="advisorAskLabel"></label>
+        <input id="wargameQuestion" type="text" maxlength="300" autocomplete="off">
+        <button type="submit" class="btn-sm" data-i18n="advisorAskButton"></button>
+      </form>
+      <div id="wargameAnswer" class="tactical-answer" role="status" aria-live="polite"></div>
       <div id="wargamePlan" class="res wargame-plan" role="status" aria-live="polite"></div>
       <button type="button" class="btn-sm" id="wargameCopy" onclick="copyWargamePlan()" data-i18n="wargameCopy"></button>
       <details class="ux-advanced">

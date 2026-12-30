@@ -40,6 +40,7 @@
 - `doa_war_room_roster_v1` — wyłącznie lokalna lista maks. 40 zweryfikowanych graczy z kodów `WR1:`; nie przechowuje surowych kodów. `doa_v15_tools_settings_v1` zachowuje lokalną rolę, jawny skład/moc marszu i cel gracza; reset profilu usuwa obie wartości.
 - `doa_tactical_snapshot_v16a` przechowuje wyłącznie jawnie zatwierdzone pola OCR/edytowane dane bohaterów, aktualny preset marszu i oznaczenie demo; nie zapisuje obrazów ani surowego tekstu OCR. `doa_tactical_goal_v16a` przechowuje wybór celu; reset profilu usuwa oba klucze.
 - Skaner pokazuje priorytety plecaka wyłącznie z zatwierdzonego snapshotu i wybranego celu; `js/ocr.js` używa kosztów istniejących modeli kalkulatorów i nie przypisuje zgadywanych celów stopom, materiałowi polerskiemu, planom ani odłamkom bez obsługiwanego kosztu.
+- `js/tactical-advisor.js` buduje jawnie nieoptymalną propozycję do pięciu bohaterów wyłącznie ze zweryfikowanego snapshotu i istniejących tagów kodeksu; skupia kandydatów wg `backpackGoalRules`, a oznaczenia pozycji infantry/archer są sugestiami do weryfikacji. Nie wylicza synergii, obrażeń ani bohatera do wymiany; Wargame Brain i eksport Discord pokazują tylko obsługiwane priorytety plecaka oraz ostrzeżenia do sprawdzenia.
 - `js/v15-tools.js` obsługuje tokeny gotowości Base64/JSON, lokalny War Room i mapę celów. Suma mocy kont korzysta z wpisanej mocy profilu w M; suma mocy marszu uwzględnia wyłącznie oddzielnie wpisane wartości, a wpisy demo nie wchodzą do sum.
 - War Room używa `#warRoom`, `#warReadinessCodes`, `#warRoomRows` i `#warRoomExport`; mapa celów używa `#personalGoalRoadmap`, `#goalMetric`, `#goalTarget` i `#goalRoadmapProgress`. Mapa czerpie tylko z mocy profilu albo walidowanych, nie-demo wyników `doa_calc_history_v1`.
 - Odczyt raportu głównego i Mini-Andrzeja korzysta z `window.speechSynthesis` w `js/v15-tools.js`; język głosu pochodzi z `document.documentElement.lang`, a brak API pokazuje lokalizowany toast.
@@ -83,7 +84,8 @@
 | `js/calc-engine.js` | Idempotentne UX 21 kart, demo, zaawansowane pola, kopiowanie i scenariusze A/B |
 | `js/calc-library.js` | Ulubione, tekstowa historia lokalna i przykładowe presety proporcji użytkownika |
 | `js/ocr.js` | Lokalny preprocess i leniwe rozpoznawanie Tesseract |
-| `js/kingshot-codex.js` | Referencyjne dane bohaterów, typów wojsk, rang/slotów oraz źródłowych formacji taktycznych |
+| `js/kingshot-codex.js` | Referencyjne dane bohaterów, typów wojsk, rang/slotów, formacji oraz jawne reguły kandydatów składu |
+| `js/tactical-advisor.js` | Snapshotowe propozycje składu, odpowiedzi Wargame i linie eksportu bez twierdzeń o optimum |
 | `js/advisor-pro.js` | Wyszukiwarka synonimów, ostatnie diagnozy, szablony R4/R5 i sprint UTC |
 | `js/unified-advisor.js` | Wspólny kontekst profilu i zweryfikowanej historii kalkulatorów dla obu widoków doradcy |
 | `js/unified-event.js` | Zegar UTC i ręczny wybór wydarzenia oraz fazy, z przejściem do istniejących kalkulatorów |
