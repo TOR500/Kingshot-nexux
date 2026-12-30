@@ -60,7 +60,7 @@ test("SEO foundation stays truthful and subpath-safe", async ({ page, request })
   expect(config).toEqual({
     appBaseUrl: new URL("/", page.url()).href,
     productionUrl: production,
-    brand: "DOA • Kingshot Nexus Pro",
+    brand: "TITAN NEXUS",
     appVersion: "34",
     languages,
     frozen: true

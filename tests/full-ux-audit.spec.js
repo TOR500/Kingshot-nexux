@@ -9,6 +9,42 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("TITAN advisor shares role, saved scenarios and reference formation", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await expect(page.locator(".brand h1")).toHaveText("TITAN NEXUS");
+  await expect(page.locator("#playerView")).toHaveValue("global");
+  await page.selectOption("#mainPlaystyle", "garrison");
+  await expect(page.locator("#miniPlaystyle")).toHaveValue("garrison");
+  await expect(page.locator("#wargameProfile")).toHaveValue("garrison");
+  expect(await page.evaluate(() => localStorage.getItem("titan_playstyle_v1"))).toBe("garrison");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
+  await expect(page.locator("#mainPlaystyle")).toHaveValue("garrison");
+
+  await page.evaluate(() => openAdvisorCalculator("buildOut"));
+  const card = page.locator("#buildOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]");
+  await card.locator("[data-calc-action='demo']").click();
+  await card.locator("[data-calc-scenario-capture='A']").click();
+  await card.locator("[data-calc-scenario-capture='B']").click();
+  await page.evaluate(() => openTab("audit"));
+  await page.locator("#titanScenarios summary").click();
+  await page.selectOption("#titanScenarioCalculator", "buildOut");
+  await expect(page.locator("#titanScenarioResults")).toContainText("A");
+  await expect(page.locator("#titanScenarioResults")).toContainText("B");
+  await expect(page.locator("#titanScenarioResults")).toContainText("DEMO");
+
+  await page.locator("#titanTactics summary").click();
+  await page.selectOption("#titanOpponent", "rally");
+  await expect(page.locator("#titanTacticsResult")).toContainText("60/20/20");
+  const capacity = await page.locator("#mCap").inputValue();
+  await page.locator("#titanApplyFormation").click();
+  await expect(page.locator("#mMode")).toHaveValue("def");
+  await expect(page.locator("#mCap")).toHaveValue(capacity);
+  await page.evaluate(() => resetPlayerState());
+  expect(await page.evaluate(() => localStorage.getItem("titan_playstyle_v1"))).toBeNull();
+  await expect(page.locator("#mainPlaystyle")).toHaveValue("f2p");
+});
+
 test("calculator favorites and recent results survive reload and navigate without restoring fields", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await page.evaluate(() => openAdvisorCalculator("tgOut"));
@@ -215,7 +251,7 @@ test("V13-B advisor identifies saved resource gaps and shares a localized report
   const png = page.waitForEvent("download");
   await page.locator("#unifiedMiniPng").click();
   const download = await png;
-  expect(download.suggestedFilename()).toBe("doa-ai-tactical-briefing.png");
+  expect(download.suggestedFilename()).toBe("titan-nexus-ai-tactical-briefing.png");
   const pngBytes = fs.readFileSync(await download.path());
   expect(pngBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
 
@@ -1597,7 +1633,7 @@ test.describe("Full UX behavioral audit", () => {
     const download = page.waitForEvent("download");
     await page.locator("#commanderCardDownload").click();
     const downloadedCard = await download;
-    expect(downloadedCard.suggestedFilename()).toBe("doa-commander-card.png");
+    expect(downloadedCard.suggestedFilename()).toBe("titan-nexus-commander-card.png");
     const png = fs.readFileSync(await downloadedCard.path());
     expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     expect(png.readUInt32BE(16)).toBe(1200);
@@ -1619,7 +1655,7 @@ test.describe("Full UX behavioral audit", () => {
     });
     const fallbackDownload = page.waitForEvent("download");
     await page.locator("#commanderCardShare").click();
-    expect((await fallbackDownload).suggestedFilename()).toBe("doa-commander-card.png");
+    expect((await fallbackDownload).suggestedFilename()).toBe("titan-nexus-commander-card.png");
     await page.keyboard.press("Escape");
     await expect(commanderDialog).toBeHidden();
     await expect(page.locator("#downloadCommanderCard")).toBeFocused();

@@ -342,6 +342,7 @@
       return {};
     }
   }
+  window.readCalculatorScenarios = id => CALCULATOR_OUTPUT_IDS.has(id) ? readScenarios(id) : {};
 
   function scenarioNumber(snapshot) {
     const matches = [...snapshot.result.matchAll(/[+-]?\d(?:[\d.,\u00a0\u202f ]*\d)?/g)];

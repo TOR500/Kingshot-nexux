@@ -11,7 +11,7 @@
   const config = Object.freeze({
     appBaseUrl: appUrl,
     productionUrl,
-    brand: "DOA • Kingshot Nexus Pro",
+    brand: "TITAN NEXUS",
     appVersion: "34",
     languages,
     applyUrlLanguage: () => urlLanguage ? window.setLang(urlLanguage) : Promise.resolve()
@@ -59,7 +59,7 @@
       "@type": "SoftwareApplication",
       "name": config.brand,
       "url": appUrl,
-      "description": "An independent fan-made web utility for Kingshot account planning, calculators, OCR, and alliance tools.",
+      "description": "Tactical AI and strategy tools built for Kingshot commanders.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web",
       "browserRequirements": "A modern web browser",

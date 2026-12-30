@@ -115,6 +115,12 @@ Każdy nowy lub modyfikowany kalkulator/symulator **musi**:
 - pokazywać wynik w strukturze: **Masz / Potrzebujesz / Brakuje**,
 - podawać graczowi wskazanie „skąd wziąć dane w grze” przy każdym polu wejściowym.
 
+## Scenariusze i wskazówki doradcy TITAN NEXUS
+
+- Scenariusze A/B pochodzą z wyników tego samego istniejącego kalkulatora i zachowują dane wejściowe oraz oznaczenie demo. Nie wyznaczają wspólnego zwrotu dla różnych jednostek lub nieznanych kosztów i nie szacują przyrostu mocy, którego nie oblicza kalkulator źródłowy.
+- Wskazówki taktyczne używają wyłącznie powyższych formacji referencyjnych PvP `50/20/30` i garnizonu `60/20/20`. Są punktem wyjścia, a nie gwarantowaną kontrą ani prognozą strat. Pojemność szpitala i statystyki przeciwnika gracz musi sprawdzić w grze.
+- Profil F2P, Low-Spender, Rally Leader lub Garrison Captain zmienia wskazówki i sugerowane narzędzie, nie zmienia wzorów, kosztów ani statystyk gry.
+
 ## 8) Jawne założenia modeli kalkulatorów
 
 Te wartości opisują aktualny kod aplikacji i powinny być porównane z grą przed wydaniem zasobów:

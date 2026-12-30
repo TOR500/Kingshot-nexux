@@ -13,6 +13,12 @@ assert.equal(math.battleKills(-1, 10, 2, 5, 4), 0);
 assert.deepEqual(math.FORMATIONS.bear, [10, 10, 80]);
 assert.deepEqual(math.FORMATIONS.pvp, [50, 20, 30]);
 assert.deepEqual(math.FORMATIONS.garrison, [60, 20, 20]);
+assert.match(mechanics, /Scenariusze A\/B pochodzą z wyników tego samego/);
+assert.match(mechanics, /nie gwarantowaną kontrą ani prognozą strat/);
+for (const formation of [math.FORMATIONS.pvp, math.FORMATIONS.garrison]) {
+  assert.equal(formation.reduce((sum, value) => sum + value, 0), 100);
+  assert.ok(formation.every(value => Number.isFinite(value) && value >= 0));
+}
 assert.match(mechanics, /maks\.\s*4 joinerów/);
 assert.equal(math.rallyBonusMultiplier([
   { type: "lethality", bonus: 0.25 },
