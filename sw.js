@@ -1,4 +1,4 @@
-const CACHE_NAME = "doa-nexus-static-v31";
+const CACHE_NAME = "doa-nexus-static-v32";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",

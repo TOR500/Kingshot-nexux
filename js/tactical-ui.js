@@ -130,7 +130,7 @@
       const legacyGlyph = document.createElement("span");
       legacyGlyph.className = "tactical-legacy-glyph";
       legacyGlyph.setAttribute("aria-hidden", "true");
-      legacyGlyph.textContent = emoji;
+      legacyGlyph.textContent = match[0];
       textNode.data = textNode.data.slice(match[0].length);
       textNode.parentNode.insertBefore(icon, textNode);
       textNode.parentNode.insertBefore(legacyGlyph, textNode);

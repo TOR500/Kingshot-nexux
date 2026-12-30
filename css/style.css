@@ -317,7 +317,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   color: var(--info);
 }
 .tactical-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.tactical-legacy-glyph { display: none !important; }
+.tactical-legacy-glyph { font-size: 0 !important; line-height: 0; opacity: 0; }
 .tab.tactical-has-inline-icon::before { display: none; }
 .tab.tactical-has-inline-icon .tactical-icon { display: inline-flex; width: 17px; height: 17px; margin: 0 auto 3px; }
 .card h2 .tactical-icon, .card h3 .tactical-icon, .res strong .tactical-icon { color: var(--legendary); }
@@ -480,7 +480,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   }
   #commanderCardModal .commander-card-canvas { max-height: 48dvh; }
   #advisorSprintEventWindow { grid-template-columns: minmax(82px, .7fr) minmax(0, 1.3fr); }
-  .advisor-panel { max-height: calc(100dvh - 164px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .advisor-panel { max-height: min(65vh, 580px, calc(100dvh - 164px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
 }
 @media (prefers-reduced-motion: no-preference) {
   #commanderCardModal.commander-card-dialog[open] { animation: tactical-dialog-in .18s cubic-bezier(.2, .75, .25, 1); }

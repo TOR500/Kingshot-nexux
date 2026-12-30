@@ -136,7 +136,7 @@ async function clickVisibleCalcButtons(page, scope) {
       if (!isVisible(button)) return;
       const onclick = button.getAttribute("onclick") || "";
       if (!onclick) return;
-      if (/sharePlayerProfile|copyAuditReport|loadDemoProfile|openManualProfile|requestResetPlayerState|confirmResetPlayerState|savePlayerState|exportPlayerState|playerStateImportInput|document\.getElementById\('multiImgInput'\)/.test(onclick)) return;
+      if (/sharePlayerProfile|copyAuditReport|downloadCommanderCard|loadDemoProfile|openManualProfile|requestResetPlayerState|confirmResetPlayerState|savePlayerState|exportPlayerState|playerStateImportInput|document\.getElementById\('multiImgInput'\)/.test(onclick)) return;
       button.click();
     });
   }, scope);
@@ -308,6 +308,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#onboardingProgress")).toHaveText("1 / 3");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+    await page.click("#advisorToggle");
     await page.click("#logoutBtn");
     await prepareAndLogin(page, { onboarding: true });
     await expect(dialog).toBeHidden();
@@ -433,6 +434,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#battleStatusTruegold")).toHaveText("5,000");
     await expect(page.locator("#battleStatusSpeedups")).toContainText("12");
     await expect(page.locator("#copyAllianceReport")).toBeEnabled();
+    await page.click("#advisorToggle");
     await page.click("#copyAllianceReport");
     await expect.poll(() => page.evaluate(() => window.__copiedAllianceReport || "")).toContain("Andrzej");
     await expect.poll(() => page.evaluate(() => window.__copiedAllianceReport || "")).toContain("5,000");
