@@ -10,6 +10,17 @@
     arena: "scanGoalArena",
     garrison: "scanGoalGarrison"
   };
+  const readinessModes = ["bear", "solo", "hybrid", "arena", "garrison"];
+  const combatStatKeys = [
+    "InfantryAttack", "InfantryDefense", "InfantryHealth", "InfantryLethality",
+    "CavalryAttack", "CavalryDefense", "CavalryHealth", "CavalryLethality",
+    "ArcherAttack", "ArcherDefense", "ArcherHealth", "ArcherLethality"
+  ];
+  const formationReferences = {
+    bear: { modes: ["bear"], ratio: [10, 10, 80] },
+    solo: { modes: ["pvp"], ratio: [50, 20, 30] },
+    garrison: { modes: ["def"], ratio: [60, 20, 20] }
+  };
 
   function getMode(snapshot) {
     const selected = document.getElementById("wargameCombatMode")?.value ||
@@ -143,6 +154,124 @@
     }
   }
 
+  function currentFormationMatches(snapshot, reference) {
+    if (!reference) return null;
+    if (snapshot.marchMode === "custom" && Array.isArray(snapshot.customFormation)) {
+      const total = snapshot.customFormation.reduce((sum, value) => sum + value, 0);
+      return total > 0 && reference.ratio.every((value, index) =>
+        Math.abs(value - snapshot.customFormation[index] * 100 / total) < 0.000001);
+    }
+    if (!snapshot.marchMode) return null;
+    return reference.modes.includes(snapshot.marchMode);
+  }
+
+  function renderCombatReadiness() {
+    const target = document.getElementById("combatReadinessSummary");
+    if (!target) return;
+    target.replaceChildren();
+    const snapshot = root.readTacticalSnapshot?.();
+    if (!snapshot?.verified) {
+      target.textContent = translate("combatReadinessMissing");
+      return;
+    }
+    if (snapshot.demo) {
+      target.textContent = translate("combatReadinessDemo");
+      return;
+    }
+    const rosterCount = buildSquad(snapshot, "bear").length;
+    const statsCount = combatStatKeys.filter(key =>
+      Number.isFinite(snapshot.fields?.[key])).length;
+    const list = document.createElement("ul");
+    list.className = "combat-readiness-list";
+    readinessModes.forEach(mode => {
+      const item = document.createElement("li");
+      const heading = document.createElement("strong");
+      heading.textContent = translate(mode === "hybrid" ? "combatReadinessHybrid" : modeLabels[mode]);
+      const match = currentFormationMatches(snapshot, formationReferences[mode]);
+      const formationKey = match === null ? "combatReadinessFormationUnknown" :
+        match ? "combatReadinessFormationMatch" : "combatReadinessFormationMismatch";
+      const detail = document.createElement("span");
+      detail.textContent = format("combatReadinessModeSummary", {
+        formation: translate(formationKey),
+        heroes: rosterCount,
+        stats: statsCount,
+        totalStats: combatStatKeys.length
+      });
+      item.append(heading, detail);
+      list.append(item);
+    });
+    const note = document.createElement("p");
+    note.className = "combat-readiness-caution";
+    note.textContent = translate("combatReadinessHospitalUnknown");
+    target.append(list, note);
+  }
+
+  function renderWhatIf() {
+    const rootElement = document.getElementById("tacticalWhatIf");
+    const heroSelect = document.getElementById("tacticalWhatIfHero");
+    const result = document.getElementById("tacticalWhatIfResult");
+    if (!rootElement || !heroSelect || !result) return;
+    const snapshot = root.readTacticalSnapshot?.();
+    const previous = heroSelect.value;
+    heroSelect.replaceChildren();
+    result.textContent = "";
+    if (!snapshot?.verified) {
+      result.textContent = translate("apexWhatIfNoSnapshot");
+      return;
+    }
+    if (snapshot.demo) {
+      result.textContent = translate("apexWhatIfDemo");
+      return;
+    }
+    const heroes = snapshot.heroes.filter(hero => String(hero.name || "").trim());
+    heroes.forEach(hero => {
+      const option = document.createElement("option");
+      option.value = hero.name;
+      option.textContent = hero.name;
+      heroSelect.append(option);
+    });
+    if (!heroes.length) {
+      result.textContent = translate("apexWhatIfNoHero");
+      return;
+    }
+    if (heroes.some(hero => hero.name === previous)) heroSelect.value = previous;
+    const button = document.getElementById("tacticalWhatIfRun");
+    if (button && button.dataset.whatIfBound !== "true") {
+      button.dataset.whatIfBound = "true";
+      button.addEventListener("click", () => {
+        const liveSnapshot = root.readTacticalSnapshot?.();
+        if (!liveSnapshot?.verified || liveSnapshot.demo) {
+          renderWhatIf();
+          return;
+        }
+        const hero = liveSnapshot.heroes.find(item => item.name === heroSelect.value);
+        const change = document.getElementById("tacticalWhatIfChange")?.value;
+        const rawLevel = hero?.[change === "weapon" ? "weapon" : "stars"];
+        const validLevel = change === "weapon" ? /^(?:[0-9]|10)$/.test(String(rawLevel || "")) :
+          /^[1-5]$/.test(String(rawLevel || ""));
+        const before = validLevel ? Number(rawLevel) : NaN;
+        const increment = change === "weapon" ? 2 : 1;
+        const max = change === "weapon" ? 10 : 5;
+        if (!hero || !Number.isInteger(before) || before + increment > max) {
+          result.textContent = translate("apexWhatIfInvalid");
+          return;
+        }
+        const output = document.createElement("p");
+        output.textContent = format("apexWhatIfResult", {
+          hero: hero.name,
+          before,
+          after: before + increment
+        });
+        const readiness = document.createElement("p");
+        readiness.textContent = translate("apexWhatIfReadinessImpact");
+        const priorities = document.createElement("p");
+        const currentPriority = getBrief().priorities[0] || translate("backpackNoAffordableTarget");
+        priorities.textContent = format("apexWhatIfPriorityImpact", { priority: currentPriority });
+        result.replaceChildren(output, readiness, priorities);
+      });
+    }
+  }
+
   function getFormation(mode) {
     const formations = root.KINGSHOT_CODEX?.referenceFormations;
     if (mode === "bear") return formations?.bear?.join("/");
@@ -218,6 +347,8 @@
 
   function refresh() {
     renderSquad();
+    renderCombatReadiness();
+    renderWhatIf();
     const answer = document.getElementById("wargameAnswer");
     if (answer?.textContent) {
       const input = document.getElementById("wargameQuestion");

@@ -9,7 +9,7 @@
     mobilization: { target: "kvkOut", mode: "mobilization", hint: "pointsModeHint", label: "advisorProOpenEvents" }
   });
   const hogPhases = Object.freeze({
-    day1: { target: "tgOut", hint: "truegoldCalcHint", label: "advisorProOpenTruegold" },
+    day1: { target: "buildOut", hint: "buildResearchHint", label: "advisorProOpenEvents" },
     day2: { target: "shardOut", hint: "shardCalcHint", label: "advisorProOpenShards" },
     day3: { target: "petOut", hint: "kvkChecklistRules", label: "petsCalcTitle" },
     day4: { target: "troopOut", hint: "kvkChecklistRules", label: "advisorProOpenTroops" },
@@ -32,6 +32,65 @@
     const now = new Date();
     clock.dateTime = now.toISOString();
     clock.textContent = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  }
+
+  function renderPhasePlan(root) {
+    const target = root.querySelector("[data-event-phase-plan]");
+    const choice = root.querySelector("[data-unified-event-choice]");
+    const phase = root.querySelector("[data-unified-event-phase]");
+    if (!target || !choice || !phase) return;
+    target.replaceChildren();
+    const snapshot = window.readTacticalSnapshot?.();
+    if (!snapshot?.verified) {
+      target.textContent = window.t("eventPlannerNoSnapshot");
+      return;
+    }
+    if (snapshot.demo) {
+      target.textContent = window.t("eventPlannerDemo");
+      return;
+    }
+    const phaseMaterials = window.KINGSHOT_CODEX?.eventPhaseReserveCandidates || {};
+    if (choice.value !== "hog") {
+      target.textContent = window.t("eventPlannerUnverified");
+      return;
+    }
+    if (!phase.value || phase.value === "other") {
+      target.textContent = window.t("eventPlannerChoosePhase");
+      return;
+    }
+    const phaseLabel = phase.selectedOptions[0]?.textContent || "";
+    const phaseNote = document.createElement("p");
+    phaseNote.textContent = window.tf("eventPlannerPhase", { phase: phaseLabel });
+    const candidates = phaseMaterials[phase.value] || [];
+    if (!candidates.length) {
+      const noMaterials = document.createElement("p");
+      noMaterials.textContent = window.t("eventPlannerNoMappedMaterials");
+      const priority = window.TacticalAdvisor?.getBrief().priorities[0] ||
+        window.t("backpackNoAffordableTarget");
+      const nextAction = document.createElement("p");
+      nextAction.textContent = window.tf("eventPlannerUpgradeNow", { priority });
+      target.append(phaseNote, noMaterials, nextAction);
+      return;
+    }
+    const reserveNote = document.createElement("p");
+    reserveNote.textContent = window.t("eventPlannerConfirmScoring");
+    const list = document.createElement("ul");
+    const fields = snapshot.fields || {};
+    candidates.forEach(({ label: labelKey, field: fieldKey }) => {
+      const item = document.createElement("li");
+      const stock = Number.isFinite(fields[fieldKey]) && fields[fieldKey] >= 0 ?
+        fields[fieldKey].toLocaleString(document.documentElement.lang) : window.t("backpackUnknown");
+      item.textContent = window.tf("eventPlannerHoldMaterial", {
+        material: window.t(labelKey).replace(/[:：]\s*$/, ""),
+        stock
+      });
+      list.append(item);
+    });
+    const nextAction = document.createElement("p");
+    const priority = window.TacticalAdvisor?.getBrief().priorities[0] ||
+      window.t("backpackNoAffordableTarget");
+    nextAction.textContent = window.tf("eventPlannerUpgradeNow", { priority });
+    target.append(phaseNote, reserveNote, list, nextAction);
   }
 
   function initialize() {
@@ -71,6 +130,7 @@
         delete hint.dataset.i18n;
         setTranslation(button, "advisorProOpenEvents");
       }
+      renderPhasePlan(root);
     }
 
     choice.addEventListener("change", () => {
@@ -106,6 +166,11 @@
   }
 
   window.initUnifiedEvent = initialize;
+  window.refreshUnifiedEvent = () => {
+    const root = document.querySelector("[data-unified-event]");
+    if (root?.dataset.unifiedEventBound === "true") renderPhasePlan(root);
+    else initialize();
+  };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", observeMount, { once: true });
   } else {

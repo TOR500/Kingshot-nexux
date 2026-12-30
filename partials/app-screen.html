@@ -74,6 +74,10 @@
       <p data-i18n="kvkChecklistRules"></p>
       <p data-unified-event-hint></p>
       <p data-unified-event-unsupported data-i18n="unifiedEventNoPhaseAdvice" hidden></p>
+      <section class="event-phase-planner" aria-labelledby="eventPlannerTitle">
+        <h4 id="eventPlannerTitle" data-i18n="eventPlannerTitle"></h4>
+        <div data-event-phase-plan role="status" aria-live="polite"></div>
+      </section>
       <button type="button" class="btn-sm" data-unified-event-open data-i18n="advisorProOpenEvents" disabled></button>
     </section>
     <details class="ux-advanced" id="advisorEventSchedule">
@@ -159,6 +163,19 @@
       </form>
       <div id="wargameAnswer" class="tactical-answer" role="status" aria-live="polite"></div>
       <div id="wargamePlan" class="res wargame-plan" role="status" aria-live="polite"></div>
+      <details class="ux-advanced tactical-what-if" id="tacticalWhatIf">
+        <summary data-i18n="apexWhatIfTitle"></summary>
+        <p data-i18n="apexWhatIfHint"></p>
+        <label for="tacticalWhatIfHero" data-i18n="apexWhatIfHeroLabel"></label>
+        <select id="tacticalWhatIfHero"></select>
+        <label for="tacticalWhatIfChange" data-i18n="apexWhatIfChangeLabel"></label>
+        <select id="tacticalWhatIfChange">
+          <option value="star" data-i18n="apexWhatIfStarOption"></option>
+          <option value="weapon" data-i18n="apexWhatIfWeaponOption"></option>
+        </select>
+        <button type="button" class="btn-sm" id="tacticalWhatIfRun" data-i18n="apexWhatIfRun"></button>
+        <div id="tacticalWhatIfResult" role="status" aria-live="polite"></div>
+      </details>
       <button type="button" class="btn-sm" id="wargameCopy" onclick="copyWargamePlan()" data-i18n="wargameCopy"></button>
       <details class="ux-advanced">
         <summary data-i18n="wargameErrors"></summary>

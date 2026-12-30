@@ -1,4 +1,4 @@
-const ASSET_VERSION = "56";
+const ASSET_VERSION = "57";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -915,6 +915,7 @@ async function setLang(lang) {
     renderOnboarding();
     window.refreshCalculatorLibrary?.();
     window.refreshTacticalScanner?.();
+    window.refreshUnifiedEvent?.();
     renderCalculatorShortcuts();
   } catch (error) {
     console.warn("setLang failed, applying safe fallback:", error);
