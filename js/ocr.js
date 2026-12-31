@@ -487,6 +487,12 @@ function renderScanCoverage() {
   message.dataset.state = "incomplete";
 }
 
+function heroNamePosition(text, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp("(^|[^\\p{L}\\p{N}_])" + escaped + "(?=$|[^\\p{L}\\p{N}_])", "iu").exec(text);
+  return match ? match.index + match[1].length : -1;
+}
+
 function classifyScreenshot(raw) {
   const text = raw.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l").toLowerCase();
   const scores = {
@@ -500,7 +506,7 @@ function classifyScreenshot(raw) {
     backpack: (text.match(/\b(?:backpack|hammer|mithril|truegold|speedups?|alloy|polishing solution|plecak|mlot\w*)\b/g) || []).length
   };
   const codexHeroes = window.KINGSHOT_CODEX?.heroes || [];
-  if (codexHeroes.some(hero => text.includes(hero.name.toLocaleLowerCase()))) scores.heroes += 2;
+  if (codexHeroes.some(hero => heroNamePosition(text, hero.name) !== -1)) scores.heroes += 2;
   const ordered = ["combat", "heroes", "chiefGear", "charms", "backpack", "profile"];
   return ordered.filter(id => scores[id] > 0).sort((a, b) =>
     scores[b] - scores[a] || ordered.indexOf(a) - ordered.indexOf(b));
@@ -750,13 +756,13 @@ function collectDetectedHeroes(raw) {
   const lines = raw.split(/\r?\n/);
   codex.heroes.forEach(hero => {
     const name = hero.name.toLocaleLowerCase();
-    const line = lines.find(value => value.toLocaleLowerCase().includes(name));
+    const line = lines.find(value => heroNamePosition(value, hero.name) !== -1);
     if (!line) return;
     const normalized = line.toLocaleLowerCase();
-    const start = normalized.indexOf(name);
+    const start = heroNamePosition(normalized, hero.name);
     const nextHeroStart = codex.heroes
       .filter(other => other !== hero)
-      .map(other => normalized.indexOf(other.name.toLocaleLowerCase()))
+      .map(other => heroNamePosition(normalized, other.name))
       .filter(position => position > start)
       .sort((a, b) => a - b)[0];
     const context = normalized.slice(start, nextHeroStart ?? normalized.length);
@@ -767,8 +773,8 @@ function collectDetectedHeroes(raw) {
     const heroData = {
       name: hero.name,
       stars: starsMatch ? (starsMatch[1] || starsMatch[2] || starsMatch[3]) : "",
-      gear: gearMatch ? gearMatch[1] : "",
-      weapon: weaponMatch ? weaponMatch[1] : ""
+      gear: gearMatch && Number(gearMatch[1]) <= 100 ? gearMatch[1] : "",
+      weapon: weaponMatch && codex.exclusiveWeaponLevels.includes(Number(weaponMatch[1])) ? weaponMatch[1] : ""
     };
     if (existing) Object.assign(existing, Object.fromEntries(
       Object.entries(heroData).filter(([, value]) => value !== "")

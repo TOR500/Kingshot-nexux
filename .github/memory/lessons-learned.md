@@ -29,3 +29,4 @@
 - Demo skanera powinno wstawiać oznaczone dane bezpośrednio do stanu taktycznego, bez obrazów ani wywołania OCR; w widoku i migawce trzeba zachować rozróżnienie demo od zweryfikowanego konta.
 - Klucze radaru używane przez różne moduły muszą istnieć we wszystkich locale; etykiety wyposażenia i talizmanów można zachować spójne z `scanMockChiefGear` i `scanMockCharms`.
 - Makiety tekstu OCR powinny zawierać rzeczywiste podziały wierszy; po przeglądzie wszystkich języków testy z angielskimi asercjami muszą jawnie przywrócić `en`.
+- Test przechwytujący `site-config.js` przez Playwright musi blokować Service Workera, aby konfiguracja nie została pobrana z cache zamiast z trasy testowej.
