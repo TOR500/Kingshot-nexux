@@ -3,6 +3,7 @@
 
   const ROSTER_KEY = "doa_war_room_roster_v1";
   const SETTINGS_KEY = "doa_v15_tools_settings_v1";
+  const ROADMAP_KEY = "doa_commander_roadmap_v23";
   const MAX_MEMBERS = 40;
   const MAX_CODE_LENGTH = 6000;
   const ROLES = new Set(["joiner", "rally", "garrison", "scout"]);
@@ -13,6 +14,10 @@
     "widgetOut.needed": { label: "pointsWidget", unit: "" },
     "buildOut.remainingSec": { label: "buildRemaining", unit: "s" }
   });
+  const ROADMAP_INVENTORY_KEYS = Object.freeze([
+    "inventoryAlloy", "inventoryPolish", "inventoryDesignPlans", "cGuides",
+    "cDesigns", "kHammer", "kMithril", "kWidget"
+  ]);
   let initialized = false;
 
   function t(key) {
@@ -358,9 +363,122 @@
     });
   }
 
+  function readRoadmapChecks() {
+    try {
+      const raw = localStorage.getItem(ROADMAP_KEY);
+      if (!raw || raw.length > 3000) return new Set();
+      const value = JSON.parse(raw);
+      if (value?.version !== 1 || !Array.isArray(value.completed)) return new Set();
+      return new Set(value.completed.filter(id =>
+        typeof id === "string" && /^(?:7|30):[a-z-]{1,30}$/.test(id)).slice(0, 32));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function roadmapCoverageGaps(snapshot) {
+    const fields = snapshot.fields;
+    const gaps = [];
+    if (snapshot.heroes.filter(hero => hero.name && hero.stars).length < 3) gaps.push(t("scanRadarPillarHeroes"));
+    if (snapshot.heroes.filter(hero => hero.name && hero.weapon !== "").length < 3) gaps.push(t("scanRadarPillarWeapons"));
+    if (Array.from({ length: 6 }, (_, index) => fields[`chiefGearSlot${index + 1}`]).filter(Boolean).length < 6) {
+      gaps.push(t("scanRadarPillarChiefGear"));
+    }
+    if (Object.keys(fields).filter(key => /^ch_(?:inf|arc|cav)_\d+$/.test(key)).length < 18) {
+      gaps.push(t("scanRadarPillarCharms"));
+    }
+    const statCount = ["Infantry", "Cavalry", "Archer"].reduce((total, troop) =>
+      total + ["Attack", "Defense", "Health"].filter(stat => Number.isFinite(fields[`${troop}${stat}`])).length, 0);
+    if (statCount < 9) gaps.push(t("scanRadarPillarStats"));
+    if (!ROADMAP_INVENTORY_KEYS.some(key => Number.isFinite(fields[key]))) gaps.push(t("scanMockBackpack"));
+    return gaps;
+  }
+
+  function buildRoadmapTasks(snapshot) {
+    const hasInventory = ROADMAP_INVENTORY_KEYS.some(key => Number.isFinite(snapshot.fields[key]));
+    const gaps = roadmapCoverageGaps(snapshot);
+    const shortTerm = [];
+    const longTerm = [
+      { id: "30:refresh", key: "commanderRoadmapRefresh" }
+    ];
+    if (gaps.length) shortTerm.push({
+      id: "7:coverage", key: "commanderRoadmapCoverage", values: { sections: gaps.join(", ") }
+    });
+    if (snapshot.goal === "bear") shortTerm.push({ id: "7:bear", key: "commanderRoadmapBear" });
+    if (hasInventory) {
+      shortTerm.push({ id: "7:backpack", key: "commanderRoadmapBackpack" });
+      longTerm.push({ id: "30:backpack", key: "commanderRoadmapBackpack" });
+    }
+    shortTerm.push({ id: "7:event", key: "commanderRoadmapEvent" });
+    if (snapshot.heroes.some(hero => hero.name)) {
+      longTerm.push({ id: "30:heroes", key: "commanderRoadmapHeroes" });
+    }
+    if (gaps.includes(t("scanRadarPillarChiefGear")) ||
+        Array.from({ length: 6 }, (_, index) => snapshot.fields[`chiefGearSlot${index + 1}`]).some(Boolean)) {
+      longTerm.push({ id: "30:gear", key: "commanderRoadmapChiefGear" });
+    }
+    return { shortTerm, longTerm };
+  }
+
+  function renderRoadmapList(target, tasks, completed) {
+    if (!target) return;
+    target.replaceChildren();
+    if (!tasks.length) {
+      const empty = document.createElement("li");
+      empty.className = "commander-roadmap-empty";
+      empty.textContent = t("commanderRoadmapNoScan");
+      target.append(empty);
+      return;
+    }
+    tasks.forEach(task => {
+      const item = document.createElement("li");
+      const label = document.createElement("label");
+      label.className = "commander-roadmap-task";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.dataset.roadmapId = task.id;
+      checkbox.checked = completed.has(task.id);
+      const text = document.createElement("span");
+      text.textContent = task.values ? tf(task.key, task.values) : t(task.key);
+      label.append(checkbox, text);
+      item.append(label);
+      target.append(item);
+    });
+  }
+
+  function renderCommanderRoadmap() {
+    const shortList = document.getElementById("commanderRoadmap7");
+    const longList = document.getElementById("commanderRoadmap30");
+    if (!shortList || !longList) return;
+    const snapshot = window.readTacticalSnapshot?.();
+    const checked = readRoadmapChecks();
+    if (!snapshot?.verified || snapshot.demo) {
+      renderRoadmapList(shortList, [], checked);
+      renderRoadmapList(longList, [], checked);
+      return;
+    }
+    const tasks = buildRoadmapTasks(snapshot);
+    renderRoadmapList(shortList, tasks.shortTerm, checked);
+    renderRoadmapList(longList, tasks.longTerm, checked);
+  }
+
+  function saveRoadmapCheck(event) {
+    const checkbox = event.target;
+    if (!(checkbox instanceof HTMLInputElement) || !checkbox.dataset.roadmapId) return;
+    const completed = readRoadmapChecks();
+    if (checkbox.checked) completed.add(checkbox.dataset.roadmapId);
+    else completed.delete(checkbox.dataset.roadmapId);
+    try {
+      localStorage.setItem(ROADMAP_KEY, JSON.stringify({ version: 1, completed: [...completed].slice(0, 32) }));
+    } catch (_) {
+      window.showToast?.(t("stateSaveError"), "error");
+    }
+  }
+
   function refresh() {
     renderWarRoom();
     refreshGoal();
+    renderCommanderRoadmap();
   }
 
   function init() {
@@ -423,6 +541,7 @@
       const button = event.target instanceof Element ? event.target.closest("#unifiedSpeak, #unifiedMiniSpeak") : null;
       if (button) speak(button.id === "unifiedSpeak" ? "unifiedBriefing" : "unifiedMiniBriefing");
     });
+    document.getElementById("commanderRoadmap")?.addEventListener("change", saveRoadmapCheck);
     window.addEventListener("doa:calculator-library-change", refreshGoal);
     refresh();
   }
@@ -430,6 +549,7 @@
   function reset() {
     localStorage.removeItem(ROSTER_KEY);
     localStorage.removeItem(SETTINGS_KEY);
+    localStorage.removeItem(ROADMAP_KEY);
     ["warRole", "goalMetric"].forEach(id => {
       const control = document.getElementById(id);
       if (control) control.selectedIndex = 0;

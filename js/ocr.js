@@ -348,6 +348,12 @@ document.addEventListener("paste", e => {
     }
   }
   if (files.length > 0) {
+    const image = files.find(Boolean);
+    if (image && e.target instanceof Element && e.target.closest("#enemyReportText")) {
+      e.preventDefault();
+      void runEnemyReport(image);
+      return;
+    }
     handleMultiFiles(files);
     const scannerTab = document.querySelector(".tab[data-section='audit']");
     if (scannerTab && !document.getElementById("appScreen").classList.contains("hidden")) {
@@ -1767,6 +1773,7 @@ function applyVerifiedSnapshot() {
   const stored = persistTacticalSnapshot();
   if (!stored) showToast(t("stateSaveError"), "error");
   renderTacticalReadiness();
+  window.refreshV15Tools?.();
 }
 
 function setTacticalGoal(goal) {
@@ -1786,6 +1793,7 @@ function setTacticalGoal(goal) {
   const modeSelect = document.getElementById("wargameCombatMode");
   if (modeSelect) modeSelect.value = goal;
   renderTacticalReadiness();
+  window.refreshV15Tools?.();
 }
 
 function updateTacticalFormationSnapshot() {
@@ -1797,6 +1805,7 @@ function updateTacticalFormationSnapshot() {
     ["custInf", "custCav", "custArc"].map(id => Number(document.getElementById(id)?.value)) : null;
   try { localStorage.setItem(TACTICAL_SNAPSHOT_KEY, JSON.stringify(snapshot)); } catch {}
   renderTacticalReadiness();
+  window.refreshV15Tools?.();
 }
 
 function loadTacticalDemoSnapshot(demoFields) {
@@ -1811,6 +1820,7 @@ function loadTacticalDemoSnapshot(demoFields) {
   renderHeroFields();
   persistTacticalSnapshot(true);
   renderTacticalReadiness();
+  window.refreshV15Tools?.();
 }
 
 function refreshTacticalScanner() {
@@ -1835,10 +1845,204 @@ function resetTacticalScanner() {
   renderTacticalReadiness();
 }
 
+function parseEnemyReport(raw) {
+  const codex = window.KINGSHOT_CODEX;
+  if (!codex?.enemyReport || typeof raw !== "string" || raw.length > 20000) return null;
+  const normalized = raw.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l");
+  const statLabels = {
+    InfantryAttack: ["infantry attack", "infantry atk", "atak piechoty"],
+    InfantryDefense: ["infantry defense", "infantry defence", "obrona piechoty"],
+    InfantryHealth: ["infantry health", "infantry hp", "zdrowie piechoty"],
+    InfantryLethality: ["infantry lethality", "lethality infantry", "zabojczosc piechoty"],
+    CavalryAttack: ["cavalry attack", "cavalry atk", "atak kawalerii"],
+    CavalryDefense: ["cavalry defense", "cavalry defence", "obrona kawalerii"],
+    CavalryHealth: ["cavalry health", "cavalry hp", "zdrowie kawalerii"],
+    CavalryLethality: ["cavalry lethality", "lethality cavalry", "zabojczosc kawalerii"],
+    ArcherAttack: ["archer attack", "archer atk", "atak lucznikow"],
+    ArcherDefense: ["archer defense", "archer defence", "obrona lucznikow"],
+    ArcherHealth: ["archer health", "archer hp", "zdrowie lucznikow"],
+    ArcherLethality: ["archer lethality", "lethality archer", "zabojczosc lucznikow"]
+  };
+  const stats = {};
+  Object.entries(statLabels).forEach(([key, aliases]) => {
+    for (const line of normalized.split(/\r?\n/)) {
+      let found = false;
+      for (const alias of aliases) {
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const match = line.match(new RegExp(
+          "(?:^|[^a-z])" + escaped + "[^0-9a-z]{0,12}(\\d[\\d\\s,.]*)\\s*%?",
+          "i"));
+        if (!match) continue;
+        const valueText = match[1].replace(/\s/g, "");
+        const decimalSeparator = valueText.match(/[.,](\d{1,2})$/);
+        const normalizedValue = decimalSeparator ? valueText.replace(",", ".") : valueText.replace(/[.,]/g, "");
+        const value = Number(normalizedValue);
+        if (Number.isFinite(value) && value >= 0 && value <= 1000000) stats[key] = value;
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  });
+  const heroes = codex.heroes.filter(hero => {
+    const name = hero.name.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^\\p{L}\\p{N}])" + escaped + "(?=$|[^\\p{L}\\p{N}])", "iu").test(normalized);
+  }).map(hero => hero.name);
+  const troopLabels = {
+    infantry: "(?:infantry|piechot\\w*)",
+    cavalry: "(?:cavalry|kawaler\\w*)",
+    archer: "(?:archers?|lucznik\\w*)"
+  };
+  const ratios = {};
+  codex.enemyReport.troopRatioOrder.forEach(troop => {
+    const pattern = troopLabels[troop];
+    if (!pattern) return;
+    const match = normalized.match(new RegExp(
+      "(?:^|[^a-z])" + pattern + "(?:\\s+(?:troops?|units?|ratio))?\\s*[:=-]?\\s*(\\d+(?:[.,]\\d+)?)\\s*%",
+      "i"));
+    if (!match) return;
+    const value = Number(match[1].replace(",", "."));
+    if (Number.isFinite(value) && value >= 0 && value <= 100) ratios[troop] = value;
+  });
+  return { stats, heroes, ratios };
+}
+
+function getSavedFormation(snapshot, codex) {
+  if (snapshot.marchMode === "custom" && snapshot.customFormation) return snapshot.customFormation;
+  const formationKey = {
+    bear: "bear",
+    bear_pure: "bear",
+    pvp: "pvp",
+    def: "garrison"
+  }[snapshot.marchMode];
+  return formationKey ? codex.referenceFormations[formationKey] : null;
+}
+
+function renderEnemyReportComparison() {
+  const output = document.getElementById("enemyReportResult");
+  const raw = document.getElementById("enemyReportText")?.value || "";
+  if (!output) return;
+  output.replaceChildren();
+  if (!raw.trim()) {
+    output.textContent = t("enemyReportEmpty");
+    return;
+  }
+  const report = parseEnemyReport(raw);
+  const codex = window.KINGSHOT_CODEX;
+  if (!report || (!Object.keys(report.stats).length && !report.heroes.length &&
+      !Object.keys(report.ratios).length)) {
+    output.textContent = t("enemyReportEmpty");
+    return;
+  }
+  const snapshot = window.readTacticalSnapshot?.();
+  const hasPlayer = snapshot?.verified === true && snapshot.demo !== true;
+  const addParagraph = text => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+    output.append(paragraph);
+  };
+  addParagraph(t("enemyReportEvidenceOnly"));
+  if (!hasPlayer) addParagraph(t("enemyReportNoPlayer"));
+  codex.enemyReport.statKeys.forEach(key => {
+    const enemyValue = report.stats[key];
+    const playerValue = snapshot?.fields?.[key];
+    if (!hasPlayer || !Number.isFinite(enemyValue) || !Number.isFinite(playerValue)) return;
+    const difference = Math.round((playerValue - enemyValue) * 100) / 100;
+    const row = document.createElement("p");
+    row.className = "enemy-report-stat-row";
+    row.textContent = tf("enemyReportStatRow", {
+      stat: t(COMBAT_STAT_LABELS[key]),
+      enemy: enemyValue.toLocaleString(currentLang, { maximumFractionDigits: 2 }),
+      player: playerValue.toLocaleString(currentLang, { maximumFractionDigits: 2 }),
+      difference: difference.toLocaleString(currentLang, { maximumFractionDigits: 2 })
+    });
+    output.append(row);
+  });
+  if (report.heroes.length) {
+    addParagraph(tf("enemyReportEnemyHeroes", { heroes: report.heroes.join(", ") }));
+  }
+  const playerHeroes = hasPlayer ? snapshot.heroes.map(hero => hero.name).filter(Boolean) : [];
+  if (playerHeroes.length) {
+    addParagraph(tf("enemyReportPlayerHeroes", { heroes: playerHeroes.join(", ") }));
+  }
+  const ratioOrder = codex.enemyReport.troopRatioOrder;
+  if (ratioOrder.every(troop => Number.isFinite(report.ratios[troop]))) {
+    const enemyRatio = ratioOrder.map(troop => report.ratios[troop]).join("/");
+    const formation = hasPlayer ? getSavedFormation(snapshot, codex) : null;
+    const total = formation?.reduce((sum, value) => sum + value, 0) || 0;
+    const playerRatio = total > 0 ?
+      formation.map(value => (value * 100 / total).toLocaleString(currentLang, { maximumFractionDigits: 1 })).join("/") :
+      t("accountProgressNotRecorded");
+    addParagraph(tf("enemyReportRatio", { enemy: enemyRatio, player: playerRatio }));
+  }
+  if (codex.enemyReport.counterMatchups.length === 0) addParagraph(t("enemyReportNoSupportedCounter"));
+}
+
+async function runEnemyReport(imageFile) {
+  const output = document.getElementById("enemyReportResult");
+  const textInput = document.getElementById("enemyReportText");
+  const imageInput = document.getElementById("enemyReportImage");
+  const button = document.getElementById("enemyReportAnalyze");
+  let raw = textInput?.value || "";
+  const file = imageFile || imageInput?.files?.[0];
+  if (file) {
+    if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
+      if (output) output.textContent = t("enemyReportImageTooLarge");
+      if (imageInput) imageInput.value = "";
+      return;
+    }
+    if (isOcrRunning) {
+      if (output) output.textContent = t("enemyReportOcrBusy");
+      return;
+    }
+    isOcrRunning = true;
+    if (button) button.disabled = true;
+    if (output) {
+      output.textContent = t("scanConnecting");
+      output.setAttribute("aria-busy", "true");
+    }
+    try {
+      const warning = await prevalidateImageForOCR(file);
+      if (warning) showToast(t(warning), "error");
+      const worker = await withTimeout(initOcrWorker(), OCR_IMAGE_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
+      const processedImage = await preprocessImageForOCR(file);
+      const result = await withTimeout(worker.recognize(processedImage), OCR_IMAGE_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
+      raw = String(result?.data?.text || "").slice(0, 20000);
+      if (textInput) textInput.value = raw;
+    } catch (_) {
+      if (output) output.textContent = t("enemyReportOcrFailed");
+      await resetOcrWorker();
+      return;
+    } finally {
+      isOcrRunning = false;
+      if (button) button.disabled = false;
+      if (output) output.removeAttribute("aria-busy");
+      if (imageInput) imageInput.value = "";
+      if (ocrRerunRequested) {
+        ocrRerunRequested = false;
+        runMultiOCR();
+      }
+    }
+  }
+  renderEnemyReportComparison();
+}
+
+function initializeEnemyReportComparator() {
+  const comparator = document.getElementById("enemyReportComparator");
+  if (!comparator || comparator.dataset.initialized === "true") return;
+  comparator.dataset.initialized = "true";
+  document.getElementById("enemyReportAnalyze")?.addEventListener("click", () => runEnemyReport());
+  document.getElementById("enemyReportImage")?.addEventListener("change", () => {
+    document.getElementById("enemyReportResult")?.replaceChildren();
+  });
+}
+
 function initializeTacticalScanner() {
   const root = document.getElementById("tab-scanner");
   if (!root || root.dataset.initialized === "true") return;
   root.dataset.initialized = "true";
+  initializeEnemyReportComparator();
   const goal = localStorage.getItem(TACTICAL_GOAL_KEY);
   if (["bear", "solo", "hybrid", "arena", "garrison"].includes(goal)) {
     document.querySelectorAll("[data-tactical-mode]").forEach(button =>

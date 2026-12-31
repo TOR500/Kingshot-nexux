@@ -885,6 +885,40 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#accountProgressComparison")).toBeHidden();
   });
 
+  test("enemy report OCR compares observed values and the roadmap saves checklist progress", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+        version: 1, verified: true, demo: false, savedAt: "2026-01-01T00:00:00.000Z",
+        marchMode: "pvp", customFormation: null, goal: "bear",
+        fields: { InfantryAttack: 10, ArcherHealth: 25, inventoryAlloy: 5, chiefGearSlot1: "gold" },
+        heroes: [{ name: "Zoe", stars: "5", gear: "20", weapon: "1" }]
+      }));
+      window.Tesseract = {
+        createWorker: async () => ({
+          recognize: async () => ({ data: { text:
+            "Infantry Attack 12%\\nArcher Health 31%\\nMarlin\\nInfantry 50%\\nCavalry 20%\\nArcher 30%" } }),
+          terminate: async () => {}
+        })
+      };
+      window.refreshV15Tools();
+    });
+    await page.locator("#enemyReportComparator summary").click();
+    await page.setInputFiles("#enemyReportImage", {
+      name: "enemy-report.png", mimeType: "image/png", buffer: pngSampleBuffer()
+    });
+    await page.locator("#enemyReportAnalyze").click();
+    await expect(page.locator("#enemyReportResult")).toContainText("Infantry Attack");
+    await expect(page.locator("#enemyReportResult")).toContainText("enemy 12%");
+    await expect(page.locator("#enemyReportResult")).toContainText("Marlin");
+    await expect(page.locator("#enemyReportResult")).toContainText("50/20/30");
+    await expect(page.locator("#enemyReportResult")).toContainText("no counter squad or outcome is inferred");
+    await page.locator("#commanderRoadmap7 input[type='checkbox']").first().check();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_commander_roadmap_v23")).completed))
+      .toContain("7:coverage");
+    await expect(page.locator(".calculator-card")).toHaveCount(21);
+  });
+
   test("existing calculator cards have offline, step-controlled tutorials", async ({ page }) => {
     await prepareAndLogin(page, { freshProfile: true });
     await expect.poll(() => page.locator(".calculator-card [data-i18n='calcHowToUse']").count()).toBe(21);

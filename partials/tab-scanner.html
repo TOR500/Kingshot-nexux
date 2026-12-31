@@ -65,6 +65,16 @@
         <p data-i18n="accountProgressHint"></p>
         <div id="accountProgressDeltas" class="account-progress-deltas" aria-live="polite"></div>
       </section>
+      <details class="ux-advanced enemy-report-comparator" id="enemyReportComparator">
+        <summary data-i18n="enemyReportTitle"></summary>
+        <p data-i18n="enemyReportHint"></p>
+        <label for="enemyReportImage" data-i18n="enemyReportImageLabel"></label>
+        <input type="file" id="enemyReportImage" accept="image/*">
+        <label for="enemyReportText" data-i18n="enemyReportPasteLabel"></label>
+        <textarea id="enemyReportText" maxlength="20000" rows="5" data-profile-exclude></textarea>
+        <button type="button" class="btn" id="enemyReportAnalyze" data-i18n="enemyReportAnalyze"></button>
+        <div id="enemyReportResult" class="enemy-report-result" role="status" aria-live="polite"></div>
+      </details>
       <details class="ux-advanced scanner-guide">
         <summary class="btn-sm" data-i18n="scanGuideTitle"></summary>
         <p id="scanGuideBody" data-i18n="scanGuideBody"></p>
