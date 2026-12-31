@@ -4,7 +4,7 @@ const systemChromiumPath = process.env.PLAYWRIGHT_CHROMIUM_PATH || "/usr/bin/goo
 module.exports = defineConfig({
   testDir: "./tests",
   timeout: 30000,
-  globalTimeout: Number(process.env.PLAYWRIGHT_GLOBAL_TIMEOUT_MS || 0),
+  globalTimeout: 900000,
   fullyParallel: !process.env.LIVE_SITE_URL,
   workers: process.env.LIVE_SITE_URL ? 1 : 4,
   expect: {
