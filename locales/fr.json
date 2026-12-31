@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Données de démo · sans OCR",
   "tacticalMatrixTitle": "Références tactiques vérifiées par mode",
   "tacticalJoinerTitle": "Règle de compétence des participants au ralliement",
-  "tacticalCounterTitle": "Éléments vérifiés sur les contres"
+  "tacticalCounterTitle": "Éléments vérifiés sur les contres",
+  "scanRadarNoMode": "Non sélectionné",
+  "scanRadarPillarChiefGear": "Équipement du chef",
+  "scanRadarPillarCharms": "Talismans"
 }

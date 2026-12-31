@@ -11,7 +11,10 @@ const I18N_KEYS_TO_GUARD = [
   "stateSave",
   "stateExport",
   "stateImport",
-  "stateReset"
+  "stateReset",
+  "scanRadarNoMode",
+  "scanRadarPillarChiefGear",
+  "scanRadarPillarCharms"
 ];
 
 function pngSampleBuffer() {
@@ -192,11 +195,13 @@ test.describe("Smoke", () => {
           return key && element.getAttribute("title") === key;
         });
         const guardKeysVisible = keys.some(key => document.body.textContent.includes(key));
+        const missingGuardKeys = keys.filter(key => !getCurrentLangPack()[key] || t(key) === key);
         return {
           i18nRawKeyVisible,
           placeholderRawKeyVisible,
           titleRawKeyVisible,
-          guardKeysVisible
+          guardKeysVisible,
+          missingGuardKeys
         };
       }, I18N_KEYS_TO_GUARD);
 
@@ -204,6 +209,7 @@ test.describe("Smoke", () => {
       expect(state.placeholderRawKeyVisible, `Surowy klucz placeholder w języku ${language}`).toBe(false);
       expect(state.titleRawKeyVisible, `Surowy klucz title w języku ${language}`).toBe(false);
       expect(state.guardKeysVisible, `Widoczny surowy klucz w tekście strony dla ${language}`).toBe(false);
+      expect(state.missingGuardKeys, `Brak tłumaczenia kluczy w języku ${language}`).toEqual([]);
     }
   });
 

@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Dados de demonstração · sem OCR",
   "tacticalMatrixTitle": "Referências táticas verificadas por modo",
   "tacticalJoinerTitle": "Regra de habilidade para participantes do rally",
-  "tacticalCounterTitle": "Evidências de confrontos de contraataque"
+  "tacticalCounterTitle": "Evidências de confrontos de contraataque",
+  "scanRadarNoMode": "Não selecionado",
+  "scanRadarPillarChiefGear": "Equipamento do Chefe",
+  "scanRadarPillarCharms": "Amuletos"
 }

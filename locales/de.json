@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Demodaten · kein OCR",
   "tacticalMatrixTitle": "Verifizierte taktische Referenzen je Modus",
   "tacticalJoinerTitle": "Fertigkeitsregel für Rallye-Beitretende",
-  "tacticalCounterTitle": "Belege für Konter-Matchups"
+  "tacticalCounterTitle": "Belege für Konter-Matchups",
+  "scanRadarNoMode": "Nicht ausgewählt",
+  "scanRadarPillarChiefGear": "Ausrüstung des Oberhaupts",
+  "scanRadarPillarCharms": "Amulette"
 }

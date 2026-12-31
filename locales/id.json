@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Data demo · bukan hasil OCR",
   "tacticalMatrixTitle": "Referensi taktis terverifikasi per mode",
   "tacticalJoinerTitle": "Aturan skill peserta rally",
-  "tacticalCounterTitle": "Bukti matchup penangkal"
+  "tacticalCounterTitle": "Bukti matchup penangkal",
+  "scanRadarNoMode": "Belum dipilih",
+  "scanRadarPillarChiefGear": "Perlengkapan Kepala",
+  "scanRadarPillarCharms": "Jimat"
 }

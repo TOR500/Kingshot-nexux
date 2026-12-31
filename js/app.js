@@ -1,4 +1,4 @@
-const ASSET_VERSION = "61";
+const ASSET_VERSION = "titan-nexus-v24-1";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";

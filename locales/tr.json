@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Demo örnek verileri · OCR değil",
   "tacticalMatrixTitle": "Modlara göre doğrulanmış taktik referansları",
   "tacticalJoinerTitle": "Ralli katılımcısı beceri kuralı",
-  "tacticalCounterTitle": "Karşı eşleşme kanıtları"
+  "tacticalCounterTitle": "Karşı eşleşme kanıtları",
+  "scanRadarNoMode": "Seçilmedi",
+  "scanRadarPillarChiefGear": "Şef Teçhizatı",
+  "scanRadarPillarCharms": "Tılsımlar"
 }

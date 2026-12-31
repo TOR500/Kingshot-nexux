@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Dane demonstracyjne · bez OCR",
   "tacticalMatrixTitle": "Zweryfikowane formacje referencyjne według trybu",
   "tacticalJoinerTitle": "Zasada umiejętności dołączających do rajdu",
-  "tacticalCounterTitle": "Potwierdzone dane o kontrach"
+  "tacticalCounterTitle": "Potwierdzone dane o kontrach",
+  "scanRadarNoMode": "Nie wybrano",
+  "scanRadarPillarChiefGear": "Ekwipunek Szefa",
+  "scanRadarPillarCharms": "Talizmany"
 }
