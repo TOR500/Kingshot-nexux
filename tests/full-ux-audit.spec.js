@@ -711,7 +711,17 @@ async function verifyOcrFlow(page) {
               width: image.width,
               grayscale: pixel[0] === pixel[1] && pixel[1] === pixel[2]
             };
-            return { data: { text: texts[capture++] || "" } };
+            const text = texts[capture++] || "";
+            return {
+              data: {
+                text,
+                confidence: 89,
+                words: Array.from(text.matchAll(/\d[\d,.]*/g), match => ({
+                  text: match[0],
+                  confidence: 91
+                }))
+              }
+            };
           },
           terminate: async () => {}
         };
@@ -748,6 +758,15 @@ async function verifyOcrFlow(page) {
   await expect(page.locator("#detected-trCount")).toHaveValue("15000");
   await expect(page.locator("#detected-wTotal")).toHaveValue("1500000");
   await expect(page.locator("#detected-budMit")).toHaveValue("12");
+  await expect(page.locator("[data-confidence-for='audPower']")).toContainText("91%");
+  for (const category of ["profile", "combat", "heroes", "chiefGear", "charms", "backpack"]) {
+    await expect(page.locator(`#scanCoverageChecklist [data-scan-category='${category}']`))
+      .toHaveClass(/is-present/);
+  }
+  await expect(page.locator("#scanBottleneckRadar [data-radar-pillar]")).toHaveCount(5);
+  await page.locator("#detected-budMit").fill("15");
+  await expect(page.locator("[data-confidence-for='budMit']")).toContainText("Corrected by you");
+  await expect(page.locator("#backpackInventory")).toContainText("15");
   await expect(page.locator("#detected-infH")).toHaveValue("40");
   await expect(page.locator("#detected-arcC")).toHaveValue("45");
   await expect(page.locator("#infH")).toHaveValue("");
@@ -771,7 +790,7 @@ async function verifyOcrFlow(page) {
   await expect(page.locator("#trSpeed")).toHaveValue("95");
   await expect(page.locator("#trCount")).toHaveValue("15000");
   await expect(page.locator("#wTotal")).toHaveValue("1500000");
-  await expect(page.locator("#budMit")).toHaveValue("12");
+  await expect(page.locator("#budMit")).toHaveValue("15");
   await expect(page.locator("#infH")).toHaveValue("40");
   await expect(page.locator("#arcC")).toHaveValue("45");
   await expect(page.locator("#ch_cav_6")).toHaveValue("");
@@ -789,12 +808,38 @@ async function verifyOcrFlow(page) {
   await page.click(".tabs .tab[data-section='audit']");
   await page.locator('[data-tactical-mode="garrison"]').click();
   await expect(page.locator("#tacticalReadiness")).toContainText("60/20/20");
+  await expect(page.locator("#scanBottleneckRadar")).toContainText("Garrison / Rally");
   await expect(page.locator("#auditDashboard")).toBeHidden();
   await page.selectOption("#langSelect", "pl");
   await expect(page.locator("#ocrStatsGrid")).toContainText("Zdrowie piechoty");
   await page.selectOption("#langSelect", "en");
   await assertNoNaNOrUndefined(page, "po OCR");
 }
+
+test("scanner queue removes one screenshot and refreshes the missing-screen checklist", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    let capture = 0;
+    const texts = ["Power 80M VIP 8", "Backpack Mithril 12", "Backpack Mithril 12"];
+    window.Tesseract = {
+      createWorker: async () => ({
+        recognize: async () => ({ data: { text: texts[capture++] || "" } }),
+        terminate: async () => {}
+      })
+    };
+  });
+  await page.setInputFiles("#multiImgInput", [
+    { name: "profile.png", mimeType: "image/png", buffer: pngSampleBuffer() },
+    { name: "backpack.png", mimeType: "image/png", buffer: pngSampleBuffer() }
+  ]);
+  await expect(page.locator("#scanSummaryBox")).toBeVisible();
+  await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-present/);
+  await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);
+  await page.locator("#scanGallery .scan-thumb").first().getByRole("button").click();
+  await expect(page.locator("#scanGallery .scan-thumb")).toHaveCount(1);
+  await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-missing/);
+  await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);
+});
 
 test.describe("Full UX behavioral audit", () => {
   test("tactical shortcut drawer preserves all calculator cards and opens the requested tool", async ({ page }) => {
