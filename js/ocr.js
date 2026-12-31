@@ -218,16 +218,17 @@ const LATIN_STAT_ALIASES = buildLatinStatAliases();
 function extractLabeledStats(text, labels) {
   const stats = {};
   for (const [key, aliases] of Object.entries(labels)) {
-    for (const label of aliases) {
-      const normalizedLabel = label.normalize("NFD").replace(/\p{Diacritic}/gu, "")
-        .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i");
-      const escaped = normalizedLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const match = text.match(new RegExp("(?:^|[^a-z])" + escaped + "[^0-9]{0,30}(\\d[\\d\\s,.]*\\d|\\d)\\s*([KMB])?\\s*%?", "i"));
-      if (!match) continue;
-      const value = parseOcrNumericValue(match[1], match[2] || "");
-      if (value !== null) stats[key] = value;
-      break;
-    }
+    const alternation = [...new Set(aliases.map(label =>
+      label.normalize("NFD").replace(/\p{Diacritic}/gu, "")
+        .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i")))]
+      .sort((a, b) => b.length - a.length)
+      .map(label => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+    const match = text.match(new RegExp(
+      `(?:^|[^a-z])(?:${alternation})[^0-9]{0,30}(\\d[\\d\\s,.]*\\d|\\d)\\s*([KMB])?\\s*%?`, "i"));
+    if (!match) continue;
+    const value = parseOcrNumericValue(match[1], match[2] || "");
+    if (value !== null) stats[key] = value;
   }
   return stats;
 }
@@ -952,12 +953,12 @@ function extractDecimalPattern(text, patterns) {
     const value = parseOcrNumericValue(match[1], match[2] || "");
     if (value !== null) return value;
   }
-
-  function containsNonLatinScript(text) {
-    return Array.from(text).some(character =>
-      /\p{L}/u.test(character) && !/\p{Script=Latin}/u.test(character));
-  }
   return null;
+}
+
+function containsNonLatinScript(text) {
+  return Array.from(text).some(character =>
+    /\p{L}/u.test(character) && !/\p{Script=Latin}/u.test(character));
 }
 
 function extractExplicitGearLevel(text, slot) {

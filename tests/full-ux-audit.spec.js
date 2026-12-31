@@ -158,7 +158,17 @@ test("OCR recognizes Latin-script combat labels and preserves mixed numeric form
     return {
       stats: { ...detectedData },
       tokens: extractOcrNumericTokens("362,2% 1.25K 2,5M ３,５B ٣٦٢,٢%")
-        .map(token => ({ raw: token.raw, value: token.value, percent: token.percent }))
+        .map(token => ({ raw: token.raw, value: token.value, percent: token.percent })),
+      nonLatinFallback: (() => {
+        const item = {};
+        parseKingshotScreenshot("전투력 ٣٦٢,٢%", item);
+        return { shown: item.showNumericTokens, value: item.numericTokens[0]?.value };
+      })(),
+      unlabelledFallback: (() => {
+        const item = {};
+        parseKingshotScreenshot("Unknown screen value 42", item);
+        return item.showNumericTokens;
+      })()
     };
   });
   expect(result.stats).toMatchObject({
@@ -169,6 +179,8 @@ test("OCR recognizes Latin-script combat labels and preserves mixed numeric form
   });
   expect(result.tokens.map(token => token.value)).toEqual([362.2, 1250, 2500000, 3500000000, 362.2]);
   expect(result.tokens[0].percent).toBe(true);
+  expect(result.nonLatinFallback).toEqual({ shown: true, value: 362.2 });
+  expect(result.unlabelledFallback).toBe(true);
 });
 
 test("unlabelled screenshot number chips assign values without bypassing review", async ({ page }) => {
@@ -191,6 +203,16 @@ test("unlabelled screenshot number chips assign values without bypassing review"
   expect(await page.evaluate(() => scannerHasDraft)).toBe(true);
   await expect(page.locator("#scanSummaryBox")).toBeVisible();
   await expect(page.locator("#scanGallery .scan-value-chip")).toBeDisabled();
+});
+
+test("scanner keeps secondary coverage and action modules collapsed by default", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  for (const selector of ["#scanCoverageTitle", "#tacticalSquadTitle", "#backpackAllocatorTitle"]) {
+    await expect(page.locator(selector)).toBeVisible();
+    await expect(page.locator(selector).locator("xpath=..")).toHaveJSProperty("open", false);
+  }
+  await page.locator("#backpackAllocatorTitle").click();
+  await expect(page.locator("#backpackAllocator")).toHaveJSProperty("open", true);
 });
 
 test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
@@ -1165,6 +1187,7 @@ test.describe("Full UX behavioral audit", () => {
     });
     await page.locator("#scanDemoLoad").click();
     await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");
+    await expect(page.locator("#tacticalSquadBuilder")).toHaveJSProperty("open", true);
     await expect(page.locator("#profileModeBadge")).toContainText("Demo");
     await expect(page.locator("#detectedHeroFields .scanner-hero-row")).toHaveCount(5);
     await expect(page.locator("#tacticalSquadRecommendation .tactical-squad-heroes li")).toHaveCount(5);

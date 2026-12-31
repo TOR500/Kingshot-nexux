@@ -790,6 +790,7 @@ function loadDemoProfile() {
 function tryDemoScannerFlow() {
   if (loadDemoProfile() === false) return;
   const target = document.getElementById("tacticalSquadBuilder");
+  if (target) target.open = true;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const behavior = reducedMotion ? "auto" : "smooth";
   target?.scrollIntoView({ behavior, block: "start" });
