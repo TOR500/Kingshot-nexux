@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "队伍防御",
   "ocrStatTeamLethality": "队伍杀伤力",
   "ocrStatTrainingCapacity": "最大训练数量",
-  "ocrStatMarchSpeed": "行军速度加成"
+  "ocrStatMarchSpeed": "行军速度加成",
+  "scanFallbackValues": "未标注文本或非拉丁文字：先选择字段，再点按识别出的数字。",
+  "scanAssignTarget": "选择数值对应的字段",
+  "scanAssignValue": "将 {value} 设为 {target}",
+  "scanAssignedValue": "已将 {value} 设为 {target}"
 }

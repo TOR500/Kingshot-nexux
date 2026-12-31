@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Защита отряда",
   "ocrStatTeamLethality": "Летальность отряда",
   "ocrStatTrainingCapacity": "Максимум обучения",
-  "ocrStatMarchSpeed": "Ускорение марша"
+  "ocrStatMarchSpeed": "Ускорение марша",
+  "scanFallbackValues": "Текст без подписи или нелатинское письмо: выберите поле, затем нажмите на распознанное число.",
+  "scanAssignTarget": "Выберите поле для значения",
+  "scanAssignValue": "Назначить {value} полю «{target}»",
+  "scanAssignedValue": "{value} назначено полю «{target}»"
 }
