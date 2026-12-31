@@ -56,9 +56,10 @@
   function getBrief(snapshot = root.readTacticalSnapshot?.()) {
     const mode = getMode(snapshot);
     const heroes = buildSquad(snapshot, mode);
-    const priorities = [...(document.querySelectorAll("#backpackPriorityList li") || [])]
+    const draftIsVisible = !snapshot?.draft && root.getTacticalPreview?.()?.draft;
+    const priorities = [...(draftIsVisible ? [] : document.querySelectorAll("#backpackPriorityList li"))]
       .map(item => item.textContent.trim()).filter(Boolean).slice(0, 3);
-    const warnings = [...(document.querySelectorAll("#backpackMistakes li") || [])]
+    const warnings = [...(draftIsVisible ? [] : document.querySelectorAll("#backpackMistakes li"))]
       .map(item => item.textContent.trim()).filter(Boolean);
     const missingHeroData = snapshot?.heroes.find(hero => hero.name && (!hero.stars || !hero.gear || !hero.weapon));
     const unknownHero = snapshot?.heroes.find(hero => hero.name &&
@@ -77,6 +78,12 @@
       heroes,
       priorities,
       firstReview,
+      inventory: ["budHam", "budMit"].map((key, index) => {
+        const value = snapshot?.fields?.[key];
+        const label = translate(index ? "pointsMithril" : "pointsHammer").replace(/[:：]\s*$/, "");
+        return `${label}: ${Number.isFinite(value) && value >= 0 ?
+          value.toLocaleString(document.documentElement.lang || undefined) : translate("backpackUnknown")}`;
+      }).join(" · "),
       demo: snapshot?.demo === true,
       verified: snapshot?.verified === true,
       draft: snapshot?.draft === true
@@ -381,6 +388,7 @@
   }
 
   function getDiscordLines() {
+    if (root.getTacticalPreview?.()?.draft) return [];
     const brief = getBrief();
     if (!brief.verified) return [];
     const lines = [
@@ -389,6 +397,7 @@
       `${translate("v17SquadTitle")}: ${brief.heroes.length ?
         brief.heroes.map(hero => hero.name).join(", ") : translate("v17SquadNoHeroes")}`,
       `${translate("v17FirstReview")}: ${brief.firstReview}`,
+      brief.inventory,
       `${translate("v17TopPriorities")}: ${brief.priorities.length ?
         brief.priorities.join(" | ") : translate("backpackNoAffordableTarget")}`
     ];
@@ -397,10 +406,42 @@
     return lines;
   }
 
+  function renderPrimaryOrder() {
+    const target = document.getElementById("primaryBattleOrder");
+    if (!target) return;
+    const draft = root.getTacticalPreview?.()?.draft;
+    const lines = draft ? [] : getDiscordLines();
+    target.replaceChildren();
+    if (draft) target.textContent = translate("scanVerificationNote");
+    lines.forEach(line => {
+      const item = document.createElement("p");
+      item.textContent = line;
+      target.append(item);
+    });
+    ["primaryBattleCopy", "primaryBattleDiscord"].forEach(id => {
+      const button = document.getElementById(id);
+      if (!button) return;
+      button.disabled = !lines.length;
+      if (button.dataset.orderBound) return;
+      button.dataset.orderBound = "true";
+      button.addEventListener("click", async () => {
+        const current = getDiscordLines();
+        if (!current.length) return;
+        try {
+          await navigator.clipboard.writeText(current.join("\n"));
+          root.showToast?.(translate("calcCopied"));
+        } catch (_) {
+          root.showToast?.(translate("calcCopyFailed"), "error");
+        }
+      });
+    });
+  }
+
   function refresh() {
     renderSquad();
     renderCombatReadiness();
     renderWhatIf();
+    renderPrimaryOrder();
     root.refreshRallySync?.();
     const answer = document.getElementById("wargameAnswer");
     if (answer?.textContent) {
