@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Adımlar yalnızca doğrulanmış, demo olmayan taramanıza dayanır. İşaretlenen adımlar bu tarayıcıda saklanır.",
   "enemyReportPasteLabel": "Rapor metnini yapıştır",
   "enemyReportOcrFailed": "Bu görsel okunamadı. Rapor metnini yapıştırın veya başka bir ekran görüntüsü deneyin.",
-  "commanderRoadmap30Day": "Önümüzdeki 30 gün"
+  "commanderRoadmap30Day": "Önümüzdeki 30 gün",
+  "scanDemoLoad": "⚡ Örnek Komutan Taramasını Yükle",
+  "scanDemoDisclosure": "Yalnızca yapılandırılmış demo verileri — ekran görüntüleri yüklenmez veya OCR ile işlenmez.",
+  "scanDemoSampleData": "Demo örnek verileri · OCR değil",
+  "tacticalMatrixTitle": "Modlara göre doğrulanmış taktik referansları",
+  "tacticalJoinerTitle": "Ralli katılımcısı beceri kuralı",
+  "tacticalCounterTitle": "Karşı eşleşme kanıtları"
 }

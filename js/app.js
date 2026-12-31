@@ -1,4 +1,4 @@
-const ASSET_VERSION = "60";
+const ASSET_VERSION = "61";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -735,6 +735,10 @@ function openManualProfile() {
 }
 
 function loadDemoProfile() {
+  if (window.isTacticalOcrRunning?.()) {
+    showToast(t("enemyReportOcrBusy"));
+    return false;
+  }
   advisorConfirmedHealFields.clear();
   const demoFields = {
     audNick: "Demo Commander", audPower: "65.5", audFurnace: "30", audVip: "8", audTier: "T10",
@@ -750,22 +754,41 @@ function loadDemoProfile() {
     kMythic: "80", kEpic: "120", kEssence: "45", kHammer: "40", kMithril: "2", kWidget: "15",
     kCharmPts: "400", kGearPts: "600", tgOwned: "850", ttgOwned: "15",
     sp1m: "120", sp5m: "340", sp1h: "85", sp3h: "24", sp8h: "12", sp24h: "3",
-    shOwned: "280", petFood: "18000", petMarks: "140", petMedals: "25", vipOwned: "45000"
+    shOwned: "280", petFood: "18000", petMarks: "140", petMedals: "25", vipOwned: "45000",
+    InfantryAttack: "84.5", InfantryDefense: "71.2", InfantryHealth: "68.4", InfantryLethality: "55.1",
+    CavalryAttack: "91.3", CavalryDefense: "66.7", CavalryHealth: "62.8", CavalryLethality: "73.6",
+    ArcherAttack: "105.2", ArcherDefense: "58.9", ArcherHealth: "54.3", ArcherLethality: "88.4",
+    chiefGearSlot1: "gold", chiefGearSlot2: "gold1", chiefGearSlot3: "purple3",
+    chiefGearSlot4: "purple2", chiefGearSlot5: "purple", chiefGearSlot6: "blue",
+    inventoryAlloy: "42", inventoryPolish: "18", inventoryDesignPlans: "7"
   };
+  const demoHeroes = [
+    { name: "Jabel", stars: "5", gear: "42", weapon: "7" },
+    { name: "Hilde", stars: "5", gear: "38", weapon: "6" },
+    { name: "Marlin", stars: "5", gear: "40", weapon: "8" },
+    { name: "Chenko", stars: "4", gear: "32", weapon: "5" },
+    { name: "Amane", stars: "4", gear: "35", weapon: "4" }
+  ];
+  const demoStats = Object.fromEntries(Object.entries(demoFields).filter(([key]) =>
+    /^(?:Infantry|Cavalry|Archer)(?:Attack|Defense|Health|Lethality)$/.test(key)));
   Object.entries(demoFields).forEach(([id, value]) => {
     const control = document.getElementById(id);
     if (control) control.value = value;
   });
   document.getElementById("manualProfileEditor")?.classList.remove("hidden");
   setProfileMode("demo");
-  window.loadTacticalDemoSnapshot?.(demoFields);
+  if (window.loadTacticalDemoSnapshot?.({ fields: demoFields, heroes: demoHeroes, stats: demoStats }) === false) {
+    return false;
+  }
+  window.setTacticalGoal?.("bear");
   refreshLocalizedOutputs();
   if (typeof runFullAudit === "function") runFullAudit();
   savePlayerState(true);
+  return true;
 }
 
 function tryDemoScannerFlow() {
-  loadDemoProfile();
+  if (loadDemoProfile() === false) return;
   const target = document.getElementById("tacticalSquadBuilder");
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const behavior = reducedMotion ? "auto" : "smooth";

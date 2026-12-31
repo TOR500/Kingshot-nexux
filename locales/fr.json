@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Les étapes reposent uniquement sur votre scan vérifié hors démo. Les tâches cochées restent enregistrées dans ce navigateur.",
   "enemyReportPasteLabel": "Coller le texte du rapport",
   "enemyReportOcrFailed": "Impossible de lire cette image. Collez le texte du rapport ou essayez une autre capture.",
-  "commanderRoadmap30Day": "30 prochains jours"
+  "commanderRoadmap30Day": "30 prochains jours",
+  "scanDemoLoad": "⚡ Charger un scan de commandant exemple",
+  "scanDemoDisclosure": "Données de démonstration structurées uniquement — aucune capture n’est envoyée ni traitée par OCR.",
+  "scanDemoSampleData": "Données de démo · sans OCR",
+  "tacticalMatrixTitle": "Références tactiques vérifiées par mode",
+  "tacticalJoinerTitle": "Règle de compétence des participants au ralliement",
+  "tacticalCounterTitle": "Éléments vérifiés sur les contres"
 }

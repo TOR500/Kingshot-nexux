@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Le attività usano solo la scansione verificata non demo. Spunta i progressi; restano salvati in questo browser.",
   "enemyReportPasteLabel": "Incolla il testo del rapporto",
   "enemyReportOcrFailed": "Impossibile leggere questa immagine. Incolla il testo del rapporto o prova un altro screenshot.",
-  "commanderRoadmap30Day": "Prossimi 30 giorni"
+  "commanderRoadmap30Day": "Prossimi 30 giorni",
+  "scanDemoLoad": "⚡ Carica scansione comandante di esempio",
+  "scanDemoDisclosure": "Solo dati demo strutturati: nessuno screenshot viene caricato o elaborato tramite OCR.",
+  "scanDemoSampleData": "Dati demo · senza OCR",
+  "tacticalMatrixTitle": "Riferimenti tattici verificati per modalità",
+  "tacticalJoinerTitle": "Regola abilità per i partecipanti al rally",
+  "tacticalCounterTitle": "Evidenze sui matchup di contrattacco"
 }

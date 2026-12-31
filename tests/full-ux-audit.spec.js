@@ -974,6 +974,10 @@ test.describe("Full UX behavioral audit", () => {
     await page.locator("#tacticalCodex").locator("summary").click();
     await expect(page.locator("#tacticalCodexContent")).toContainText("Jabel");
     await expect(page.locator("#tacticalCodexContent")).toContainText("10/10/80");
+    await expect(page.locator("#tacticalCodexContent")).toContainText("Verified tactical references by mode");
+    await expect(page.locator("#tacticalCodexContent")).toContainText("50/20/30");
+    await expect(page.locator("#tacticalCodexContent")).toContainText("first expedition skill");
+    await expect(page.locator("#tacticalCodexContent")).toContainText("no validated enemy matchups");
     await page.locator(".scanner-guide summary").click();
     await expect(page.locator("#scanGuideBody")).toContainText("Commander Profile");
     const walkthrough = page.locator(".scanner-guide");
@@ -981,10 +985,29 @@ test.describe("Full UX behavioral audit", () => {
     for (const screen of ["Commander Profile", "Combat Stats", "3+ Heroes", "Chief Gear", "Charms", "Backpack"]) {
       await expect(walkthrough).toContainText(screen);
     }
-    await walkthrough.locator("#scanGuideTryDemo").click();
+    await page.evaluate(() => {
+      window.__demoOcrCalls = 0;
+      const original = window.handleMultiFiles;
+      window.handleMultiFiles = (...args) => {
+        window.__demoOcrCalls++;
+        return original(...args);
+      };
+    });
+    await page.locator("#scanDemoLoad").click();
     await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");
     await expect(page.locator("#profileModeBadge")).toContainText("Demo");
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")).demo)).toBe(true);
+    await expect(page.locator("#detectedHeroFields .scanner-hero-row")).toHaveCount(5);
+    await expect(page.locator("#tacticalSquadRecommendation .tactical-squad-heroes li")).toHaveCount(5);
+    await expect(page.locator("#scanGallery")).toBeEmpty();
+    expect(await page.evaluate(() => window.__demoOcrCalls)).toBe(0);
+    const sampleSnapshot = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")));
+    expect(sampleSnapshot.demo).toBe(true);
+    expect(sampleSnapshot.heroes).toHaveLength(5);
+    expect(sampleSnapshot.heroes.every(hero => hero.stars && hero.gear && hero.weapon)).toBe(true);
+    expect(sampleSnapshot.fields.chiefGearSlot1).toBe("gold");
+    expect(sampleSnapshot.fields.ch_arc_1).toBeDefined();
+    expect(sampleSnapshot.fields.budHam).toBeDefined();
+    expect(sampleSnapshot.fields.budMit).toBeDefined();
     await page.reload();
     await expect.poll(() => page.evaluate(() => window.__appReady)).toBe(true);
     await expect(page.locator("#tacticalReadiness")).toContainText("DEMO sample only");

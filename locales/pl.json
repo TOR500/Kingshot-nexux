@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Kroki bazują wyłącznie na zweryfikowanym skanie bez trybu demo. Postępy zapisują się w tej przeglądarce.",
   "enemyReportPasteLabel": "Wklej tekst raportu",
   "enemyReportOcrFailed": "Nie udało się odczytać obrazu. Wklej tekst raportu albo spróbuj z innym zrzutem.",
-  "commanderRoadmap30Day": "Najbliższe 30 dni"
+  "commanderRoadmap30Day": "Najbliższe 30 dni",
+  "scanDemoLoad": "⚡ Wczytaj przykładowy skan dowódcy",
+  "scanDemoDisclosure": "To wyłącznie gotowe dane demonstracyjne — żadne zrzuty nie są przesyłane ani rozpoznawane przez OCR.",
+  "scanDemoSampleData": "Dane demonstracyjne · bez OCR",
+  "tacticalMatrixTitle": "Zweryfikowane formacje referencyjne według trybu",
+  "tacticalJoinerTitle": "Zasada umiejętności dołączających do rajdu",
+  "tacticalCounterTitle": "Potwierdzone dane o kontrach"
 }

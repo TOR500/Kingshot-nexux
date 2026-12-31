@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Langkah hanya memakai pemindaian terverifikasi non-demo. Tandai progres; data tersimpan di browser ini.",
   "enemyReportPasteLabel": "Tempel teks laporan",
   "enemyReportOcrFailed": "Gambar ini tidak dapat dibaca. Tempel teks laporan atau coba tangkapan lain.",
-  "commanderRoadmap30Day": "30 hari ke depan"
+  "commanderRoadmap30Day": "30 hari ke depan",
+  "scanDemoLoad": "⚡ Muat Pemindaian Komandan Contoh",
+  "scanDemoDisclosure": "Hanya data demo terstruktur — tidak ada tangkapan layar yang diunggah atau diproses dengan OCR.",
+  "scanDemoSampleData": "Data demo · bukan hasil OCR",
+  "tacticalMatrixTitle": "Referensi taktis terverifikasi per mode",
+  "tacticalJoinerTitle": "Aturan skill peserta rally",
+  "tacticalCounterTitle": "Bukti matchup penangkal"
 }

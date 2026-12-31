@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "검증된 비데모 스캔만으로 단계를 구성합니다. 완료 표시는 이 브라우저에 저장됩니다.",
   "enemyReportPasteLabel": "보고서 텍스트 붙여넣기",
   "enemyReportOcrFailed": "이미지를 읽을 수 없습니다. 보고서 텍스트를 붙여 넣거나 다른 스크린샷을 사용하세요.",
-  "commanderRoadmap30Day": "향후 30일"
+  "commanderRoadmap30Day": "향후 30일",
+  "scanDemoLoad": "⚡ 샘플 사령관 스캔 불러오기",
+  "scanDemoDisclosure": "구조화된 데모 데이터만 사용합니다. 스크린샷을 업로드하거나 OCR로 처리하지 않습니다.",
+  "scanDemoSampleData": "데모 샘플 데이터 · OCR 아님",
+  "tacticalMatrixTitle": "모드별 검증된 전술 기준",
+  "tacticalJoinerTitle": "집결 참여 영웅 스킬 규칙",
+  "tacticalCounterTitle": "상성 카운터 근거"
 }

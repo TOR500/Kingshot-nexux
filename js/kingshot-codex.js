@@ -21,6 +21,13 @@
   ].map(([name, generation, troop, rarity, roles]) =>
     Object.freeze({ name, generation, troop, rarity, roles: Object.freeze(roles) }));
 
+  const referenceFormations = Object.freeze({
+    bear: Object.freeze([10, 10, 80]),
+    bearHigh: Object.freeze([5, 5, 90]),
+    pvp: Object.freeze([50, 20, 30]),
+    garrison: Object.freeze([60, 20, 20])
+  });
+
   root.KINGSHOT_CODEX = Object.freeze({
     heroes: Object.freeze(heroes),
     troopTypes: Object.freeze(["infantry", "cavalry", "archer"]),
@@ -37,11 +44,21 @@
       toolWeights: Object.freeze({ infantry: 1, archer: 0.98, cavalry: 1.22 }),
       note: "tacticalCodexCharmModelNote"
     }),
-    referenceFormations: Object.freeze({
-      bear: Object.freeze([10, 10, 80]),
-      bearHigh: Object.freeze([5, 5, 90]),
-      pvp: Object.freeze([50, 20, 30]),
-      garrison: Object.freeze([60, 20, 20])
+    referenceFormations,
+    tacticalMatrix: Object.freeze({
+      modes: Object.freeze({
+        bear: Object.freeze(["bear", "bearHigh"]),
+        solo: Object.freeze(["pvp"]),
+        hybrid: Object.freeze([]),
+        arena: Object.freeze([]),
+        garrison: Object.freeze(["garrison", "pvp"])
+      }),
+      readiness: Object.freeze({
+        bear: Object.freeze({ modes: Object.freeze(["bear", "bear_pure"]), ratio: referenceFormations.bear }),
+        solo: Object.freeze({ modes: Object.freeze(["pvp"]), ratio: referenceFormations.pvp }),
+        garrison: Object.freeze({ modes: Object.freeze(["def"]), ratio: referenceFormations.garrison })
+      }),
+      rallyJoinerRule: Object.freeze({ maxJoiners: 4, captainSlot: 1, expeditionSkill: 1 })
     }),
     enemyReport: Object.freeze({
       statKeys: Object.freeze([
