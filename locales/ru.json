@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Демо-данные · не OCR",
   "tacticalMatrixTitle": "Проверенные тактические ориентиры по режимам",
   "tacticalJoinerTitle": "Правило навыка для участников ралли",
-  "tacticalCounterTitle": "Подтверждённые данные о контрпиках"
+  "tacticalCounterTitle": "Подтверждённые данные о контрпиках",
+  "scanRadarNoMode": "Не выбран",
+  "scanRadarPillarChiefGear": "Экипировка главы",
+  "scanRadarPillarCharms": "Амулеты"
 }

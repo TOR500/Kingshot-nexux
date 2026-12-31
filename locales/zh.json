@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "演示样例数据 · 非 OCR 识别",
   "tacticalMatrixTitle": "各模式已验证的战术参考",
   "tacticalJoinerTitle": "集结加入者技能规则",
-  "tacticalCounterTitle": "克制对局依据"
+  "tacticalCounterTitle": "克制对局依据",
+  "scanRadarNoMode": "未选择",
+  "scanRadarPillarChiefGear": "首领装备",
+  "scanRadarPillarCharms": "护身符"
 }

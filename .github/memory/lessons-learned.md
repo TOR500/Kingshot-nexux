@@ -27,3 +27,4 @@
 - Porównanie progresu skanera zapisuje baseline tylko z poprzedniego zweryfikowanego snapshotu non-demo; jawny tryb demo unieważnia baseline, aby przypadkowo nie porównywać danych przykładowych z kontem.
 - Skróty do kalkulatorów powinny używać istniejącego `quickSearchNavigate()` i stabilnych identyfikatorów `.res`; zachowuje to nawigację po zakładkach i nie zmienia DOM-u 21 kart.
 - Demo skanera powinno wstawiać oznaczone dane bezpośrednio do stanu taktycznego, bez obrazów ani wywołania OCR; w widoku i migawce trzeba zachować rozróżnienie demo od zweryfikowanego konta.
+- Klucze radaru używane przez różne moduły muszą istnieć we wszystkich locale; etykiety wyposażenia i talizmanów można zachować spójne z `scanMockChiefGear` i `scanMockCharms`.

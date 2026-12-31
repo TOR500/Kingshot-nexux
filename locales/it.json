@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Dati demo · senza OCR",
   "tacticalMatrixTitle": "Riferimenti tattici verificati per modalità",
   "tacticalJoinerTitle": "Regola abilità per i partecipanti al rally",
-  "tacticalCounterTitle": "Evidenze sui matchup di contrattacco"
+  "tacticalCounterTitle": "Evidenze sui matchup di contrattacco",
+  "scanRadarNoMode": "Non selezionato",
+  "scanRadarPillarChiefGear": "Equipaggiamento del Capo",
+  "scanRadarPillarCharms": "Amuleti"
 }

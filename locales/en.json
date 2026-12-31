@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "Demo sample data · not OCR",
   "tacticalMatrixTitle": "Verified tactical references by mode",
   "tacticalJoinerTitle": "Rally joiner skill rule",
-  "tacticalCounterTitle": "Counter-matchup evidence"
+  "tacticalCounterTitle": "Counter-matchup evidence",
+  "scanRadarNoMode": "Not selected",
+  "scanRadarPillarChiefGear": "Chief Gear",
+  "scanRadarPillarCharms": "Charms"
 }

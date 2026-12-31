@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "데모 샘플 데이터 · OCR 아님",
   "tacticalMatrixTitle": "모드별 검증된 전술 기준",
   "tacticalJoinerTitle": "집결 참여 영웅 스킬 규칙",
-  "tacticalCounterTitle": "상성 카운터 근거"
+  "tacticalCounterTitle": "상성 카운터 근거",
+  "scanRadarNoMode": "선택되지 않음",
+  "scanRadarPillarChiefGear": "수장 장비",
+  "scanRadarPillarCharms": "부적"
 }

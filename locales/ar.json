@@ -1277,5 +1277,8 @@
   "scanDemoSampleData": "بيانات تجريبية · ليست OCR",
   "tacticalMatrixTitle": "المراجع التكتيكية الموثقة حسب الوضع",
   "tacticalJoinerTitle": "قاعدة مهارة المشاركين في الحشد",
-  "tacticalCounterTitle": "أدلة المواجهات المضادة"
+  "tacticalCounterTitle": "أدلة المواجهات المضادة",
+  "scanRadarNoMode": "لم يتم الاختيار",
+  "scanRadarPillarChiefGear": "معدات الرئيس",
+  "scanRadarPillarCharms": "التمائم"
 }
