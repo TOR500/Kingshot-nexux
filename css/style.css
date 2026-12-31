@@ -270,6 +270,29 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .hero-meta-empty { margin: 12px 0; }
 .hero-meta-source { display: inline-flex; align-items: center; min-height: 44px; color: #a5e5ff; }
 .rally-coordinator #rallyCalloutOut { margin-top: 12px; }
+.rally-sync {
+  display: grid;
+  gap: 12px;
+  margin-block: 18px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 14px;
+  background: rgba(18, 26, 43, .82);
+}
+.rally-sync h3, .rally-sync p { margin: 0; }
+.rally-sync .calc-quick-actions { margin: 0; }
+.rally-sync textarea { min-height: 72px; }
+.rally-sync input, .rally-sync select, .rally-sync button { min-height: 48px; }
+.rally-sync-load-action { display: flex; align-items: end; }
+.rally-sync-load-action button { width: 100%; }
+.rally-sync [role="status"] { overflow-wrap: anywhere; }
+.battle-status-card #rallySyncCopyChat,
+.battle-status-card #rallySyncCopyDiscord,
+.battle-status-card #rallySyncSpeak { min-height: 48px; }
+@media (max-width: 600px) {
+  .rally-sync { padding: 12px; }
+  .rally-sync-load-action { align-items: stretch; }
+}
 .rally-joiners { margin: 4px 0 10px; }
 .chief-gear-slots { margin-bottom: 12px; }
 .optimizer-roi-list { display: grid; gap: 8px; }

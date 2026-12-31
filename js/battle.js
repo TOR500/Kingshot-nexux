@@ -374,6 +374,290 @@ async function copyRallyCallout() {
   }
 }
 
+const RALLY_SYNC_MODES = Object.freeze(["bear", "solo", "hybrid", "arena", "garrison"]);
+const RALLY_SYNC_MODE_LABELS = Object.freeze({
+  bear: "marchModeBear",
+  solo: "scanGoalSolo",
+  hybrid: "scanGoalHybrid",
+  arena: "scanGoalArena",
+  garrison: "scanGoalGarrison"
+});
+let rallySyncSignature = "";
+
+function rallySyncMode() {
+  const selected = getEl("wargameCombatMode")?.value ||
+    document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode ||
+    window.readTacticalSnapshot?.()?.goal;
+  return RALLY_SYNC_MODES.includes(selected) ? selected : "solo";
+}
+
+function rallySyncRatio(mode, snapshot) {
+  const codex = window.KINGSHOT_CODEX;
+  if (!codex?.referenceFormations) return null;
+  if (snapshot && !snapshot.demo && snapshot.marchMode === "custom" && snapshot.customFormation) {
+    const total = snapshot.customFormation.reduce((sum, value) => sum + value, 0);
+    if (total > 0) {
+      const exact = snapshot.customFormation.map(value => value * 100 / total);
+      const ratio = exact.map(Math.floor);
+      const remainder = 100 - ratio.reduce((sum, value) => sum + value, 0);
+      exact.map((value, index) => ({ index, fraction: value - ratio[index] }))
+        .sort((left, right) => right.fraction - left.fraction)
+        .slice(0, remainder)
+        .forEach(({ index }) => { ratio[index] += 1; });
+      return ratio;
+    }
+  }
+  if (snapshot && !snapshot.demo && ["hybrid", "arena"].includes(mode)) {
+    const scannedFormation = {
+      bear: "bear",
+      bear_pure: "bearHigh",
+      pvp: "pvp",
+      def: "garrison"
+    }[snapshot.marchMode];
+    const scannedReference = scannedFormation && codex.referenceFormations[scannedFormation];
+    if (Array.isArray(scannedReference)) return [...scannedReference];
+  }
+  const formationName = mode === "bear" ? "bear" : mode === "garrison" ? "garrison" : "pvp";
+  const reference = codex.referenceFormations[formationName];
+  return Array.isArray(reference) ? [...reference] : null;
+}
+
+function rallySyncHeroPool(mode, snapshot) {
+  const codex = window.KINGSHOT_CODEX;
+  if (!codex?.heroes) return [];
+  const goalRule = codex.backpackGoalRules[mode] || {};
+  const candidate = hero => (mode === "garrison" ?
+    hero.roles.includes("garrison") || hero.roles.includes("leader") :
+    hero.roles.includes("joiner"));
+  const order = hero => goalRule.preferredTroop && hero.troop === goalRule.preferredTroop ? 0 : 1;
+  const scannedNames = snapshot && !snapshot.demo ?
+    new Set(snapshot.heroes.map(hero => hero.name.trim().toLocaleLowerCase()).filter(Boolean)) : new Set();
+  return codex.heroes.filter(candidate).sort((left, right) =>
+    Number(scannedNames.has(right.name.toLocaleLowerCase())) -
+      Number(scannedNames.has(left.name.toLocaleLowerCase())) ||
+    order(left) - order(right) || left.generation - right.generation || left.name.localeCompare(right.name));
+}
+
+function currentRallySyncData() {
+  const mode = rallySyncMode();
+  const ratio = ["rallyRatioInfantry", "rallyRatioCavalry", "rallyRatioArchers"]
+    .map(id => getEl(id)?.value.trim() ? Number(getEl(id).value) : NaN);
+  const heroes = [1, 2, 3].map(index => getEl("rallySyncHero" + index)?.value || "");
+  const validRatio = ratio.every(value => Number.isInteger(value) && value >= 0 && value <= 100) &&
+    ratio.reduce((sum, value) => sum + value, 0) === 100;
+  const codexHeroes = new Set((window.KINGSHOT_CODEX?.heroes || []).map(hero => hero.name));
+  if (!validRatio || heroes.some(name => !codexHeroes.has(name)) || new Set(heroes).size !== 3) return null;
+  return { mode, ratio, heroes };
+}
+
+function updateRallySyncPreview() {
+  const preview = getEl("rallySyncPreview");
+  if (!preview) return;
+  const data = currentRallySyncData();
+  if (!data) {
+    preview.textContent = t("rallySyncInvalid");
+    return;
+  }
+  preview.textContent = `${t(RALLY_SYNC_MODE_LABELS[data.mode])} · ${t("battleFormation")}: ${data.ratio.join("/")} · ${data.heroes.join(", ")}`;
+}
+
+function refreshRallySync(force = false) {
+  if (!getEl("rallySyncPreview")) return;
+  const mode = rallySyncMode();
+  const snapshot = window.readTacticalSnapshot?.() || null;
+  const signature = `${mode}|${snapshot?.savedAt || ""}|${snapshot?.demo === true}`;
+  if (force || signature !== rallySyncSignature) {
+    const ratio = rallySyncRatio(mode, snapshot);
+    if (ratio) ["rallyRatioInfantry", "rallyRatioCavalry", "rallyRatioArchers"]
+      .forEach((id, index) => { if (getEl(id)) getEl(id).value = String(ratio[index]); });
+    const pool = rallySyncHeroPool(mode, snapshot);
+    [1, 2, 3].forEach(index => {
+      const select = getEl("rallySyncHero" + index);
+      if (!select) return;
+      select.replaceChildren(...pool.map(hero => {
+        const option = document.createElement("option");
+        option.value = hero.name;
+        option.textContent = hero.name;
+        return option;
+      }));
+      if (pool[index - 1]) select.value = pool[index - 1].name;
+    });
+    rallySyncSignature = signature;
+  }
+  updateRallySyncPreview();
+}
+
+function validateRallySyncPayload(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).some(key => !["v", "mode", "ratio", "heroes"].includes(key)) ||
+      value.v !== 1 || !RALLY_SYNC_MODES.includes(value.mode) ||
+      !Array.isArray(value.ratio) || value.ratio.length !== 3 ||
+      !value.ratio.every(part => Number.isInteger(part) && part >= 0 && part <= 100) ||
+      value.ratio.reduce((sum, part) => sum + part, 0) !== 100 ||
+      !Array.isArray(value.heroes) || value.heroes.length !== 3 ||
+      !value.heroes.every(name => typeof name === "string" && name.length <= 40) ||
+      new Set(value.heroes).size !== 3) return null;
+  const heroes = value.heroes.map(name => window.KINGSHOT_CODEX?.heroes.find(hero => hero.name === name));
+  const allowedRoles = value.mode === "garrison" ? ["garrison", "leader"] : ["joiner"];
+  if (heroes.some(hero => !hero || !hero.roles.some(role => allowedRoles.includes(role)))) return null;
+  return { mode: value.mode, ratio: [...value.ratio], heroes: heroes.map(hero => hero.name) };
+}
+
+function encodeRallySyncCode(data) {
+  const payload = validateRallySyncPayload({ v: 1, ...data });
+  if (!payload) return "";
+  const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, ...payload }));
+  if (bytes.length > 1024) return "";
+  let binary = "";
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return "RLY1:" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeRallySyncCode(input) {
+  if (typeof input !== "string" || input.length > 2000) return null;
+  let token = input.trim();
+  try {
+    if (/^https?:\/\//i.test(token)) token = new URL(token).searchParams.get("rally") || "";
+  } catch (_) {
+    return null;
+  }
+  if (!/^RLY1:[A-Za-z0-9_-]+$/.test(token)) return null;
+  try {
+    const encoded = token.slice(5).replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(encoded + "=".repeat((4 - encoded.length % 4) % 4));
+    if (binary.length > 1024) return null;
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    return validateRallySyncPayload(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+  } catch (_) {
+    return null;
+  }
+}
+
+async function copyRallySyncCode() {
+  const data = currentRallySyncData();
+  const code = data && encodeRallySyncCode(data);
+  if (!code) {
+    window.showToast?.(t("rallySyncInvalid"), "error");
+    return;
+  }
+  const currentUrl = new URL(window.location.href);
+  const url = new URL(currentUrl.pathname, currentUrl.origin);
+  if (currentUrl.searchParams.get("preview") === "1") url.searchParams.set("preview", "1");
+  const language = currentUrl.searchParams.get("lang");
+  if (window.SITE_CONFIG?.languages?.includes(language)) url.searchParams.set("lang", language);
+  url.searchParams.set("rally", code);
+  const field = getEl("rallySyncCode");
+  if (field) field.value = url.href;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    showToast(t("rallySyncCopied"));
+  } catch (_) {
+    showToast(t("clipboardCopyError"), "error");
+  }
+}
+
+function loadRallySyncCode(input) {
+  const data = decodeRallySyncCode(input);
+  if (!data) {
+    const status = getEl("rallySyncStatus");
+    if (status) {
+      status.textContent = t("rallySyncInvalid");
+      status.classList.remove("hidden");
+      status.classList.add("danger");
+    }
+    return false;
+  }
+  if (typeof window.setTacticalGoal === "function") window.setTacticalGoal(data.mode);
+  if (getEl("wargameCombatMode")) getEl("wargameCombatMode").value = data.mode;
+  ["rallyRatioInfantry", "rallyRatioCavalry", "rallyRatioArchers"]
+    .forEach((id, index) => { if (getEl(id)) getEl(id).value = String(data.ratio[index]); });
+  data.heroes.forEach((name, index) => {
+    const select = getEl("rallySyncHero" + (index + 1));
+    if (select && [...select.options].some(option => option.value === name)) select.value = name;
+  });
+  updateRallySyncPreview();
+  const status = getEl("rallySyncStatus");
+  if (status) {
+    status.textContent = t("rallySyncLoaded");
+    status.classList.remove("hidden", "danger");
+  }
+  return true;
+}
+
+function rallySyncOrderText(data) {
+  return `⚔️ ${t(RALLY_SYNC_MODE_LABELS[data.mode])} · ${t("battleFormation")}: ${data.ratio.join("/")} · ${data.heroes.join(", ")}`;
+}
+
+async function copyRallySyncOrder(discord = false) {
+  const data = currentRallySyncData();
+  if (!data) {
+    showToast(t("rallySyncInvalid"), "error");
+    return;
+  }
+  let text = rallySyncOrderText(data);
+  if (discord) {
+    const brief = window.TacticalAdvisor?.getBrief?.();
+    const lines = [
+      `${t("scanStepGoal")}: ${t(RALLY_SYNC_MODE_LABELS[data.mode])}`,
+      `${t("battleFormation")}: ${data.ratio.join("/")}`,
+      `${t("v17SquadTitle")}: ${data.heroes.join(", ")}`,
+      `${t("v17TopPriorities")}: ${brief?.verified && !brief.demo ?
+        (brief.priorities.join(" | ") || t("backpackNoAffordableTarget")) : t("v17AnswerNoSnapshot")}`
+    ];
+    text = lines.join("\n");
+  }
+  if (Array.from(text).length > 240 && !discord) {
+    showToast(t("rallySyncInvalid"), "error");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(t("rallySyncCopied"));
+  } catch (_) {
+    showToast(t("clipboardCopyError"), "error");
+  }
+}
+
+function speakRallySyncOrder() {
+  const synthesis = window.speechSynthesis;
+  const Utterance = window.SpeechSynthesisUtterance;
+  const data = currentRallySyncData();
+  if (!synthesis || typeof synthesis.speak !== "function" || typeof Utterance !== "function") {
+    showToast(t("aiSpeechUnsupported"), "error");
+    return false;
+  }
+  if (!data) {
+    showToast(t("rallySyncInvalid"), "error");
+    return false;
+  }
+  try {
+    synthesis.cancel();
+    const utterance = new Utterance(rallySyncOrderText(data));
+    utterance.lang = document.documentElement.lang || "en";
+    synthesis.speak(utterance);
+    return true;
+  } catch (_) {
+    showToast(t("aiSpeechUnsupported"), "error");
+    return false;
+  }
+}
+
+function initializeRallySync() {
+  const preview = getEl("rallySyncPreview");
+  if (!preview || preview.dataset.rallySyncInitialized) return;
+  preview.dataset.rallySyncInitialized = "true";
+  document.querySelectorAll("#rallyRatioInfantry, #rallyRatioCavalry, #rallyRatioArchers, #rallySyncHero1, #rallySyncHero2, #rallySyncHero3")
+    .forEach(control => control.addEventListener("input", updateRallySyncPreview));
+  getEl("rallySyncCopyCode")?.addEventListener("click", copyRallySyncCode);
+  getEl("rallySyncLoad")?.addEventListener("click", () => loadRallySyncCode(getEl("rallySyncLoadInput")?.value || ""));
+  refreshRallySync(true);
+  const queryCode = new URL(window.location.href).searchParams.get("rally");
+  if (queryCode) {
+    if (getEl("rallySyncLoadInput")) getEl("rallySyncLoadInput").value = queryCode;
+    loadRallySyncCode(queryCode);
+  }
+}
+
 function generateMinistrySchedule() {
   const out = getEl("ministryCopyStatus");
   const startInput = getEl("ministryStart");

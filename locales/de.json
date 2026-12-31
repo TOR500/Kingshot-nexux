@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "entspricht nicht der dokumentierten Referenz",
   "combatReadinessHospitalUnknown": "Das Lazarettrisiko ist nicht schätzbar: Im geprüften Snapshot fehlen Lazarettkapazität und prognostizierte Verluste. Prüfe beides im Spiel.",
   "combatReadinessHybrid": "Hybrid / 50-50 (keine dokumentierte Referenz)",
-  "eventPlannerNoMappedMaterials": "Keine gescannte Ressourcenkategorie in diesem Plan ist dieser Phase zugeordnet. Richte dich nach dem aktiven Event im Spiel."
+  "eventPlannerNoMappedMaterials": "Keine gescannte Ressourcenkategorie in diesem Plan ist dieser Phase zugeordnet. Richte dich nach dem aktiven Event im Spiel.",
+  "rallySyncHint": "Modusvorschläge verwenden deinen bestätigten Scan und den Referenzkodex. Manuelle Eingaben sind nicht nötig; passe den Entwurf bei Bedarf an. Der Link enthält nur diesen Befehl und ist nicht verschlüsselt.",
+  "rallySyncCustomize": "Optional: Truppenverhältnis und Joiner-Helden ändern",
+  "rallySyncCopyCode": "Rally-Synchronisierungscode kopieren",
+  "rallySyncLoadCode": "Rally-Code laden",
+  "rallySyncCodeLabel": "Teilbarer Rally-Link / Code",
+  "rallySyncLoadLabel": "Rally-Link oder Code einfügen",
+  "rallySyncRatioLabel": "Truppenverhältnis (Infanterie / Kavallerie / Bogenschützen %)",
+  "rallySyncHeroesLabel": "Empfohlene Joiner-Helden (Kodex-Kandidaten, im Spiel prüfen)",
+  "rallySyncSuggestion": "Dies sind Kodex-Kandidaten, keine garantierte optimale Aufstellung.",
+  "rallySyncInvalid": "Ungültige Rally-Einstellungen. Truppenverhältnis muss 100 % ergeben und drei verschiedene Kodex-Helden benötigen.",
+  "rallySyncCopied": "Rally-Befehl kopiert.",
+  "rallySyncLoaded": "Rally-Befehl geladen.",
+  "rallySyncChatCopy": "Befehl für den Ingame-Chat kopieren",
+  "rallySyncDiscordCopy": "Taktisches Briefing für Discord kopieren",
+  "rallySyncVoice": "Befehl anhören",
+  "rallySyncTitle": "Allianz-Rallye-Befehl",
+  "rallyCalloutDetails": "Optionaler zeitgesteuerter Aufruf (Anführer und vier Spielernamen)"
 }

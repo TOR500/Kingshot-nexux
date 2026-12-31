@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "不符合文档参考阵型",
   "combatReadinessHospitalUnknown": "无法估算医院风险：已核实快照不包含医院容量或预计伤亡数据。请在游戏中确认。",
   "combatReadinessHybrid": "混合 / 50-50（无文档参考）",
-  "eventPlannerNoMappedMaterials": "此计划中没有扫描到与该阶段对应的资源类别。请以游戏内当前活动页面为准。"
+  "eventPlannerNoMappedMaterials": "此计划中没有扫描到与该阶段对应的资源类别。请以游戏内当前活动页面为准。",
+  "rallySyncHint": "模式建议使用已验证的扫描数据和参考图鉴。无需手动填写；需要时可调整建议。分享链接仅包含此指令，且未加密。",
+  "rallySyncCustomize": "可选：编辑兵种比例和集结英雄",
+  "rallySyncCopyCode": "复制集结同步码",
+  "rallySyncLoadCode": "加载集结码",
+  "rallySyncCodeLabel": "可分享的集结链接/代码",
+  "rallySyncLoadLabel": "粘贴集结链接或代码",
+  "rallySyncRatioLabel": "兵种比例（步兵 / 骑兵 / 弓手 %）",
+  "rallySyncHeroesLabel": "推荐集结英雄（图鉴候选，请在游戏内核实）",
+  "rallySyncSuggestion": "这些是图鉴推荐候选，并不保证为最佳阵容。",
+  "rallySyncInvalid": "集结设置无效。兵种比例总和必须为100%，且需选择三名不同的图鉴英雄。",
+  "rallySyncCopied": "已复制集结指令。",
+  "rallySyncLoaded": "已加载集结指令。",
+  "rallySyncChatCopy": "复制游戏内聊天指令",
+  "rallySyncDiscordCopy": "复制 Discord 战术简报",
+  "rallySyncVoice": "收听指令",
+  "rallySyncTitle": "联盟集结指令",
+  "rallyCalloutDetails": "可选定时集结通知（队长和四名玩家）"
 }

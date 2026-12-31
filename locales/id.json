@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "tidak sesuai referensi terdokumentasi",
   "combatReadinessHospitalUnknown": "Risiko rumah sakit tidak dapat diperkirakan: snapshot terverifikasi tidak memuat kapasitas atau perkiraan korban. Periksa keduanya di game.",
   "combatReadinessHybrid": "Hibrida / 50-50 (tanpa referensi terdokumentasi)",
-  "eventPlannerNoMappedMaterials": "Tidak ada kategori sumber daya hasil pemindaian dalam rencana ini yang dipetakan ke fase tersebut. Ikuti layar acara aktif di game."
+  "eventPlannerNoMappedMaterials": "Tidak ada kategori sumber daya hasil pemindaian dalam rencana ini yang dipetakan ke fase tersebut. Ikuti layar acara aktif di game.",
+  "rallySyncHint": "Saran mode menggunakan hasil pindai terverifikasi dan kodeks referensi. Tidak perlu input manual; ubah saran jika perlu. Tautan hanya berisi perintah ini dan tidak dienkripsi.",
+  "rallySyncCustomize": "Opsional: ubah rasio pasukan dan hero Joiner",
+  "rallySyncCopyCode": "Salin kode sinkronisasi rally",
+  "rallySyncLoadCode": "Muat kode rally",
+  "rallySyncCodeLabel": "Tautan / kode rally untuk dibagikan",
+  "rallySyncLoadLabel": "Tempel tautan atau kode rally",
+  "rallySyncRatioLabel": "Rasio pasukan (Infanteri / Kavaleri / Pemanah %)",
+  "rallySyncHeroesLabel": "Hero Joiner yang disarankan (kandidat kodeks, verifikasi dalam game)",
+  "rallySyncSuggestion": "Ini kandidat berdasarkan kodeks, bukan jaminan susunan optimal.",
+  "rallySyncInvalid": "Pengaturan rally tidak valid. Rasio pasukan harus berjumlah 100% dan pilih tiga hero kodeks yang berbeda.",
+  "rallySyncCopied": "Perintah rally disalin.",
+  "rallySyncLoaded": "Perintah rally dimuat.",
+  "rallySyncChatCopy": "Salin perintah untuk chat dalam game",
+  "rallySyncDiscordCopy": "Salin briefing taktis Discord",
+  "rallySyncVoice": "Dengarkan perintah",
+  "rallySyncTitle": "Perintah rally aliansi",
+  "rallyCalloutDetails": "Panggilan berjadwal opsional (pemimpin dan empat nama pemain)"
 }

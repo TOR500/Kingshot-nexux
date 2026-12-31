@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "niezgodna z udokumentowanym wzorcem",
   "combatReadinessHospitalUnknown": "Nie można oszacować ryzyka szpitala: zweryfikowany skan nie zawiera pojemności szpitala ani prognozy strat. Sprawdź je w grze.",
   "combatReadinessHybrid": "Hybryda / 50-50 (brak udokumentowanego wzorca)",
-  "eventPlannerNoMappedMaterials": "Żadna zeskanowana kategoria zasobów w tym planie nie jest przypisana do tej fazy. Kieruj się aktywnym ekranem wydarzenia w grze."
+  "eventPlannerNoMappedMaterials": "Żadna zeskanowana kategoria zasobów w tym planie nie jest przypisana do tej fazy. Kieruj się aktywnym ekranem wydarzenia w grze.",
+  "rallySyncHint": "Sugestie trybu korzystają ze zweryfikowanego skanu i kodeksu. Nie musisz nic wpisywać — możesz zmienić propozycję. Link zawiera tylko ten rozkaz i nie jest szyfrowany.",
+  "rallySyncCustomize": "Opcjonalnie: zmień proporcje i bohaterów Joinerów",
+  "rallySyncCopyCode": "Kopiuj kod synchronizacji rajdu",
+  "rallySyncLoadCode": "Wczytaj kod rajdu",
+  "rallySyncCodeLabel": "Link / kod rajdu do udostępnienia",
+  "rallySyncLoadLabel": "Wklej link lub kod rajdu",
+  "rallySyncRatioLabel": "Proporcje wojsk (Piechota / Kawaleria / Łucznicy %)",
+  "rallySyncHeroesLabel": "Polecani bohaterowie Joinerów (kandydaci z kodeksu — sprawdź w grze)",
+  "rallySyncSuggestion": "To kandydaci wskazani przez kodeks, nie gwarancja optymalnego składu.",
+  "rallySyncInvalid": "Nieprawidłowe ustawienia rajdu. Proporcje muszą sumować się do 100%, a bohaterowie z kodeksu być różni.",
+  "rallySyncCopied": "Skopiowano rozkaz rajdu.",
+  "rallySyncLoaded": "Wczytano rozkaz rajdu.",
+  "rallySyncChatCopy": "Kopiuj rozkaz na czat gry",
+  "rallySyncDiscordCopy": "Kopiuj brief taktyczny na Discorda",
+  "rallySyncVoice": "Odsłuchaj rozkaz",
+  "rallySyncTitle": "Rozkaz rajdu sojuszu",
+  "rallyCalloutDetails": "Opcjonalny rozkaz z czasem (lider i czterech graczy)"
 }

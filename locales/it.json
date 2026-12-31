@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "non corrisponde al riferimento documentato",
   "combatReadinessHospitalUnknown": "Il rischio ospedale non è stimabile: lo snapshot verificato non include capienza né perdite previste. Controllale nel gioco.",
   "combatReadinessHybrid": "Ibrido / 50-50 (nessun riferimento documentato)",
-  "eventPlannerNoMappedMaterials": "Nessuna categoria di risorse scansionata in questo piano è associata a questa fase. Segui l’evento attivo nel gioco."
+  "eventPlannerNoMappedMaterials": "Nessuna categoria di risorse scansionata in questo piano è associata a questa fase. Segui l’evento attivo nel gioco.",
+  "rallySyncHint": "I suggerimenti della modalità usano la scansione verificata e il codex di riferimento. Non serve inserire dati; modifica la proposta se vuoi. Il link contiene solo questo ordine e non è cifrato.",
+  "rallySyncCustomize": "Facoltativo: modifica rapporti e eroi di supporto",
+  "rallySyncCopyCode": "Copia codice di sincronizzazione rally",
+  "rallySyncLoadCode": "Carica codice rally",
+  "rallySyncCodeLabel": "Link / codice rally da condividere",
+  "rallySyncLoadLabel": "Incolla un link o codice rally",
+  "rallySyncRatioLabel": "Rapporto truppe (Fanteria / Cavalleria / Arcieri %)",
+  "rallySyncHeroesLabel": "Eroi di supporto suggeriti (candidati del codex, verifica nel gioco)",
+  "rallySyncSuggestion": "Sono candidati suggeriti dal codex, non una formazione ottimale garantita.",
+  "rallySyncInvalid": "Impostazioni rally non valide. I rapporti devono totalizzare 100% e servono tre eroi distinti del codex.",
+  "rallySyncCopied": "Ordine rally copiato.",
+  "rallySyncLoaded": "Ordine rally caricato.",
+  "rallySyncChatCopy": "Copia ordine per la chat di gioco",
+  "rallySyncDiscordCopy": "Copia briefing tattico per Discord",
+  "rallySyncVoice": "Ascolta l’ordine",
+  "rallySyncTitle": "Ordine rally dell’alleanza",
+  "rallyCalloutDetails": "Avviso con orario facoltativo (leader e quattro giocatori)"
 }

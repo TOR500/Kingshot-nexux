@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "belgelenmiş referansla eşleşmiyor",
   "combatReadinessHospitalUnknown": "Hastane riski tahmin edilemiyor: doğrulanmış anlık görüntüde kapasite veya tahmini kayıp verisi yok. İkisini de oyunda kontrol edin.",
   "combatReadinessHybrid": "Hibrit / 50-50 (belgelenmiş referans yok)",
-  "eventPlannerNoMappedMaterials": "Bu planda taranan hiçbir kaynak kategorisi bu aşamayla eşleşmiyor. Oyundaki etkin ekranı izleyin."
+  "eventPlannerNoMappedMaterials": "Bu planda taranan hiçbir kaynak kategorisi bu aşamayla eşleşmiyor. Oyundaki etkin ekranı izleyin.",
+  "rallySyncHint": "Mod önerileri doğrulanmış taramanızı ve referans kodeksini kullanır. Elle giriş gerekmez; isterseniz öneriyi düzenleyin. Paylaşım bağlantısı yalnızca bu emri içerir ve şifrelenmez.",
+  "rallySyncCustomize": "İsteğe bağlı: birlik oranlarını ve katılan kahramanları düzenleyin",
+  "rallySyncCopyCode": "Ralli senkronizasyon kodunu kopyala",
+  "rallySyncLoadCode": "Ralli kodunu yükle",
+  "rallySyncCodeLabel": "Paylaşılabilir ralli bağlantısı / kodu",
+  "rallySyncLoadLabel": "Ralli bağlantısını veya kodunu yapıştırın",
+  "rallySyncRatioLabel": "Birlik oranları (Piyade / Süvari / Okçu %)",
+  "rallySyncHeroesLabel": "Önerilen katılım kahramanları (kodeks adayları; oyunda doğrulayın)",
+  "rallySyncSuggestion": "Bunlar kodeks önerileridir; en iyi dizilim garantisi değildir.",
+  "rallySyncInvalid": "Ralli ayarları geçersiz. Birlik oranları %100 olmalı ve üç farklı kodeks kahramanı seçilmelidir.",
+  "rallySyncCopied": "Ralli emri kopyalandı.",
+  "rallySyncLoaded": "Ralli emri yüklendi.",
+  "rallySyncChatCopy": "Oyun sohbeti emrini kopyala",
+  "rallySyncDiscordCopy": "Discord taktik özetini kopyala",
+  "rallySyncVoice": "Emri dinle",
+  "rallySyncTitle": "İttifak ralli emri",
+  "rallyCalloutDetails": "İsteğe bağlı zamanlı çağrı (lider ve dört oyuncu)"
 }

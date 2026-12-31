@@ -349,6 +349,7 @@
     renderSquad();
     renderCombatReadiness();
     renderWhatIf();
+    root.refreshRallySync?.();
     const answer = document.getElementById("wargameAnswer");
     if (answer?.textContent) {
       const input = document.getElementById("wargameQuestion");
