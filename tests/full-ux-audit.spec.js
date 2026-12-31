@@ -288,6 +288,7 @@ test("scanner keeps secondary coverage and action modules collapsed by default",
   await expect(guide).toContainText("Backpack");
   await expect(page.locator("#primaryBattleCopy")).toBeDisabled();
   await expect(page.locator("#primaryBattleDiscord")).toBeDisabled();
+  await expect(page.locator("#primaryBattleDiscord")).toBeHidden();
 });
 
 test("scanner footer and reserved regions remain usable at mobile and desktop widths", async ({ page }, testInfo) => {
@@ -1694,8 +1695,8 @@ test.describe("Full UX behavioral audit", () => {
     });
     await page.locator("#primaryBattleCopy").click();
     expect(await page.evaluate(() => window.__primaryOrderCopied)).toContain("Amane");
-    await page.locator("#primaryBattleDiscord").click();
-    expect(await page.evaluate(() => window.__primaryOrderCopied)).toContain("Mithril: 3");
+    await expect(page.locator("#primaryBattleDiscord")).toBeDisabled();
+    await expect(page.locator("#primaryBattleDiscord")).toBeHidden();
     await page.evaluate(() => {
       detectedData = { budHam: 999 };
       detectedHeroes = [];
@@ -1703,7 +1704,7 @@ test.describe("Full UX behavioral audit", () => {
     });
     await expect(page.locator("#primaryBattleCopy")).toBeDisabled();
     await expect(page.locator("#primaryBattleOrder")).not.toContainText("999");
-    expect(await page.evaluate(() => TacticalAdvisor.getDiscordLines())).toEqual([]);
+    expect(await page.evaluate(() => TacticalAdvisor.getTacticalReportLines())).toEqual([]);
     await page.evaluate(() => {
       scannerHasDraft = false;
       renderTacticalReadiness();
@@ -1734,14 +1735,14 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#tacticalSquadBuilder")).not.toContainText("TODO_v17");
     }
     await page.selectOption("#langSelect", "en");
-    const discordLines = await page.evaluate(() => TacticalAdvisor.getDiscordLines().join("\n"));
-    expect(discordLines).toContain("Solo PvP Strike");
-    expect(discordLines).toContain("Amane");
-    expect(discordLines).toContain("Top 3 Supported Priorities");
-    const discordExport = await page.evaluate(() => UnifiedAdvisor.shareText());
-    expect(discordExport).toContain("50/20/30");
-    expect(discordExport).toContain("Amane");
-    expect(discordExport).toContain("Top 3 Supported Priorities");
+    const tacticalLines = await page.evaluate(() => TacticalAdvisor.getTacticalReportLines().join("\n"));
+    expect(tacticalLines).toContain("Solo PvP Strike");
+    expect(tacticalLines).toContain("Amane");
+    expect(tacticalLines).toContain("Top 3 Supported Priorities");
+    const tacticalExport = await page.evaluate(() => UnifiedAdvisor.shareText());
+    expect(tacticalExport).toContain("50/20/30");
+    expect(tacticalExport).toContain("Amane");
+    expect(tacticalExport).toContain("Top 3 Supported Priorities");
     await page.evaluate(() => {
       document.getElementById("audNick").value = "Verified commander";
       setProfileMode("user");
@@ -2661,10 +2662,8 @@ test.describe("Full UX behavioral audit", () => {
     await page.locator("#rallySyncCopyChat").click();
     const chatOrder = await page.evaluate(() => window.__copiedRallySync);
     expect(Array.from(chatOrder).length).toBeLessThan(240);
-    await page.locator("#rallySyncCopyDiscord").click();
-    await expect.poll(() => page.evaluate(() => window.__copiedRallySync)).toContain(
-      await page.evaluate(() => t("v17TopPriorities"))
-    );
+    await expect(page.locator("#rallySyncCopyDiscord")).toBeDisabled();
+    await expect(page.locator("#rallySyncCopyDiscord")).toBeHidden();
     await page.evaluate(() => {
       window.__spokenRallyOrder = null;
       window.SpeechSynthesisUtterance = class {

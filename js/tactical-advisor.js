@@ -387,7 +387,7 @@
     return false;
   }
 
-  function getDiscordLines() {
+  function getTacticalReportLines() {
     if (root.getTacticalPreview?.()?.draft) return [];
     const brief = getBrief();
     if (!brief.verified) return [];
@@ -410,7 +410,7 @@
     const target = document.getElementById("primaryBattleOrder");
     if (!target) return;
     const draft = root.getTacticalPreview?.()?.draft;
-    const lines = draft ? [] : getDiscordLines();
+    const lines = draft ? [] : getTacticalReportLines();
     target.replaceChildren();
     if (draft) target.textContent = translate("scanVerificationNote");
     lines.forEach(line => {
@@ -418,14 +418,14 @@
       item.textContent = line;
       target.append(item);
     });
-    ["primaryBattleCopy", "primaryBattleDiscord"].forEach(id => {
+    ["primaryBattleCopy"].forEach(id => {
       const button = document.getElementById(id);
       if (!button) return;
       button.disabled = !lines.length;
       if (button.dataset.orderBound) return;
       button.dataset.orderBound = "true";
       button.addEventListener("click", async () => {
-        const current = getDiscordLines();
+        const current = getTacticalReportLines();
         if (!current.length) return;
         try {
           await navigator.clipboard.writeText(current.join("\n"));
@@ -451,7 +451,7 @@
     root.refreshCommanderCard?.();
   }
 
-  root.TacticalAdvisor = Object.freeze({ getBrief, renderSquad, makeAnswer, getDiscordLines });
+  root.TacticalAdvisor = Object.freeze({ getBrief, renderSquad, makeAnswer, getTacticalReportLines });
   root.refreshTacticalAdvisor = refresh;
   root.askTacticalQuestion = ask;
   root.submitTacticalQuestion = submit;

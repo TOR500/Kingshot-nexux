@@ -342,7 +342,7 @@
       translate(status.mode === "demo" ? "profileModeDemo" : "profileModeUser"),
       ...items.map(([label, value]) => `${label} ${value}`),
       `${translate("profileNextStep")} ${status.nextStep}`,
-      ...(window.TacticalAdvisor?.getDiscordLines() || []),
+      ...(window.TacticalAdvisor?.getTacticalReportLines() || []),
       getApplicationUrl()
     ].join(". ");
     canvas.setAttribute("aria-label", `${translate("battleStatusTitle")}. ${accessibleSummary.textContent}`);
