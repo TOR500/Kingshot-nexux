@@ -31,6 +31,11 @@
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
+      <section class="scan-coverage" aria-labelledby="scanCoverageTitle">
+        <h3 id="scanCoverageTitle" data-i18n="scanCoverageTitle"></h3>
+        <ul id="scanCoverageChecklist" class="scan-coverage-list" aria-live="polite"></ul>
+        <p id="scanCoverageMessage" class="scan-coverage-message" role="status" aria-live="polite"></p>
+      </section>
       <section class="scanner-tactical-step" aria-labelledby="scanGoalTitle">
         <h3 id="scanGoalTitle" class="scanner-step-title" data-i18n="scanStepGoal"></h3>
         <p data-i18n="scanGoalHint"></p>
@@ -48,6 +53,11 @@
         <section class="combat-readiness" aria-labelledby="combatReadinessTitle">
           <h4 id="combatReadinessTitle" data-i18n="combatReadinessTitle"></h4>
           <div id="combatReadinessSummary" role="status" aria-live="polite"></div>
+        </section>
+        <section class="scan-bottleneck" aria-labelledby="scanRadarTitle">
+          <h4 id="scanRadarTitle" data-i18n="scanRadarTitle"></h4>
+          <p data-i18n="scanRadarHint"></p>
+          <div id="scanBottleneckRadar" class="scan-radar-grid" role="status" aria-live="polite"></div>
         </section>
       </section>
       <section id="accountProgressComparison" class="account-progress-comparison hidden" aria-labelledby="accountProgressTitle">
