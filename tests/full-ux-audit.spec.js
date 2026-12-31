@@ -1365,7 +1365,28 @@ test("scanner snapshot vault saves verified profiles, loads review data, and com
   await expect(page.locator("#scanStatFocusList li")).toHaveCount(3);
   await expect(page.locator("#scanStatFocusList li").first()).toContainText("Archer Attack");
   await page.locator("#scanVaultName").fill("Main Build");
-  await page.locator("#scanVaultSave").click();
+  const save = page.locator("#scanVaultSave");
+  if (page.viewportSize().width <= 768) {
+    await expect(page.locator(".scanner-thumb-actions")).toHaveCSS("position", "static");
+    await expect(page.locator(".scanner-thumb-actions")).toHaveCSS("pointer-events", "none");
+    await expect(page.locator("#scanThumbUpload")).toHaveCSS("pointer-events", "auto");
+    await expect.poll(() => page.locator(".container").evaluate(node =>
+      parseFloat(getComputedStyle(node).paddingBottom))).toBeGreaterThanOrEqual(240);
+  }
+  await save.scrollIntoViewIfNeeded();
+  expect(await save.evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return hit === node || node.contains(hit);
+  })).toBe(true);
+  await save.evaluate(node => {
+    window.__vaultPointerEvents = [];
+    for (const event of ["pointerdown", "pointerup", "click"]) {
+      node.addEventListener(event, () => window.__vaultPointerEvents.push(event), { once: true });
+    }
+  });
+  await save.click();
+  expect(await page.evaluate(() => window.__vaultPointerEvents)).toEqual(["pointerdown", "pointerup", "click"]);
   await expect(page.locator("#scanVaultStatus")).toContainText(await page.evaluate(() => t("scanVaultSaved")));
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("doa_scanner_snapshot_v29")).length)).toBe(1);
   await page.evaluate(() => {

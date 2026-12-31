@@ -40,4 +40,5 @@
 - Dopasowanie etykiet OCR wymaga identycznej normalizacji tekstu i tłumaczonych etykiet, w tym cyfr arabskich i pełnej szerokości; testy parsera obejmują oba kierunki.
 - Kadrowanie pasków systemowych OCR ogranicz do realistycznych wysokich proporcji telefonu; obrazy poziome, tablety i skrajnie wąskie zrzuty zachowują pełny kadr.
 - Dolna akcja zastosowania skanera musi blokować pusty szkic i aktywne OCR, ale dopuszczać również szkic zawierający tylko dane bohatera.
+- Mobilny pasek skanera nie może zmieniać położenia przy utracie fokusu pola: przesunięcie między `pointerdown` i `pointerup` może anulować kliknięcie przycisku skarbca.
 - Lista priorytetów plecaka może pokazywać szkic OCR; podczas szkicu nie wolno kopiować jej jako części zweryfikowanego rozkazu taktycznego.

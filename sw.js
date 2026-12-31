@@ -37,9 +37,11 @@ const APP_ASSETS = [
   ...LANGUAGES.map(language => `./locales/${language}.json`)
 ];
 
+const refreshAsset = asset => new Request(asset, { cache: "reload" });
+
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache =>
-    cache.addAll(APP_ASSETS.map(asset => new Request(asset, { cache: "reload" })))
+    cache.addAll(APP_ASSETS.map(refreshAsset))
   ).then(() => self.skipWaiting()));
 });
 
