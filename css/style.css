@@ -170,6 +170,20 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .tactical-squad-caution { color: var(--accent); }
 .tactical-fix-first { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-inline-start: 3px solid var(--accent); border-radius: 8px; background: rgba(245,158,11,.08); overflow-wrap: anywhere; }
 .tactical-fix-first .badge { flex: 0 0 auto; }
+.event-phase-planner, .combat-readiness { margin: 10px 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(9,13,22,.45); overflow-wrap: anywhere; }
+.event-phase-planner h4, .combat-readiness h4 { margin: 0 0 8px; color: var(--info); }
+.event-phase-planner p, .combat-readiness-caution { margin: 6px 0; color: var(--muted); }
+.event-phase-planner ul, .combat-readiness-list { display: grid; gap: 6px; margin: 8px 0; padding-inline-start: 20px; }
+.event-phase-planner li { line-height: 1.45; }
+.tactical-what-if { margin: 10px 0; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: rgba(9,13,22,.45); }
+.tactical-what-if > summary { min-height: 44px; display: flex; align-items: center; color: var(--info); font-weight: 700; }
+.tactical-what-if select, .tactical-what-if button { min-height: 44px; }
+.tactical-what-if > p, #tacticalWhatIfResult p { color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+#tacticalWhatIfResult { margin-top: 8px; }
+.combat-readiness-list { list-style: none; padding: 0; }
+.combat-readiness-list li { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: rgba(18,26,43,.65); }
+.combat-readiness-list li strong { color: var(--text); }
+.combat-readiness-list li span { color: var(--muted); }
 .unified-advisor-verdict { margin: 8px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(18,26,43,.82); }
 .unified-advisor-verdict h3 { margin: 8px 0 4px; color: var(--accent); }
 .unified-advisor-verdict p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
@@ -180,6 +194,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   .tactical-question-chips > button { flex: 1 1 100%; }
   .tactical-squad-heroes li { grid-template-columns: minmax(0, 1fr); }
   .tactical-squad-heroes li span { text-align: start; }
+  .combat-readiness-list li { grid-template-columns: minmax(0, 1fr); }
 }
 .profile-next-step { margin: 12px 0; padding: 12px; border-inline-start: 4px solid var(--info); border-radius: 8px; background: var(--card-2); }
 .profile-next-step p { margin: 4px 0 0; line-height: 1.5; }

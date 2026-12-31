@@ -1360,18 +1360,21 @@ function renderTacticalReadiness() {
   if (!snapshot) {
     result.textContent = t("tacticalNoVerifiedSnapshot");
     renderBackpackAllocator(null, "");
+    window.refreshUnifiedEvent?.();
     window.refreshTacticalAdvisor?.();
     return;
   }
   if (snapshot.demo) {
     result.textContent = t("tacticalDemoReadiness");
     renderBackpackAllocator(snapshot, "");
+    window.refreshUnifiedEvent?.();
     window.refreshTacticalAdvisor?.();
     return;
   }
   if (!Object.keys(snapshot.fields).length && !snapshot.heroes.some(hero => hero.name)) {
     result.textContent = t("tacticalNoVerifiedSnapshot");
     renderBackpackAllocator(snapshot, "");
+    window.refreshUnifiedEvent?.();
     window.refreshTacticalAdvisor?.();
     return;
   }
@@ -1379,10 +1382,12 @@ function renderTacticalReadiness() {
   if (!goal) {
     result.textContent = t("tacticalChooseMode");
     renderBackpackAllocator(snapshot, "");
+    window.refreshUnifiedEvent?.();
     window.refreshTacticalAdvisor?.();
     return;
   }
   renderBackpackAllocator(snapshot, goal);
+  window.refreshUnifiedEvent?.();
   const currentMode = snapshot.marchMode;
   const currentLabels = {
     bear: "marchModeBear", bear_pure: "marchModeBearHigh", pvp: "marchModePvp",

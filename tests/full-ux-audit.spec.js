@@ -347,7 +347,7 @@ test("V13 manual event selection requires a phase, routes to existing tools, and
     { value: "bear", phase: "other", target: "bearOut", tab: "tactics", hint: "bearSimHint" },
     { value: "kvk", phase: "other", target: "kvkOut", tab: "events", mode: "kvk", hint: "pointsModeHint" },
     { value: "castle", phase: "other", target: "simOut", tab: "tactics", hint: "marchCompositionHint" },
-    { value: "hog", phase: "day1", target: "tgOut", tab: "events", hint: "truegoldCalcHint" },
+    { value: "hog", phase: "day1", target: "buildOut", tab: "tactics", hint: "buildResearchHint" },
     { value: "hog", phase: "day2", target: "shardOut", tab: "events", hint: "shardCalcHint" },
     { value: "hog", phase: "day3", target: "petOut", tab: "events", hint: "kvkChecklistRules" },
     { value: "hog", phase: "day4", target: "troopOut", tab: "tactics", hint: "kvkChecklistRules" },
@@ -376,10 +376,10 @@ test("V13 manual event selection requires a phase, routes to existing tools, and
   await page.selectOption("#langSelect", "pl");
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
   await expect(phase).toHaveValue("day1");
-  await expect(open).toHaveText(await page.evaluate(() => t("advisorProOpenTruegold")));
-  await expect(hint).toHaveText(await page.evaluate(() => t("truegoldCalcHint")));
+  await expect(open).toHaveText(await page.evaluate(() => t("advisorProOpenEvents")));
+  await expect(hint).toHaveText(await page.evaluate(() => t("buildResearchHint")));
   await open.click();
-  await expect(page.locator("#tgOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
+  await expect(page.locator("#buildOut").locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]")).toBeVisible();
 
   await expect(phase.locator("option")).toHaveCount(7);
   await expect(page.locator("#appScreen img")).toHaveCount(0);
@@ -1009,6 +1009,64 @@ test.describe("Full UX behavioral audit", () => {
     for (const width of [375, 390, 412, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 800 });
       await assertNoHorizontalOverflow(page, `V17 tactical panel ${width}px`);
+    }
+  });
+
+  test("V20 event planner, upgrade preview, and readiness evidence use verified snapshots only", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.evaluate(() => {
+      localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+        version: 1, verified: true, demo: false, savedAt: "", marchMode: "bear",
+        customFormation: null, goal: "bear",
+        fields: {
+          budHam: 12, budMit: 3, inventoryAlloy: 6, inventoryPolish: 4,
+          inventoryDesignPlans: 2, cGuides: 40, cDesigns: 30, cSecrets: 4,
+          shOwned: 18, widOwned: 6, InfantryAttack: 100, ArcherAttack: 110
+        },
+        heroes: [
+          { name: "Jabel", stars: "2", gear: "20", weapon: "1" },
+          { name: "Amane", stars: "3", gear: "25", weapon: "2" },
+          { name: "Zoe", stars: "2", gear: "20", weapon: "1" },
+          { name: "Marlin", stars: "3", gear: "25", weapon: "1" },
+          { name: "Hilde", stars: "2", gear: "20", weapon: "1" }
+        ]
+      }));
+      setTacticalGoal("bear");
+    });
+    const event = page.locator("[data-unified-event]");
+    if (!await event.isVisible()) await page.locator("#advisorToggle").click();
+    await event.locator("[data-unified-event-choice]").selectOption("hog");
+    await event.locator("[data-unified-event-phase]").selectOption("day5");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText("Forgehammers");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText("reserve candidate");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText("verify live scoring");
+    await event.locator("[data-unified-event-phase]").selectOption("day2");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText("Mythic Shards");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText("18");
+    await event.locator("[data-unified-event-phase]").selectOption("day1");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText("No scanned resource category");
+
+    await ensureDetailsOpen(page.locator("#miniAdvisorTools"));
+    await ensureDetailsOpen(page.locator("#tacticalWhatIf"));
+    await page.locator("#tacticalWhatIfHero").selectOption("Jabel");
+    const before = await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_v16a"));
+    await page.locator("#tacticalWhatIfRun").click();
+    await expect(page.locator("#tacticalWhatIfResult")).toContainText("Jabel: 2 → 3");
+    await expect(page.locator("#tacticalWhatIfResult")).toContainText("does not map these levels to battle results");
+    expect(await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_v16a"))).toBe(before);
+    await expect(page.locator("#combatReadinessSummary .combat-readiness-list li")).toHaveCount(5);
+    await expect(page.locator("#combatReadinessSummary")).toContainText("Hospital risk cannot be estimated");
+    await expect(page.locator("#combatReadinessSummary")).toContainText("Hybrid / 50-50");
+
+    await event.locator("[data-unified-event-phase]").selectOption("day2");
+    await page.selectOption("#langSelect", "pl");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+    await expect(event.locator("[data-event-phase-plan]")).toContainText(
+      await page.evaluate(() => t("eventPlannerConfirmScoring"))
+    );
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 800 });
+      await assertNoHorizontalOverflow(page, `V20 tactical planner ${width}px`);
     }
   });
 

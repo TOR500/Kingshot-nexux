@@ -43,6 +43,19 @@
       pvp: Object.freeze([50, 20, 30]),
       garrison: Object.freeze([60, 20, 20])
     }),
+    eventPhaseReserveCandidates: Object.freeze({
+      day2: Object.freeze([Object.freeze({ label: "pointsMythic", field: "shOwned" })]),
+      day5: Object.freeze([
+        Object.freeze({ label: "pointsHammer", field: "budHam" }),
+        Object.freeze({ label: "pointsMithril", field: "budMit" }),
+        Object.freeze({ label: "scanInventoryAlloy", field: "inventoryAlloy" }),
+        Object.freeze({ label: "scanInventoryPolish", field: "inventoryPolish" }),
+        Object.freeze({ label: "scanInventoryDesignPlans", field: "inventoryDesignPlans" }),
+        Object.freeze({ label: "optCharmGuides", field: "cGuides" }),
+        Object.freeze({ label: "optCharmDesigns", field: "cDesigns" }),
+        Object.freeze({ label: "pointsWidget", field: "widOwned" })
+      ])
+    }),
     backpackGoalRules: Object.freeze({
       bear: Object.freeze({ formation: "bear", preferredTroop: "archer", gearFocus: "bear" }),
       solo: Object.freeze({ formation: "pvp", gearFocus: "pvp" }),
