@@ -293,15 +293,34 @@ const ACADEMY_TECHS = Array.from({ length: 30 }, (_, index) => ({
 function renderWarAcademyRows() {
   const container = document.getElementById("academyTechRows");
   if (!container) return;
+  const pack = typeof getCurrentLangPack === "function" ? getCurrentLangPack() : null;
+  if (!pack || !Array.isArray(pack.academyTechNames) || !Array.isArray(pack.academyGroups)) return;
+  const names = pack.academyTechNames;
+  const groups = pack.academyGroups;
+  const rows = container.querySelectorAll(".tech-row");
+  if (rows.length === ACADEMY_TECHS.length) {
+    const header = container.querySelector(".tech-header").children;
+    [t("academyTechLabel"), t("academyFromShort"), t("academyToShort")].forEach((label, index) => {
+      header[index].textContent = label;
+    });
+    container.querySelectorAll(".tech-group:not(.tech-header)").forEach((group, index) => {
+      group.textContent = groups[index];
+    });
+    rows.forEach((row, index) => {
+      row.firstElementChild.textContent = names[index];
+      [[".tech-from", "academyStartLevel"], [".tech-to", "academyTargetLevel"]].forEach(([selector, key]) => {
+        const input = row.querySelector(selector);
+        input.setAttribute("aria-label", t(key));
+        input.previousElementSibling.textContent = t(key);
+      });
+    });
+    return;
+  }
   const oldValues = new Map(Array.from(container.querySelectorAll(".tech-row")).map(row => [
     row.dataset.index,
     [row.querySelector(".tech-from").value, row.querySelector(".tech-to").value]
   ]));
   container.innerHTML = "";
-  const pack = typeof getCurrentLangPack === "function" ? getCurrentLangPack() : null;
-  if (!pack || !Array.isArray(pack.academyTechNames) || !Array.isArray(pack.academyGroups)) return;
-  const names = pack.academyTechNames;
-  const groups = pack.academyGroups;
   const header = document.createElement("div");
   header.className = "tech-header tech-group";
   header.innerHTML = "<span>" + escapeHtml(t("academyTechLabel")) + "</span><span>" +
@@ -1327,6 +1346,7 @@ function calcVip() {
 
 function initializeTacticalTools() {
   window.initializeRallySync?.();
+  initializeRallyJoinerSkillCheck();
   const now = Date.now();
   const nextSlot = Math.ceil(now / (30 * 60 * 1000)) * 30 * 60 * 1000;
   const raidImpact = cGet("raidImpact");

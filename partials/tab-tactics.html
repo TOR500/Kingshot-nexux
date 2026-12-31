@@ -174,11 +174,12 @@ Player 3, 600</textarea></div>
           <div><label for="rallyLeader" data-i18n="rallyLeaderLabel">Rally leader</label><input id="rallyLeader" type="text" maxlength="60" autocomplete="off"></div>
         </div>
         <div class="grid2 rally-joiners">
-          <div><label for="rallyJoiner1"><span data-i18n="rallyJoinerLabel">Joiner</span> 1</label><input id="rallyJoiner1" type="text" maxlength="60" autocomplete="off"></div>
-          <div><label for="rallyJoiner2"><span data-i18n="rallyJoinerLabel">Joiner</span> 2</label><input id="rallyJoiner2" type="text" maxlength="60" autocomplete="off"></div>
-          <div><label for="rallyJoiner3"><span data-i18n="rallyJoinerLabel">Joiner</span> 3</label><input id="rallyJoiner3" type="text" maxlength="60" autocomplete="off"></div>
-          <div><label for="rallyJoiner4"><span data-i18n="rallyJoinerLabel">Joiner</span> 4</label><input id="rallyJoiner4" type="text" maxlength="60" autocomplete="off"></div>
+          <div><label for="rallyJoiner1"><span data-i18n="rallyJoinerLabel"></span> 1</label><input id="rallyJoiner1" type="text" maxlength="60" autocomplete="off"><label class="rally-skill-label" for="rallyJoinerSkill1" data-i18n="rallySkillLabel"></label><select id="rallyJoinerSkill1" class="rally-skill-select" data-profile-exclude></select></div>
+          <div><label for="rallyJoiner2"><span data-i18n="rallyJoinerLabel"></span> 2</label><input id="rallyJoiner2" type="text" maxlength="60" autocomplete="off"><label class="rally-skill-label" for="rallyJoinerSkill2" data-i18n="rallySkillLabel"></label><select id="rallyJoinerSkill2" class="rally-skill-select" data-profile-exclude></select></div>
+          <div><label for="rallyJoiner3"><span data-i18n="rallyJoinerLabel"></span> 3</label><input id="rallyJoiner3" type="text" maxlength="60" autocomplete="off"><label class="rally-skill-label" for="rallyJoinerSkill3" data-i18n="rallySkillLabel"></label><select id="rallyJoinerSkill3" class="rally-skill-select" data-profile-exclude></select></div>
+          <div><label for="rallyJoiner4"><span data-i18n="rallyJoinerLabel"></span> 4</label><input id="rallyJoiner4" type="text" maxlength="60" autocomplete="off"><label class="rally-skill-label" for="rallyJoinerSkill4" data-i18n="rallySkillLabel"></label><select id="rallyJoinerSkill4" class="rally-skill-select" data-profile-exclude></select></div>
         </div>
+        <p id="rallyJoinerSkillCheck" class="info-box" role="status" aria-live="polite"></p>
         <button type="button" class="btn" onclick="generateRallyCallout()" data-i18n="rallyGenerateBtn">Build callout</button>
         <div id="rallyCalloutOut" class="hidden" aria-live="polite">
           <label for="rallyCalloutText" data-i18n="rallyCalloutLabel">Alliance message</label>

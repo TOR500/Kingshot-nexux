@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs");
 const path = require("node:path");
+const zlib = require("node:zlib");
 const { prepareAndLogin } = require("./helpers");
 
 const RAW_I18N_GUARDS = ["stateSave", "stateExport", "stateImport", "stateReset", "navAuditStart", "loginTitle", "demoProfileLoad"];
@@ -149,6 +150,27 @@ test("OCR recognizes Polish and English tactical stat labels and decimal separat
   expect(result.english.cDesigns).toBeUndefined();
 });
 
+test("OCR follows the selected interface language and accepts a manual model override", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const scannerOptions = page.locator(".scanner-options");
+  if (!(await scannerOptions.getAttribute("open"))) await scannerOptions.locator("summary").click();
+  await expect(page.locator("#ocrLanguage option")).toHaveCount(14);
+  await page.selectOption("#langSelect", "de");
+  await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("de");
+  await expect(page.locator("#ocrLanguage")).toHaveValue("deu");
+  const germanStat = await page.evaluate(() => {
+    detectedData = {};
+    detectedStats = {};
+    parseKingshotScreenshot("Infanterie-Angriff 362,2%", {});
+    return detectedData.InfantryAttack;
+  });
+  expect(germanStat).toBe(362.2);
+  await page.selectOption("#ocrLanguage", "fra");
+  await page.selectOption("#langSelect", "pl");
+  await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("pl");
+  await expect(page.locator("#ocrLanguage")).toHaveValue("fra");
+});
+
 test("OCR only applies standalone suffixes to training capacity", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   const values = await page.evaluate(() => [
@@ -270,6 +292,9 @@ test("scanner keeps secondary coverage and action modules collapsed by default",
 
 test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
+  const roster = page.locator("#scanHeroRoster");
+  await expect(roster).toBeVisible();
+  await expect(roster.locator("xpath=ancestor::details")).toHaveCount(0);
   await page.locator('[data-tactical-mode="solo"]').click();
   await page.locator("#scanHeroRoster").getByRole("button", { name: "Zoe", exact: true }).click();
   await page.locator("#roster-Zoe-stars").selectOption("2");
@@ -698,11 +723,36 @@ test("quick search opens every existing calculator", async ({ page }, testInfo) 
   }
 });
 
-function pngSampleBuffer() {
-  return Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgAExxN8AAAAASUVORK5CYII=",
-    "base64"
-  );
+function pngSampleBuffer(seed = 0) {
+  const crc32 = data => {
+    let crc = 0xffffffff;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const name = Buffer.from(type);
+    const output = Buffer.alloc(data.length + 12);
+    output.writeUInt32BE(data.length, 0);
+    name.copy(output, 4);
+    data.copy(output, 8);
+    output.writeUInt32BE(crc32(Buffer.concat([name, data])), data.length + 8);
+    return output;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(1, 0);
+  header.writeUInt32BE(1, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const rgba = [seed & 255, (seed * 37) & 255, (seed * 71) & 255, 255];
+  return Buffer.concat([
+    Buffer.from("89504e470d0a1a0a", "hex"),
+    chunk("IHDR", header),
+    chunk("IDAT", zlib.deflateSync(Buffer.from([0, ...rgba]))),
+    chunk("IEND", Buffer.alloc(0))
+  ]);
 }
 
 async function assertNoHorizontalOverflow(page, context) {
@@ -973,10 +1023,10 @@ async function verifyOcrFlow(page) {
   const healingSpeedBeforeOcr = await page.locator("#hSpeed").inputValue();
   const trainingSpeedBeforeOcr = await page.locator("#trSpeed").inputValue();
   await page.setInputFiles("#multiImgInput", [
-    { name: "account-stats-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
-    { name: "account-archer-gear.png", mimeType: "image/png", buffer: pngSampleBuffer() },
-    { name: "governor-charms.png", mimeType: "image/png", buffer: pngSampleBuffer() },
-    { name: "account-polish.png", mimeType: "image/png", buffer: pngSampleBuffer() }
+    { name: "account-stats-gear.png", mimeType: "image/png", buffer: pngSampleBuffer(1) },
+    { name: "account-archer-gear.png", mimeType: "image/png", buffer: pngSampleBuffer(2) },
+    { name: "governor-charms.png", mimeType: "image/png", buffer: pngSampleBuffer(3) },
+    { name: "account-polish.png", mimeType: "image/png", buffer: pngSampleBuffer(4) }
   ]);
   await expect(page.locator("#audPower")).toHaveValue("");
   await expect(page.locator("#scanSummaryBox")).toBeVisible();
@@ -1068,12 +1118,13 @@ test("scanner queue removes one screenshot and refreshes the missing-screen chec
     };
   });
   await page.setInputFiles("#multiImgInput", [
-    { name: "profile.png", mimeType: "image/png", buffer: pngSampleBuffer() },
-    { name: "backpack.png", mimeType: "image/png", buffer: pngSampleBuffer() }
+    { name: "profile.png", mimeType: "image/png", buffer: pngSampleBuffer(1) },
+    { name: "backpack.png", mimeType: "image/png", buffer: pngSampleBuffer(2) }
   ]);
   await expect(page.locator("#scanSummaryBox")).toBeVisible();
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-present/);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);
+  await expect(page.locator("#scanSmartHint")).toContainText(await page.evaluate(() => t("scanMockCombat")));
   const firstThumbnail = page.locator("#scanGallery .scan-thumb").first();
   await firstThumbnail.locator(".scan-thumb-preview").click();
   await expect(page.locator("#scanPreview")).toBeVisible();
@@ -1084,6 +1135,189 @@ test("scanner queue removes one screenshot and refreshes the missing-screen chec
   await expect(page.locator("#scanGallery .scan-thumb")).toHaveCount(1);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-missing/);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);
+  await expect(page.locator("#scanSmartHint")).toContainText(await page.evaluate(() => t("scanMockCombat")));
+});
+
+test("scanner ignores byte-identical screenshots and supports desktop goal hotkeys", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    window.__duplicateOcrCount = 0;
+    window.Tesseract = {
+      createWorker: async () => ({
+        recognize: async () => {
+          window.__duplicateOcrCount++;
+          return { data: { text: "Power 80M VIP 8" } };
+        },
+        terminate: async () => {}
+      })
+    };
+  });
+  const sameScreenshot = pngSampleBuffer(19);
+  await page.setInputFiles("#multiImgInput", [
+    { name: "capture.png", mimeType: "image/png", buffer: sameScreenshot },
+    { name: "renamed-copy.png", mimeType: "image/png", buffer: sameScreenshot }
+  ]);
+  await expect(page.locator("#scanSummaryBox")).toBeVisible();
+  await expect(page.locator("#scanGallery .scan-thumb")).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => window.__duplicateOcrCount)).toBe(1);
+  await expect(page.locator("#toastRegion")).toContainText(await page.evaluate(() =>
+    t("scanDuplicateIgnored").replace("{count}", "1")));
+  const viewport = page.viewportSize();
+  if (viewport.width >= 768) {
+    for (const [key, mode] of [["1", "bear"], ["2", "solo"], ["3", "hybrid"], ["4", "arena"], ["5", "garrison"]]) {
+      await page.keyboard.press(key);
+      await expect(page.locator(`[data-tactical-mode='${mode}']`)).toHaveAttribute("aria-pressed", "true");
+    }
+    await page.locator("#scannerSnapshotVault").locator("summary").click();
+    await page.locator("#scanVaultName").fill("");
+    await page.locator("#scanVaultName").focus();
+    await page.keyboard.press("2");
+    await expect(page.locator("[data-tactical-mode='garrison']")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#scanVaultName")).toHaveValue("2");
+  }
+});
+
+test("scanner goal hotkeys leave focused and synthetic editable keyboard events untouched", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(() => {
+    const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode;
+    const controls = ["input", "input", "textarea", "select", "div"].map((tag, index) => {
+      const control = document.createElement(tag);
+      if (index === 0) control.type = "number";
+      if (index === 1) control.type = "text";
+      if (index === 3) control.appendChild(new Option("1", "1"));
+      if (index === 4) {
+        control.contentEditable = "plaintext-only";
+        control.appendChild(document.createElement("span"));
+      } else {
+        control.value = "1";
+      }
+      document.body.appendChild(control);
+      control.focus();
+      const target = index === 4 ? control.firstElementChild : control;
+      const direct = new KeyboardEvent("keydown", { key: "2", bubbles: true, cancelable: true, composed: true });
+      target.dispatchEvent(direct);
+      const documentEvent = new KeyboardEvent("keydown", { key: "3", bubbles: true, cancelable: true });
+      document.dispatchEvent(documentEvent);
+      const value = index === 4 ? control.textContent : control.value;
+      control.remove();
+      return { direct: direct.defaultPrevented, documentEvent: documentEvent.defaultPrevented, value };
+    });
+    return { controls, goal, currentGoal: document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode };
+  });
+  expect(result.controls).toEqual([
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "" }
+  ]);
+  expect(result.currentGoal).toBe(result.goal);
+});
+
+test("image paste anywhere routes the screenshot to the scanner", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    window.Tesseract = {
+      createWorker: async () => ({
+        recognize: async () => ({ data: { text: "Power 80M VIP 8" } }),
+        terminate: async () => {}
+      })
+    };
+  });
+  await page.evaluate(async base64 => {
+    const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+    const data = new DataTransfer();
+    data.items.add(new File([bytes], "pasted.png", { type: "image/png" }));
+    document.body.dispatchEvent(new ClipboardEvent("paste", {
+      clipboardData: data,
+      bubbles: true,
+      cancelable: true
+    }));
+  }, pngSampleBuffer(23).toString("base64"));
+  await expect(page.locator("#scanGallery .scan-thumb")).toHaveCount(1);
+  await expect(page.locator(".sec[data-tab='audit']")).toBeVisible();
+});
+
+test("scanner snapshot vault saves verified profiles, loads review data, and compares progress", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+      version: 1, verified: true, demo: false, savedAt: "", marchMode: "pvp",
+      customFormation: null, goal: "solo",
+      fields: { InfantryAttack: 100, InfantryDefense: 50, CavalryAttack: 80, CavalryDefense: 75,
+        ArcherAttack: 50, ArcherDefense: 100 },
+      heroes: [{ name: "Jabel", stars: "3", gear: "20", weapon: "1" }]
+    }));
+    window.refreshTacticalScanner();
+  });
+  const vault = page.locator("#scannerSnapshotVault");
+  await vault.locator("summary").click();
+  await expect(page.locator("#scanStatFocusList li")).toHaveCount(3);
+  await expect(page.locator("#scanStatFocusList li").first()).toContainText("Archer Attack");
+  await page.locator("#scanVaultName").fill("Main Build");
+  await page.locator("#scanVaultSave").click();
+  await expect(page.locator("#scanVaultStatus")).toContainText(await page.evaluate(() => t("scanVaultSaved")));
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("doa_scanner_snapshot_v29")).length)).toBe(1);
+  await page.evaluate(() => {
+    const snapshot = JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a"));
+    snapshot.fields.ArcherAttack = 75;
+    snapshot.heroes[0].stars = "4";
+    localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify(snapshot));
+  });
+  await page.locator("#scanVaultCompare").click();
+  await expect(page.locator("#scanVaultComparison")).toContainText("Main Build");
+  await expect(page.locator("#scanVaultComparison")).toContainText("Archer Attack");
+  await expect(page.locator("#scanVaultComparison")).toContainText("Jabel");
+  await page.locator("#scanVaultLoad").click();
+  await expect(page.locator("#detected-ArcherAttack")).toHaveValue("50");
+  await expect(page.locator("#scanHero0name")).toHaveValue("Jabel");
+  await expect(page.locator("#scanVaultStatus")).toContainText(await page.evaluate(() => t("scanVaultLoaded")));
+  const activeSnapshot = await page.evaluate(() => JSON.parse(localStorage.getItem("doa_tactical_snapshot_v16a")));
+  expect(activeSnapshot.fields.ArcherAttack).toBe(75);
+});
+
+test("OCR adaptive enhancement keeps grayscale while stretching image contrast", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const pixels = await page.evaluate(async () => {
+    const source = document.createElement("canvas");
+    source.width = 4;
+    source.height = 4;
+    const context = source.getContext("2d");
+    const image = context.createImageData(4, 4);
+    for (let index = 0; index < 16; index++) {
+      const value = index < 8 ? 80 : 100;
+      image.data.set([value, value, value, 255], index * 4);
+    }
+    context.putImageData(image, 0, 0);
+    const blob = await new Promise(resolve => source.toBlob(resolve, "image/png"));
+    const enhanced = await preprocessImageForOCR(new File([blob], "contrast.png", { type: "image/png" }));
+    const data = enhanced.getContext("2d").getImageData(0, 0, enhanced.width, enhanced.height).data;
+    return Array.from({ length: data.length / 4 }, (_, index) => [
+      data[index * 4], data[index * 4 + 1], data[index * 4 + 2]
+    ]);
+  });
+  expect(pixels.every(([red, green, blue]) => red === green && green === blue)).toBe(true);
+  expect(Math.max(...pixels.map(([red]) => red)) - Math.min(...pixels.map(([red]) => red))).toBeGreaterThan(100);
+});
+
+test("rally joiner check stays opt-in and flags missing or repeated first-slot buffs", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.locator(".tabs .tab[data-section='tactics']").click();
+  await page.locator("#rallyCalloutDetails summary").click();
+  await expect(page.locator("#rallyJoinerSkill1")).toHaveValue("");
+  await expect(page.locator("#rallyJoinerSkillCheck")).toContainText(await page.evaluate(() => t("rallySkillPrompt")));
+  await page.locator("#rallyJoiner1").fill("Alpha");
+  await page.locator("#rallyJoinerSkill1").selectOption("none");
+  await expect(page.locator("#rallyJoinerSkillCheck")).toContainText(await page.evaluate(() =>
+    t("rallySkillSwapHint").replace("{slot}", "1")));
+  await page.locator("#rallyJoinerSkill1").selectOption("lethality");
+  await page.locator("#rallyJoiner2").fill("Bravo");
+  await page.locator("#rallyJoinerSkill2").selectOption("lethality");
+  await expect(page.locator("#rallyJoinerSkillCheck")).toContainText(await page.evaluate(() =>
+    t("rallySkillDuplicates").replace("{skills}", t("rallySkillLethality"))));
+  await expect(page.locator("#rallyJoinerSkillCheck")).toContainText("stack additively");
 });
 
 test.describe("Full UX behavioral audit", () => {

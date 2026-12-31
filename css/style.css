@@ -266,6 +266,16 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scan-coverage-list li.is-missing { color: var(--muted); }
 .scan-coverage-message { margin: 8px 0 0; color: var(--accent); font-size: 12px; line-height: 1.45; }
 .scan-coverage-message[data-state="complete"] { color: #6ee7b7; }
+.scan-smart-hint { min-height: 0; margin: 6px 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.scan-smart-hint:empty { display: none; }
+.scanner-vault, .scanner-roster, #statFocusDetails { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+.scanner-vault > summary, .scanner-roster > summary, #statFocusDetails > summary { min-height: 44px; display: flex; align-items: center; color: var(--info); font-weight: 700; cursor: pointer; }
+.scanner-vault .calc-quick-actions { flex-wrap: wrap; }
+.scanner-vault .calc-quick-actions .btn-sm { min-height: 44px; }
+.rally-skill-label { margin-top: 5px; font-size: 11px; color: var(--muted); }
+.rally-skill-select { margin-top: 3px; min-height: 44px; }
+.stat-focus-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.stat-focus-item span { color: var(--muted); }
 .ocr-confidence { display: block; min-height: 1.4em; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .ocr-confidence[data-confidence-state="high"] { color: #6ee7b7; }
 .ocr-confidence[data-confidence-state="low"] { color: #ffd17a; }
@@ -551,7 +561,8 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .codex-block p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 @media (max-width: 520px) {
   .scanner-steps { gap: 5px; }
-  .scanner-steps li { padding: 8px 6px; font-size: 11px; }
+  .scanner-steps li { padding: 8px 6px; font-size: 12px; line-height: 1.25; }
+  .scan-hotkey-hint { font-size: 11px; }
   .scanner-guide-visuals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scanner-hero-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .commander-roadmap-grid { grid-template-columns: minmax(0, 1fr); }
