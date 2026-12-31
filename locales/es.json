@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Evidencia de emparejamientos de contraataque",
   "scanRadarNoMode": "No seleccionado",
   "scanRadarPillarChiefGear": "Equipo del jefe",
-  "scanRadarPillarCharms": "Amuletos"
+  "scanRadarPillarCharms": "Amuletos",
+  "ocrStatTeamDefense": "Defensa del equipo",
+  "ocrStatTeamLethality": "Letalidad del equipo",
+  "ocrStatTrainingCapacity": "Capacidad máxima de entrenamiento",
+  "ocrStatMarchSpeed": "Aumento de velocidad de marcha"
 }

@@ -458,7 +458,11 @@ function updateRallySyncPreview() {
     preview.textContent = t("rallySyncInvalid");
     return;
   }
-  preview.textContent = `${t(RALLY_SYNC_MODE_LABELS[data.mode])} · ${t("battleFormation")}: ${data.ratio.join("/")} · ${data.heroes.join(", ")}`;
+  const draft = window.getTacticalPreview?.();
+  const names = draft?.draft ? draft.heroes.filter(hero => hero.name).map(hero => hero.name).slice(0, 3) : data.heroes;
+  preview.textContent = `${t(RALLY_SYNC_MODE_LABELS[data.mode])} · ${t("battleFormation")}: ${data.ratio.join("/")}` +
+    `${names.length ? ` · ${names.join(", ")}` : ""}` +
+    (draft?.draft ? `\n${t("scanVerificationNote")}` : "");
 }
 
 function refreshRallySync(force = false) {

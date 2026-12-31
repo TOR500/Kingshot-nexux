@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "أدلة المواجهات المضادة",
   "scanRadarNoMode": "لم يتم الاختيار",
   "scanRadarPillarChiefGear": "معدات الرئيس",
-  "scanRadarPillarCharms": "التمائم"
+  "scanRadarPillarCharms": "التمائم",
+  "ocrStatTeamDefense": "دفاع الفريق",
+  "ocrStatTeamLethality": "فتك الفريق",
+  "ocrStatTrainingCapacity": "الحد الأقصى للتدريب",
+  "ocrStatMarchSpeed": "زيادة سرعة المسير"
 }

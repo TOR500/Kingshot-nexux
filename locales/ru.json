@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Подтверждённые данные о контрпиках",
   "scanRadarNoMode": "Не выбран",
   "scanRadarPillarChiefGear": "Экипировка главы",
-  "scanRadarPillarCharms": "Амулеты"
+  "scanRadarPillarCharms": "Амулеты",
+  "ocrStatTeamDefense": "Защита отряда",
+  "ocrStatTeamLethality": "Летальность отряда",
+  "ocrStatTrainingCapacity": "Максимум обучения",
+  "ocrStatMarchSpeed": "Ускорение марша"
 }

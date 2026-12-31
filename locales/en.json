@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Counter-matchup evidence",
   "scanRadarNoMode": "Not selected",
   "scanRadarPillarChiefGear": "Chief Gear",
-  "scanRadarPillarCharms": "Charms"
+  "scanRadarPillarCharms": "Charms",
+  "ocrStatTeamDefense": "Team Defense",
+  "ocrStatTeamLethality": "Team Lethality",
+  "ocrStatTrainingCapacity": "Maximum training capacity",
+  "ocrStatMarchSpeed": "March speed boost"
 }

@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "상성 카운터 근거",
   "scanRadarNoMode": "선택되지 않음",
   "scanRadarPillarChiefGear": "수장 장비",
-  "scanRadarPillarCharms": "부적"
+  "scanRadarPillarCharms": "부적",
+  "ocrStatTeamDefense": "부대 방어력",
+  "ocrStatTeamLethality": "부대 살상력",
+  "ocrStatTrainingCapacity": "최대 훈련 수",
+  "ocrStatMarchSpeed": "행군 속도 증가"
 }

@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Belege für Konter-Matchups",
   "scanRadarNoMode": "Nicht ausgewählt",
   "scanRadarPillarChiefGear": "Ausrüstung des Oberhaupts",
-  "scanRadarPillarCharms": "Amulette"
+  "scanRadarPillarCharms": "Amulette",
+  "ocrStatTeamDefense": "Teamverteidigung",
+  "ocrStatTeamLethality": "Teamtödlichkeit",
+  "ocrStatTrainingCapacity": "Maximale Ausbildungskapazität",
+  "ocrStatMarchSpeed": "Marschgeschwindigkeitsbonus"
 }

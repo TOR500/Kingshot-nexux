@@ -32,6 +32,12 @@
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
       <div id="scanGallery" class="scan-gallery"></div>
+      <section class="scan-roster" aria-labelledby="scanRosterTitle">
+        <h3 id="scanRosterTitle" data-i18n="scanHeroDetailsTitle"></h3>
+        <p data-i18n="scanVerificationNote"></p>
+        <div id="scanHeroRoster" class="scan-hero-roster"></div>
+        <div id="scanRosterDetails" class="scan-roster-details"></div>
+      </section>
       <dialog id="scanPreview" class="app-dialog scan-preview">
         <div class="dialog-content">
           <button type="button" class="btn-sm" data-i18n="dialogClose" onclick="document.getElementById('scanPreview').close()"></button>

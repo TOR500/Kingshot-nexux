@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Bukti matchup penangkal",
   "scanRadarNoMode": "Belum dipilih",
   "scanRadarPillarChiefGear": "Perlengkapan Kepala",
-  "scanRadarPillarCharms": "Jimat"
+  "scanRadarPillarCharms": "Jimat",
+  "ocrStatTeamDefense": "Pertahanan tim",
+  "ocrStatTeamLethality": "Daya mematikan tim",
+  "ocrStatTrainingCapacity": "Kapasitas pelatihan maksimum",
+  "ocrStatMarchSpeed": "Bonus kecepatan berbaris"
 }

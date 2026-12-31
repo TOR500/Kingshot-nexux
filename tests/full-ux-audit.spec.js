@@ -109,6 +109,58 @@ test("OCR parses abbreviated backpack quantities without changing decimal combat
   expect(result.InfantryHealth).toBe(362.2);
 });
 
+test("OCR recognizes Polish and English tactical stat labels and decimal separators", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(() => {
+    detectedData = {};
+    detectedStats = {};
+    parseKingshotScreenshot([
+      "Atak Piechoty 362,2%", "Obrona Piechoty 101.1%", "Zdrowie Piechoty 102,2%", "Zabójczość Piechoty 103.3%",
+      "Atak Kawalerii 104,4%", "Obrona Kawalerii 105.5%", "Zdrowie Kawalerii 106,6%", "Zabójczość Kawalerii 107.7%",
+      "Atak Łuczników 108,8%", "Obrona Łuczników 109.9%", "Zdrowie Łuczników 110,1%", "Zabójczość Łuczników 111.2%",
+      "Atak drużyny 112,3%", "Obrona drużyny 113.4%", "Zabójczość drużyny 114,5%",
+      "Prędkość leczenia 115.6%", "Prędkość szkolenia 116,7%", "Maks. liczba szkoleń 12000", "Przyspieszenie marszu 118.9%"
+    ].join("\n"), {});
+    const polish = { ...detectedData };
+    detectedData = {};
+    detectedStats = {};
+    parseKingshotScreenshot("Team Defense 24.5% Team Lethality 25,6% Maximum Training Capacity 1,200 March Speed 26.7% Marksman Attack 33,3% Płyn polerski 1.5K Stop 250 Projekty konstrukcyjne 12", {});
+    return { polish, english: { ...detectedData } };
+  });
+  expect(result.polish).toMatchObject({
+    InfantryAttack: 362.2, InfantryDefense: 101.1, InfantryHealth: 102.2, InfantryLethality: 103.3,
+    CavalryAttack: 104.4, CavalryDefense: 105.5, CavalryHealth: 106.6, CavalryLethality: 107.7,
+    ArcherAttack: 108.8, ArcherDefense: 109.9, ArcherHealth: 110.1, ArcherLethality: 111.2,
+    TeamAttack: 112.3, TeamDefense: 113.4, TeamLethality: 114.5,
+    HealingSpeed: 115.6, TrainingSpeed: 116.7, TrainingCapacity: 12000, MarchSpeed: 118.9
+  });
+  expect(result.english).toMatchObject({
+    TeamDefense: 24.5, TeamLethality: 25.6, TrainingCapacity: 1200, MarchSpeed: 26.7,
+    ArcherAttack: 33.3, inventoryPolish: 1500, inventoryAlloy: 250, inventoryDesignPlans: 12
+  });
+  expect(result.english.cDesigns).toBeUndefined();
+});
+
+test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.locator('[data-tactical-mode="solo"]').click();
+  await page.locator("#scanHeroRoster").getByRole("button", { name: "Zoe", exact: true }).click();
+  await page.locator("#roster-Zoe-stars").selectOption("2");
+  await page.locator("#roster-Zoe-weapon").selectOption("0");
+  await expect(page.locator("#tacticalSquadRecommendation")).toContainText("Zoe");
+  await expect(page.locator("#tacticalSquadRecommendation")).toContainText("draft");
+  await expect(page.locator("#tacticalWhatIfHero")).toHaveValue("Zoe");
+  await expect(page.locator("#scanBottleneckRadar [data-radar-coverage='heroes']")).toContainText("1");
+  expect(await page.evaluate(() => localStorage.getItem("doa_tactical_snapshot_v16a"))).toBeNull();
+  await page.locator("#tacticalWhatIfRun").evaluate(button => button.click());
+  await expect(page.locator("#tacticalWhatIfResult")).toContainText("Zoe: 2 → 3");
+  await page.locator("#roster-Zoe-stars").selectOption("3");
+  await expect(page.locator("#tacticalWhatIfResult")).toContainText("Zoe: 3 → 4");
+  await page.locator("#scanHeroRoster").getByRole("button", { name: "Zoe", exact: true }).click();
+  await expect(page.locator("#tacticalSquadRecommendation")).not.toContainText("Zoe");
+  await expect(page.locator("#scanHeroRoster").getByRole("button", { name: "Saul", exact: true })).toBeVisible();
+});
+
 test("OCR initialization timeout leaves screenshots and manual entry available", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await page.evaluate(() => {
