@@ -101,6 +101,7 @@ let ocrWorkerLanguage = "";
 let ocrWorkerGeneration = 0;
 let ocrRetryBtn = null;
 let isOcrRunning = false;
+let preserveOcrCorrections = false;
 let ocrCurrentIndex = 0;
 let ocrCurrentTotal = 0;
 
@@ -459,15 +460,29 @@ async function prevalidateImageForOCR(file) {
   return "";
 }
 
-async function preprocessImageForOCR(file) {
+function getOcrSafeCrop(width, height) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    throw new Error("INVALID_IMAGE_DIMENSIONS");
+  }
+  const ratio = height / width;
+  const mobile = width >= 360 && height >= 640 && ratio >= 1.85 && ratio <= 2.6;
+  const top = mobile ? Math.round(Math.min(height * 0.055, width * 0.12)) : 0;
+  const bottom = mobile ? Math.round(Math.min(height * 0.035, width * 0.09)) : 0;
+  return { x: 0, y: top, width, height: height - top - bottom };
+}
+
+async function preprocessImageForOCR(file, options = {}) {
   const img = await loadImageFromBlob(file);
-  const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const safeCrop = options.safeCrop ?? document.getElementById("ocrSafeCrop")?.checked ?? true;
+  const crop = safeCrop ? getOcrSafeCrop(img.width, img.height) :
+    { x: 0, y: 0, width: img.width, height: img.height };
+  const scale = Math.min(1, 1200 / Math.max(crop.width, crop.height));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(img.width * scale));
-  canvas.height = Math.max(1, Math.round(img.height * scale));
+  canvas.width = Math.max(1, Math.round(crop.width * scale));
+  canvas.height = Math.max(1, Math.round(crop.height * scale));
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("CANVAS_CONTEXT_UNAVAILABLE");
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
   const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = imgData.data;
   const pixelCount = pixels.length / 4;
@@ -977,9 +992,11 @@ function compareScannerVaultSnapshot() {
   if (!target) return;
   target.replaceChildren();
   if (!entry || !current || current.demo) {
+    window.UnifiedAdvisor?.compareSnapshot(null, null);
     setScannerVaultStatus("scanVaultCompareNeedsTwo");
     return;
   }
+  window.UnifiedAdvisor?.compareSnapshot(entry.snapshot, current);
   const changes = [];
   const keys = new Set([...Object.keys(entry.snapshot.fields), ...Object.keys(current.fields)]);
   keys.forEach(key => {
@@ -1115,8 +1132,52 @@ function renderOcrConfidence(target, value, edited = false) {
   target.dataset.confidenceState = value >= 80 ? "high" : value >= 50 ? "medium" : "low";
 }
 
+function updateScannerApplyState() {
+  const apply = document.getElementById("scanApplyVerified");
+  if (apply) apply.disabled = isOcrRunning ||
+    (!Object.keys(detectedData).some(key => DETECTED_FIELD_KEYS.has(key)) &&
+      !detectedHeroes.some(hero => hero.name || hero.stars || hero.gear || hero.weapon));
+}
+
+function captureScannerCorrections() {
+  return {
+    fields: [...correctedDetectedFields].map(key => [key, detectedData[key]]),
+    heroes: detectedHeroes.filter(hero =>
+      ["name", "stars", "gear", "weapon"].some(key => correctedHeroFields.has(`${hero.name}:${key}`)))
+      .map(hero => ({ ...hero })),
+    roster: detectedHeroes.map(hero => ({ ...hero })),
+    heroKeys: [...correctedHeroFields]
+  };
+}
+
+function restoreScannerCorrections(corrections) {
+  if (!corrections) return;
+  corrections.fields.forEach(([key, value]) => {
+    if (correctedDetectedFields.has(key)) return;
+    if (value === undefined) delete detectedData[key];
+    else detectedData[key] = value;
+    if (COMBAT_STAT_LABELS[key]) {
+      if (Number.isFinite(value)) detectedStats[key] = value;
+      else delete detectedStats[key];
+    }
+    correctedDetectedFields.add(key);
+  });
+  if (corrections.heroKeys.some(key => key.endsWith(":name"))) {
+    detectedHeroes = corrections.roster.map(hero => ({ ...hero }));
+  }
+  corrections.heroes.forEach(hero => {
+    const found = detectedHeroes.find(item => item.name === hero.name);
+    if (found && ["name", "stars", "gear", "weapon"].some(key =>
+      correctedHeroFields.has(`${hero.name}:${key}`))) return;
+    if (found) Object.assign(found, hero);
+    else if (detectedHeroes.length < 30) detectedHeroes.push({ ...hero });
+  });
+  corrections.heroKeys.forEach(key => correctedHeroFields.add(key));
+}
+
 function refreshScannerDraftPreview() {
   scannerHasDraft = true;
+  updateScannerApplyState();
   const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
   const snapshot = getTacticalPreview();
   renderStatFocus();
@@ -1140,6 +1201,7 @@ function getTacticalPreview() {
 
 function clearScanQueue() {
   scanQueueGeneration++;
+  preserveOcrCorrections = false;
   document.getElementById("scanPreview")?.close();
   scanQueue.forEach(item => {
     if (item && item.url) URL.revokeObjectURL(item.url);
@@ -1165,6 +1227,8 @@ function clearScanQueue() {
   if (summary) summary.classList.add("hidden");
   if (progress) progress.classList.add("hidden");
   if (input) input.value = "";
+  document.getElementById("scanApplyVerified")?.setAttribute("disabled", "true");
+  window.UnifiedAdvisor?.compareSnapshot(null, null);
   hideOcrRetryButton();
   renderHeroRoster();
   renderScanCoverage();
@@ -1187,6 +1251,12 @@ async function runMultiOCR() {
   const statusTxt = document.getElementById("ocrStatusText");
   const pctTxt = document.getElementById("ocrPctText");
   if (!progWrap || !progFill || !statusTxt || !pctTxt) return;
+  const corrections = preserveOcrCorrections ? captureScannerCorrections() : null;
+  preserveOcrCorrections = false;
+  const lockedControls = corrections ? [...document.querySelectorAll(
+    "#detectedFieldsGrid input, #detectedFieldsGrid select, #detectedHeroFields input, #scanRosterDetails select, #scanHeroRoster button, #scanAddHero"
+  )].map(control => ({ control, disabled: control.disabled })) : [];
+  lockedControls.forEach(({ control }) => { control.disabled = true; });
   isOcrRunning = true;
   document.querySelector(".scan-reset")?.setAttribute("disabled", "true");
   document.getElementById("scanApplyVerified")?.setAttribute("disabled", "true");
@@ -1294,6 +1364,7 @@ async function runMultiOCR() {
       }
     }
 
+    restoreScannerCorrections(corrections);
     progFill.style.width = "100%";
     pctTxt.textContent = "100%";
     statusTxt.textContent = t("scanFinished");
@@ -1316,9 +1387,16 @@ async function runMultiOCR() {
       statusTxt.textContent = t("scanDetectedFields");
     }
   } finally {
+    restoreScannerCorrections(corrections);
+    if (corrections) {
+      renderDetectedFields();
+      renderHeroFields();
+      renderHeroRoster();
+    }
+    lockedControls.forEach(({ control, disabled }) => { control.disabled = disabled; });
     isOcrRunning = false;
     document.querySelector(".scan-reset")?.removeAttribute("disabled");
-    document.getElementById("scanApplyVerified")?.removeAttribute("disabled");
+    updateScannerApplyState();
     renderScanGallery();
     if (ocrRerunRequested) {
       ocrRerunRequested = false;
@@ -1670,6 +1748,7 @@ function renderDetectedFields() {
     if (statsBlock) statsBlock.classList.toggle("hidden", Object.keys(detectedStats).length === 0);
   }
   const keys = Object.keys(detectedData).filter(k => DETECTED_FIELD_KEYS.has(k));
+  updateScannerApplyState();
   grid.replaceChildren();
   if (keys.length === 0) {
     const empty = document.createElement("div");
@@ -1872,6 +1951,7 @@ function persistTacticalSnapshot(demo = false) {
       localStorage.setItem(TACTICAL_PREVIOUS_SNAPSHOT_KEY, JSON.stringify(previousSnapshot));
     }
     localStorage.setItem(TACTICAL_SNAPSHOT_KEY, JSON.stringify(snapshot));
+    window.UnifiedAdvisor?.compareSnapshot(null, null);
     renderAccountProgressDelta();
     return true;
   } catch {
@@ -2847,7 +2927,7 @@ async function runEnemyReport(imageFile) {
       const warning = await prevalidateImageForOCR(file);
       if (warning) showToast(t(warning), "error");
       const worker = await withTimeout(initOcrWorker(), OCR_IMAGE_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
-      const processedImage = await preprocessImageForOCR(file);
+      const processedImage = await preprocessImageForOCR(file, { safeCrop: false });
       const result = await withTimeout(worker.recognize(processedImage), OCR_IMAGE_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
       raw = String(result?.data?.text || "").slice(0, 20000);
       if (textInput) textInput.value = raw;
@@ -2857,6 +2937,7 @@ async function runEnemyReport(imageFile) {
       return;
     } finally {
       isOcrRunning = false;
+      updateScannerApplyState();
       if (button) button.disabled = false;
       if (output) output.removeAttribute("aria-busy");
       if (imageInput) imageInput.value = "";
@@ -2883,6 +2964,12 @@ function initializeTacticalScanner() {
   const root = document.getElementById("tab-scanner");
   if (!root || root.dataset.initialized === "true") return;
   root.dataset.initialized = "true";
+  document.getElementById("ocrSafeCrop")?.addEventListener("change", () => {
+    if (scanQueue.length) {
+      preserveOcrCorrections = true;
+      void runMultiOCR();
+    }
+  });
   initializeEnemyReportComparator();
   initializeScannerVault();
   initializeScannerHotkeys();

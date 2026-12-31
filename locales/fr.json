@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Compétences du premier emplacement sélectionnées pour {selected}/{total} participants nommés. Complétez la sélection pour une vérification complète.",
   "rallySkillSwapHint": "Remplacez le participant à l’emplacement {slot} par un participant ayant un bonus d’expédition au premier emplacement ; vérifiez les niveaux des compétences dans le jeu.",
   "rallySkillDuplicates": "Bonus répétés du premier emplacement : {skills}. Les bonus identiques s’additionnent ; vérifiez les niveaux des compétences dans le jeu.",
-  "rallySkillCheckClear": "Les participants sélectionnés ont des bonus au premier emplacement, sans type de bonus répété ; les niveaux des compétences ne sont pas évalués."
+  "rallySkillCheckClear": "Les participants sélectionnés ont des bonus au premier emplacement, sans type de bonus répété ; les niveaux des compétences ne sont pas évalués.",
+  "unifiedContextMode": "Contexte",
+  "unifiedContextAuto": "Automatique",
+  "unifiedContextObservation": "Observation : {lower} ({lowerValue} %) est inférieur à {higher} ({higherValue} %).",
+  "unifiedContextField": "JcJ en campagne",
+  "unifiedContextBear": "Chasse à l’ours",
+  "unifiedPriorityField": "En JcJ de campagne, examinez ensemble l’attaque, la létalité, la défense et la santé.",
+  "unifiedPriorityRally": "Pour mener un ralliement, examinez l’attaque et la létalité.",
+  "unifiedPriorityGarrison": "Pour la garnison, examinez la défense et la santé.",
+  "unifiedPriorityBear": "Pour la chasse à l’ours, examinez l’attaque et la létalité.",
+  "unifiedContextDelta": "Changements enregistrés : {count} ; {item} : {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "Aucun changement n’a été trouvé dans les champs enregistrés comparables.",
+  "unifiedContextDeltaMissing": "Aucun champ enregistré ne peut être comparé entre ces instantanés.",
+  "scanSafeCrop": "Ignorer les barres système du téléphone",
+  "scanSafeCropHint": "Désactivez cette option si des valeurs du jeu se trouvent sur les bords de la capture.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

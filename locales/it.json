@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Abilità del primo slot selezionate per {selected}/{total} partecipanti indicati. Completa la selezione per una verifica completa.",
   "rallySkillSwapHint": "Sostituisci il partecipante nello slot {slot} con uno che abbia un bonus di spedizione nel primo slot; verifica i livelli delle abilità nel gioco.",
   "rallySkillDuplicates": "Bonus ripetuti del primo slot: {skills}. I bonus identici si sommano; verifica i livelli delle abilità nel gioco.",
-  "rallySkillCheckClear": "I partecipanti selezionati hanno bonus nel primo slot senza tipi ripetuti; i livelli delle abilità non vengono valutati."
+  "rallySkillCheckClear": "I partecipanti selezionati hanno bonus nel primo slot senza tipi ripetuti; i livelli delle abilità non vengono valutati.",
+  "unifiedContextMode": "Contesto",
+  "unifiedContextAuto": "Automatico",
+  "unifiedContextObservation": "Osservazione: {lower} ({lowerValue}%) è inferiore a {higher} ({higherValue}%).",
+  "unifiedContextField": "PvP sul campo",
+  "unifiedContextBear": "Caccia all’orso",
+  "unifiedPriorityField": "Nel PvP sul campo, valuta insieme attacco, letalità, difesa e salute.",
+  "unifiedPriorityRally": "Come leader del raduno, valuta attacco e letalità.",
+  "unifiedPriorityGarrison": "Per la guarnigione, valuta difesa e salute.",
+  "unifiedPriorityBear": "Per la caccia all’orso, valuta attacco e letalità.",
+  "unifiedContextDelta": "Modifiche registrate: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "Non sono state trovate modifiche nei campi registrati confrontabili.",
+  "unifiedContextDeltaMissing": "Non ci sono campi registrati confrontabili tra queste istantanee.",
+  "scanSafeCrop": "Ignora le barre di sistema del telefono",
+  "scanSafeCropHint": "Disattiva se ci sono valori di gioco ai bordi dello screenshot.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

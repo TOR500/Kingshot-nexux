@@ -38,7 +38,9 @@ const APP_ASSETS = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache =>
+    cache.addAll(APP_ASSETS.map(asset => new Request(asset, { cache: "reload" })))
+  ).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {

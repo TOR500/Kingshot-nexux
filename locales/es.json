@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Habilidades de la primera posición seleccionadas para {selected}/{total} participantes indicados. Completa la selección para una revisión completa.",
   "rallySkillSwapHint": "Sustituye al participante de la posición {slot} por uno con una bonificación de expedición en la primera posición; comprueba los niveles de habilidad en el juego.",
   "rallySkillDuplicates": "Bonificaciones repetidas de la primera posición: {skills}. Las bonificaciones idénticas se suman; comprueba los niveles de habilidad en el juego.",
-  "rallySkillCheckClear": "Los participantes seleccionados tienen bonificaciones en la primera posición sin tipos repetidos; no se evalúan los niveles de habilidad."
+  "rallySkillCheckClear": "Los participantes seleccionados tienen bonificaciones en la primera posición sin tipos repetidos; no se evalúan los niveles de habilidad.",
+  "unifiedContextMode": "Contexto",
+  "unifiedContextAuto": "Automático",
+  "unifiedContextObservation": "Observación: {lower} ({lowerValue} %) es inferior a {higher} ({higherValue} %).",
+  "unifiedContextField": "JcJ en campo",
+  "unifiedContextBear": "Caza del oso",
+  "unifiedPriorityField": "En JcJ de campo, revisa juntos ataque, letalidad, defensa y salud.",
+  "unifiedPriorityRally": "Como líder de concentración, revisa ataque y letalidad.",
+  "unifiedPriorityGarrison": "Para la guarnición, revisa defensa y salud.",
+  "unifiedPriorityBear": "Para la caza del oso, revisa ataque y letalidad.",
+  "unifiedContextDelta": "Cambios registrados: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "No se encontraron cambios en los campos registrados comparables.",
+  "unifiedContextDeltaMissing": "No hay campos registrados que se puedan comparar entre estas instantáneas.",
+  "scanSafeCrop": "Ignorar las barras del sistema del teléfono",
+  "scanSafeCropHint": "Desactívalo si hay valores del juego en los bordes de la captura.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

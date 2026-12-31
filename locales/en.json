@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "First-slot skills selected for {selected}/{total} named joiners. Complete the selections for a full check.",
   "rallySkillSwapHint": "Swap joiner slot {slot} for a joiner with a first-slot expedition buff; verify skill levels in game.",
   "rallySkillDuplicates": "Repeated first-slot buffs: {skills}. Identical bonuses stack additively; verify skill levels in game.",
-  "rallySkillCheckClear": "Selected joiners have first-slot buffs with no repeated buff types; skill levels are not assessed."
+  "rallySkillCheckClear": "Selected joiners have first-slot buffs with no repeated buff types; skill levels are not assessed.",
+  "unifiedContextMode": "Context",
+  "unifiedContextAuto": "Automatic",
+  "unifiedContextObservation": "Observed: {lower} ({lowerValue}%) is lower than {higher} ({higherValue}%).",
+  "unifiedContextField": "PvP Field",
+  "unifiedContextBear": "Bear Hunt",
+  "unifiedPriorityField": "Review Attack, Lethality, Defense and Health together for field PvP.",
+  "unifiedPriorityRally": "For rally leadership, review Attack and Lethality.",
+  "unifiedPriorityGarrison": "For garrison, review Defense and Health.",
+  "unifiedPriorityBear": "For Bear Hunt, review Attack and Lethality.",
+  "unifiedContextDelta": "Recorded changes: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "No changes were found in comparable recorded fields.",
+  "unifiedContextDeltaMissing": "No recorded fields can be compared between these snapshots.",
+  "scanSafeCrop": "Ignore phone system bars",
+  "scanSafeCropHint": "Turn off if the screenshot has game values at its edges.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "تم اختيار مهارات الخانة الأولى لـ {selected}/{total} من المشاركين الذين أُدخلت أسماؤهم. أكمل الاختيارات لإجراء فحص كامل.",
   "rallySkillSwapHint": "استبدل المشارك في الخانة {slot} بمشارك لديه تعزيز حملة في الخانة الأولى؛ وتحقق من مستويات المهارات داخل اللعبة.",
   "rallySkillDuplicates": "تعزيزات متكررة في الخانة الأولى: {skills}. تتراكم المكافآت المتطابقة جمعيًا؛ تحقق من مستويات المهارات داخل اللعبة.",
-  "rallySkillCheckClear": "لدى المشاركين المختارين تعزيزات في الخانة الأولى دون تكرار أنواع التعزيز؛ لا تُقيّم مستويات المهارات."
+  "rallySkillCheckClear": "لدى المشاركين المختارين تعزيزات في الخانة الأولى دون تكرار أنواع التعزيز؛ لا تُقيّم مستويات المهارات.",
+  "unifiedContextMode": "السياق",
+  "unifiedContextAuto": "تلقائي",
+  "unifiedContextObservation": "ملاحظة: {lower} ({lowerValue}٪) أقل من {higher} ({higherValue}٪).",
+  "unifiedContextField": "قتال اللاعبين في الميدان",
+  "unifiedContextBear": "صيد الدب",
+  "unifiedPriorityField": "في قتال الميدان، راجع الهجوم والفتك والدفاع والصحة معًا.",
+  "unifiedPriorityRally": "لقائد الحشد، راجع الهجوم والفتك.",
+  "unifiedPriorityGarrison": "للحامية، راجع الدفاع والصحة.",
+  "unifiedPriorityBear": "لصيد الدب، راجع الهجوم والفتك.",
+  "unifiedContextDelta": "التغييرات المسجلة: {count}؛ {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "لم يُعثر على تغييرات في الحقول المسجلة القابلة للمقارنة.",
+  "unifiedContextDeltaMissing": "لا توجد حقول مسجلة يمكن مقارنتها بين هاتين اللقطتين.",
+  "scanSafeCrop": "تجاهل أشرطة نظام الهاتف",
+  "scanSafeCropHint": "أوقف هذا الخيار إذا كانت قيم اللعبة عند حواف لقطة الشاشة.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Skill slot pertama dipilih untuk {selected}/{total} peserta yang namanya dimasukkan. Lengkapi pilihan untuk pemeriksaan menyeluruh.",
   "rallySkillSwapHint": "Ganti peserta pada slot {slot} dengan peserta yang memiliki buff ekspedisi di slot pertama; periksa level skill di dalam game.",
   "rallySkillDuplicates": "Buff slot pertama yang berulang: {skills}. Bonus identik dijumlahkan; periksa level skill di dalam game.",
-  "rallySkillCheckClear": "Peserta terpilih memiliki buff slot pertama tanpa jenis buff yang berulang; level skill tidak dinilai."
+  "rallySkillCheckClear": "Peserta terpilih memiliki buff slot pertama tanpa jenis buff yang berulang; level skill tidak dinilai.",
+  "unifiedContextMode": "Konteks",
+  "unifiedContextAuto": "Otomatis",
+  "unifiedContextObservation": "Pengamatan: {lower} ({lowerValue}%) lebih rendah daripada {higher} ({higherValue}%).",
+  "unifiedContextField": "PvP Lapangan",
+  "unifiedContextBear": "Perburuan Beruang",
+  "unifiedPriorityField": "Untuk PvP lapangan, tinjau Serangan, Daya Mematikan, Pertahanan, dan Kesehatan bersama.",
+  "unifiedPriorityRally": "Untuk pemimpin reli, tinjau Serangan dan Daya Mematikan.",
+  "unifiedPriorityGarrison": "Untuk garnisun, tinjau Pertahanan dan Kesehatan.",
+  "unifiedPriorityBear": "Untuk Perburuan Beruang, tinjau Serangan dan Daya Mematikan.",
+  "unifiedContextDelta": "Perubahan tercatat: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "Tidak ada perubahan pada kolom tercatat yang dapat dibandingkan.",
+  "unifiedContextDeltaMissing": "Tidak ada kolom tercatat yang dapat dibandingkan antara kedua cuplikan ini.",
+  "scanSafeCrop": "Abaikan bilah sistem ponsel",
+  "scanSafeCropHint": "Matikan jika nilai permainan berada di tepi tangkapan layar.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

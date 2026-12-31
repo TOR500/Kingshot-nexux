@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "名前を入力した参加者{selected}/{total}人の第1スロットスキルを選択しました。すべて確認するには選択を完了してください。",
   "rallySkillSwapHint": "参加者スロット{slot}を、第1スロットに遠征強化効果を持つ参加者と交代し、スキルレベルをゲーム内で確認してください。",
   "rallySkillDuplicates": "重複する第1スロットの強化効果：{skills}。同じボーナスは加算されます。スキルレベルはゲーム内で確認してください。",
-  "rallySkillCheckClear": "選択した参加者は第1スロットに強化効果を持ち、効果の種類は重複していません。スキルレベルは評価していません。"
+  "rallySkillCheckClear": "選択した参加者は第1スロットに強化効果を持ち、効果の種類は重複していません。スキルレベルは評価していません。",
+  "unifiedContextMode": "状況",
+  "unifiedContextAuto": "自動",
+  "unifiedContextObservation": "観察：{lower}（{lowerValue}%）は{higher}（{higherValue}%）より低いです。",
+  "unifiedContextField": "フィールドPvP",
+  "unifiedContextBear": "熊狩り",
+  "unifiedPriorityField": "フィールドPvPでは攻撃力、殺傷力、防御力、体力を合わせて確認しましょう。",
+  "unifiedPriorityRally": "集結リーダーは攻撃力と殺傷力を確認しましょう。",
+  "unifiedPriorityGarrison": "守備隊は防御力と体力を確認しましょう。",
+  "unifiedPriorityBear": "熊狩りでは攻撃力と殺傷力を確認しましょう。",
+  "unifiedContextDelta": "記録された変更：{count}件、{item}：{from} → {to}。",
+  "unifiedContextDeltaUnchanged": "比較可能な記録項目に変更はありませんでした。",
+  "unifiedContextDeltaMissing": "これらのスナップショットに比較可能な記録項目はありません。",
+  "scanSafeCrop": "スマートフォンのシステムバーを除外",
+  "scanSafeCropHint": "スクリーンショットの端にゲームの数値がある場合はオフにしてください。",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

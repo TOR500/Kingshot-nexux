@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Wybrano umiejętności pierwszego slotu dla {selected}/{total} wpisanych uczestników. Uzupełnij wybór, aby wykonać pełną kontrolę.",
   "rallySkillSwapHint": "Zastąp uczestnika w slocie {slot} uczestnikiem z premią ekspedycyjną w pierwszym slocie; sprawdź poziomy umiejętności w grze.",
   "rallySkillDuplicates": "Powtarzające się premie z pierwszego slotu: {skills}. Identyczne premie sumują się addytywnie; sprawdź poziomy umiejętności w grze.",
-  "rallySkillCheckClear": "Wybrani uczestnicy mają premie w pierwszym slocie, a typy premii się nie powtarzają; poziomy umiejętności nie są oceniane."
+  "rallySkillCheckClear": "Wybrani uczestnicy mają premie w pierwszym slocie, a typy premii się nie powtarzają; poziomy umiejętności nie są oceniane.",
+  "unifiedContextMode": "Kontekst",
+  "unifiedContextAuto": "Automatycznie",
+  "unifiedContextObservation": "Obserwacja: {lower} ({lowerValue}%) jest niższy niż {higher} ({higherValue}%).",
+  "unifiedContextField": "PvP w polu",
+  "unifiedContextBear": "Polowanie na niedźwiedzia",
+  "unifiedPriorityField": "W PvP w polu sprawdź razem atak, zabójczość, obronę i zdrowie.",
+  "unifiedPriorityRally": "Jako lider rajdu sprawdź atak i zabójczość.",
+  "unifiedPriorityGarrison": "W garnizonie sprawdź obronę i zdrowie.",
+  "unifiedPriorityBear": "Na polowanie na niedźwiedzia sprawdź atak i zabójczość.",
+  "unifiedContextDelta": "Zapisane zmiany: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "Nie znaleziono zmian w porównywalnych zapisanych polach.",
+  "unifiedContextDeltaMissing": "W tych migawkach nie ma zapisanych pól, które można porównać.",
+  "scanSafeCrop": "Pomiń paski systemowe telefonu",
+  "scanSafeCropHint": "Wyłącz, jeśli wartości z gry znajdują się przy krawędziach zrzutu.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }
