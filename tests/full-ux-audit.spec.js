@@ -141,6 +141,23 @@ test("OCR recognizes Polish and English tactical stat labels and decimal separat
   expect(result.english.cDesigns).toBeUndefined();
 });
 
+test("OCR only applies standalone suffixes to training capacity", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const values = await page.evaluate(() => [
+    "Maximum Training Capacity 1,200 March Speed 26.7%",
+    "Maximum Training Capacity 1,200 marksman attack 33%",
+    "Maximum Training Capacity 1,200K March Speed 26.7%",
+    "Maximum Training Capacity 1,200 M March Speed 26.7%",
+    "Maximum Training Capacity 1,200B March Speed 26.7%"
+  ].map(text => {
+    detectedData = {};
+    detectedStats = {};
+    parseKingshotScreenshot(text, {});
+    return detectedData.TrainingCapacity;
+  }));
+  expect(values).toEqual([1200, 1200, 1200000, 1200000000, 1200000000000]);
+});
+
 test("OCR recognizes Latin-script combat labels and preserves mixed numeric formats", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   const result = await page.evaluate(() => {

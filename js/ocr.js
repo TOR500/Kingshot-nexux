@@ -225,7 +225,7 @@ function extractLabeledStats(text, labels) {
       .map(label => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
       .join("|");
     const match = text.match(new RegExp(
-      `(?:^|[^a-z])(?:${alternation})[^0-9]{0,30}(\\d[\\d\\s,.]*\\d|\\d)\\s*([KMB])?\\s*%?`, "i"));
+      `(?:^|[^a-z])(?:${alternation})[^0-9]{0,30}(\\d[\\d\\s,.]*\\d|\\d)\\s*(?:([KMB])(?![\\p{L}\\p{N}_]))?\\s*%?`, "iu"));
     if (!match) continue;
     const value = parseOcrNumericValue(match[1], match[2] || "");
     if (value !== null) stats[key] = value;
