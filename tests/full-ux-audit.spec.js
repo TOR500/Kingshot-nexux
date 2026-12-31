@@ -3069,3 +3069,28 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#legalDialog")).toContainText("stored only in this browser");
   });
 });
+
+test("low confidence OCR values can be corrected without applying the draft", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    openTab("audit");
+    detectedData = { audVip: 9 };
+    detectedConfidence = { audVip: 45 };
+    detectedStats = {};
+    correctedDetectedFields.clear();
+    document.getElementById("scanSummaryBox").classList.remove("hidden");
+    renderDetectedFields();
+  });
+  const field = page.locator("#detected-audVip");
+  const corrections = field.locator("..").locator("[data-ocr-correction]");
+  await expect(corrections).toHaveCount(2);
+  await corrections.last().click();
+  await expect(field).toHaveValue("10");
+  await expect(page.locator("[data-confidence-for='audVip']")).toHaveAttribute("data-confidence-state", "edited");
+  await expect(page.locator("#audVip")).toHaveValue("");
+  await field.fill("12");
+  await corrections.last().click();
+  await expect(field).toHaveValue("12");
+  await corrections.first().click();
+  await expect(field).toHaveValue("11");
+});

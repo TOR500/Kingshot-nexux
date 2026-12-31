@@ -279,6 +279,8 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .ocr-confidence { display: block; min-height: 1.4em; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .ocr-confidence[data-confidence-state="high"] { color: #6ee7b7; }
 .ocr-confidence[data-confidence-state="low"] { color: #ffd17a; }
+.ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ocr-corrections button { min-width: 44px; min-height: 44px; }
 .scan-bottleneck > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .scan-radar-grid { display: grid; gap: 8px; }
 .scan-radar-mode, .scan-radar-primary, .scan-radar-complete, .scan-radar-action { margin: 0; }

@@ -1735,6 +1735,28 @@ function renderDetectedFields() {
     box.appendChild(lbl);
     box.appendChild(inp);
     box.appendChild(confidence);
+    if (inp.type === "number" && Number.isFinite(detectedConfidence[k]) && detectedConfidence[k] < 80) {
+      const corrections = document.createElement("div");
+      corrections.className = "ocr-corrections";
+      [-1, 1].forEach(delta => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn-sm";
+        button.dataset.ocrCorrection = String(delta);
+        button.textContent = delta > 0 ? "+1" : "−1";
+        button.setAttribute("aria-label", `${button.textContent} · ${getDetectedFieldLabel(k)}`);
+        button.addEventListener("click", () => {
+          if (inp.value === "") return;
+          const value = Number(inp.value);
+          const next = Math.round((value + delta) * 1000000) / 1000000;
+          if (!Number.isFinite(value) || next < Number(inp.min) || next > Number(inp.max)) return;
+          inp.value = String(next);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        corrections.appendChild(button);
+      });
+      box.appendChild(corrections);
+    }
     grid.appendChild(box);
   });
 }
