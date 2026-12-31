@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Habilidades do primeiro espaço selecionadas para {selected}/{total} participantes informados. Complete as seleções para uma verificação completa.",
   "rallySkillSwapHint": "Substitua o participante do espaço {slot} por outro com bônus de expedição no primeiro espaço; verifique os níveis das habilidades no jogo.",
   "rallySkillDuplicates": "Bônus repetidos do primeiro espaço: {skills}. Bônus idênticos se somam; verifique os níveis das habilidades no jogo.",
-  "rallySkillCheckClear": "Os participantes selecionados têm bônus no primeiro espaço sem tipos repetidos; os níveis das habilidades não são avaliados."
+  "rallySkillCheckClear": "Os participantes selecionados têm bônus no primeiro espaço sem tipos repetidos; os níveis das habilidades não são avaliados.",
+  "unifiedContextMode": "Contexto",
+  "unifiedContextAuto": "Automático",
+  "unifiedContextObservation": "Observação: {lower} ({lowerValue}%) é menor que {higher} ({higherValue}%).",
+  "unifiedContextField": "PvP em campo",
+  "unifiedContextBear": "Caça ao urso",
+  "unifiedPriorityField": "No PvP em campo, analise ataque, letalidade, defesa e saúde em conjunto.",
+  "unifiedPriorityRally": "Como líder de mobilização, analise ataque e letalidade.",
+  "unifiedPriorityGarrison": "Para a guarnição, analise defesa e saúde.",
+  "unifiedPriorityBear": "Para a caça ao urso, analise ataque e letalidade.",
+  "unifiedContextDelta": "Alterações registradas: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "Nenhuma alteração foi encontrada nos campos registrados comparáveis.",
+  "unifiedContextDeltaMissing": "Não há campos registrados comparáveis entre estes registros.",
+  "scanSafeCrop": "Ignorar as barras do sistema do celular",
+  "scanSafeCropHint": "Desative se houver valores do jogo nas bordas da captura de tela.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

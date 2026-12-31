@@ -290,6 +290,58 @@ test("scanner keeps secondary coverage and action modules collapsed by default",
   await expect(page.locator("#primaryBattleDiscord")).toBeDisabled();
 });
 
+test("scanner footer and reserved regions remain usable at mobile and desktop widths", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium");
+  await prepareAndLogin(page, { freshProfile: true });
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const footer = page.locator(".scanner-thumb-actions");
+    for (const selector of ["#scanThumbUpload", "#scanApplyVerified", "[data-i18n='commanderPng']"]) {
+      const control = footer.locator(selector);
+      await expect(control).toBeVisible();
+      const box = await control.boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.locator("#dropZone")).toBeVisible();
+    const safeCrop = page.locator("#ocrSafeCrop");
+    await expect(safeCrop).toBeVisible();
+    await expect(safeCrop.locator("xpath=ancestor::details")).toHaveCount(0);
+    await expect(safeCrop).toBeChecked();
+    await safeCrop.uncheck();
+    await expect(safeCrop).not.toBeChecked();
+    await safeCrop.check();
+    await page.evaluate(() => {
+      window.__cropRescanOriginal = runMultiOCR;
+      window.__cropQueueOriginal = scanQueue;
+      window.__cropRescanCalls = 0;
+      scanQueue = [{}];
+      runMultiOCR = async () => { window.__cropRescanCalls++; };
+    });
+    try {
+      await safeCrop.uncheck();
+      await expect.poll(() => page.evaluate(() => window.__cropRescanCalls)).toBe(1);
+      await safeCrop.check();
+      await expect.poll(() => page.evaluate(() => window.__cropRescanCalls)).toBe(2);
+    } finally {
+      await page.evaluate(() => {
+        runMultiOCR = window.__cropRescanOriginal;
+        scanQueue = window.__cropQueueOriginal;
+        delete window.__cropRescanOriginal;
+        delete window.__cropQueueOriginal;
+        delete window.__cropRescanCalls;
+      });
+    }
+    await expect(page.locator("#scanHeroRoster")).toBeVisible();
+    await expect(page.locator("#scanHeroRoster").locator("xpath=ancestor::details")).toHaveCount(0);
+    for (const [selector, minimum] of [["#scanGallery", 160], ["#tacticalReadiness", 96],
+      ["#unifiedBriefing", 360], ["#unifiedMiniBriefing", 360]]) {
+      expect(await page.locator(selector).evaluate(node => parseFloat(getComputedStyle(node).minHeight))).toBeGreaterThanOrEqual(minimum);
+    }
+    await assertNoHorizontalOverflow(page, `scanner footer ${viewport.name}`);
+  }
+});
+
 test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   const roster = page.locator("#scanHeroRoster");
@@ -521,6 +573,62 @@ test("V13 advisor shares empty, demo, and live profile state between main and mi
   await expect(main.locator("img, script")).toHaveCount(0);
   await expect(main).not.toContainText("<script>");
   expect(await page.evaluate(() => window.__advisorHistoryInjected)).toBeUndefined();
+});
+
+test("advisor context follows calculators, shares overrides, and compares verified combat stats", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium");
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    localStorage.setItem("doa_tactical_snapshot_v16a", JSON.stringify({
+      version: 1, verified: true, demo: false, fields: {
+        InfantryAttack: 100, CavalryAttack: 75, InfantryDefense: 50, ArcherDefense: 999
+      }, heroes: []
+    }));
+    window.UnifiedAdvisor.refresh();
+  });
+  const main = page.locator("#unifiedBriefing");
+  const mini = page.locator("#unifiedMiniBriefing");
+  await expect(main.locator(".context-advisor h3")).toHaveText("Andrzej 9.0");
+  await expect(mini.locator(".context-advisor h3")).toHaveText("Andrzej 9.0");
+  await expect(main.locator(".context-advisor [data-unified-observation]")).toContainText("Infantry Defense");
+  await expect(main.locator("[data-unified-observation]")).toContainText("Archer Defense");
+  await expect(main.locator("[data-unified-observation]")).not.toContainText("Cavalry Attack");
+  await page.locator("#advisorToggle").click();
+  await page.evaluate(() => window.UnifiedAdvisor.navigateToCalculator("bearOut"));
+  await expect(mini.locator("[data-unified-priority]")).toHaveAttribute("data-unified-priority", "bear");
+  await expect(mini.locator("[data-unified-priority]")).toContainText(await page.evaluate(() => t("unifiedPriorityBear")));
+  await mini.locator("[data-unified-context]").selectOption("garrison");
+  await expect(main.locator("[data-unified-priority]")).toHaveAttribute("data-unified-priority", "garrison");
+  await expect(main.locator("[data-unified-priority]")).toContainText(await page.evaluate(() => t("unifiedPriorityGarrison")));
+  await page.evaluate(() => window.UnifiedAdvisor.navigateToCalculator("raidSyncOut"));
+  await expect(mini.locator("[data-unified-priority]")).toHaveAttribute("data-unified-priority", "garrison");
+  await mini.locator("[data-unified-context]").selectOption("auto");
+  await expect(main.locator("[data-unified-priority]")).toHaveAttribute("data-unified-priority", "rally");
+  await expect(main.locator("[data-unified-priority]")).toContainText(await page.evaluate(() => t("unifiedPriorityRally")));
+  await page.evaluate(() => {
+    const snapshot = window.readTacticalSnapshot();
+    window.UnifiedAdvisor.compareSnapshot(snapshot, {
+      ...snapshot, fields: { ...snapshot.fields, InfantryAttack: 110, CavalryAttack: 80 }
+    });
+  });
+  await expect(mini.locator("[data-unified-delta]")).toContainText("2");
+  await expect(mini.locator("[data-unified-delta]")).toContainText("Infantry Attack: 100% → 110%");
+  expect((await mini.locator("[data-unified-delta]").innerText()).match(/→/g)).toHaveLength(1);
+  await page.evaluate(() => {
+    const snapshot = window.readTacticalSnapshot();
+    window.UnifiedAdvisor.compareSnapshot(snapshot, snapshot);
+  });
+  await expect(mini.locator("[data-unified-delta]")).toHaveText(await page.evaluate(() => t("unifiedContextDeltaUnchanged")));
+  await page.evaluate(() => {
+    const snapshot = { version: 1, verified: true, demo: false, fields: {}, heroes: [] };
+    window.UnifiedAdvisor.compareSnapshot(snapshot, snapshot);
+  });
+  await expect(mini.locator("[data-unified-delta]")).toHaveText(await page.evaluate(() => t("unifiedContextDeltaMissing")));
+  await page.evaluate(() => {
+    const snapshot = window.readTacticalSnapshot();
+    window.UnifiedAdvisor.compareSnapshot(snapshot, { ...snapshot, demo: true });
+  });
+  await expect(mini.locator("[data-unified-delta]")).toHaveCount(0);
 });
 
 test("V13-B advisor identifies saved resource gaps and shares a localized report as text and PNG", async ({ page }, testInfo) => {
@@ -1257,7 +1365,28 @@ test("scanner snapshot vault saves verified profiles, loads review data, and com
   await expect(page.locator("#scanStatFocusList li")).toHaveCount(3);
   await expect(page.locator("#scanStatFocusList li").first()).toContainText("Archer Attack");
   await page.locator("#scanVaultName").fill("Main Build");
-  await page.locator("#scanVaultSave").click();
+  const save = page.locator("#scanVaultSave");
+  if (page.viewportSize().width <= 768) {
+    await expect(page.locator(".scanner-thumb-actions")).toHaveCSS("position", "static");
+    await expect(page.locator(".scanner-thumb-actions")).toHaveCSS("pointer-events", "none");
+    await expect(page.locator("#scanThumbUpload")).toHaveCSS("pointer-events", "auto");
+    await expect.poll(() => page.locator(".container").evaluate(node =>
+      parseFloat(getComputedStyle(node).paddingBottom))).toBeGreaterThanOrEqual(240);
+  }
+  await save.scrollIntoViewIfNeeded();
+  expect(await save.evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return hit === node || node.contains(hit);
+  })).toBe(true);
+  await save.evaluate(node => {
+    window.__vaultPointerEvents = [];
+    for (const event of ["pointerdown", "pointerup", "click"]) {
+      node.addEventListener(event, () => window.__vaultPointerEvents.push(event), { once: true });
+    }
+  });
+  await save.click();
+  expect(await page.evaluate(() => window.__vaultPointerEvents)).toEqual(["pointerdown", "pointerup", "click"]);
   await expect(page.locator("#scanVaultStatus")).toContainText(await page.evaluate(() => t("scanVaultSaved")));
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("doa_scanner_snapshot_v29")).length)).toBe(1);
   await page.evaluate(() => {
@@ -1270,6 +1399,10 @@ test("scanner snapshot vault saves verified profiles, loads review data, and com
   await expect(page.locator("#scanVaultComparison")).toContainText("Main Build");
   await expect(page.locator("#scanVaultComparison")).toContainText("Archer Attack");
   await expect(page.locator("#scanVaultComparison")).toContainText("Jabel");
+  await expect(page.locator("#unifiedBriefing [data-unified-delta]")).toContainText("Archer Attack: 50% → 75%");
+  await page.locator("#advisorToggle").click();
+  await expect(page.locator("#unifiedMiniBriefing [data-unified-delta]")).toContainText("Archer Attack: 50% → 75%");
+  await page.locator("#advisorToggle").click();
   await page.locator("#scanVaultLoad").click();
   await expect(page.locator("#detected-ArcherAttack")).toHaveValue("50");
   await expect(page.locator("#scanHero0name")).toHaveValue("Jabel");
@@ -3068,4 +3201,29 @@ test.describe("Full UX behavioral audit", () => {
     await page.click(".legal-link");
     await expect(page.locator("#legalDialog")).toContainText("stored only in this browser");
   });
+});
+
+test("low confidence OCR values can be corrected without applying the draft", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    openTab("audit");
+    detectedData = { audVip: 9 };
+    detectedConfidence = { audVip: 45 };
+    detectedStats = {};
+    correctedDetectedFields.clear();
+    document.getElementById("scanSummaryBox").classList.remove("hidden");
+    renderDetectedFields();
+  });
+  const field = page.locator("#detected-audVip");
+  const corrections = field.locator("..").locator("[data-ocr-correction]");
+  await expect(corrections).toHaveCount(2);
+  await corrections.last().click();
+  await expect(field).toHaveValue("10");
+  await expect(page.locator("[data-confidence-for='audVip']")).toHaveAttribute("data-confidence-state", "edited");
+  await expect(page.locator("#audVip")).toHaveValue("");
+  await field.fill("12");
+  await corrections.last().click();
+  await expect(field).toHaveValue("12");
+  await corrections.first().click();
+  await expect(field).toHaveValue("11");
 });

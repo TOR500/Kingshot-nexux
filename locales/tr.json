@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Adı girilen katılımcıların {selected}/{total} kadarı için ilk yuva becerileri seçildi. Tam kontrol için seçimleri tamamlayın.",
   "rallySkillSwapHint": "{slot} numaralı yuvadaki katılımcıyı, ilk yuvasında sefer güçlendirmesi olan biriyle değiştirin; beceri seviyelerini oyunda kontrol edin.",
   "rallySkillDuplicates": "Tekrarlanan ilk yuva güçlendirmeleri: {skills}. Aynı bonuslar toplanarak birikir; beceri seviyelerini oyunda kontrol edin.",
-  "rallySkillCheckClear": "Seçilen katılımcıların ilk yuva güçlendirmelerinde tekrarlanan tür yok; beceri seviyeleri değerlendirilmez."
+  "rallySkillCheckClear": "Seçilen katılımcıların ilk yuva güçlendirmelerinde tekrarlanan tür yok; beceri seviyeleri değerlendirilmez.",
+  "unifiedContextMode": "Bağlam",
+  "unifiedContextAuto": "Otomatik",
+  "unifiedContextObservation": "Gözlem: {lower} (%{lowerValue}), {higher} (%{higherValue}) değerinden düşük.",
+  "unifiedContextField": "Saha PvP",
+  "unifiedContextBear": "Ayı Avı",
+  "unifiedPriorityField": "Saha PvP için saldırı, ölümcüllük, savunma ve sağlığı birlikte incele.",
+  "unifiedPriorityRally": "Toplanma lideri olarak saldırı ve ölümcüllüğü incele.",
+  "unifiedPriorityGarrison": "Garnizon için savunma ve sağlığı incele.",
+  "unifiedPriorityBear": "Ayı Avı için saldırı ve ölümcüllüğü incele.",
+  "unifiedContextDelta": "Kaydedilen değişiklik: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "Karşılaştırılabilir kayıtlı alanlarda değişiklik bulunamadı.",
+  "unifiedContextDeltaMissing": "Bu anlık görüntüler arasında karşılaştırılabilir kayıtlı alan yok.",
+  "scanSafeCrop": "Telefonun sistem çubuklarını yok say",
+  "scanSafeCropHint": "Ekran görüntüsünün kenarlarında oyun değerleri varsa kapat.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

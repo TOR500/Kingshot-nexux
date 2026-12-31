@@ -53,6 +53,11 @@
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
+      <label class="scanner-crop-preference" for="ocrSafeCrop">
+        <input id="ocrSafeCrop" type="checkbox" checked data-profile-exclude="true" aria-describedby="ocrSafeCropHint">
+        <span data-i18n="scanSafeCrop"></span>
+      </label>
+      <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
       <div id="scanGallery" class="scan-gallery"></div>
       <p id="scanSmartHint" class="scan-smart-hint" role="status" aria-live="polite"></p>
       <section class="scan-roster scanner-roster" aria-labelledby="scanRosterTitle">
@@ -99,7 +104,6 @@
         <div class="calc-quick-actions">
           <button type="button" class="btn-sm" id="primaryBattleCopy" data-i18n="rallySyncChatCopy"></button>
           <button type="button" class="btn-sm" id="primaryBattleDiscord" data-i18n="rallySyncDiscordCopy"></button>
-          <button type="button" class="btn-sm" onclick="downloadCommanderCard()" data-i18n="commanderPng"></button>
         </div>
         <details class="ux-advanced combat-readiness">
           <summary id="combatReadinessTitle" data-i18n="combatReadinessTitle"></summary>
@@ -207,6 +211,7 @@
         </div>
         <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
       </div>
+      <div class="scanner-result-slot">
       <div id="scanSummaryBox" class="res hidden">
         <strong id="scanDetectedFieldsTitle" style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
@@ -221,11 +226,11 @@
           <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
         </div>
         <p class="scanner-verification-note" data-i18n="scanVerificationNote"></p>
-        <button type="button" class="btn" id="scanApplyVerified" data-i18n="scanApplyVerified"></button>
         <details style="margin-top:10px;font-size:12px;color:var(--muted)">
           <summary style="cursor:pointer;color:var(--info)" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
           <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
         </details>
+      </div>
       </div>
       <details id="tacticalSquadBuilder" class="ux-advanced scanner-tactical-step tactical-squad-builder">
         <summary id="tacticalSquadTitle" class="scanner-step-title" data-i18n="v17SquadTitle"></summary>
@@ -244,5 +249,10 @@
         <p data-i18n="tacticalCodexHint"></p>
         <div id="tacticalCodexContent"></div>
       </details>
+      <div class="scanner-thumb-actions">
+        <button type="button" class="btn-sm" id="scanThumbUpload" onclick="document.getElementById('multiImgInput').click()" data-i18n="scanDropInstruction"></button>
+        <button type="button" class="btn" id="scanApplyVerified" data-i18n="scanApplyVerified" disabled></button>
+        <button type="button" class="btn-sm" onclick="downloadCommanderCard()" data-i18n="commanderPng"></button>
+      </div>
     </div>
   </div>

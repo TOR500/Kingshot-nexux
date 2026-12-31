@@ -99,13 +99,14 @@
   if (!existing) {
     const data = {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": config.brand,
+      "@type": "WebApplication",
+      "name": "TITAN NEXUS — Tactical AI & Strategy Calculator",
       "url": appUrl,
       "description": "Tactical AI and strategy tools built for Kingshot commanders.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web",
       "browserRequirements": "A modern web browser",
+      "inLanguage": languages,
       "isAccessibleForFree": true,
       "image": new URL("app-icon.svg", appUrl).href
     };

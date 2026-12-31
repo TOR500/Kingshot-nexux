@@ -82,7 +82,20 @@
     "unifiedAdvisorShareLabel",
     "unifiedAdvisorPngLabel",
     "unifiedAdvisorToolsSummary",
-    "unifiedAdvisorRunDemo"
+    "unifiedAdvisorRunDemo",
+    "unifiedContextTitle",
+    "unifiedContextMode",
+    "unifiedContextAuto",
+    "unifiedContextField",
+    "unifiedContextBear",
+    "unifiedContextObservation",
+    "unifiedContextDelta",
+    "unifiedContextDeltaUnchanged",
+    "unifiedContextDeltaMissing",
+    "unifiedPriorityField",
+    "unifiedPriorityRally",
+    "unifiedPriorityGarrison",
+    "unifiedPriorityBear"
   ]);
   const HISTORY_RECORD_SCHEMA = Object.freeze({
     id: "allowlisted calculator output id",
@@ -101,6 +114,190 @@
   let lastBriefing = "";
   let currentPlaystyle = "f2p";
   const PLAYSTYLES = new Set(["f2p", "low", "leader", "garrison"]);
+  const MODES = Object.freeze({
+    field: { label: "unifiedContextField", priority: "unifiedPriorityField", calculator: "simOut" },
+    rally: { label: "rallyLeaderLabel", priority: "unifiedPriorityRally", calculator: "raidSyncOut" },
+    garrison: { label: "calcPresetGarrison", priority: "unifiedPriorityGarrison", calculator: "marchOut" },
+    bear: { label: "unifiedContextBear", priority: "unifiedPriorityBear", calculator: "bearOut" }
+  });
+  const COMBAT_STATS = ["Attack", "Defense", "Health", "Lethality"];
+  const PREFERRED_STATS = Object.freeze({
+    field: COMBAT_STATS,
+    rally: ["Attack", "Lethality", "Defense", "Health"],
+    bear: ["Attack", "Lethality", "Defense", "Health"],
+    garrison: ["Defense", "Health", "Attack", "Lethality"]
+  });
+  const TROOPS = ["Infantry", "Cavalry", "Archer"];
+  let modeOverride = "auto";
+  let activeCalculator = "";
+  let comparison = null;
+
+  function resolveMode(calculator, marchMode) {
+    if (calculator === "bearOut") return "bear";
+    if (calculator === "raidSyncOut") return "rally";
+    if (calculator === "marchOut") {
+      if (["bear", "bear_pure"].includes(marchMode)) return "bear";
+      if (marchMode === "def") return "garrison";
+    }
+    return "field";
+  }
+
+  function compareCombatStats(fields, mode = "field") {
+    if (!plainObject(fields)) return null;
+    let best = null;
+    for (const stat of PREFERRED_STATS[mode] || PREFERRED_STATS.field) {
+      const values = TROOPS.map(troop => ({ key: `${troop}${stat}`, value: fields[`${troop}${stat}`] }))
+        .filter(item => typeof item.value === "number" && Number.isFinite(item.value) &&
+          item.value >= 0 && item.value <= 1e12);
+      if (values.length < 2) continue;
+      values.sort((a, b) => a.value - b.value);
+      const spread = values[values.length - 1].value - values[0].value;
+      if (spread > 0 && (!best || spread > best.spread)) {
+        best = { lower: values[0], higher: values[values.length - 1], spread };
+      }
+    }
+    return best;
+  }
+
+  function snapshotDelta(before, current) {
+    const valid = value => plainObject(value) && value.version === 1 && value.verified === true &&
+      value.demo === false && value.draft !== true && plainObject(value.fields) &&
+      Array.isArray(value.heroes) && value.heroes.length <= 30;
+    if (!valid(before) || !valid(current)) return null;
+    const changes = [];
+    let compared = 0;
+    for (const stat of COMBAT_STATS) for (const troop of TROOPS) {
+      const key = `${troop}${stat}`;
+      const from = before.fields[key];
+      const to = current.fields[key];
+      if ([from, to].every(value => typeof value === "number" && Number.isFinite(value) &&
+          value >= 0 && value <= 1e12)) {
+        compared++;
+        if (from !== to) changes.push({ key, from, to });
+      }
+    }
+    const heroChanges = [];
+    for (const hero of current.heroes) {
+      if (!plainObject(hero) || typeof hero.name !== "string" || !hero.name.trim() || hero.name.length > 40) continue;
+      const previous = before.heroes.find(item => plainObject(item) && typeof item.name === "string" &&
+        item.name.trim().toLocaleLowerCase() === hero.name.trim().toLocaleLowerCase());
+      if (!previous) continue;
+      for (const [field, pattern] of [["stars", /^[1-5]$/], ["gear", /^\d{1,3}$/], ["weapon", /^(?:[0-9]|10)$/]]) {
+        if (typeof previous[field] !== "string" || typeof hero[field] !== "string" ||
+            !pattern.test(previous[field]) || !pattern.test(hero[field])) continue;
+        compared++;
+        if (previous[field] !== hero[field]) {
+          heroChanges.push({ name: hero.name.trim(), field, from: previous[field], to: hero[field] });
+        }
+      }
+    }
+    return { changes, heroChanges, compared };
+  }
+
+  function describeDelta(delta) {
+    if (!delta.compared) return { state: "missing" };
+    const count = delta.changes.length + delta.heroChanges.length;
+    if (!count) return { state: "unchanged" };
+    return { state: "changed", count, change: delta.changes[0] || delta.heroChanges[0],
+      hero: !delta.changes.length };
+  }
+
+  function formatCombatPair(from, to, lang) {
+    const format = value => value.toLocaleString(lang || undefined, { maximumFractionDigits: 20 });
+    const formatted = [format(from), format(to)];
+    return from !== to && formatted[0] === formatted[1] ? [String(from), String(to)] : formatted;
+  }
+
+  function compareSnapshot(before, current) {
+    comparison = snapshotDelta(before, current);
+    renderAll();
+    return comparison !== null;
+  }
+
+  function appendContext(parent, demo) {
+    const mode = modeOverride === "auto" ?
+      resolveMode(activeCalculator, document.getElementById("mMode")?.value) : modeOverride;
+    const section = document.createElement("section");
+    section.className = "context-advisor";
+    const heading = document.createElement("h3");
+    heading.textContent = translate("unifiedContextTitle");
+    section.append(heading);
+    parent.append(section);
+    const control = document.createElement("label");
+    control.textContent = translate("unifiedContextMode");
+    const select = document.createElement("select");
+    select.dataset.unifiedContext = "true";
+    for (const [value, key] of [["auto", "unifiedContextAuto"],
+      ...Object.entries(MODES).map(([id, config]) => [id, config.label])]) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = translate(key);
+      select.append(option);
+    }
+    select.value = modeOverride;
+    control.append(select);
+    const priority = document.createElement("p");
+    priority.dataset.unifiedPriority = mode;
+    priority.textContent = `${translate(MODES[mode].label)}: ${translate(MODES[mode].priority)}`;
+    section.append(control, priority);
+    const link = calculatorLink(MODES[mode].calculator);
+    if (link) section.append(link);
+    if (demo) return;
+    const tactical = window.readTacticalSnapshot?.();
+    const draft = window.getTacticalPreview?.()?.draft;
+    const observation = !draft && tactical?.version === 1 && tactical.verified === true &&
+      tactical.demo === false ? compareCombatStats(tactical.fields, mode) : null;
+    if (observation) {
+      const note = document.createElement("p");
+      note.dataset.unifiedObservation = "true";
+      const [lowerValue, higherValue] = formatCombatPair(
+        observation.lower.value, observation.higher.value, document.documentElement.lang);
+      note.textContent = fill("unifiedContextObservation", {
+        lower: translate(`ocrStat${observation.lower.key}`),
+        lowerValue,
+        higher: translate(`ocrStat${observation.higher.key}`),
+        higherValue
+      });
+      section.append(note);
+    }
+    if (comparison) {
+      const summary = document.createElement("p");
+      summary.dataset.unifiedDelta = "true";
+      const delta = describeDelta(comparison);
+      if (delta.state === "changed") {
+        const change = delta.change;
+        const item = delta.hero ? `${change.name} · ${translate(`accountProgressHero${change.field[0].toUpperCase()}${change.field.slice(1)}`)}` :
+          translate(`ocrStat${change.key}`);
+        const values = delta.hero ? [change.from, change.to] :
+          formatCombatPair(change.from, change.to, document.documentElement.lang).map(value => `${value}%`);
+        summary.textContent = fill("unifiedContextDelta", {
+          count: delta.count.toLocaleString(document.documentElement.lang || undefined),
+          item, from: values[0], to: values[1]
+        });
+      } else {
+        summary.textContent = translate(delta.state === "missing" ? "unifiedContextDeltaMissing" : "unifiedContextDeltaUnchanged");
+      }
+      section.append(summary);
+    }
+  }
+
+  function handleContext(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (event.type === "change" && target.matches("[data-unified-context]")) {
+      modeOverride = target.value === "auto" || Object.hasOwn(MODES, target.value) ? target.value : "auto";
+      renderAll();
+      return;
+    }
+    if (target.closest("#unifiedBriefing, #unifiedMiniBriefing")) return;
+    const card = target.closest(".calculator-card, .card");
+    if (!card) return;
+    const id = Object.keys(CALCULATORS).find(key => card.querySelector(`#${key}`));
+    if (id && id !== activeCalculator) {
+      activeCalculator = id;
+      scheduleRefresh();
+    }
+  }
 
   function readPlaystyle() {
     const stored = storageRead(KEYS.playstyle, 30);
@@ -407,6 +604,8 @@
   function navigateToCalculator(id, config = CALCULATORS[id]) {
     const target = document.getElementById(id);
     if (!target || !config) return false;
+    activeCalculator = id;
+    scheduleRefresh();
     if (typeof window.openTab === "function") window.openTab(config.tab);
     const eventPanel = target.closest(".evsub");
     if (eventPanel && eventPanel.classList.contains("hidden") &&
@@ -665,6 +864,7 @@
       const notice = document.createElement("p");
       notice.textContent = translate("calcDemoNotice");
       root.append(title, notice);
+      appendContext(root, true);
       appendPlaystyle(root);
       appendVerdict(root, snapshot, { demo: true });
       appendDemoPlan(root, assessT11(DEMO_STOCK.truegold, DEMO_STOCK.dust));
@@ -675,6 +875,7 @@
     const heading = document.createElement("h2");
     heading.textContent = translate("wargameTitle");
     root.append(heading);
+    appendContext(root, false);
     appendPlaystyle(root);
     appendVerdict(root, snapshot);
     const status = document.createElement("p");
@@ -737,6 +938,10 @@
     const parts = [window.SITE_CONFIG?.brand || "TITAN NEXUS", translate("wargameTitle"),
       translate(snapshot.player.status === "user" || snapshot.liveHistory.length ?
         "unifiedAdvisorStateReal" : "unifiedAdvisorStateNoData")];
+    ["[data-unified-priority]", "[data-unified-observation]", "[data-unified-delta]"].forEach(selector => {
+      const text = root.querySelector(selector)?.textContent;
+      if (text) parts.push(text);
+    });
     const bottleneck = recordedBottleneck(snapshot);
     if (bottleneck) {
       parts.push(fill("unifiedAdvisorBottleneck", {
@@ -900,6 +1105,9 @@
     document.addEventListener("click", handleClick);
     document.addEventListener("click", handleToolsClick);
     document.addEventListener("change", handleToolsChange);
+    document.addEventListener("change", handleContext);
+    document.addEventListener("focusin", handleContext);
+    document.addEventListener("click", handleContext);
     document.addEventListener("input", scheduleRefresh, true);
     document.addEventListener("change", scheduleRefresh, true);
     document.addEventListener("click", scheduleRefresh, true);
@@ -931,6 +1139,9 @@
     document.removeEventListener("click", handleClick);
     document.removeEventListener("click", handleToolsClick);
     document.removeEventListener("change", handleToolsChange);
+    document.removeEventListener("change", handleContext);
+    document.removeEventListener("focusin", handleContext);
+    document.removeEventListener("click", handleContext);
     document.removeEventListener("input", scheduleRefresh, true);
     document.removeEventListener("change", scheduleRefresh, true);
     document.removeEventListener("click", scheduleRefresh, true);
@@ -950,6 +1161,12 @@
     destroy,
     refresh: renderAll,
     getSnapshot,
+    compareSnapshot,
+    resolveMode,
+    compareCombatStats,
+    snapshotDelta,
+    describeDelta,
+    formatCombatPair,
     buildBriefing,
     renderBriefing,
     renderMiniBriefing,

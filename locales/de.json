@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Fähigkeiten des ersten Platzes für {selected}/{total} namentlich angegebene Teilnehmer ausgewählt. Vervollständige die Auswahl für eine vollständige Prüfung.",
   "rallySkillSwapHint": "Ersetze den Teilnehmer auf Platz {slot} durch einen Teilnehmer mit einem Expeditionsbonus auf dem ersten Platz; prüfe die Fähigkeitsstufen im Spiel.",
   "rallySkillDuplicates": "Wiederholte Boni des ersten Platzes: {skills}. Identische Boni werden addiert; prüfe die Fähigkeitsstufen im Spiel.",
-  "rallySkillCheckClear": "Die ausgewählten Teilnehmer haben Boni auf dem ersten Platz, ohne wiederholte Bonustypen; Fähigkeitsstufen werden nicht bewertet."
+  "rallySkillCheckClear": "Die ausgewählten Teilnehmer haben Boni auf dem ersten Platz, ohne wiederholte Bonustypen; Fähigkeitsstufen werden nicht bewertet.",
+  "unifiedContextMode": "Kontext",
+  "unifiedContextAuto": "Automatisch",
+  "unifiedContextObservation": "Beobachtung: {lower} ({lowerValue}%) ist niedriger als {higher} ({higherValue}%).",
+  "unifiedContextField": "PvP im Feld",
+  "unifiedContextBear": "Bärenjagd",
+  "unifiedPriorityField": "Prüfe für Feld-PvP Angriff, Tödlichkeit, Verteidigung und Gesundheit gemeinsam.",
+  "unifiedPriorityRally": "Prüfe als Anführer eines Sammelangriffs Angriff und Tödlichkeit.",
+  "unifiedPriorityGarrison": "Prüfe für die Garnison Verteidigung und Gesundheit.",
+  "unifiedPriorityBear": "Prüfe für die Bärenjagd Angriff und Tödlichkeit.",
+  "unifiedContextDelta": "Erfasste Änderungen: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "In vergleichbaren gespeicherten Feldern wurden keine Änderungen gefunden.",
+  "unifiedContextDeltaMissing": "Zwischen diesen Momentaufnahmen lassen sich keine gespeicherten Felder vergleichen.",
+  "scanSafeCrop": "Systemleisten des Telefons ignorieren",
+  "scanSafeCropHint": "Deaktiviere diese Option, wenn Spielwerte am Rand des Screenshots stehen.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

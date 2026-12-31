@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "Навыки первого слота выбраны для {selected}/{total} указанных участников. Завершите выбор для полной проверки.",
   "rallySkillSwapHint": "Замените участника в слоте {slot} на участника с экспедиционным бонусом в первом слоте; проверьте уровни навыков в игре.",
   "rallySkillDuplicates": "Повторяющиеся бонусы первого слота: {skills}. Одинаковые бонусы складываются; проверьте уровни навыков в игре.",
-  "rallySkillCheckClear": "У выбранных участников есть бонусы в первом слоте, типы бонусов не повторяются; уровни навыков не оцениваются."
+  "rallySkillCheckClear": "У выбранных участников есть бонусы в первом слоте, типы бонусов не повторяются; уровни навыков не оцениваются.",
+  "unifiedContextMode": "Контекст",
+  "unifiedContextAuto": "Автоматически",
+  "unifiedContextObservation": "Наблюдение: {lower} ({lowerValue}%) ниже, чем {higher} ({higherValue}%).",
+  "unifiedContextField": "Полевое PvP",
+  "unifiedContextBear": "Охота на медведя",
+  "unifiedPriorityField": "Для полевого PvP проверьте атаку, смертоносность, защиту и здоровье вместе.",
+  "unifiedPriorityRally": "Для лидера сбора проверьте атаку и смертоносность.",
+  "unifiedPriorityGarrison": "Для гарнизона проверьте защиту и здоровье.",
+  "unifiedPriorityBear": "Для охоты на медведя проверьте атаку и смертоносность.",
+  "unifiedContextDelta": "Записано изменений: {count}; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "В сопоставимых сохранённых полях изменений не найдено.",
+  "unifiedContextDeltaMissing": "В этих снимках нет сохранённых полей для сравнения.",
+  "scanSafeCrop": "Не учитывать системные панели телефона",
+  "scanSafeCropHint": "Отключите, если игровые значения находятся у краёв снимка экрана.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

@@ -1330,5 +1330,20 @@
   "rallySkillPartialPrompt": "이름이 입력된 참가자 {selected}/{total}명의 첫 번째 슬롯 스킬을 선택했습니다. 전체 확인을 위해 선택을 완료하세요.",
   "rallySkillSwapHint": "참가자 슬롯 {slot}을 첫 번째 슬롯에 원정 강화 효과가 있는 참가자로 교체하고, 게임에서 스킬 레벨을 확인하세요.",
   "rallySkillDuplicates": "반복된 첫 번째 슬롯 강화 효과: {skills}. 동일한 보너스는 합산되며, 스킬 레벨은 게임에서 확인하세요.",
-  "rallySkillCheckClear": "선택한 참가자의 첫 번째 슬롯 강화 효과 유형이 중복되지 않습니다. 스킬 레벨은 평가하지 않습니다."
+  "rallySkillCheckClear": "선택한 참가자의 첫 번째 슬롯 강화 효과 유형이 중복되지 않습니다. 스킬 레벨은 평가하지 않습니다.",
+  "unifiedContextMode": "상황",
+  "unifiedContextAuto": "자동",
+  "unifiedContextObservation": "관찰: {lower}({lowerValue}%) 수치가 {higher}({higherValue}%)보다 낮습니다.",
+  "unifiedContextField": "필드 PvP",
+  "unifiedContextBear": "곰 사냥",
+  "unifiedPriorityField": "필드 PvP에서는 공격, 치명타, 방어, 생명력을 함께 확인하세요.",
+  "unifiedPriorityRally": "집결 리더는 공격과 치명타를 확인하세요.",
+  "unifiedPriorityGarrison": "수비대는 방어와 생명력을 확인하세요.",
+  "unifiedPriorityBear": "곰 사냥에서는 공격과 치명타를 확인하세요.",
+  "unifiedContextDelta": "기록된 변경: {count}개; {item}: {from} → {to}.",
+  "unifiedContextDeltaUnchanged": "비교 가능한 기록 항목에서 변경 사항이 없습니다.",
+  "unifiedContextDeltaMissing": "이 스냅샷 사이에 비교할 수 있는 기록 항목이 없습니다.",
+  "scanSafeCrop": "휴대전화 시스템 표시줄 무시",
+  "scanSafeCropHint": "스크린샷 가장자리에 게임 수치가 있으면 끄세요.",
+  "unifiedContextTitle": "Andrzej 9.0"
 }

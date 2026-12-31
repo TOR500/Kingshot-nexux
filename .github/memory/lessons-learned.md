@@ -37,4 +37,8 @@
 - Podgląd taktyczny szkicu OCR musi pozostać oznaczony jako niezweryfikowany; eksporty i zapis profilu nadal korzystają wyłącznie z jawnie potwierdzonego snapshotu.
 - W sesjach agenta nie uruchamiaj lokalnie `npx playwright`; Playwright uruchamia GitHub Actions po commicie. Lokalne sprawdzenia ogranicz do `node scripts/validate-game-math.js`, `node scripts/audit-ux-clarity.js` i `node scripts/i18n-sync.js --check`.
 - Sufiks liczbowy OCR `K`/`M`/`B` musi kończyć się przed kolejną literą lub cyfrą; inaczej początek kolejnej etykiety, np. „March”, może pomnożyć poprzednią wartość.
+- Dopasowanie etykiet OCR wymaga identycznej normalizacji tekstu i tłumaczonych etykiet, w tym cyfr arabskich i pełnej szerokości; testy parsera obejmują oba kierunki.
+- Kadrowanie pasków systemowych OCR ogranicz do realistycznych wysokich proporcji telefonu; obrazy poziome, tablety i skrajnie wąskie zrzuty zachowują pełny kadr.
+- Dolna akcja zastosowania skanera musi blokować pusty szkic i aktywne OCR, ale dopuszczać również szkic zawierający tylko dane bohatera.
+- Mobilny pasek skanera nie może zmieniać położenia przy utracie fokusu pola: przesunięcie między `pointerdown` i `pointerup` może anulować kliknięcie przycisku skarbca.
 - Lista priorytetów plecaka może pokazywać szkic OCR; podczas szkicu nie wolno kopiować jej jako części zweryfikowanego rozkazu taktycznego.

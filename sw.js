@@ -1,4 +1,4 @@
-const CACHE_NAME = "titan-nexus-v29-input";
+const CACHE_NAME = "titan-nexus-v30";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",
@@ -37,8 +37,12 @@ const APP_ASSETS = [
   ...LANGUAGES.map(language => `./locales/${language}.json`)
 ];
 
+const refreshAsset = asset => new Request(asset, { cache: "reload" });
+
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache =>
+    cache.addAll(APP_ASSETS.map(refreshAsset))
+  ).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {

@@ -279,6 +279,43 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .ocr-confidence { display: block; min-height: 1.4em; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .ocr-confidence[data-confidence-state="high"] { color: #6ee7b7; }
 .ocr-confidence[data-confidence-state="low"] { color: #ffd17a; }
+.ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ocr-corrections button { min-width: 44px; min-height: 44px; }
+#scanGallery { min-height: 160px; height: 240px; overflow-y: auto; align-content: start; }
+.scanner-result-slot { min-height: 320px; height: clamp(320px, 50vh, 480px); overflow-y: auto; margin-top: 12px; }
+.scanner-result-slot #scanSummaryBox { margin-top: 0; }
+#tacticalReadiness, #primaryBattleOrder { min-height: 96px; }
+#unifiedBriefing, #unifiedMiniBriefing { min-height: 360px; }
+.scanner-thumb-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; min-height: 68px; }
+.scanner-thumb-actions button { min-width: 44px; min-height: 44px; flex: 1 1 140px; white-space: normal; overflow-wrap: anywhere; }
+.context-advisor { min-height: 280px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.context-advisor h3 { margin: 0 0 12px; color: var(--accent); }
+.context-advisor select { min-width: 44px; min-height: 44px; }
+.scanner-crop-preference { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+#ocrSafeCrop { width: 44px; height: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; }
+@media (max-width: 768px) {
+  html { overflow-x: hidden; }
+  .container { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+  button, select, .tab, .subtab { min-width: 44px; min-height: 44px; }
+  #tab-scanner input, #tab-scanner textarea, #tab-scanner select, #tab-scanner button {
+    scroll-margin-block: 24px calc(220px + env(safe-area-inset-bottom));
+  }
+  .scanner-thumb-actions {
+    position: sticky;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    z-index: 990;
+    padding: 12px;
+    padding-inline-end: 76px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    box-shadow: 0 -8px 24px #0005;
+    pointer-events: none;
+  }
+  #tab-scanner:has(#scannerSnapshotVault[open]) .scanner-thumb-actions { position: static; }
+  .scanner-thumb-actions button { flex-basis: 90px; font-size: 12px; pointer-events: auto; }
+}
 .scan-bottleneck > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .scan-radar-grid { display: grid; gap: 8px; }
 .scan-radar-mode, .scan-radar-primary, .scan-radar-complete, .scan-radar-action { margin: 0; }
