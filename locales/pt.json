@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "não corresponde à referência documentada",
   "combatReadinessHospitalUnknown": "Não é possível estimar o risco hospitalar: a leitura verificada não inclui capacidade nem baixas previstas. Confira no jogo.",
   "combatReadinessHybrid": "Híbrido / 50-50 (sem referência documentada)",
-  "eventPlannerNoMappedMaterials": "Nenhuma categoria de recurso escaneada neste plano corresponde a esta fase. Siga a tela do evento ativo no jogo."
+  "eventPlannerNoMappedMaterials": "Nenhuma categoria de recurso escaneada neste plano corresponde a esta fase. Siga a tela do evento ativo no jogo.",
+  "rallySyncHint": "As sugestões do modo usam sua análise verificada e o códice de referência. Não é necessário inserir dados; ajuste a sugestão se quiser. O link contém apenas esta ordem e não é criptografado.",
+  "rallySyncCustomize": "Opcional: editar proporções e heróis de reforço",
+  "rallySyncCopyCode": "Copiar código de sincronização do rally",
+  "rallySyncLoadCode": "Carregar código do rally",
+  "rallySyncCodeLabel": "Link / código do rally para compartilhar",
+  "rallySyncLoadLabel": "Cole um link ou código do rally",
+  "rallySyncRatioLabel": "Proporção de tropas (Infantaria / Cavalaria / Arqueiros %)",
+  "rallySyncHeroesLabel": "Heróis de reforço sugeridos (candidatos do códice; confira no jogo)",
+  "rallySyncSuggestion": "São candidatos sugeridos pelo códice, não uma formação ideal garantida.",
+  "rallySyncInvalid": "Configuração de rally inválida. As proporções devem somar 100% e os três heróis do códice devem ser diferentes.",
+  "rallySyncCopied": "Ordem do rally copiada.",
+  "rallySyncLoaded": "Ordem do rally carregada.",
+  "rallySyncChatCopy": "Copiar ordem para o chat do jogo",
+  "rallySyncDiscordCopy": "Copiar briefing tático para o Discord",
+  "rallySyncVoice": "Ouvir ordem",
+  "rallySyncTitle": "Ordem de rally da aliança",
+  "rallyCalloutDetails": "Aviso cronometrado opcional (líder e quatro jogadores)"
 }

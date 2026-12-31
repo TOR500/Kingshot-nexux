@@ -1,4 +1,4 @@
-const ASSET_VERSION = "57";
+const ASSET_VERSION = "58";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -952,6 +952,7 @@ async function showApp() {
   setProfileMode(currentProfileMode);
   applyConfigToUI();
   await setLang(currentLang);
+  window.refreshRallySync?.();
   renderCalculatorShortcuts();
   appScreen.classList.remove("hidden");
   setPlayerView(localStorage.getItem(PLAYER_VIEW_KEY), false);

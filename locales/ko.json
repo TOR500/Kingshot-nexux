@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "문서화된 기준과 일치하지 않음",
   "combatReadinessHospitalUnknown": "병원 위험은 추정할 수 없습니다. 검증된 스냅샷에 병원 수용량이나 예상 사상자 데이터가 없습니다. 게임에서 둘 다 확인하세요.",
   "combatReadinessHybrid": "하이브리드 / 50-50 (문서화된 기준 없음)",
-  "eventPlannerNoMappedMaterials": "이 계획에서 스캔한 자원 범주 중 이 단계에 연결된 항목이 없습니다. 게임 내 진행 중인 이벤트 화면을 따르세요."
+  "eventPlannerNoMappedMaterials": "이 계획에서 스캔한 자원 범주 중 이 단계에 연결된 항목이 없습니다. 게임 내 진행 중인 이벤트 화면을 따르세요.",
+  "rallySyncHint": "모드 제안은 확인된 스캔과 참조 코덱스를 사용합니다. 직접 입력할 필요 없이 필요하면 제안을 수정하세요. 공유 링크에는 이 명령만 포함되며 암호화되지 않습니다.",
+  "rallySyncCustomize": "선택 사항: 병력 비율 및 지원 영웅 수정",
+  "rallySyncCopyCode": "집결 동기화 코드 복사",
+  "rallySyncLoadCode": "집결 코드 불러오기",
+  "rallySyncCodeLabel": "공유할 집결 링크 / 코드",
+  "rallySyncLoadLabel": "집결 링크 또는 코드 붙여넣기",
+  "rallySyncRatioLabel": "병력 비율 (보병 / 기병 / 궁병 %)",
+  "rallySyncHeroesLabel": "추천 지원 영웅 (코덱스 후보, 게임에서 확인)",
+  "rallySyncSuggestion": "코덱스 기반 후보이며 최적 조합을 보장하지 않습니다.",
+  "rallySyncInvalid": "집결 설정이 올바르지 않습니다. 병력 비율 합계는 100%여야 하며 서로 다른 코덱스 영웅 3명을 선택하세요.",
+  "rallySyncCopied": "집결 명령을 복사했습니다.",
+  "rallySyncLoaded": "집결 명령을 불러왔습니다.",
+  "rallySyncChatCopy": "게임 채팅 명령 복사",
+  "rallySyncDiscordCopy": "Discord 전술 브리핑 복사",
+  "rallySyncVoice": "명령 듣기",
+  "rallySyncTitle": "연맹 집결 명령",
+  "rallyCalloutDetails": "선택 시간 지정 집결 공지 (리더 및 플레이어 4명)"
 }

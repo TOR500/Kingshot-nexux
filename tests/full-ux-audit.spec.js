@@ -1864,6 +1864,84 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#advisorResult")).toContainText("No personalized estimate yet");
   });
 
+  test("rally sync defaults, editable codes, short orders, and four-player callout work", async ({ page }) => {
+    await prepareAndLogin(page, { freshProfile: true });
+    await page.click(".tabs .tab[data-section='tactics']");
+    await expect(page.locator("#rallyRatioInfantry")).toHaveValue("10");
+    await expect(page.locator("#rallyRatioCavalry")).toHaveValue("10");
+    await expect(page.locator("#rallyRatioArchers")).toHaveValue("80");
+    await expect(page.locator("#rallySyncHero1")).toHaveValue("Amane");
+    await expect(page.locator("#rallySyncHero2")).toHaveValue("Yeonwoo");
+    await expect(page.locator("#rallySyncHero3")).toHaveValue("Chenko");
+
+    await page.locator("#rallySyncCustomize summary").click();
+    await page.locator("#rallyRatioInfantry").fill("20");
+    await page.locator("#rallyRatioCavalry").fill("30");
+    await page.locator("#rallyRatioArchers").fill("50");
+    await page.selectOption("#rallySyncHero1", "Amane");
+    await page.evaluate(() => {
+      history.replaceState({}, "", "/?preview=1");
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async value => { window.__copiedRallySync = value; } }
+      });
+    });
+    await page.locator("#rallySyncCopyCode").click();
+    await expect.poll(() => page.evaluate(() => window.__copiedRallySync)).toContain("?preview=1");
+    const sharedUrl = await page.evaluate(() => window.__copiedRallySync);
+    const sharedCode = new URL(sharedUrl).searchParams.get("rally");
+    expect(sharedCode).toMatch(/^RLY1:/);
+    const sharedPage = await page.context().newPage();
+    await sharedPage.goto(sharedUrl);
+    await expect.poll(() => sharedPage.evaluate(() => window.__appReady)).toBe(true);
+    await expect(sharedPage.locator("#rallyRatioInfantry")).toHaveValue("20");
+    await expect(sharedPage.locator("#rallyRatioCavalry")).toHaveValue("30");
+    await expect(sharedPage.locator("#rallyRatioArchers")).toHaveValue("50");
+    await sharedPage.close();
+
+    await page.selectOption("#wargameCombatMode", "solo");
+    await page.locator("#rallySyncLoadInput").fill(sharedUrl);
+    await page.locator("#rallySyncLoad").click();
+    await expect(page.locator("#wargameCombatMode")).toHaveValue("bear");
+    await expect(page.locator("#rallyRatioInfantry")).toHaveValue("20");
+    await expect(page.locator("#rallyRatioCavalry")).toHaveValue("30");
+    await expect(page.locator("#rallyRatioArchers")).toHaveValue("50");
+    await expect(page.locator("#rallySyncStatus")).toContainText(
+      await page.evaluate(() => t("rallySyncLoaded"))
+    );
+
+    await page.click(".tabs .tab[data-section='audit']");
+    await page.locator("#rallySyncCopyChat").click();
+    const chatOrder = await page.evaluate(() => window.__copiedRallySync);
+    expect(Array.from(chatOrder).length).toBeLessThan(240);
+    await page.locator("#rallySyncCopyDiscord").click();
+    await expect.poll(() => page.evaluate(() => window.__copiedRallySync)).toContain(
+      await page.evaluate(() => t("v17TopPriorities"))
+    );
+    await page.evaluate(() => {
+      window.__spokenRallyOrder = null;
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; }
+      };
+      Object.defineProperty(window, "speechSynthesis", {
+        configurable: true,
+        value: {
+          cancel() {},
+          speak(utterance) { window.__spokenRallyOrder = { text: utterance.text, lang: utterance.lang }; }
+        }
+      });
+    });
+    await page.locator("#rallySyncSpeak").click();
+    await expect.poll(() => page.evaluate(() => window.__spokenRallyOrder?.lang)).toBe("en");
+
+    await page.click(".tabs .tab[data-section='tactics']");
+    await page.locator("#rallySyncLoadInput").fill("RLY1:!");
+    await page.locator("#rallySyncLoad").click();
+    await expect(page.locator("#rallySyncStatus")).toContainText(
+      await page.evaluate(() => t("rallySyncInvalid"))
+    );
+  });
+
   test("hero guide, upgrade priorities, and rally callout work on mobile and desktop", async ({ page }) => {
     test.setTimeout(120000);
     for (const viewport of VIEWPORTS) {
@@ -1886,6 +1964,7 @@ test.describe("Full UX behavioral audit", () => {
       await expect(page.locator("#bearGen")).toHaveValue("g1");
       await expect(page.locator("#bearRole")).toHaveValue("joiner");
 
+      await page.locator("#rallyCalloutDetails summary").click();
       await page.locator("#rallyTarget").fill("North Gate · Wave 2");
       await page.locator("#rallyImpact").fill("2030-05-10T12:00");
       await page.locator("#rallyTravelSeconds").fill("300");

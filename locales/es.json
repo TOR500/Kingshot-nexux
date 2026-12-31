@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "no coincide con la referencia documentada",
   "combatReadinessHospitalUnknown": "No se puede estimar el riesgo hospitalario: el escaneo verificado no incluye capacidad ni bajas previstas. Compruébalas en el juego.",
   "combatReadinessHybrid": "Híbrido / 50-50 (sin referencia documentada)",
-  "eventPlannerNoMappedMaterials": "Ninguna categoría de recursos escaneada de este plan está vinculada a esta fase. Sigue la pantalla del evento activo en el juego."
+  "eventPlannerNoMappedMaterials": "Ninguna categoría de recursos escaneada de este plan está vinculada a esta fase. Sigue la pantalla del evento activo en el juego.",
+  "rallySyncHint": "Las sugerencias del modo usan tu análisis verificado y el códice de referencia. No hace falta introducir datos; ajusta la propuesta si quieres. El enlace solo contiene esta orden y no está cifrado.",
+  "rallySyncCustomize": "Opcional: cambiar proporciones y héroes de apoyo",
+  "rallySyncCopyCode": "Copiar código de sincronización de rally",
+  "rallySyncLoadCode": "Cargar código de rally",
+  "rallySyncCodeLabel": "Enlace o código de rally para compartir",
+  "rallySyncLoadLabel": "Pega un enlace o código de rally",
+  "rallySyncRatioLabel": "Proporción de tropas (Infantería / Caballería / Arqueros %)",
+  "rallySyncHeroesLabel": "Héroes de apoyo sugeridos (candidatos del códice; verifica en el juego)",
+  "rallySyncSuggestion": "Son candidatos sugeridos por el códice, no una composición óptima garantizada.",
+  "rallySyncInvalid": "Configuración de rally no válida. Las proporciones deben sumar 100 % y los tres héroes del códice deben ser distintos.",
+  "rallySyncCopied": "Orden de rally copiada.",
+  "rallySyncLoaded": "Orden de rally cargada.",
+  "rallySyncChatCopy": "Copiar orden para el chat del juego",
+  "rallySyncDiscordCopy": "Copiar informe táctico para Discord",
+  "rallySyncVoice": "Escuchar orden",
+  "rallySyncTitle": "Orden de rally de la alianza",
+  "rallyCalloutDetails": "Aviso cronometrado opcional (líder y cuatro jugadores)"
 }

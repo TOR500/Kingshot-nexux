@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "does not match documented reference",
   "combatReadinessHospitalUnknown": "Hospital risk cannot be estimated: the verified snapshot has no hospital capacity or projected-casualty data. Check both in game.",
   "combatReadinessHybrid": "Hybrid / 50-50 (no documented reference)",
-  "eventPlannerNoMappedMaterials": "No scanned resource category in this planner maps to this phase. Follow the active in-game event screen."
+  "eventPlannerNoMappedMaterials": "No scanned resource category in this planner maps to this phase. Follow the active in-game event screen.",
+  "rallySyncHint": "Mode-based suggestions use your verified scan when available and the reference codex. Nothing needs manual entry; adjust the draft if needed. The share link contains only this order and is not encrypted.",
+  "rallySyncCustomize": "Optional: edit ratios and Joiner heroes",
+  "rallySyncCopyCode": "Copy Rally Sync Code",
+  "rallySyncLoadCode": "Load Rally Code",
+  "rallySyncCodeLabel": "Shareable rally link / code",
+  "rallySyncLoadLabel": "Paste a rally link or code",
+  "rallySyncRatioLabel": "Troop ratios (Infantry / Cavalry / Archers %)",
+  "rallySyncHeroesLabel": "Recommended Joiner heroes (codex candidates, verify in game)",
+  "rallySyncSuggestion": "These are codex-guided candidates, not guaranteed optimal picks.",
+  "rallySyncInvalid": "Invalid rally settings. Check that troop ratios total 100% and choose three distinct codex heroes.",
+  "rallySyncCopied": "Rally order copied.",
+  "rallySyncLoaded": "Rally order loaded.",
+  "rallySyncChatCopy": "Copy In-Game Chat Order",
+  "rallySyncDiscordCopy": "Copy Discord Tactical Brief",
+  "rallySyncVoice": "Listen Order",
+  "rallySyncTitle": "Alliance rally order",
+  "rallyCalloutDetails": "Optional timed callout (leader and four player names)"
 }

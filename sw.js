@@ -1,4 +1,4 @@
-const CACHE_NAME = "doa-nexus-static-v57";
+const CACHE_NAME = "titan-nexus-v21";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",
@@ -43,7 +43,8 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(key => key.startsWith("doa-nexus-static-") && key !== CACHE_NAME)
+    Promise.all(keys.filter(key =>
+      (key.startsWith("doa-nexus-static-") || key.startsWith("titan-nexus-")) && key !== CACHE_NAME)
       .map(key => caches.delete(key)))
   ).then(() => self.clients.claim()));
 });

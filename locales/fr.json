@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "ne correspond pas à la référence documentée",
   "combatReadinessHospitalUnknown": "Le risque hospitalier ne peut pas être estimé : le scan vérifié ne contient ni capacité ni pertes prévues. Vérifiez-les en jeu.",
   "combatReadinessHybrid": "Hybride / 50-50 (aucune référence documentée)",
-  "eventPlannerNoMappedMaterials": "Aucune catégorie de ressources scannée de ce plan ne correspond à cette phase. Suivez l’écran de l’événement actif en jeu."
+  "eventPlannerNoMappedMaterials": "Aucune catégorie de ressources scannée de ce plan ne correspond à cette phase. Suivez l’écran de l’événement actif en jeu.",
+  "rallySyncHint": "Les suggestions du mode utilisent votre scan vérifié et le codex de référence. Aucune saisie n’est requise ; modifiez la proposition si besoin. Le lien contient uniquement cet ordre et n’est pas chiffré.",
+  "rallySyncCustomize": "Facultatif : modifier les ratios et les héros de renfort",
+  "rallySyncCopyCode": "Copier le code de synchronisation du rallye",
+  "rallySyncLoadCode": "Charger le code du rallye",
+  "rallySyncCodeLabel": "Lien / code de rallye à partager",
+  "rallySyncLoadLabel": "Collez un lien ou code de rallye",
+  "rallySyncRatioLabel": "Répartition des troupes (Infanterie / Cavalerie / Archers %)",
+  "rallySyncHeroesLabel": "Héros de renfort suggérés (candidats du codex, à vérifier en jeu)",
+  "rallySyncSuggestion": "Ces candidats sont suggérés par le codex, sans garantie d’optimalité.",
+  "rallySyncInvalid": "Paramètres de rallye invalides. Les ratios doivent totaliser 100 % et trois héros distincts du codex sont requis.",
+  "rallySyncCopied": "Ordre de rallye copié.",
+  "rallySyncLoaded": "Ordre de rallye chargé.",
+  "rallySyncChatCopy": "Copier l’ordre pour le chat du jeu",
+  "rallySyncDiscordCopy": "Copier le briefing tactique Discord",
+  "rallySyncVoice": "Écouter l’ordre",
+  "rallySyncTitle": "Ordre de rallye d’alliance",
+  "rallyCalloutDetails": "Annonce chronométrée facultative (chef et quatre joueurs)"
 }

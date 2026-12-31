@@ -1199,5 +1199,22 @@
   "combatReadinessFormationMismatch": "記録された基準と不一致",
   "combatReadinessHospitalUnknown": "病院リスクは推定できません。確認済みスナップショットに病院容量や予測損失のデータがありません。ゲーム内で両方を確認してください。",
   "combatReadinessHybrid": "ハイブリッド / 50-50（記録された基準なし）",
-  "eventPlannerNoMappedMaterials": "この計画でスキャンした資源カテゴリに、このフェーズへ対応するものはありません。ゲーム内の開催中イベント画面を確認してください。"
+  "eventPlannerNoMappedMaterials": "この計画でスキャンした資源カテゴリに、このフェーズへ対応するものはありません。ゲーム内の開催中イベント画面を確認してください。",
+  "rallySyncHint": "モード別の提案は確認済みスキャンと参照コーデックスを使用します。手入力は不要です。必要なら編集できます。共有リンクにはこの指示のみが含まれ、暗号化されません。",
+  "rallySyncCustomize": "任意：兵種比率と参加英雄を編集",
+  "rallySyncCopyCode": "ラリー同期コードをコピー",
+  "rallySyncLoadCode": "ラリーコードを読み込む",
+  "rallySyncCodeLabel": "共有用ラリーリンク／コード",
+  "rallySyncLoadLabel": "ラリーリンクまたはコードを貼り付け",
+  "rallySyncRatioLabel": "兵種比率（歩兵／騎兵／弓兵 %）",
+  "rallySyncHeroesLabel": "推奨参加英雄（コーデックス候補。ゲーム内で確認してください）",
+  "rallySyncSuggestion": "コーデックスに基づく候補であり、最適な編成を保証するものではありません。",
+  "rallySyncInvalid": "ラリー設定が無効です。兵種比率の合計を100%にし、異なるコーデックス英雄を3人選択してください。",
+  "rallySyncCopied": "ラリー指示をコピーしました。",
+  "rallySyncLoaded": "ラリー指示を読み込みました。",
+  "rallySyncChatCopy": "ゲーム内チャット用の指示をコピー",
+  "rallySyncDiscordCopy": "Discord用戦術ブリーフをコピー",
+  "rallySyncVoice": "指示を聞く",
+  "rallySyncTitle": "同盟ラリー指示",
+  "rallyCalloutDetails": "任意の時刻指定コール（リーダーと4人のプレイヤー名）"
 }
