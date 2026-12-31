@@ -43,6 +43,15 @@
       pvp: Object.freeze([50, 20, 30]),
       garrison: Object.freeze([60, 20, 20])
     }),
+    enemyReport: Object.freeze({
+      statKeys: Object.freeze([
+        "InfantryAttack", "InfantryDefense", "InfantryHealth", "InfantryLethality",
+        "CavalryAttack", "CavalryDefense", "CavalryHealth", "CavalryLethality",
+        "ArcherAttack", "ArcherDefense", "ArcherHealth", "ArcherLethality"
+      ]),
+      troopRatioOrder: Object.freeze(["infantry", "cavalry", "archer"]),
+      counterMatchups: Object.freeze([])
+    }),
     eventPhaseReserveCandidates: Object.freeze({
       day2: Object.freeze([Object.freeze({ label: "pointsMythic", field: "shOwned" })]),
       day5: Object.freeze([

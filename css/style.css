@@ -479,6 +479,25 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scanner-guide > .btn { margin-top: 10px; }
 .scanner-options { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
 .scanner-options summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--info); font-weight: 700; }
+.enemy-report-comparator { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
+.enemy-report-comparator > summary { min-height: 48px; display: flex; align-items: center; color: var(--info); font-weight: 700; cursor: pointer; }
+.enemy-report-comparator > p { color: var(--muted); font-size: 12px; }
+.enemy-report-comparator label { display: block; margin: 10px 0 5px; }
+.enemy-report-comparator input[type="file"], .enemy-report-comparator textarea { width: 100%; min-width: 0; }
+.enemy-report-comparator input[type="file"] { min-height: 48px; }
+.enemy-report-comparator textarea { min-height: 96px; resize: vertical; }
+.enemy-report-comparator > .btn { min-height: 48px; margin-top: 10px; }
+.enemy-report-result { display: grid; gap: 8px; margin-top: 12px; }
+.enemy-report-result:empty { display: none; }
+.enemy-report-result p, .enemy-report-result ul { margin: 0; overflow-wrap: anywhere; }
+.enemy-report-stat-row { padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.commander-roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.commander-roadmap-grid > section { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
+.commander-roadmap-grid h3 { margin: 0 0 8px; color: var(--info); }
+.commander-roadmap-grid ul { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.commander-roadmap-task { display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 8px; border-radius: 8px; background: rgba(255,255,255,.035); line-height: 1.45; }
+.commander-roadmap-task input { width: 20px; height: 20px; flex: 0 0 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.commander-roadmap-empty { color: var(--muted); }
 .drop-zone { display: block; min-height: 88px; }
 .drop-zone:focus-visible, .tactical-goals button:focus-visible, .scanner-codex summary:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 .scanner-editor { margin: 12px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); }
@@ -504,6 +523,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   .scanner-steps li { padding: 8px 6px; font-size: 11px; }
   .scanner-guide-visuals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scanner-hero-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .commander-roadmap-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .card h2 .tactical-icon, .card h3 .tactical-icon, .res strong .tactical-icon { color: var(--legendary); }
 
