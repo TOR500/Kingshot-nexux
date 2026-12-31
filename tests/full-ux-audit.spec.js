@@ -54,18 +54,45 @@ test("prelaunch lock supports languages, preview, and session persistence", asyn
   await expect(page.locator(".container")).toHaveJSProperty("inert", false);
 });
 
-test("prelaunch lock bypasses webdriver and respects the launch flag", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#prelaunchScreen")).toBeHidden();
-  await expect(page.locator("#prelaunchPreviewToggle")).toBeHidden();
-  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
-  await page.route("**/js/site-config.js?*", async route => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace("prelaunchLock: true", "prelaunchLock: false");
-    await route.fulfill({ response, body });
+test.describe("prelaunch launch flag", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("prelaunch lock bypasses webdriver and respects the launch flag", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#prelaunchScreen")).toBeHidden();
+    await expect(page.locator("#prelaunchPreviewToggle")).toBeHidden();
+    await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+    await page.route("**/js/site-config.js?*", async route => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace("prelaunchLock: true", "prelaunchLock: false");
+      await route.fulfill({ response, body });
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => window.SITE_CONFIG.prelaunchLock)).toBe(false);
+    await expect(page.locator("#prelaunchScreen")).toBeHidden();
   });
-  await page.reload();
-  await expect(page.locator("#prelaunchScreen")).toBeHidden();
+});
+
+test("OCR matches whole hero names and rejects out-of-range equipment levels", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(() => {
+    detectedHeroes = [];
+    const unrelated = "Generic amazing equipment";
+    collectDetectedHeroes(unrelated);
+    const falseMatches = detectedHeroes.slice();
+    const falseCategories = classifyScreenshot(unrelated);
+    collectDetectedHeroes("Jabel 5 stars Hero Gear Lv 100 Exclusive Weapon +10; Chenko 4 stars Hero Gear Lv 999 Exclusive Weapon +99");
+    const heroes = detectedHeroes.map(hero => ({ ...hero }));
+    collectDetectedHeroes("Jabel Hero Gear Lv 999 Exclusive Weapon +99");
+    return { falseMatches, falseCategories, heroes, preserved: detectedHeroes[0] };
+  });
+  expect(result.falseMatches).toEqual([]);
+  expect(result.falseCategories).not.toContain("heroes");
+  expect(result.heroes).toEqual([
+    { name: "Jabel", stars: "5", gear: "100", weapon: "10" },
+    { name: "Chenko", stars: "4", gear: "", weapon: "" }
+  ]);
+  expect(result.preserved).toEqual(result.heroes[0]);
 });
 
 test("TITAN advisor shares role, saved scenarios and reference formation", async ({ page }) => {
