@@ -33,3 +33,17 @@ test("OCR parses multilingual labels and bounded numeric suffixes", () => {
   }
   assert.equal(vm.runInContext('extractOcrNumericTokens("전투력 ٣٦٢,٢%")[0].value', context), 362.2);
 });
+
+test("OCR normalizes both translated labels and recognized text", () => {
+  for (const [text, label, expected] of [
+    ["SÜVARİ SALDIRI 123,4%", "süvari saldırı", 123.4],
+    ["ZABOJCZOSC PİECHOTY 45,6%", "zabójczość piechoty", 45.6],
+    ["هجوم المشاة ٣٦٢,٢%", "هُجُوم المشاة", 362.2],
+    ["歩兵攻撃 １２３,４%", "歩兵攻撃", 123.4],
+    ["보병 공격 88.5%", "보병 공격", 88.5]
+  ]) {
+    context.text = text;
+    context.label = label;
+    assert.equal(vm.runInContext("extractLabeledStats(text, { stat: [label] }).stat", context), expected);
+  }
+});

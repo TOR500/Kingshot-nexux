@@ -27,7 +27,8 @@ test("SEO foundation stays truthful and subpath-safe", async ({ page, request })
 
   const structuredData = await page.locator("#siteStructuredData").textContent();
   const schema = JSON.parse(structuredData);
-  expect(schema["@type"]).toBe("SoftwareApplication");
+  expect(schema["@type"]).toBe("WebApplication");
+  expect(schema.inLanguage).toEqual(languages);
   expect(schema.url).toMatch(/^https?:\/\/[^/]+\/$/);
   expect(schema.isAccessibleForFree).toBe(true);
 

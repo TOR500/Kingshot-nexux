@@ -224,12 +224,16 @@ function buildLatinStatAliases() {
 
 const LATIN_STAT_ALIASES = buildLatinStatAliases();
 
+function normalizeOcrLabelText(text) {
+  return normalizeOcrDigits(text).normalize("NFD").replace(/\p{Diacritic}/gu, "")
+    .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i");
+}
+
 function extractLabeledStats(text, labels) {
+  text = normalizeOcrLabelText(text);
   const stats = {};
   for (const [key, aliases] of Object.entries(labels)) {
-    const alternation = [...new Set(aliases.map(label =>
-      label.normalize("NFD").replace(/\p{Diacritic}/gu, "")
-        .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i")))]
+    const alternation = [...new Set(aliases.map(normalizeOcrLabelText))]
       .sort((a, b) => b.length - a.length)
       .map(label => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
       .join("|");
@@ -1402,7 +1406,7 @@ function collectDetectedHeroes(raw) {
 function parseKingshotScreenshot(raw, item) {
   const dataBefore = { ...detectedData };
   const txt = raw.split("\n").join(" ");
-  const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i");
+  const normalized = normalizeOcrLabelText(txt);
   const low = normalized.toLowerCase();
   const statLabels = {
     InfantryAttack: ["infantry attack", "infantry atk", "infantry +attack", "atak piechoty"],
