@@ -64,7 +64,7 @@ const STRING_DETECTED_KEYS = new Set([
   "audTier", "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3",
   "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6"
 ]);
-const OCR_TIMEOUT_MS = 15000;
+const OCR_TIMEOUT_MS = 7000;
 const OCR_IMAGE_TIMEOUT_MS = 30000;
 const OCR_SCRIPT_URLS = [
   "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
@@ -83,6 +83,7 @@ const OCR_CORE_PATHS = [
 const OCR_LANG_PATHS = ["https://tessdata.projectnaptha.com/4.0.0_best_int/"];
 let ocrWorker = null;
 let ocrWorkerLanguage = "";
+let ocrWorkerGeneration = 0;
 let ocrRetryBtn = null;
 let isOcrRunning = false;
 let ocrCurrentIndex = 0;
@@ -204,7 +205,9 @@ async function initOcrWorker() {
   const language = document.getElementById("ocrLanguage")?.value === "pol" ? "eng+pol" : "eng";
   if (ocrWorker && ocrWorkerLanguage === language) return ocrWorker;
   if (ocrWorker) await resetOcrWorker();
+  const generation = ocrWorkerGeneration;
   await loadOcrEngineFallback();
+  if (generation !== ocrWorkerGeneration) throw new Error("OCR_CANCELLED");
 
   const attempts = [];
   OCR_WORKER_PATHS.forEach(workerPath => {
@@ -218,12 +221,19 @@ async function initOcrWorker() {
 
   let lastError = null;
   for (const options of attempts) {
+    if (generation !== ocrWorkerGeneration) throw new Error("OCR_CANCELLED");
     try {
       const workerPromise = Tesseract.createWorker(language, 1, {
         ...options,
         logger: message => {
           if (message && message.status === "recognizing text") updateOcrProgress(message.progress);
         }
+      }).then(worker => {
+        if (generation !== ocrWorkerGeneration) {
+          Promise.resolve(worker.terminate?.()).catch(() => {});
+          throw new Error("OCR_CANCELLED");
+        }
+        return worker;
       });
       ocrWorker = await withTimeout(workerPromise, OCR_IMAGE_TIMEOUT_MS, "WORKER_TIMEOUT");
       ocrWorkerLanguage = language;
@@ -244,18 +254,15 @@ async function initOcrWorker() {
 }
 
 async function resetOcrWorker() {
-  if (!ocrWorker || typeof ocrWorker.terminate !== "function") {
-    ocrWorker = null;
-    ocrWorkerLanguage = "";
-    return;
-  }
+  ocrWorkerGeneration++;
+  const worker = ocrWorker;
+  ocrWorker = null;
+  ocrWorkerLanguage = "";
+  if (!worker || typeof worker.terminate !== "function") return;
   try {
-    await ocrWorker.terminate();
+    await worker.terminate();
   } catch (error) {
     console.warn("OCR worker reset error:", error);
-  } finally {
-    ocrWorker = null;
-    ocrWorkerLanguage = "";
   }
 }
 
@@ -406,6 +413,21 @@ function renderScanGallery() {
     const img = document.createElement("img");
     img.src = item.url;
     img.alt = item.name;
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "scan-thumb-preview";
+    preview.appendChild(img);
+    preview.addEventListener("click", () => {
+      const dialog = document.getElementById("scanPreview");
+      if (!dialog) return;
+      const image = document.createElement("img");
+      image.src = item.url;
+      image.alt = item.name;
+      dialog.querySelector(".dialog-content").appendChild(image);
+      dialog.addEventListener("close", () => image.remove(), { once: true });
+      dialog.setAttribute("aria-label", item.name);
+      dialog.showModal();
+    });
 
     const title = document.createElement("div");
     title.style.cssText = "font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
@@ -421,15 +443,16 @@ function renderScanGallery() {
     }
 
     const delBtn = document.createElement("button");
-    delBtn.className = "btn-sm danger";
-    delBtn.style.cssText = "width:100%;margin-top:5px;padding:3px";
-    delBtn.textContent = t("scanDelete");
+    delBtn.type = "button";
+    delBtn.className = "btn-sm danger scan-thumb-remove";
+    delBtn.setAttribute("aria-label", `${t("scanDelete")}: ${item.name}`);
+    delBtn.textContent = "✕";
     delBtn.disabled = isOcrRunning;
     delBtn.addEventListener("click", () => {
       removeScanImage(idx);
     });
 
-    div.appendChild(img);
+    div.appendChild(preview);
     div.appendChild(title);
     div.appendChild(status);
     div.appendChild(delBtn);
@@ -439,6 +462,7 @@ function renderScanGallery() {
 
 function removeScanImage(index) {
   if (isOcrRunning || !scanQueue[index]) return;
+  document.getElementById("scanPreview")?.close();
   URL.revokeObjectURL(scanQueue[index].url);
   scanQueue.splice(index, 1);
   detectedData = {};
@@ -535,6 +559,7 @@ function refreshScannerDraftPreview() {
 }
 
 function clearScanQueue() {
+  document.getElementById("scanPreview")?.close();
   scanQueue.forEach(item => {
     if (item && item.url) URL.revokeObjectURL(item.url);
   });
@@ -586,10 +611,11 @@ async function runMultiOCR() {
     pctTxt.textContent = "5%";
 
     try {
-      await withTimeout(initOcrWorker(), OCR_IMAGE_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
+      await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
     } catch (e) {
-      await resetOcrWorker();
-      showOcrErrorWithRetry(tf("scanTimeout", { time: "30s" }));
+      void resetOcrWorker();
+      showOcrErrorWithRetry(t("scanConnectionFailed"));
+      document.getElementById("manualProfileEditor")?.classList.remove("hidden");
       return;
     }
 
@@ -715,12 +741,15 @@ async function runMultiOCR() {
 
 function extractNumPattern(text, patterns) {
   for (let i = 0; i < patterns.length; i++) {
-    const spacedPattern = patterns[i].replaceAll("(\\d[\\d,.]*)", "(\\d[\\d\\s,.]*)");
+    const spacedPattern = patterns[i].replaceAll("(\\d[\\d,.]*)", "(\\d(?:[\\d\\s,.]*\\d)?)([KMB]\\b)?");
     const rx = new RegExp(spacedPattern, "i");
     const m = text.match(rx);
     if (m && m[1]) {
-      const clean = parseInt(m[1].replace(/[^0-9]/g, ""), 10);
-      if (!isNaN(clean)) return clean;
+      const raw = m[1].replace(/\s/g, "");
+      const decimal = m[2] && /^[0-9]+[.,][0-9]{1,2}$/.test(raw);
+      const number = decimal ? Number(raw.replace(",", ".")) : Number(raw.replace(/[.,]/g, ""));
+      const clean = Math.round(number * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2]?.toUpperCase()] || 1));
+      if (Number.isFinite(clean)) return clean;
     }
   }
   return null;
@@ -834,7 +863,7 @@ function parseKingshotScreenshot(raw, item) {
   // 1. Governor Charms / Governor Gear
   if (low.includes("charm") || low.includes("chief gear") || low.includes("klejnot") || low.includes("talizman") ||
       low.includes("governor") || low.includes("guide") || low.includes("design") ||
-      low.includes("satin") || low.includes("sekret") || low.includes("alloy") ||
+      low.includes("satin") || low.includes("satyna") || low.includes("sekret") || low.includes("alloy") ||
       low.includes("polish") || low.includes("widget")) {
     item.type = t("scanTypeGovernor");
     const charmTroops = [

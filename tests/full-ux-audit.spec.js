@@ -95,6 +95,38 @@ test("OCR matches whole hero names and rejects out-of-range equipment levels", a
   expect(result.preserved).toEqual(result.heroes[0]);
 });
 
+test("OCR parses abbreviated backpack quantities without changing decimal combat stats", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(() => {
+    detectedData = {};
+    detectedStats = {};
+    parseKingshotScreenshot("Forge Hammers 1.5K Mithril 2M Satyna 3B Zdrowie Piechoty 362,2%", {});
+    return { ...detectedData };
+  });
+  expect(result.budHam).toBe(1500);
+  expect(result.budMit).toBe(2000000);
+  expect(result.ggSatin).toBe(3000000000);
+  expect(result.InfantryHealth).toBe(362.2);
+});
+
+test("OCR initialization timeout leaves screenshots and manual entry available", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    window.Tesseract = { createWorker: () => new Promise(resolve => {
+      window.__finishOcrWorker = () => resolve({ terminate: () => { window.__staleWorkerTerminated = true; } });
+    }) };
+  });
+  await page.setInputFiles("#multiImgInput", {
+    name: "blocked.png", mimeType: "image/png", buffer: pngSampleBuffer()
+  });
+  await expect(page.locator("#ocrStatusText")).toContainText("Could not connect", { timeout: 10000 });
+  await expect(page.locator("#scanGallery img")).toBeVisible();
+  await expect(page.locator("#manualProfileEditor")).toBeVisible();
+  await expect(page.locator("#ocrProgressWrap button")).toBeVisible();
+  await page.evaluate(() => window.__finishOcrWorker());
+  await expect.poll(() => page.evaluate(() => window.__staleWorkerTerminated)).toBe(true);
+});
+
 test("TITAN advisor shares role, saved scenarios and reference formation", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await expect(page.locator(".brand h1")).toHaveText("TITAN NEXUS");
@@ -863,7 +895,13 @@ test("scanner queue removes one screenshot and refreshes the missing-screen chec
   await expect(page.locator("#scanSummaryBox")).toBeVisible();
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-present/);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);
-  await page.locator("#scanGallery .scan-thumb").first().getByRole("button").click();
+  const firstThumbnail = page.locator("#scanGallery .scan-thumb").first();
+  await firstThumbnail.locator(".scan-thumb-preview").click();
+  await expect(page.locator("#scanPreview")).toBeVisible();
+  await expect(page.locator("#scanPreview img")).toHaveAttribute("alt", "profile.png");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#scanPreview")).toBeHidden();
+  await firstThumbnail.locator(".scan-thumb-remove").click();
   await expect(page.locator("#scanGallery .scan-thumb")).toHaveCount(1);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-missing/);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);

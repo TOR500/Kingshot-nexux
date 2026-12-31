@@ -31,6 +31,12 @@
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
+      <div id="scanGallery" class="scan-gallery"></div>
+      <dialog id="scanPreview" class="app-dialog scan-preview">
+        <div class="dialog-content">
+          <button type="button" class="btn-sm" data-i18n="dialogClose" onclick="document.getElementById('scanPreview').close()"></button>
+        </div>
+      </dialog>
       <div class="scan-demo-action">
         <button type="button" class="btn-sm scan-demo-button" id="scanDemoLoad" onclick="tryDemoScannerFlow()" data-i18n="scanDemoLoad"></button>
         <p class="scan-demo-note" data-i18n="scanDemoDisclosure"></p>
@@ -127,7 +133,6 @@
         </div>
         <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
       </div>
-      <div id="scanGallery" class="scan-gallery"></div>
       <div id="scanSummaryBox" class="res hidden">
         <strong id="scanDetectedFieldsTitle" style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
