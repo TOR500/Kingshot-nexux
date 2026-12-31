@@ -111,7 +111,18 @@ test.describe("Smoke", () => {
       openEventSub("ev-academy");
     });
     await page.locator("#ev-academy details.ux-advanced").last().locator("summary").click();
-    await page.locator("#academyTechRows .tech-row").first().locator(".tech-to").fill("9");
+    const retained = await page.evaluate(() => {
+      const input = document.getElementById("academyTo0");
+      input.focus();
+      refreshLocalizedOutputs();
+      return input === document.getElementById("academyTo0") && document.activeElement === input;
+    });
+    expect(retained).toBe(true);
+    const academyTarget = page.locator("#academyTechRows .tech-row").first().locator(".tech-to");
+    await academyTarget.fill("1");
+    await academyTarget.pressSequentially("2");
+    await expect(academyTarget).toHaveValue("12");
+    await academyTarget.fill("9");
     await expect.poll(async () => page.evaluate(() => {
       const state = JSON.parse(localStorage.getItem("doa_nexus_player_state_v2"));
       return state && [

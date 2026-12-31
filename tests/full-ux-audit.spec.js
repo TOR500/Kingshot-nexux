@@ -1177,6 +1177,45 @@ test("scanner ignores byte-identical screenshots and supports desktop goal hotke
   }
 });
 
+test("scanner goal hotkeys leave focused and synthetic editable keyboard events untouched", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(() => {
+    const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode;
+    const controls = ["input", "input", "textarea", "select", "div"].map((tag, index) => {
+      const control = document.createElement(tag);
+      if (index === 0) control.type = "number";
+      if (index === 1) control.type = "text";
+      if (index === 3) control.appendChild(new Option("1", "1"));
+      if (index === 4) {
+        control.contentEditable = "plaintext-only";
+        control.appendChild(document.createElement("span"));
+      } else {
+        control.value = "1";
+      }
+      document.body.appendChild(control);
+      control.focus();
+      const target = index === 4 ? control.firstElementChild : control;
+      const direct = new KeyboardEvent("keydown", { key: "2", bubbles: true, cancelable: true, composed: true });
+      target.dispatchEvent(direct);
+      const documentEvent = new KeyboardEvent("keydown", { key: "3", bubbles: true, cancelable: true });
+      document.dispatchEvent(documentEvent);
+      const value = index === 4 ? control.textContent : control.value;
+      control.remove();
+      return { direct: direct.defaultPrevented, documentEvent: documentEvent.defaultPrevented, value };
+    });
+    return { controls, goal, currentGoal: document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode };
+  });
+  expect(result.controls).toEqual([
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "1" },
+    { direct: false, documentEvent: false, value: "" }
+  ]);
+  expect(result.currentGoal).toBe(result.goal);
+});
+
 test("image paste anywhere routes the screenshot to the scanner", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await page.evaluate(() => {

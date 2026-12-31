@@ -9,6 +9,7 @@
 - Partial kalkulatora jest wstawiany asynchronicznie; wspólny `js/calc-engine.js` obserwuje dodany DOM i musi inicjalizować karty idempotentnie, zachowując `.res[id]` dla wyników i kopiowania.
 - Callbacki wymagane podczas inicjalizacji po montażu partiali muszą być dostępne na poziomie modułu; nie definiuj ich dopiero wewnątrz funkcji obliczeniowej lub akcji.
 - Roster bohaterów skanera musi pozostać bezpośrednio widoczny i klikalny, bez zamkniętego nadrzędnego `details`; audyt sprawdza jego obsługę bez otwierania akordeonu.
+- Odświeżanie tłumaczeń uruchamiane po zapisie stanu nie może zastępować pól akademii: zachowuj węzły wejściowe i fokus podczas aktualizacji etykiet.
 - Wersjonowanie jest rozdzielone: `ASSET_VERSION` w `js/app.js` obejmuje locale/partiale/moduły, bezpośrednie zasoby mają query version w `index.html`, a Service Worker ma osobny `CACHE_NAME` w `sw.js`.
 - Dialog Karty Dowódcy jest dołączony do `document.body`; reset profilu musi usuwać również jego Canvas i tekst dostępności.
 - Rozdziel rozdzielczość eksportu Canvas od wymiarów podglądu CSS: mobilne skalowanie nie może obniżać jakości pobieranego PNG.

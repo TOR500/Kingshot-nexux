@@ -1043,8 +1043,9 @@ function initializeScannerHotkeys() {
     if (!/^[1-5]$/.test(event.key) || event.repeat || event.ctrlKey || event.metaKey ||
         event.altKey || event.shiftKey || !window.matchMedia("(min-width: 768px)").matches ||
         document.querySelector("dialog[open]")) return;
-    const target = event.target;
-    if (target instanceof Element && (target.closest("input, textarea, select, [contenteditable='true']"))) return;
+    const isEditable = node => node instanceof Element &&
+      (node.isContentEditable || node.closest("input, textarea, select, [contenteditable]"));
+    if (event.composedPath().some(isEditable) || isEditable(document.activeElement)) return;
     if (document.getElementById("appScreen")?.classList.contains("hidden")) return;
     const goal = ["bear", "solo", "hybrid", "arena", "garrison"][Number(event.key) - 1];
     event.preventDefault();

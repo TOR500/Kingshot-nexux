@@ -1,4 +1,4 @@
-const CACHE_NAME = "titan-nexus-v29-roster";
+const CACHE_NAME = "titan-nexus-v29-input";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",
