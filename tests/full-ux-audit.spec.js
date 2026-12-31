@@ -639,6 +639,7 @@ async function cycleLanguages(page) {
     await assertNoRawI18nKeys(page, `język ${value}`);
     await assertNoNaNOrUndefined(page, `język ${value}`);
   }
+  await page.selectOption("#langSelect", "en");
 }
 
 async function verifyStateControls(page) {
@@ -897,7 +898,7 @@ test.describe("Full UX behavioral audit", () => {
       window.Tesseract = {
         createWorker: async () => ({
           recognize: async () => ({ data: { text:
-            "Infantry Attack 12%\\nArcher Health 31%\\nMarlin\\nInfantry 50%\\nCavalry 20%\\nArcher 30%" } }),
+            "Infantry Attack 12%\nArcher Health 31%\nMarlin\nInfantry 50%\nCavalry 20%\nArcher 30%" } }),
           terminate: async () => {}
         })
       };
@@ -2001,7 +2002,9 @@ test.describe("Full UX behavioral audit", () => {
     await expect(sharedPage.locator("#rallyRatioArchers")).toHaveValue("50");
     await sharedPage.close();
 
-    await page.selectOption("#wargameCombatMode", "solo");
+    await page.click(".tabs .tab[data-section='audit']");
+    await page.locator("#tacticalGoalSelector [data-tactical-mode='solo']").click();
+    await page.click(".tabs .tab[data-section='tactics']");
     await page.locator("#rallySyncLoadInput").fill(sharedUrl);
     await page.locator("#rallySyncLoad").click();
     await expect(page.locator("#wargameCombatMode")).toHaveValue("bear");
