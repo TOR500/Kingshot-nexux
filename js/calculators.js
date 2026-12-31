@@ -1327,6 +1327,7 @@ function calcVip() {
 
 function initializeTacticalTools() {
   window.initializeRallySync?.();
+  initializeRallyJoinerSkillCheck();
   const now = Date.now();
   const nextSlot = Math.ceil(now / (30 * 60 * 1000)) * 30 * 60 * 1000;
   const raidImpact = cGet("raidImpact");

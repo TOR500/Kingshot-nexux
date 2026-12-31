@@ -329,6 +329,75 @@ function calcRaidSync() {
   }, t("raidResultTitle") + " " + players.length + " · " + minMarchSeconds + "–" + maxMarchSeconds + "s");
 }
 
+const RALLY_SKILL_OPTIONS = Object.freeze([
+  ["", "rallySkillNotSpecified"],
+  ["attack", "rallySkillAttack"],
+  ["defense", "rallySkillDefense"],
+  ["health", "rallySkillHealth"],
+  ["lethality", "rallySkillLethality"],
+  ["other", "rallySkillOther"],
+  ["none", "rallySkillNone"]
+]);
+
+function refreshRallyJoinerSkillLabels() {
+  for (let index = 1; index <= 4; index++) {
+    const select = getEl("rallyJoinerSkill" + index);
+    if (!select) continue;
+    const selected = select.value;
+    select.replaceChildren();
+    RALLY_SKILL_OPTIONS.forEach(([value, key]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = t(key);
+      select.appendChild(option);
+    });
+    select.value = RALLY_SKILL_OPTIONS.some(([value]) => value === selected) ? selected : "";
+  }
+  updateRallyJoinerSkillCheck();
+}
+
+function updateRallyJoinerSkillCheck() {
+  const output = getEl("rallyJoinerSkillCheck");
+  if (!output) return;
+  const slots = [1, 2, 3, 4].map(index => ({
+    index,
+    name: readText("rallyJoiner" + index),
+    skill: getEl("rallyJoinerSkill" + index)?.value || ""
+  })).filter(slot => slot.name);
+  const specified = slots.filter(slot => slot.skill);
+  if (!slots.length || !specified.length || specified.length < slots.length) {
+    output.textContent = slots.length ?
+      tf("rallySkillPartialPrompt", { selected: specified.length, total: slots.length }) :
+      t("rallySkillPrompt");
+    return;
+  }
+  const missing = slots.find(slot => slot.skill === "none");
+  if (missing) {
+    output.textContent = tf("rallySkillSwapHint", { slot: missing.index });
+    return;
+  }
+  const counts = new Map();
+  slots.forEach(slot => counts.set(slot.skill, (counts.get(slot.skill) || 0) + 1));
+  const repeated = [...counts.entries()].filter(([skill, count]) => skill !== "other" && count > 1).map(([skill]) =>
+    t(RALLY_SKILL_OPTIONS.find(([value]) => value === skill)?.[1] || "rallySkillOther"));
+  output.textContent = repeated.length ?
+    tf("rallySkillDuplicates", { skills: repeated.join(", ") }) :
+    t("rallySkillCheckClear");
+}
+
+function initializeRallyJoinerSkillCheck() {
+  refreshRallyJoinerSkillLabels();
+  const check = getEl("rallyJoinerSkillCheck");
+  if (!check || check.dataset.skillCheckInitialized === "true") return;
+  check.dataset.skillCheckInitialized = "true";
+  for (let index = 1; index <= 4; index++) {
+    getEl("rallyJoinerSkill" + index)?.addEventListener("change", updateRallyJoinerSkillCheck);
+    getEl("rallyJoiner" + index)?.addEventListener("input", updateRallyJoinerSkillCheck);
+  }
+}
+
+window.refreshRallyJoinerSkillLabels = refreshRallyJoinerSkillLabels;
+
 function generateRallyCallout() {
   const output = getEl("rallyCalloutOut");
   const text = getEl("rallyCalloutText");
@@ -337,6 +406,7 @@ function generateRallyCallout() {
   const target = readText("rallyTarget");
   const leader = readText("rallyLeader");
   const joiners = [1, 2, 3, 4].map(index => readText("rallyJoiner" + index));
+  updateRallyJoinerSkillCheck();
   const impact = parseUtcInput(readText("rallyImpact"));
   const travelSeconds = Number(readText("rallyTravelSeconds"));
   if (!target || !leader || joiners.some(name => !name) || !Number.isFinite(impact) ||

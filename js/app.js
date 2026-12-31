@@ -1,4 +1,4 @@
-const ASSET_VERSION = "titan-nexus-v28";
+const ASSET_VERSION = "titan-nexus-v29";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -1514,6 +1514,7 @@ function resetPlayerState() {
   localStorage.removeItem("doa_tactical_snapshot_v16a");
   localStorage.removeItem("doa_tactical_snapshot_previous_v19");
   localStorage.removeItem("doa_tactical_goal_v16a");
+  localStorage.removeItem("doa_scanner_snapshot_v29");
   window.resetTacticalScanner?.();
   localStorage.removeItem("titan_playstyle_v1");
   window.UnifiedAdvisor?.resetPlaystyle();

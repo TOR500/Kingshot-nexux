@@ -2,6 +2,9 @@
    MULTI-CDN OCR ENGINE v2 + CANVAS CONTRAST PREPROCESSOR (iOS & ANDROID)
    ========================================================================== */
 let scanQueue = [];
+let scanQueueGeneration = 0;
+const scanFingerprints = new Set();
+const scanPendingFingerprints = new Set();
 let detectedData = {};
 let detectedStats = {};
 let detectedHeroes = [];
@@ -44,6 +47,8 @@ const RADAR_PILLARS = [
 const TACTICAL_SNAPSHOT_KEY = "doa_tactical_snapshot_v16a";
 const TACTICAL_PREVIOUS_SNAPSHOT_KEY = "doa_tactical_snapshot_previous_v19";
 const TACTICAL_GOAL_KEY = "doa_tactical_goal_v16a";
+const SCANNER_VAULT_KEY = "doa_scanner_snapshot_v29";
+const SCANNER_VAULT_LIMIT = 5;
 const COMBAT_STAT_LABELS = {
   InfantryAttack: "ocrStatInfantryAttack",
   InfantryDefense: "ocrStatInfantryDefense",
@@ -65,6 +70,10 @@ const COMBAT_STAT_LABELS = {
   TeamLethality: "ocrStatTeamLethality",
   TrainingCapacity: "ocrStatTrainingCapacity",
   MarchSpeed: "ocrStatMarchSpeed"
+};
+const OCR_LANGUAGE_BY_LOCALE = {
+  en: "eng", pl: "pol", de: "deu", fr: "fra", es: "spa", pt: "por", it: "ita",
+  ru: "rus", tr: "tur", ar: "ara", id: "ind", ko: "kor", ja: "jpn", zh: "chi_sim"
 };
 const STRING_DETECTED_KEYS = new Set([
   "audTier", "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3",
@@ -324,7 +333,8 @@ async function loadOcrEngineFallback() {
 }
 
 async function initOcrWorker() {
-  const language = document.getElementById("ocrLanguage")?.value === "pol" ? "eng+pol" : "eng";
+  const selectedLanguage = document.getElementById("ocrLanguage")?.value || "eng";
+  const language = selectedLanguage === "pol" ? "eng+pol" : selectedLanguage;
   if (ocrWorker && ocrWorkerLanguage === language) return ocrWorker;
   if (ocrWorker) await resetOcrWorker();
   const generation = ocrWorkerGeneration;
@@ -388,6 +398,21 @@ async function resetOcrWorker() {
   }
 }
 
+function selectOcrLanguage(select) {
+  if (select) select.dataset.autoLanguage = "false";
+  return resetOcrWorker();
+}
+
+function syncOcrLanguageToUi() {
+  const select = document.getElementById("ocrLanguage");
+  if (!select || select.dataset.autoLanguage === "false") return;
+  const language = OCR_LANGUAGE_BY_LOCALE[document.documentElement.lang] || "eng";
+  if (select.value !== language) {
+    select.value = language;
+    if (!isOcrRunning) resetOcrWorker();
+  }
+}
+
 function loadImageFromBlob(blob) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(blob);
@@ -441,15 +466,54 @@ async function preprocessImageForOCR(file) {
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = imgData.data;
+  const pixelCount = pixels.length / 4;
+  const grayscale = new Uint8ClampedArray(pixelCount);
+  const histogram = new Uint32Array(256);
   for (let i = 0; i < pixels.length; i += 4) {
-    const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
-    const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 128));
-    pixels[i] = contrast;
-    pixels[i + 1] = contrast;
-    pixels[i + 2] = contrast;
+    const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
+    grayscale[i / 4] = gray;
+    histogram[gray]++;
+  }
+  const percentile = target => {
+    let count = 0;
+    for (let value = 0; value < histogram.length; value++) {
+      count += histogram[value];
+      if (count >= target) return value;
+    }
+    return 255;
+  };
+  const low = percentile(pixelCount * 0.02);
+  const high = percentile(pixelCount * 0.98);
+  const hasContrastRange = high > low;
+  const contrastLow = hasContrastRange ? low : 0;
+  const range = hasContrastRange ? high - low : 255;
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const index = y * canvas.width + x;
+      const center = Math.min(255, Math.max(0, ((grayscale[index] - contrastLow) * 255) / range));
+      const left = ((grayscale[y * canvas.width + Math.max(0, x - 1)] - contrastLow) * 255) / range;
+      const right = ((grayscale[y * canvas.width + Math.min(canvas.width - 1, x + 1)] - contrastLow) * 255) / range;
+      const above = ((grayscale[Math.max(0, y - 1) * canvas.width + x] - contrastLow) * 255) / range;
+      const below = ((grayscale[Math.min(canvas.height - 1, y + 1) * canvas.width + x] - contrastLow) * 255) / range;
+      const localMean = (left + right + above + below) / 4;
+      const localThreshold = 128 + (localMean - 128) * 0.25;
+      const thresholded = 128 + (center - localThreshold) * 1.1;
+      const sharpened = Math.min(255, Math.max(0, thresholded + (center - localMean) * 0.2));
+      const pixel = index * 4;
+      pixels[pixel] = sharpened;
+      pixels[pixel + 1] = sharpened;
+      pixels[pixel + 2] = sharpened;
+      pixels[pixel + 3] = 255;
+    }
   }
   ctx.putImageData(imgData, 0, 0);
   return canvas;
+}
+
+async function fingerprintImage(file) {
+  if (!window.crypto?.subtle || typeof file.arrayBuffer !== "function") return "";
+  const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 const dropZone = document.getElementById("dropZone");
 if (dropZone) {
@@ -492,16 +556,30 @@ document.addEventListener("paste", e => {
 });
 
 async function handleMultiFiles(fileList) {
+  const generation = scanQueueGeneration;
   let added = false;
+  let duplicates = 0;
   const warnings = [];
   for (const file of Array.from(fileList)) {
     if (!file || !file.type.startsWith("image/")) continue;
+    let fingerprint = "";
+    try {
+      fingerprint = await fingerprintImage(file);
+    } catch (_) {}
+    if (fingerprint && (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint))) {
+      duplicates++;
+      continue;
+    }
+    if (fingerprint) scanPendingFingerprints.add(fingerprint);
     let warning = "";
     try {
       warning = await prevalidateImageForOCR(file);
     } catch (error) {
       warning = "ocrLowResolution";
+    } finally {
+      if (fingerprint) scanPendingFingerprints.delete(fingerprint);
     }
+    if (generation !== scanQueueGeneration) continue;
     if (warning) warnings.push(t(warning));
     const url = URL.createObjectURL(file);
     scanQueue.push({
@@ -511,16 +589,19 @@ async function handleMultiFiles(fileList) {
       type: warning ? `${t("scanTypeReady")} · ${t(warning)}` : t("scanTypeReady"),
       screenType: "",
       screenTypes: [],
-      confidence: null
+      confidence: null,
+      fingerprint
     });
+    if (fingerprint) scanFingerprints.add(fingerprint);
     added = true;
   }
   renderScanGallery();
   renderScanCoverage();
-  document.getElementById("scanSummaryBox")?.classList.add("hidden");
+  if (added) document.getElementById("scanSummaryBox")?.classList.add("hidden");
   const input = document.getElementById("multiImgInput");
   if (input) input.value = "";
   if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
+  if (duplicates) showToast(tf("scanDuplicateIgnored", { count: duplicates }), "info");
   if (added) runMultiOCR();
 }
 
@@ -635,6 +716,7 @@ function renderScanGallery() {
 function removeScanImage(index) {
   if (isOcrRunning || !scanQueue[index]) return;
   document.getElementById("scanPreview")?.close();
+  if (scanQueue[index].fingerprint) scanFingerprints.delete(scanQueue[index].fingerprint);
   URL.revokeObjectURL(scanQueue[index].url);
   scanQueue.splice(index, 1);
   detectedData = {};
@@ -649,6 +731,7 @@ function removeScanImage(index) {
   correctedHeroFields.clear();
   renderScanGallery();
   renderScanCoverage();
+  renderStatFocus();
   renderHeroRoster();
   document.getElementById("scanSummaryBox")?.classList.add("hidden");
   if (scanQueue.length) {
@@ -677,13 +760,296 @@ function renderScanCoverage() {
   if (found.size === SCREENSHOT_CATEGORIES.length) {
     message.textContent = t("scanCoverageComplete");
     message.dataset.state = "complete";
+    const smartHint = document.getElementById("scanSmartHint");
+    if (smartHint) smartHint.textContent = "";
     return;
   }
-  const missing = SCREENSHOT_CATEGORIES.find(([id]) => !found.has(id));
-  message.textContent = !found.has("backpack") ?
+  const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
+  const goalPriority = {
+    bear: ["combat", "heroes", "backpack", "chiefGear", "charms", "profile"],
+    solo: ["combat", "heroes", "charms", "backpack", "chiefGear", "profile"],
+    hybrid: ["combat", "heroes", "chiefGear", "charms", "backpack", "profile"],
+    arena: ["combat", "heroes", "chiefGear", "charms", "backpack", "profile"],
+    garrison: ["combat", "chiefGear", "heroes", "charms", "backpack", "profile"]
+  };
+  const categoryLabels = new Map(SCREENSHOT_CATEGORIES);
+  const priorities = goalPriority[goal] || ["combat", "heroes", "backpack", "chiefGear", "charms", "profile"];
+  const missing = priorities.find(id => !found.has(id));
+  const screenLabel = t(categoryLabels.get(missing) || "scanTypeReady");
+  message.textContent = missing === "backpack" ?
     t("scanBackpackMissing") :
-    tf("scanCoverageMissing", { screen: t(missing?.[1] || "scanTypeReady") });
+    tf("scanCoverageMissing", { screen: screenLabel });
   message.dataset.state = "incomplete";
+  const smartHint = document.getElementById("scanSmartHint");
+  const classified = scanQueue.some(item => item.screenTypes?.length || item.screenType);
+  if (smartHint) smartHint.textContent = classified ? tf("scanSmartHint", { screen: screenLabel }) : "";
+}
+
+function renderStatFocus() {
+  const list = document.getElementById("scanStatFocusList");
+  if (!list) return;
+  list.replaceChildren();
+  if (detectedIsDemo) {
+    const item = document.createElement("li");
+    item.textContent = t("scanStatFocusDemo");
+    list.appendChild(item);
+    return;
+  }
+  const snapshot = scannerHasDraft ? null : readTacticalSnapshot();
+  const stats = Object.fromEntries(Object.keys(COMBAT_STAT_LABELS)
+    .filter(key => /^(?:Infantry|Cavalry|Archer)(?:Attack|Defense|Health|Lethality)$/.test(key))
+    .map(key => {
+      if (scannerHasDraft) return [key, detectedStats[key]];
+      const inputValue = document.getElementById(key)?.value.trim();
+      const entered = inputValue ? Number(inputValue) : NaN;
+      return [key, Number.isFinite(entered) && entered >= 0 ? entered : snapshot?.fields?.[key]];
+    }).filter(([, value]) => Number.isFinite(value)));
+  const troops = ["Infantry", "Cavalry", "Archer"];
+  const statTypes = ["Attack", "Defense", "Health", "Lethality"];
+  const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
+  const referenceKey = { bear: "bear", solo: "pvp", garrison: "garrison" }[goal];
+  const reference = referenceKey ? window.KINGSHOT_CODEX?.referenceFormations?.[referenceKey] : null;
+  const candidates = [];
+  statTypes.forEach((stat, statIndex) => {
+    const values = troops.map((troop, troopIndex) => ({
+      troop, value: stats[`${troop}${stat}`], weight: reference ? reference[troopIndex] / 100 : 1
+    })).filter(item => Number.isFinite(item.value));
+    if (values.length < 2) return;
+    const highest = Math.max(...values.map(item => item.value));
+    if (highest <= 0) return;
+    values.forEach(item => {
+      const gap = (highest - item.value) / highest;
+      const score = gap * item.weight;
+      if (score > 0) candidates.push({ ...item, stat, statIndex, gap, score });
+    });
+  });
+  candidates.sort((left, right) => right.score - left.score ||
+    left.statIndex - right.statIndex || left.troop.localeCompare(right.troop));
+  if (!candidates.length) {
+    const item = document.createElement("li");
+    item.textContent = t("scanStatFocusNeedStats");
+    list.appendChild(item);
+    return;
+  }
+  candidates.slice(0, 3).forEach(candidate => {
+    const item = document.createElement("li");
+    item.className = "backpack-priority-item stat-focus-item";
+    const title = document.createElement("strong");
+    title.textContent = `${t(COMBAT_STAT_LABELS[`${candidate.troop}${candidate.stat}`])}: ` +
+      `${candidate.value.toLocaleString(currentLang, { maximumFractionDigits: 2 })}%`;
+    const detail = document.createElement("span");
+    detail.textContent = tf("scanStatFocusGap", {
+      gap: (candidate.gap * 100).toLocaleString(currentLang, { maximumFractionDigits: 1 }),
+      weight: Math.round(candidate.weight * 100)
+    });
+    item.append(title, detail);
+    list.appendChild(item);
+  });
+}
+
+function readScannerVault() {
+  try {
+    const raw = localStorage.getItem(SCANNER_VAULT_KEY);
+    if (!raw || raw.length > 600000) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.slice(0, SCANNER_VAULT_LIMIT).map(entry => {
+      const name = typeof entry?.name === "string" ? entry.name.trim().slice(0, 40) : "";
+      const snapshot = normalizeTacticalSnapshot(entry?.snapshot);
+      return name && snapshot && !snapshot.demo ? {
+        name, savedAt: typeof entry.savedAt === "string" ? entry.savedAt : "", snapshot
+      } : null;
+    }).filter(Boolean);
+  } catch (_) {
+    return [];
+  }
+}
+
+function renderScannerVault() {
+  const select = document.getElementById("scanVaultSelect");
+  if (!select) return;
+  const selected = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = t("scanVaultSelectPrompt");
+  select.appendChild(placeholder);
+  readScannerVault().forEach((entry, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = entry.name;
+    select.appendChild(option);
+  });
+  if (Array.from(select.options).some(option => option.value === selected)) select.value = selected;
+}
+
+function setScannerVaultStatus(key) {
+  const status = document.getElementById("scanVaultStatus");
+  if (status) status.textContent = t(key);
+}
+
+function saveScannerVaultSnapshot() {
+  const nameInput = document.getElementById("scanVaultName");
+  const name = nameInput?.value.trim().slice(0, 40) || "";
+  const snapshot = readTacticalSnapshot();
+  if (!snapshot || snapshot.demo) {
+    setScannerVaultStatus("scanVaultNeedsVerified");
+    return;
+  }
+  if (!name) {
+    setScannerVaultStatus("scanVaultNeedsName");
+    nameInput?.focus();
+    return;
+  }
+  const entries = readScannerVault().filter(entry => entry.name.toLocaleLowerCase() !== name.toLocaleLowerCase());
+  entries.unshift({ name, savedAt: new Date().toISOString(), snapshot });
+  try {
+    localStorage.setItem(SCANNER_VAULT_KEY, JSON.stringify(entries.slice(0, SCANNER_VAULT_LIMIT)));
+    renderScannerVault();
+    const select = document.getElementById("scanVaultSelect");
+    if (select) select.value = "0";
+    setScannerVaultStatus("scanVaultSaved");
+  } catch (_) {
+    setScannerVaultStatus("scanVaultSaveFailed");
+  }
+}
+
+function selectedScannerVaultEntry() {
+  const selected = document.getElementById("scanVaultSelect")?.value || "";
+  if (!/^\d+$/.test(selected)) return null;
+  const index = Number(selected);
+  return Number.isInteger(index) && index >= 0 ? readScannerVault()[index] || null : null;
+}
+
+function loadScannerVaultSnapshot() {
+  if (isOcrRunning) {
+    setScannerVaultStatus("scanVaultBusy");
+    return;
+  }
+  const entry = selectedScannerVaultEntry();
+  if (!entry) {
+    setScannerVaultStatus("scanVaultSelectPrompt");
+    return;
+  }
+  scanQueueGeneration++;
+  scanQueue.forEach(item => item?.url && URL.revokeObjectURL(item.url));
+  scanQueue = [];
+  scanFingerprints.clear();
+  scanPendingFingerprints.clear();
+  document.getElementById("scanGallery")?.replaceChildren();
+  detectedData = { ...entry.snapshot.fields };
+  detectedStats = Object.fromEntries(Object.entries(detectedData).filter(([key, value]) =>
+    Object.hasOwn(COMBAT_STAT_LABELS, key) && Number.isFinite(value)));
+  detectedHeroes = entry.snapshot.heroes.map(hero => ({ ...hero }));
+  detectedIsDemo = false;
+  scannerHasDraft = true;
+  detectedConfidence = {};
+  detectedHeroConfidence = {};
+  correctedDetectedFields.clear();
+  correctedHeroFields.clear();
+  document.querySelectorAll("[data-tactical-mode]").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === entry.snapshot.goal)));
+  const modeSelect = document.getElementById("mMode");
+  if (modeSelect && entry.snapshot.marchMode) modeSelect.value = entry.snapshot.marchMode;
+  if (entry.snapshot.customFormation) {
+    ["custInf", "custCav", "custArc"].forEach((id, index) => {
+      const input = document.getElementById(id);
+      if (input) input.value = String(entry.snapshot.customFormation[index]);
+    });
+  }
+  const summary = document.getElementById("scanSummaryBox");
+  if (summary) summary.classList.remove("hidden");
+  renderDetectedFields();
+  renderHeroFields();
+  renderHeroRoster();
+  refreshScannerDraftPreview();
+  setScannerVaultStatus("scanVaultLoaded");
+}
+
+function compareScannerVaultSnapshot() {
+  const entry = selectedScannerVaultEntry();
+  const current = readTacticalSnapshot();
+  const target = document.getElementById("scanVaultComparison");
+  if (!target) return;
+  target.replaceChildren();
+  if (!entry || !current || current.demo) {
+    setScannerVaultStatus("scanVaultCompareNeedsTwo");
+    return;
+  }
+  const changes = [];
+  const keys = new Set([...Object.keys(entry.snapshot.fields), ...Object.keys(current.fields)]);
+  keys.forEach(key => {
+    const before = entry.snapshot.fields[key];
+    const after = current.fields[key];
+    if (before === after) return;
+    const format = value => value === undefined ? t("scanVaultMissing") :
+      typeof value === "number" ? value.toLocaleString(currentLang, { maximumFractionDigits: 2 }) : String(value);
+    changes.push({
+      label: getDetectedFieldLabel(key),
+      before: format(before),
+      after: format(after)
+    });
+  });
+  const beforeHeroes = new Map(entry.snapshot.heroes.filter(hero => hero.name)
+    .map(hero => [hero.name.toLocaleLowerCase(), hero]));
+  const afterHeroes = new Map(current.heroes.filter(hero => hero.name)
+    .map(hero => [hero.name.toLocaleLowerCase(), hero]));
+  new Set([...beforeHeroes.keys(), ...afterHeroes.keys()]).forEach(name => {
+    const before = beforeHeroes.get(name);
+    const after = afterHeroes.get(name);
+    if (!before || !after) {
+      changes.push({
+        label: before?.name || after?.name || "",
+        before: before ? t("scanVaultPresent") : t("scanVaultMissing"),
+        after: after ? t("scanVaultPresent") : t("scanVaultMissing")
+      });
+      return;
+    }
+    ["stars", "gear", "weapon"].forEach(key => {
+      if (before[key] === after[key]) return;
+      changes.push({
+        label: `${before.name} · ${t({ stars: "scanHeroStars", gear: "scanHeroGear", weapon: "scanHeroWeapon" }[key])}`,
+        before: before[key] || "—",
+        after: after[key] || "—"
+      });
+    });
+  });
+  const summary = document.createElement("p");
+  summary.textContent = tf("scanVaultCompareSummary", {
+    before: entry.name,
+    after: t("scanVaultCurrent"),
+    count: changes.length
+  });
+  target.appendChild(summary);
+  changes.slice(0, 30).forEach(change => {
+    const item = document.createElement("p");
+    item.textContent = `${change.label}: ${change.before} → ${change.after}`;
+    target.appendChild(item);
+  });
+  setScannerVaultStatus(changes.length ? "scanVaultCompared" : "scanVaultNoChanges");
+}
+
+function initializeScannerVault() {
+  renderScannerVault();
+  document.getElementById("scanVaultSave")?.addEventListener("click", saveScannerVaultSnapshot);
+  document.getElementById("scanVaultLoad")?.addEventListener("click", loadScannerVaultSnapshot);
+  document.getElementById("scanVaultCompare")?.addEventListener("click", compareScannerVaultSnapshot);
+}
+
+function initializeScannerHotkeys() {
+  if (document.documentElement.dataset.scannerHotkeysInitialized === "true") return;
+  document.documentElement.dataset.scannerHotkeysInitialized = "true";
+  document.addEventListener("keydown", event => {
+    if (!/^[1-5]$/.test(event.key) || event.repeat || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey || !window.matchMedia("(min-width: 768px)").matches ||
+        document.querySelector("dialog[open]")) return;
+    const target = event.target;
+    if (target instanceof Element && (target.closest("input, textarea, select, [contenteditable='true']"))) return;
+    if (document.getElementById("appScreen")?.classList.contains("hidden")) return;
+    const goal = ["bear", "solo", "hybrid", "arena", "garrison"][Number(event.key) - 1];
+    event.preventDefault();
+    setTacticalGoal(goal);
+  });
 }
 
 function heroNamePosition(text, name) {
@@ -704,6 +1070,24 @@ function classifyScreenshot(raw) {
     charms: (text.match(/\bcharms?\b|\b(?:charm )?(?:guides?|designs?|secrets)\b|\b(?:talizman\w*|klejnot\w*)\b/g) || []).length,
     backpack: (text.match(/\b(?:backpack|hammer|mithril|truegold|speedups?|alloy|polishing solution|plecak|mlot\w*)\b/g) || []).length
   };
+  const localizedCategoryMatches = {
+    profile: "scanMockProfile",
+    combat: "scanMockCombat",
+    heroes: "scanScreenHeroesWeapon",
+    chiefGear: "scanMockChiefGear",
+    charms: "scanMockCharms",
+    backpack: "scanMockBackpack"
+  };
+  Object.entries(localizedCategoryMatches).forEach(([category, key]) => {
+    const label = t(key).normalize("NFD").replace(/\p{Diacritic}/gu, "")
+      .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i").toLowerCase();
+    if (label && label !== key && text.includes(label)) scores[category]++;
+  });
+  Object.values(COMBAT_STAT_LABELS).forEach(key => {
+    const label = t(key).normalize("NFD").replace(/\p{Diacritic}/gu, "")
+      .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i").toLowerCase();
+    if (label && label !== key && text.includes(label)) scores.combat++;
+  });
   const codexHeroes = window.KINGSHOT_CODEX?.heroes || [];
   if (codexHeroes.some(hero => heroNamePosition(text, hero.name) !== -1)) scores.heroes += 2;
   const ordered = ["combat", "heroes", "chiefGear", "charms", "backpack", "profile"];
@@ -730,6 +1114,7 @@ function refreshScannerDraftPreview() {
   scannerHasDraft = true;
   const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
   const snapshot = getTacticalPreview();
+  renderStatFocus();
   renderBackpackAllocator(snapshot, goal);
   renderAccountBottleneckRadar(snapshot, goal);
   window.refreshTacticalAdvisor?.();
@@ -749,11 +1134,14 @@ function getTacticalPreview() {
 }
 
 function clearScanQueue() {
+  scanQueueGeneration++;
   document.getElementById("scanPreview")?.close();
   scanQueue.forEach(item => {
     if (item && item.url) URL.revokeObjectURL(item.url);
   });
   scanQueue = [];
+  scanFingerprints.clear();
+  scanPendingFingerprints.clear();
   detectedData = {};
   detectedStats = {};
   detectedHeroes = [];
@@ -775,6 +1163,7 @@ function clearScanQueue() {
   hideOcrRetryButton();
   renderHeroRoster();
   renderScanCoverage();
+  renderStatFocus();
   resetOcrWorker();
   renderTacticalReadiness();
 }
@@ -1036,6 +1425,10 @@ function parseKingshotScreenshot(raw, item) {
     TrainingCapacity: ["max. training capacity", "max training capacity", "maximum training capacity", "maks. liczba szkolen", "maks liczba szkolen"],
     MarchSpeed: ["march speed", "march speed boost", "przyspieszenie marszu"]
   };
+  Object.entries(COMBAT_STAT_LABELS).forEach(([key, labelKey]) => {
+    const label = t(labelKey);
+    if (label && label !== labelKey) statLabels[key] = [label, ...(statLabels[key] || [])];
+  });
   Object.entries(LATIN_STAT_ALIASES).forEach(([key, aliases]) => {
     statLabels[key] = [...aliases, ...(statLabels[key] || [])];
   });
@@ -1253,6 +1646,7 @@ function renderDetectedFields() {
   const statsGrid = document.getElementById("ocrStatsGrid");
   const statsBlock = document.getElementById("ocrStatsBlock");
   const statsTitle = document.getElementById("ocrStatsTitle");
+  renderStatFocus();
   if (statsTitle) statsTitle.textContent = t(detectedIsDemo ? "scanDemoSampleData" : "ocrDetectedStats");
   if (statsGrid) {
     statsGrid.replaceChildren();
@@ -1369,45 +1763,48 @@ function applyDetectedData() {
   if (status) status.textContent = tf("scanApplied", { count });
 }
 
+function normalizeTacticalSnapshot(snapshot) {
+  if (!snapshot || snapshot.version !== 1 || snapshot.verified !== true ||
+      !snapshot.fields || typeof snapshot.fields !== "object" || Array.isArray(snapshot.fields) ||
+      !Array.isArray(snapshot.heroes) || snapshot.heroes.length > 30) return null;
+  const fields = {};
+  Object.entries(snapshot.fields).forEach(([key, value]) => {
+    if (!DETECTED_FIELD_KEYS.has(key)) return;
+    if (STRING_DETECTED_KEYS.has(key) && typeof value === "string" && value.length <= 12 &&
+        (key !== "audTier" || /^T(?:8|9|10|11)$/.test(value)) &&
+        (!key.startsWith("chiefGearSlot") || window.KINGSHOT_CODEX?.chiefGearRanks.includes(value))) fields[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1e12) fields[key] = value;
+  });
+  const heroes = snapshot.heroes.filter(hero => hero && typeof hero === "object")
+    .slice(0, 30).map(hero => ({
+      name: typeof hero.name === "string" ? hero.name.slice(0, 40) : "",
+      stars: typeof hero.stars === "string" && /^[1-5]$/.test(hero.stars) ? hero.stars : "",
+      gear: typeof hero.gear === "string" && /^\d{1,3}$/.test(hero.gear) ? hero.gear : "",
+      weapon: typeof hero.weapon === "string" && /^(?:[0-9]|10)$/.test(hero.weapon) ? hero.weapon : ""
+    }));
+  const marchMode = ["bear", "bear_pure", "pvp", "def", "cj", "custom"].includes(snapshot.marchMode) ?
+    snapshot.marchMode : "";
+  const customFormation = Array.isArray(snapshot.customFormation) && snapshot.customFormation.length === 3 &&
+    snapshot.customFormation.every(value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1000) ?
+    snapshot.customFormation : null;
+  return {
+    version: 1,
+    verified: true,
+    demo: snapshot.demo === true,
+    savedAt: typeof snapshot.savedAt === "string" ? snapshot.savedAt : "",
+    fields,
+    heroes,
+    marchMode,
+    customFormation,
+    goal: ["bear", "solo", "hybrid", "arena", "garrison"].includes(snapshot.goal) ? snapshot.goal : ""
+  };
+}
+
 function readTacticalSnapshot(storageKey = TACTICAL_SNAPSHOT_KEY) {
   try {
     const raw = localStorage.getItem(storageKey);
     if (!raw || raw.length > 100000) return null;
-    const snapshot = JSON.parse(raw);
-    if (!snapshot || snapshot.version !== 1 || snapshot.verified !== true ||
-        !snapshot.fields || typeof snapshot.fields !== "object" || Array.isArray(snapshot.fields) ||
-        !Array.isArray(snapshot.heroes) || snapshot.heroes.length > 30) return null;
-    const fields = {};
-    Object.entries(snapshot.fields).forEach(([key, value]) => {
-      if (!DETECTED_FIELD_KEYS.has(key)) return;
-      if (STRING_DETECTED_KEYS.has(key) && typeof value === "string" && value.length <= 12 &&
-          (key !== "audTier" || /^T(?:8|9|10|11)$/.test(value)) &&
-          (!key.startsWith("chiefGearSlot") || window.KINGSHOT_CODEX?.chiefGearRanks.includes(value))) fields[key] = value;
-      else if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1e12) fields[key] = value;
-    });
-    const heroes = snapshot.heroes.filter(hero => hero && typeof hero === "object")
-      .slice(0, 30).map(hero => ({
-        name: typeof hero.name === "string" ? hero.name.slice(0, 40) : "",
-        stars: typeof hero.stars === "string" && /^[1-5]$/.test(hero.stars) ? hero.stars : "",
-        gear: typeof hero.gear === "string" && /^\d{1,3}$/.test(hero.gear) ? hero.gear : "",
-        weapon: typeof hero.weapon === "string" && /^(?:[0-9]|10)$/.test(hero.weapon) ? hero.weapon : ""
-      }));
-    const marchMode = ["bear", "bear_pure", "pvp", "def", "cj", "custom"].includes(snapshot.marchMode) ?
-      snapshot.marchMode : "";
-    const customFormation = Array.isArray(snapshot.customFormation) && snapshot.customFormation.length === 3 &&
-      snapshot.customFormation.every(value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1000) ?
-      snapshot.customFormation : null;
-    return {
-      version: 1,
-      verified: true,
-      demo: snapshot.demo === true,
-      savedAt: typeof snapshot.savedAt === "string" ? snapshot.savedAt : "",
-      fields,
-      heroes,
-      marchMode,
-      customFormation,
-      goal: ["bear", "solo", "hybrid", "arena", "garrison"].includes(snapshot.goal) ? snapshot.goal : ""
-    };
+    return normalizeTacticalSnapshot(JSON.parse(raw));
   } catch {
     return null;
   }
@@ -2150,6 +2547,8 @@ function setTacticalGoal(goal) {
   if (!readTacticalSnapshot()) {
     document.querySelectorAll("[data-tactical-mode]").forEach(button =>
       button.setAttribute("aria-pressed", String(button.dataset.tacticalMode === goal)));
+    renderScanCoverage();
+    renderStatFocus();
   }
   if (readTacticalSnapshot()) {
     const snapshot = readTacticalSnapshot();
@@ -2179,8 +2578,11 @@ function updateTacticalFormationSnapshot() {
 
 function loadTacticalDemoSnapshot(sample = {}) {
   if (isOcrRunning) return false;
+  scanQueueGeneration++;
   scanQueue.forEach(item => item?.url && URL.revokeObjectURL(item.url));
   scanQueue = [];
+  scanFingerprints.clear();
+  scanPendingFingerprints.clear();
   const gallery = document.getElementById("scanGallery");
   const input = document.getElementById("multiImgInput");
   const progress = document.getElementById("ocrProgressWrap");
@@ -2229,12 +2631,16 @@ function loadTacticalDemoSnapshot(sample = {}) {
 
 function refreshTacticalScanner() {
   if (!document.getElementById("tab-scanner")) return;
+  syncOcrLanguageToUi();
   if (!document.getElementById("scanSummaryBox")?.classList.contains("hidden")) {
     renderDetectedFields();
     renderHeroFields();
   }
   renderHeroRoster();
+  renderScannerVault();
+  window.refreshRallyJoinerSkillLabels?.();
   renderTacticalCodex();
+  renderStatFocus();
   renderTacticalReadiness();
   if (scannerHasDraft) refreshScannerDraftPreview();
   renderAccountProgressDelta();
@@ -2245,6 +2651,8 @@ function resetTacticalScanner() {
   detectedData = {};
   detectedStats = {};
   detectedHeroes = [];
+  localStorage.removeItem(SCANNER_VAULT_KEY);
+  renderScannerVault();
   document.getElementById("scanSummaryBox")?.classList.add("hidden");
   document.querySelectorAll("[data-tactical-mode]").forEach(button => button.setAttribute("aria-pressed", "false"));
   renderAccountProgressDelta();
@@ -2449,6 +2857,9 @@ function initializeTacticalScanner() {
   if (!root || root.dataset.initialized === "true") return;
   root.dataset.initialized = "true";
   initializeEnemyReportComparator();
+  initializeScannerVault();
+  initializeScannerHotkeys();
+  window.refreshRallyJoinerSkillLabels?.();
   const goal = localStorage.getItem(TACTICAL_GOAL_KEY);
   if (["bear", "solo", "hybrid", "arena", "garrison"].includes(goal)) {
     document.querySelectorAll("[data-tactical-mode]").forEach(button =>
@@ -2458,6 +2869,15 @@ function initializeTacticalScanner() {
   }
   document.querySelectorAll("[data-tactical-mode]").forEach(button =>
     button.addEventListener("click", () => setTacticalGoal(button.dataset.tacticalMode)));
+  Object.keys(COMBAT_STAT_LABELS).filter(key =>
+    /^(?:Infantry|Cavalry|Archer)(?:Attack|Defense|Health|Lethality)$/.test(key))
+    .forEach(key => {
+      const input = document.getElementById(key);
+      if (!input || input.dataset.statFocusBound) return;
+      input.dataset.statFocusBound = "true";
+      input.addEventListener("input", renderStatFocus);
+    });
+  window.refreshRallyJoinerSkillLabels?.();
   document.getElementById("scanApplyVerified")?.addEventListener("click", applyVerifiedSnapshot);
   document.getElementById("scanAddHero")?.addEventListener("click", () => {
     if (detectedHeroes.length >= 30) return;
@@ -2488,6 +2908,7 @@ function initializeTacticalScanner() {
   renderAccountProgressDelta();
   renderTacticalCodex();
   renderHeroRoster();
+  renderStatFocus();
   renderTacticalReadiness();
 }
 
