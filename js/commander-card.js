@@ -23,6 +23,7 @@
 
   function getStatus() {
     const status = typeof updateBattleStatus === "function" ? updateBattleStatus() : {};
+    const tactical = window.TacticalAdvisor?.getBrief() || null;
     return {
       ...status,
       furnace: document.getElementById("audFurnace")?.value.trim() || "",
@@ -30,9 +31,9 @@
       rank: document.getElementById("audRankBadge")?.textContent.trim() || "",
       nextStep: document.getElementById("profileNextStepText")?.textContent.trim() ||
         translate("profileNextStepEmpty"),
-      tactical: window.TacticalAdvisor?.getBrief() || null,
-      mode: getProfileMode(),
-      hasData: Boolean(status.hasData)
+      tactical,
+      mode: tactical?.demo ? "demo" : getProfileMode(),
+      hasData: Boolean(status.hasData || tactical?.verified)
     };
   }
 
@@ -296,6 +297,10 @@
     tacticalY = wrapText(ctx, tactical?.firstReview || translate("v17NoSupportedTrap"),
       columnX, tacticalY + 19, columnWidth, 18, 2);
     tacticalY = Math.max(tacticalY + 3, 474);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "13px system-ui,sans-serif";
+    ctx.fillText(fitText(ctx, tactical?.inventory || "", columnWidth), columnX, tacticalY);
+    tacticalY += 24;
     ctx.fillStyle = "#38bdf8";
     ctx.font = "700 15px system-ui,sans-serif";
     ctx.fillText(fitText(ctx, translate("v17TopPriorities"), columnWidth), columnX, tacticalY);

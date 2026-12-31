@@ -432,7 +432,7 @@ async function prevalidateImageForOCR(file) {
 
 async function preprocessImageForOCR(file) {
   const img = await loadImageFromBlob(file);
-  const scale = Math.min(1, 1200 / img.width);
+  const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(img.width * scale));
   canvas.height = Math.max(1, Math.round(img.height * scale));

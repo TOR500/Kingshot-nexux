@@ -25,6 +25,28 @@
         <li data-i18n="scanStepReadiness"></li>
       </ol>
       <h3 class="scanner-step-title" data-i18n="scanStepScreenshots"></h3>
+      <details class="ux-advanced scanner-quick-guide">
+        <summary data-i18n="scanGuideTitle"></summary>
+        <div class="scanner-guide-frames">
+          <details>
+            <summary><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="21" rx="3"/><circle cx="11" cy="13" r="2"/><path d="m6 23 7-7 5 5 3-3 5 5"/></svg><span data-i18n="scanStepScreenshots"></span></summary>
+            <ul>
+              <li data-i18n="scanMockCombat"></li>
+              <li data-i18n="scanMockHeroes"></li>
+              <li><span data-i18n="scanMockChiefGear"></span> / <span data-i18n="scanMockCharms"></span></li>
+              <li data-i18n="scanMockBackpack"></li>
+            </ul>
+          </details>
+          <details>
+            <summary><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/></svg><span data-i18n="scanStepGoal"></span></summary>
+            <p data-i18n="scanGoalHint"></p>
+          </details>
+          <details>
+            <summary><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 10h12M10 16h12M10 22h8"/></svg><span data-i18n="scanStepReadiness"></span></summary>
+            <p data-i18n="scanVerificationNote"></p>
+          </details>
+        </div>
+      </details>
       <label id="dropZone" class="drop-zone" for="multiImgInput" tabindex="0">
         <div style="font-size:28px;margin-bottom:6px">🖼️ ➕ 📄</div>
         <strong style="color:var(--accent);font-size:14px" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
@@ -66,15 +88,21 @@
       <section class="scanner-tactical-step" aria-labelledby="scanReadinessTitle">
         <h3 id="scanReadinessTitle" class="scanner-step-title" data-i18n="scanStepReadiness"></h3>
         <p id="tacticalReadiness" class="tactical-readiness" role="status" aria-live="polite"></p>
-        <section class="combat-readiness" aria-labelledby="combatReadinessTitle">
-          <h4 id="combatReadinessTitle" data-i18n="combatReadinessTitle"></h4>
+        <div id="primaryBattleOrder" class="primary-battle-order" role="status" aria-live="polite"></div>
+        <div class="calc-quick-actions">
+          <button type="button" class="btn-sm" id="primaryBattleCopy" data-i18n="rallySyncChatCopy"></button>
+          <button type="button" class="btn-sm" id="primaryBattleDiscord" data-i18n="rallySyncDiscordCopy"></button>
+          <button type="button" class="btn-sm" onclick="downloadCommanderCard()" data-i18n="commanderPng"></button>
+        </div>
+        <details class="ux-advanced combat-readiness">
+          <summary id="combatReadinessTitle" data-i18n="combatReadinessTitle"></summary>
           <div id="combatReadinessSummary" role="status" aria-live="polite"></div>
-        </section>
-        <section class="scan-bottleneck" aria-labelledby="scanRadarTitle">
-          <h4 id="scanRadarTitle" data-i18n="scanRadarTitle"></h4>
+        </details>
+        <details class="ux-advanced scan-bottleneck">
+          <summary id="scanRadarTitle" data-i18n="scanRadarTitle"></summary>
           <p data-i18n="scanRadarHint"></p>
           <div id="scanBottleneckRadar" class="scan-radar-grid" role="status" aria-live="polite"></div>
-        </section>
+        </details>
       </section>
       <section id="accountProgressComparison" class="account-progress-comparison hidden" aria-labelledby="accountProgressTitle">
         <h3 id="accountProgressTitle" data-i18n="accountProgressTitle"></h3>

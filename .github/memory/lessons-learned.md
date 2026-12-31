@@ -34,3 +34,4 @@
 - Podgląd taktyczny szkicu OCR musi pozostać oznaczony jako niezweryfikowany; eksporty i zapis profilu nadal korzystają wyłącznie z jawnie potwierdzonego snapshotu.
 - W sesjach agenta nie uruchamiaj lokalnie `npx playwright`; Playwright uruchamia GitHub Actions po commicie. Lokalne sprawdzenia ogranicz do `node scripts/validate-game-math.js`, `node scripts/audit-ux-clarity.js` i `node scripts/i18n-sync.js --check`.
 - Sufiks liczbowy OCR `K`/`M`/`B` musi kończyć się przed kolejną literą lub cyfrą; inaczej początek kolejnej etykiety, np. „March”, może pomnożyć poprzednią wartość.
+- Lista priorytetów plecaka może pokazywać szkic OCR; podczas szkicu nie wolno kopiować jej jako części zweryfikowanego rozkazu taktycznego.

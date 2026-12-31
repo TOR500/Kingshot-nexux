@@ -259,7 +259,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scan-preview img { display: block; max-width: 100%; max-height: 80vh; object-fit: contain; }
 .scan-coverage, .scan-bottleneck { margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
 .scan-coverage h3, .scan-bottleneck h4 { margin: 0 0 8px; color: var(--info); font-size: 14px; }
-.scan-coverage > summary, .scanner-tactical-step > summary { min-height: 44px; display: flex; align-items: center; color: var(--info); font-size: 14px; font-weight: 700; cursor: pointer; }
+.scan-coverage > summary, .scan-bottleneck > summary, .combat-readiness > summary, .scanner-tactical-step > summary, .commander-roadmap summary { min-height: 44px; display: flex; align-items: center; color: var(--info); font-size: 14px; font-weight: 700; cursor: pointer; }
 .scan-coverage-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; padding: 0; margin: 0; list-style: none; }
 .scan-coverage-list li { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
 .scan-coverage-list li.is-present { border-color: rgba(16,185,129,.45); color: #6ee7b7; }
@@ -486,6 +486,14 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scanner-steps li::before { content: counter(scanner-step) " · "; color: var(--accent); font-weight: 800; }
 .scanner-step-title { margin: 18px 0 8px; font-size: 15px; }
 .scanner-guide { margin: 8px 0; }
+.scanner-quick-guide { margin: 8px 0; }
+.scanner-quick-guide summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.scanner-guide-frames { display: grid; gap: 8px; counter-reset: guide-frame; }
+.scanner-guide-frames > details { padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); counter-increment: guide-frame; }
+.scanner-guide-frames > details > summary::before { content: counter(guide-frame) " · "; color: var(--accent); font-weight: 800; margin-inline-end: 6px; }
+.scanner-guide-frames svg { width: 28px; height: 28px; flex: none; margin-inline-end: 8px; fill: none; stroke: var(--info); stroke-width: 2; }
+.primary-battle-order:not(:empty) { padding: 12px; border: 1px solid var(--info); border-radius: 12px; background: var(--card-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.primary-battle-order p { margin: 6px 0; }
 .scan-demo-action { margin: 8px 0 16px; padding: 12px; border: 1px solid rgba(245,158,11,.28); border-radius: 12px; background: linear-gradient(135deg, rgba(245,158,11,.08), rgba(56,189,248,.05)); }
 .scan-demo-button { width: 100%; min-height: 48px; color: var(--accent); border-color: rgba(245,158,11,.45); }
 .scan-demo-note { margin: 7px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.45; }

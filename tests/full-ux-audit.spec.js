@@ -9,6 +9,14 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
+test("initial scripts do not block parsing and prelaunch defaults closed", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  expect(html).toMatch(/<html\b[^>]*class="[^"]*\bprelaunch-locked\b/);
+  const scripts = html.match(/<script\b[^>]*\bsrc="[^"]+"[^>]*>/g) || [];
+  expect(scripts.length).toBeGreaterThan(0);
+  expect(scripts.every(script => /\bdefer\b/.test(script))).toBe(true);
+});
+
 test("new visitors start in English and a manually selected language persists", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "language", { configurable: true, value: "pl-PL" }));
   await page.goto("/?lang=pl");
@@ -210,7 +218,7 @@ test("unlabelled screenshot number chips assign values without bypassing review"
       name: "combat.png",
       url: "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
       showNumericTokens: true,
-      numericTokens: extractOcrNumericTokens("362,2%")
+      numericTokens: extractOcrNumericTokens("전투력 ٣٦٢,٢%")
     }];
     renderScanGallery();
   });
@@ -222,14 +230,42 @@ test("unlabelled screenshot number chips assign values without bypassing review"
   await expect(page.locator("#scanGallery .scan-value-chip")).toBeDisabled();
 });
 
+test("OCR preprocessing bounds tall portrait screenshots", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const size = await page.evaluate(async () => {
+    const original = loadImageFromBlob;
+    const image = document.createElement("canvas");
+    image.width = 100;
+    image.height = 2400;
+    loadImageFromBlob = async () => image;
+    try {
+      const result = await preprocessImageForOCR({});
+      return [result.width, result.height];
+    } finally {
+      loadImageFromBlob = original;
+    }
+  });
+  expect(size).toEqual([50, 1200]);
+});
+
 test("scanner keeps secondary coverage and action modules collapsed by default", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
-  for (const selector of ["#scanCoverageTitle", "#tacticalSquadTitle", "#backpackAllocatorTitle"]) {
+  for (const selector of ["#scanCoverageTitle", "#tacticalSquadTitle", "#backpackAllocatorTitle", "#scanRadarTitle", "#combatReadinessTitle"]) {
     await expect(page.locator(selector)).toBeVisible();
     await expect(page.locator(selector).locator("xpath=..")).toHaveJSProperty("open", false);
   }
   await page.locator("#backpackAllocatorTitle").click();
   await expect(page.locator("#backpackAllocator")).toHaveJSProperty("open", true);
+  const guide = page.locator(".scanner-quick-guide");
+  await expect(guide).toHaveJSProperty("open", false);
+  await guide.locator(":scope > summary").click();
+  await expect(guide.locator(".scanner-guide-frames > details")).toHaveCount(3);
+  await expect(guide.locator(".scanner-guide-frames svg")).toHaveCount(3);
+  await guide.locator(".scanner-guide-frames > details").first().locator("summary").click();
+  await expect(guide).toContainText("Combat Stats");
+  await expect(guide).toContainText("Backpack");
+  await expect(page.locator("#primaryBattleCopy")).toBeDisabled();
+  await expect(page.locator("#primaryBattleDiscord")).toBeDisabled();
 });
 
 test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
@@ -1122,6 +1158,7 @@ test.describe("Full UX behavioral audit", () => {
     await expect(page.locator("#enemyReportResult")).toContainText("Marlin");
     await expect(page.locator("#enemyReportResult")).toContainText("50/20/30");
     await expect(page.locator("#enemyReportResult")).toContainText("no counter squad or outcome is inferred");
+    await page.locator("#commanderRoadmap summary").click();
     await page.locator("#commanderRoadmap7 input[type='checkbox']").first().check();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("doa_commander_roadmap_v23")).completed))
       .toContain("7:coverage");
@@ -1280,6 +1317,34 @@ test.describe("Full UX behavioral audit", () => {
       setTacticalGoal("bear");
     });
     await expect(page.locator("#tacticalSquadRecommendation li")).toHaveCount(5);
+    await expect(page.locator("#primaryBattleOrder")).toContainText("Amane");
+    await expect(page.locator("#primaryBattleOrder")).toContainText("Forgehammers: 20");
+    await expect(page.locator("#primaryBattleOrder")).toContainText("Mithril: 3");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+        writeText: async text => { window.__primaryOrderCopied = text; }
+      } });
+    });
+    await page.locator("#primaryBattleCopy").click();
+    expect(await page.evaluate(() => window.__primaryOrderCopied)).toContain("Amane");
+    await page.locator("#primaryBattleDiscord").click();
+    expect(await page.evaluate(() => window.__primaryOrderCopied)).toContain("Mithril: 3");
+    await page.evaluate(() => {
+      detectedData = { budHam: 999 };
+      detectedHeroes = [];
+      refreshScannerDraftPreview();
+    });
+    await expect(page.locator("#primaryBattleCopy")).toBeDisabled();
+    await expect(page.locator("#primaryBattleOrder")).not.toContainText("999");
+    expect(await page.evaluate(() => TacticalAdvisor.getDiscordLines())).toEqual([]);
+    await page.evaluate(() => {
+      scannerHasDraft = false;
+      renderTacticalReadiness();
+    });
+    await page.locator("#tab-scanner [data-i18n='commanderPng']").click();
+    await expect(page.locator("#commanderCardModal")).toBeVisible();
+    await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Mithril: 3");
+    await page.locator("#commanderCardModal [data-commander-card-close]").click();
     await expect(page.locator("#tacticalSquadRecommendation li").first()).toContainText("Amane");
     await expect(page.locator("#tacticalSquadRecommendation li").first()).toContainText("Backline candidate");
     await expect(page.locator("#tacticalSquadBuilder")).toContainText("not a guaranteed optimum");
@@ -1318,6 +1383,7 @@ test.describe("Full UX behavioral audit", () => {
     await page.locator("#downloadCommanderCard").click();
     await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Amane");
     await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("50/20/30");
+    await expect(page.locator("#commanderCardAccessibleSummary")).toContainText("Forgehammers: 20");
     for (const width of [375, 390, 412, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 800 });
       await assertNoHorizontalOverflow(page, `V17 tactical panel ${width}px`);
