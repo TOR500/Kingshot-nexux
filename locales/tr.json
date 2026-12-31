@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Takım savunması",
   "ocrStatTeamLethality": "Takım ölümcüllüğü",
   "ocrStatTrainingCapacity": "Azami eğitim kapasitesi",
-  "ocrStatMarchSpeed": "Yürüyüş hızı bonusu"
+  "ocrStatMarchSpeed": "Yürüyüş hızı bonusu",
+  "scanFallbackValues": "Etiketsiz veya Latin alfabesi dışındaki metin: bir alan seçin, ardından algılanan bir sayıya dokunun.",
+  "scanAssignTarget": "Değer için bir alan seçin",
+  "scanAssignValue": "{value} değerini {target} alanına ata",
+  "scanAssignedValue": "{value}, {target} alanına atandı"
 }

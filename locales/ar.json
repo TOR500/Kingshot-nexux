@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "دفاع الفريق",
   "ocrStatTeamLethality": "فتك الفريق",
   "ocrStatTrainingCapacity": "الحد الأقصى للتدريب",
-  "ocrStatMarchSpeed": "زيادة سرعة المسير"
+  "ocrStatMarchSpeed": "زيادة سرعة المسير",
+  "scanFallbackValues": "نص بلا تسمية أو كتابة غير لاتينية: اختر حقلاً ثم اضغط على رقم تم اكتشافه.",
+  "scanAssignTarget": "اختر حقلاً للقيمة",
+  "scanAssignValue": "تعيين {value} إلى {target}",
+  "scanAssignedValue": "تم تعيين {value} إلى {target}"
 }

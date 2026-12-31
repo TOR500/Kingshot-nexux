@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Teamverteidigung",
   "ocrStatTeamLethality": "Teamtödlichkeit",
   "ocrStatTrainingCapacity": "Maximale Ausbildungskapazität",
-  "ocrStatMarchSpeed": "Marschgeschwindigkeitsbonus"
+  "ocrStatMarchSpeed": "Marschgeschwindigkeitsbonus",
+  "scanFallbackValues": "Nicht beschrifteter Text oder nichtlateinische Schrift: Feld wählen und dann eine erkannte Zahl antippen.",
+  "scanAssignTarget": "Feld für den Wert auswählen",
+  "scanAssignValue": "{value} {target} zuweisen",
+  "scanAssignedValue": "{value} {target} zugewiesen"
 }

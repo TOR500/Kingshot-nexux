@@ -99,20 +99,136 @@ function getOcrText(key) {
   return t(key);
 }
 
+function normalizeOcrDigits(value) {
+  return String(value).replace(/[٠-٩۰-۹０-９]/g, digit => {
+    const code = digit.codePointAt(0);
+    const zero = code >= 0x06f0 && code <= 0x06f9 ? 0x06f0 :
+      code >= 0xff10 && code <= 0xff19 ? 0xff10 : 0x0660;
+    return String(code - zero);
+  });
+}
+
+function parseOcrNumericValue(raw, suffix = "") {
+  let value = normalizeOcrDigits(raw).replace(/[\s%]/g, "");
+  const multiplier = { K: 1e3, M: 1e6, B: 1e9 }[suffix.toUpperCase()] || 1;
+  const lastDot = value.lastIndexOf(".");
+  const lastComma = value.lastIndexOf(",");
+  const separator = Math.max(lastDot, lastComma);
+  if (lastDot >= 0 && lastComma >= 0) {
+    const fractionDigits = value.length - separator - 1;
+    value = fractionDigits <= 2 ?
+      value.slice(0, separator).replace(/[.,]/g, "") + "." + value.slice(separator + 1) :
+      value.replace(/[.,]/g, "");
+  } else if (separator >= 0) {
+    const fractionDigits = value.length - separator - 1;
+    value = fractionDigits > 0 && fractionDigits <= 2 ?
+      value.slice(0, separator).replace(/[.,]/g, "") + "." + value.slice(separator + 1) :
+      value.replace(/[.,]/g, "");
+  }
+  const parsed = Number(value) * multiplier;
+  return Number.isFinite(parsed) ? (multiplier > 1 ? Math.round(parsed) : parsed) : null;
+}
+
+function extractOcrNumericTokens(text) {
+  const normalized = normalizeOcrDigits(text);
+  const pattern = /(?<![\p{L}\p{N}])(\d(?:[\d\s.,]*\d)?)(?:\s*([KMB]))?\s*(%)?(?![\p{L}\p{N}])/giu;
+  return Array.from(normalized.matchAll(pattern), match => ({
+    raw: match[0].trim(),
+    value: parseOcrNumericValue(match[1], match[2] || ""),
+    percent: Boolean(match[3]),
+    assignedKey: ""
+  }));
+}
+
+const LATIN_STAT_TERMS = {
+  infantry: ["infantry", "piechoty", "infanterie", "infantería", "infanteria", "fanteria", "piyade", "infanteri"],
+  cavalry: ["cavalry", "kawalerii", "kavallerie", "cavalerie", "caballería", "caballeria", "cavalaria", "cavalleria", "süvari", "suvari", "kavaleri"],
+  marksman: ["archer", "marksman", "łuczników", "lucznikow", "schützen", "schutzen", "tireur d'élite", "tirador", "atirador", "tiratore", "nişancı", "nisanci", "penembak"],
+  attack: ["attack", "atk", "atak", "angriff", "attaque", "ataque", "attacco", "saldırı", "saldiri", "serangan"],
+  defense: ["defense", "defence", "obrona", "verteidigung", "défense", "defensa", "defesa", "difesa", "savunma", "pertahanan"],
+  health: ["health", "hp", "zdrowie", "gesundheit", "santé", "salud", "saúde", "salute", "sağlık", "saglik", "kesehatan"],
+  lethality: ["lethality", "zabójczość", "zabojczosc", "letalität", "letalitat", "tödlichkeit", "todlichkeit", "létalité", "letalidad", "letalidade", "letalità", "ölümcüllük", "mematikan"],
+  squad: ["team", "squad", "drużyny", "druzyny", "trupp", "escouade", "escuadrón", "escuadron", "esquadrão", "esquadrao", "squadra", "takım", "takim", "pasukan"],
+  healing: ["healing", "leczenia", "heilung", "soin", "curación", "curacion", "cura", "guarigione", "iyileştirme", "iyilestirme", "penyembuhan"],
+  training: ["training", "szkolenia", "ausbildung", "entraînement", "entrainement", "entrenamiento", "treinamento", "addestramento", "eğitim", "egitim", "pelatihan"],
+  march: ["march", "marszu", "marsch", "marche", "marcha", "marcia", "yürüyüş", "yuruyus", "pawai"]
+};
+
+function buildLatinStatAliases() {
+  const aliases = {};
+  const unitTerms = {
+    Infantry: LATIN_STAT_TERMS.infantry,
+    Cavalry: LATIN_STAT_TERMS.cavalry,
+    Archer: LATIN_STAT_TERMS.marksman
+  };
+  const statTerms = {
+    Attack: LATIN_STAT_TERMS.attack,
+    Defense: LATIN_STAT_TERMS.defense,
+    Health: LATIN_STAT_TERMS.health,
+    Lethality: LATIN_STAT_TERMS.lethality
+  };
+  for (const [unit, unitAliases] of Object.entries(unitTerms)) {
+    for (const [stat, statAliases] of Object.entries(statTerms)) {
+      aliases[`${unit}${stat}`] = unitAliases.flatMap(unitAlias =>
+        statAliases.flatMap(statAlias => [`${unitAlias} ${statAlias}`, `${statAlias} ${unitAlias}`]));
+    }
+  }
+  aliases.TeamAttack = LATIN_STAT_TERMS.squad.flatMap(unit =>
+    LATIN_STAT_TERMS.attack.map(stat => `${unit} ${stat}`));
+  aliases.TeamDefense = LATIN_STAT_TERMS.squad.flatMap(unit =>
+    LATIN_STAT_TERMS.defense.map(stat => `${unit} ${stat}`));
+  aliases.TeamLethality = LATIN_STAT_TERMS.squad.flatMap(unit =>
+    LATIN_STAT_TERMS.lethality.map(stat => `${unit} ${stat}`));
+  aliases.TeamAttack.push("team attack", "squad attack", "atak drużyny", "truppangriff",
+    "attaque d'escouade", "ataque de escuadrón", "ataque de esquadrão", "attacco di squadra",
+    "takım saldırısı", "serangan pasukan");
+  aliases.TeamDefense.push("team defense", "squad defense", "obrona drużyny", "truppverteidigung",
+    "défense d'escouade", "defensa de escuadrón", "defesa de esquadrão", "difesa di squadra",
+    "takım savunması", "pertahanan pasukan");
+  aliases.TeamLethality.push("team lethality", "squad lethality", "zabójczość drużyny",
+    "tödlichkeit der truppe", "létalité d'escouade", "letalidad de escuadrón",
+    "letalidade de esquadrão", "letalità di squadra", "takım ölümcüllüğü", "daya mematikan pasukan");
+  aliases.HealingSpeed = [
+    "healing speed", "predkosc leczenia", "heilungsgeschwindigkeit", "vitesse de guérison",
+    "velocidad de curación", "velocidade de cura", "velocità di guarigione",
+    "iyileştirme hızı", "kecepatan penyembuhan"
+  ];
+  aliases.TrainingSpeed = [
+    "training speed", "predkosc szkolenia", "ausbildungsgeschwindigkeit", "vitesse d'entraînement",
+    "velocidad de entrenamiento", "velocidade de treinamento", "velocità di addestramento",
+    "eğitim hızı", "kecepatan pelatihan"
+  ];
+  aliases.MarchSpeed = [
+    "march speed", "przyspieszenie marszu", "marschgeschwindigkeit", "vitesse de marche",
+    "velocidad de marcha", "velocidade de marcha", "velocità di marcia",
+    "yürüyüş hızı", "kecepatan pawai"
+  ];
+  aliases.TrainingCapacity = [
+    "maximum training capacity", "max training capacity", "maks liczba szkolen",
+    "maximale ausbildungskapazität", "capacité max d'entraînement",
+    "capacidad máxima de entrenamiento", "capacidade máxima de treinamento",
+    "capacità massima di addestramento", "maksimum eğitim kapasitesi",
+    "kapasitas pelatihan maksimum"
+  ];
+  return aliases;
+}
+
+const LATIN_STAT_ALIASES = buildLatinStatAliases();
+
 function extractLabeledStats(text, labels) {
   const stats = {};
   for (const [key, aliases] of Object.entries(labels)) {
-    for (const label of aliases) {
-      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const match = text.match(new RegExp("(?:^|[^a-z])" + escaped + "[^0-9]{0,30}(\\d[\\d\\s,.]*)\\s*%?", "i"));
-      if (!match) continue;
-      const raw = match[1].replace(/\s/g, "");
-      const decimalSeparator = raw.match(/[.,](\d{1,2})$/);
-      const normalized = decimalSeparator ? raw.replace(",", ".") : raw.replace(/[.,]/g, "");
-      const value = Number(normalized);
-      if (Number.isFinite(value)) stats[key] = value;
-      break;
-    }
+    const alternation = [...new Set(aliases.map(label =>
+      label.normalize("NFD").replace(/\p{Diacritic}/gu, "")
+        .replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i")))]
+      .sort((a, b) => b.length - a.length)
+      .map(label => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+    const match = text.match(new RegExp(
+      `(?:^|[^a-z])(?:${alternation})[^0-9]{0,30}(\\d[\\d\\s,.]*\\d|\\d)\\s*(?:([KMB])(?![\\p{L}\\p{N}_]))?\\s*%?`, "iu"));
+    if (!match) continue;
+    const value = parseOcrNumericValue(match[1], match[2] || "");
+    if (value !== null) stats[key] = value;
   }
   return stats;
 }
@@ -461,6 +577,56 @@ function renderScanGallery() {
     div.appendChild(preview);
     div.appendChild(title);
     div.appendChild(status);
+    if (item.showNumericTokens && item.numericTokens?.length) {
+      const fallback = document.createElement("section");
+      fallback.className = "scan-fallback-values";
+      const hint = document.createElement("p");
+      hint.textContent = t("scanFallbackValues");
+      const target = document.createElement("select");
+      target.setAttribute("aria-label", t("scanAssignTarget"));
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = t("scanAssignTarget");
+      target.appendChild(placeholder);
+      SCAN_ASSIGNABLE_FIELDS.forEach(key => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = getDetectedFieldLabel(key);
+        target.appendChild(option);
+      });
+      target.value = item.assignTarget || "";
+      const chips = document.createElement("div");
+      chips.className = "scan-value-chips";
+      item.numericTokens.forEach(token => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "scan-value-chip";
+        chip.textContent = token.raw;
+        chip.disabled = token.value === null || Boolean(token.assignedKey) || !target.value;
+        chip.setAttribute("aria-label", token.assignedKey ?
+          tf("scanAssignedValue", { value: token.raw, target: getDetectedFieldLabel(token.assignedKey) }) :
+          tf("scanAssignValue", { value: token.raw, target: target.value ? getDetectedFieldLabel(target.value) : t("scanAssignTarget") }));
+        chip.addEventListener("click", () => {
+          const key = target.value;
+          if (!key || token.value === null || token.assignedKey) return;
+          detectedData[key] = token.value;
+          if (Object.prototype.hasOwnProperty.call(COMBAT_STAT_LABELS, key)) detectedStats[key] = token.value;
+          token.assignedKey = key;
+          scannerHasDraft = true;
+          document.getElementById("scanSummaryBox")?.classList.remove("hidden");
+          renderDetectedFields();
+          refreshScannerDraftPreview();
+          renderScanGallery();
+        });
+        chips.appendChild(chip);
+      });
+      target.addEventListener("change", () => {
+        item.assignTarget = target.value;
+        renderScanGallery();
+      });
+      fallback.append(hint, target, chips);
+      div.appendChild(fallback);
+    }
     div.appendChild(delBtn);
     gal.appendChild(div);
   });
@@ -527,7 +693,7 @@ function heroNamePosition(text, name) {
 }
 
 function classifyScreenshot(raw) {
-  const text = raw.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l").toLowerCase();
+  const text = raw.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i").toLowerCase();
   const scores = {
     profile: (text.match(/\b(?:power|might|vip|profile|governor|troop tier|troop count|moc|potega|poziom wojsk)\b/g) || []).length,
     combat: (text.match(/\b(?:infantry|cavalry|archer)\s+(?:attack|atk|defen[cs]e|health|hp|lethality)\b/g) || []).length +
@@ -773,11 +939,8 @@ function extractNumPattern(text, patterns) {
     const rx = new RegExp(spacedPattern, "i");
     const m = text.match(rx);
     if (m && m[1]) {
-      const raw = m[1].replace(/\s/g, "");
-      const decimal = m[2] && /^[0-9]+[.,][0-9]{1,2}$/.test(raw);
-      const number = decimal ? Number(raw.replace(",", ".")) : Number(raw.replace(/[.,]/g, ""));
-      const clean = Math.round(number * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2]?.toUpperCase()] || 1));
-      if (Number.isFinite(clean)) return clean;
+      const value = parseOcrNumericValue(m[1], m[2] || "");
+      if (value !== null) return Math.round(value);
     }
   }
   return null;
@@ -787,13 +950,15 @@ function extractDecimalPattern(text, patterns) {
   for (const pattern of patterns) {
     const match = text.match(new RegExp(pattern, "i"));
     if (!match || !match[1]) continue;
-    const raw = match[1].replace(/\s/g, "");
-    const normalized = !raw.includes(".") && /,\d{1,2}$/.test(raw) ?
-      raw.replace(",", ".") : raw.replace(/,/g, "");
-    const value = Number.parseFloat(normalized);
-    if (Number.isFinite(value)) return value;
+    const value = parseOcrNumericValue(match[1], match[2] || "");
+    if (value !== null) return value;
   }
   return null;
+}
+
+function containsNonLatinScript(text) {
+  return Array.from(text).some(character =>
+    /\p{L}/u.test(character) && !/\p{Script=Latin}/u.test(character));
 }
 
 function extractExplicitGearLevel(text, slot) {
@@ -845,8 +1010,9 @@ function collectDetectedHeroes(raw) {
 }
 
 function parseKingshotScreenshot(raw, item) {
+  const dataBefore = { ...detectedData };
   const txt = raw.split("\n").join(" ");
-  const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l");
+  const normalized = txt.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[łŁ]/g, "l").replace(/[ıİ]/g, "i");
   const low = normalized.toLowerCase();
   const statLabels = {
     InfantryAttack: ["infantry attack", "infantry atk", "infantry +attack", "atak piechoty"],
@@ -870,6 +1036,9 @@ function parseKingshotScreenshot(raw, item) {
     TrainingCapacity: ["max. training capacity", "max training capacity", "maximum training capacity", "maks. liczba szkolen", "maks liczba szkolen"],
     MarchSpeed: ["march speed", "march speed boost", "przyspieszenie marszu"]
   };
+  Object.entries(LATIN_STAT_ALIASES).forEach(([key, aliases]) => {
+    statLabels[key] = [...aliases, ...(statLabels[key] || [])];
+  });
   detectedStats = { ...detectedStats, ...extractLabeledStats(normalized, statLabels) };
   Object.entries(detectedStats).forEach(([key, value]) => {
     if (Object.prototype.hasOwnProperty.call(COMBAT_STAT_LABELS, key)) detectedData[key] = value;
@@ -1025,6 +1194,9 @@ function parseKingshotScreenshot(raw, item) {
   if (shards !== null) { detectedData.shOwned = shards; detectedData.kMythic = shards; }
   item.screenTypes = classifyScreenshot(raw);
   item.screenType = item.screenTypes[0] || "";
+  item.numericTokens = extractOcrNumericTokens(raw);
+  item.showNumericTokens = containsNonLatinScript(raw) ||
+    !Object.keys(detectedData).some(key => detectedData[key] !== dataBefore[key]);
 }
 
 const DETECTED_FIELD_KEYS = new Set([
@@ -1047,6 +1219,16 @@ const DETECTED_FIELD_KEYS = new Set([
   "tgOwned", "ttgOwned", "shOwned", "petFood", "petMarks", "petMedals",
   "kTg", "kTtg", "kDust", "kMythic", "kEpic", "kEssence", "kHammer", "kMithril", "kWidget"
 ]);
+
+const SCAN_ASSIGNABLE_FIELDS = [
+  "InfantryAttack", "InfantryDefense", "InfantryHealth", "InfantryLethality",
+  "CavalryAttack", "CavalryDefense", "CavalryHealth", "CavalryLethality",
+  "ArcherAttack", "ArcherDefense", "ArcherHealth", "ArcherLethality",
+  "TeamAttack", "TeamDefense", "TeamLethality", "HealingSpeed", "TrainingSpeed",
+  "TrainingCapacity", "MarchSpeed", "audPower", "audVip", "trCount", "wTotal",
+  "mCap", "hSpeed", "trSpeed", "budHam", "budMit", "cGuides", "cDesigns",
+  "ggSatin", "ggThreads", "ggVision", "inventoryAlloy", "inventoryPolish", "inventoryDesignPlans"
+];
 
 function getDetectedFieldLabel(fieldId) {
   if (COMBAT_STAT_LABELS[fieldId]) return t(COMBAT_STAT_LABELS[fieldId]);

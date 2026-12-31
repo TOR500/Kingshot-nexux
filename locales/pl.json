@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Obrona drużyny",
   "ocrStatTeamLethality": "Zabójczość drużyny",
   "ocrStatTrainingCapacity": "Maks. liczba szkoleń",
-  "ocrStatMarchSpeed": "Przyspieszenie marszu"
+  "ocrStatMarchSpeed": "Przyspieszenie marszu",
+  "scanFallbackValues": "Nieopisany tekst lub pismo niełacińskie: wybierz pole, a potem dotknij wykrytej liczby.",
+  "scanAssignTarget": "Wybierz pole dla wartości",
+  "scanAssignValue": "Przypisz {value} do: {target}",
+  "scanAssignedValue": "Przypisano {value} do: {target}"
 }

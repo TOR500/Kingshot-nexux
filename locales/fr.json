@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Défense de l’équipe",
   "ocrStatTeamLethality": "Létalité de l’équipe",
   "ocrStatTrainingCapacity": "Capacité maximale d’entraînement",
-  "ocrStatMarchSpeed": "Bonus de vitesse de marche"
+  "ocrStatMarchSpeed": "Bonus de vitesse de marche",
+  "scanFallbackValues": "Texte non étiqueté ou écriture non latine : choisissez un champ, puis touchez un nombre détecté.",
+  "scanAssignTarget": "Choisir un champ pour la valeur",
+  "scanAssignValue": "Attribuer {value} à {target}",
+  "scanAssignedValue": "{value} attribué à {target}"
 }

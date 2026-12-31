@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Pertahanan tim",
   "ocrStatTeamLethality": "Daya mematikan tim",
   "ocrStatTrainingCapacity": "Kapasitas pelatihan maksimum",
-  "ocrStatMarchSpeed": "Bonus kecepatan berbaris"
+  "ocrStatMarchSpeed": "Bonus kecepatan berbaris",
+  "scanFallbackValues": "Teks tanpa label atau aksara non-Latin: pilih kolom, lalu ketuk angka yang terdeteksi.",
+  "scanAssignTarget": "Pilih kolom untuk nilai",
+  "scanAssignValue": "Tetapkan {value} ke {target}",
+  "scanAssignedValue": "{value} ditetapkan ke {target}"
 }

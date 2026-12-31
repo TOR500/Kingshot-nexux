@@ -1,4 +1,4 @@
-const ASSET_VERSION = "titan-nexus-v26-1";
+const ASSET_VERSION = "titan-nexus-v27-1";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -790,6 +790,7 @@ function loadDemoProfile() {
 function tryDemoScannerFlow() {
   if (loadDemoProfile() === false) return;
   const target = document.getElementById("tacticalSquadBuilder");
+  if (target) target.open = true;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const behavior = reducedMotion ? "auto" : "smooth";
   target?.scrollIntoView({ behavior, block: "start" });

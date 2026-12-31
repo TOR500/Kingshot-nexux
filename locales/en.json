@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "Team Defense",
   "ocrStatTeamLethality": "Team Lethality",
   "ocrStatTrainingCapacity": "Maximum training capacity",
-  "ocrStatMarchSpeed": "March speed boost"
+  "ocrStatMarchSpeed": "March speed boost",
+  "scanFallbackValues": "Unlabelled or non-Latin text: choose a field, then tap a detected number.",
+  "scanAssignTarget": "Choose a field for the value",
+  "scanAssignValue": "Assign {value} to {target}",
+  "scanAssignedValue": "{value} assigned to {target}"
 }

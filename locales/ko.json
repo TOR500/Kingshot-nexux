@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "부대 방어력",
   "ocrStatTeamLethality": "부대 살상력",
   "ocrStatTrainingCapacity": "최대 훈련 수",
-  "ocrStatMarchSpeed": "행군 속도 증가"
+  "ocrStatMarchSpeed": "행군 속도 증가",
+  "scanFallbackValues": "레이블이 없거나 라틴 문자가 아닌 텍스트: 항목을 선택한 다음 인식된 숫자를 탭하세요.",
+  "scanAssignTarget": "값을 입력할 항목 선택",
+  "scanAssignValue": "{value}을(를) {target}에 지정",
+  "scanAssignedValue": "{value}이(가) {target}에 지정됨"
 }

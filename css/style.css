@@ -249,10 +249,17 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scan-thumb img { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 7px; }
 .scan-thumb-preview { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .scan-thumb .scan-thumb-remove { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; min-width: 44px; min-height: 44px; padding: 0; }
+.scan-fallback-values { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.scan-fallback-values p { margin: 0; color: var(--muted); line-height: 1.4; }
+.scan-fallback-values select { width: 100%; min-height: 44px; }
+.scan-value-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.scan-value-chip { min-width: 48px; min-height: 44px; padding: 6px 9px; border: 1px solid var(--info); border-radius: 9px; background: var(--card-2); color: var(--text); font-variant-numeric: tabular-nums; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.scan-value-chip:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
 .scan-preview { max-width: min(96vw, 900px); max-height: 96vh; }
 .scan-preview img { display: block; max-width: 100%; max-height: 80vh; object-fit: contain; }
 .scan-coverage, .scan-bottleneck { margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
 .scan-coverage h3, .scan-bottleneck h4 { margin: 0 0 8px; color: var(--info); font-size: 14px; }
+.scan-coverage > summary, .scanner-tactical-step > summary { min-height: 44px; display: flex; align-items: center; color: var(--info); font-size: 14px; font-weight: 700; cursor: pointer; }
 .scan-coverage-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; padding: 0; margin: 0; list-style: none; }
 .scan-coverage-list li { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
 .scan-coverage-list li.is-present { border-color: rgba(16,185,129,.45); color: #6ee7b7; }

@@ -47,11 +47,11 @@
         <button type="button" class="btn-sm scan-demo-button" id="scanDemoLoad" onclick="tryDemoScannerFlow()" data-i18n="scanDemoLoad"></button>
         <p class="scan-demo-note" data-i18n="scanDemoDisclosure"></p>
       </div>
-      <section class="scan-coverage" aria-labelledby="scanCoverageTitle">
-        <h3 id="scanCoverageTitle" data-i18n="scanCoverageTitle"></h3>
+      <details class="ux-advanced scan-coverage">
+        <summary id="scanCoverageTitle" data-i18n="scanCoverageTitle"></summary>
         <ul id="scanCoverageChecklist" class="scan-coverage-list" aria-live="polite"></ul>
         <p id="scanCoverageMessage" class="scan-coverage-message" role="status" aria-live="polite"></p>
-      </section>
+      </details>
       <section class="scanner-tactical-step" aria-labelledby="scanGoalTitle">
         <h3 id="scanGoalTitle" class="scanner-step-title" data-i18n="scanStepGoal"></h3>
         <p data-i18n="scanGoalHint"></p>
@@ -123,7 +123,7 @@
         </div>
       </details>
       <details class="ux-advanced scanner-options">
-        <summary data-i18n="scanOptionsTitle"></summary>
+        <summary><span aria-hidden="true">⚙</span><span data-i18n="scanOptionsTitle"></span></summary>
         <label for="ocrLanguage" data-i18n="scanOcrLanguage">OCR language</label>
         <select id="ocrLanguage" onchange="resetOcrWorker()">
           <option value="eng" data-i18n="scanOcrEnglish">English · fast</option>
@@ -159,18 +159,18 @@
           <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
         </details>
       </div>
-      <section id="tacticalSquadBuilder" class="scanner-tactical-step tactical-squad-builder" aria-labelledby="tacticalSquadTitle">
-        <h3 id="tacticalSquadTitle" class="scanner-step-title" data-i18n="v17SquadTitle"></h3>
+      <details id="tacticalSquadBuilder" class="ux-advanced scanner-tactical-step tactical-squad-builder">
+        <summary id="tacticalSquadTitle" class="scanner-step-title" data-i18n="v17SquadTitle"></summary>
         <p data-i18n="v17SquadNote"></p>
         <div id="tacticalSquadRecommendation" class="tactical-squad-list" role="status" aria-live="polite"></div>
-      </section>
-      <section id="backpackAllocator" class="scanner-tactical-step backpack-allocator" aria-labelledby="backpackAllocatorTitle">
-        <h3 id="backpackAllocatorTitle" class="scanner-step-title" data-i18n="backpackAllocatorTitle"></h3>
+      </details>
+      <details id="backpackAllocator" class="ux-advanced scanner-tactical-step backpack-allocator">
+        <summary id="backpackAllocatorTitle" class="scanner-step-title" data-i18n="backpackAllocatorTitle"></summary>
         <p data-i18n="backpackAllocatorHint"></p>
         <div id="backpackInventory" class="backpack-inventory"></div>
         <ol id="backpackPriorityList" class="backpack-priority-list"></ol>
         <ul id="backpackMistakes" class="backpack-mistakes" role="status" aria-live="polite"></ul>
-      </section>
+      </details>
       <details class="ux-advanced scanner-codex" id="tacticalCodex">
         <summary data-i18n="tacticalCodexTitle"></summary>
         <p data-i18n="tacticalCodexHint"></p>

@@ -1284,5 +1284,9 @@
   "ocrStatTeamDefense": "部隊防御力",
   "ocrStatTeamLethality": "部隊殺傷力",
   "ocrStatTrainingCapacity": "最大訓練数",
-  "ocrStatMarchSpeed": "行軍速度上昇"
+  "ocrStatMarchSpeed": "行軍速度上昇",
+  "scanFallbackValues": "ラベルのないテキストまたはラテン文字以外の文字：項目を選び、認識された数字をタップしてください。",
+  "scanAssignTarget": "値を割り当てる項目を選択",
+  "scanAssignValue": "{value}を{target}に割り当て",
+  "scanAssignedValue": "{value}を{target}に割り当て済み"
 }
