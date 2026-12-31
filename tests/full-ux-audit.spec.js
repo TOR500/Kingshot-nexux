@@ -292,6 +292,9 @@ test("scanner keeps secondary coverage and action modules collapsed by default",
 
 test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
+  const roster = page.locator("#scanHeroRoster");
+  await expect(roster).toBeVisible();
+  await expect(roster.locator("xpath=ancestor::details")).toHaveCount(0);
   await page.locator('[data-tactical-mode="solo"]').click();
   await page.locator("#scanHeroRoster").getByRole("button", { name: "Zoe", exact: true }).click();
   await page.locator("#roster-Zoe-stars").selectOption("2");
