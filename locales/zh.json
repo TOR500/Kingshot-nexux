@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "步骤仅根据已验证的非演示扫描生成。勾选进度会保存在此浏览器中。",
   "enemyReportPasteLabel": "粘贴报告文本",
   "enemyReportOcrFailed": "无法读取此图片。请粘贴报告文本或尝试其他截图。",
-  "commanderRoadmap30Day": "未来 30 天"
+  "commanderRoadmap30Day": "未来 30 天",
+  "scanDemoLoad": "⚡ 加载指挥官扫描示例",
+  "scanDemoDisclosure": "仅载入结构化演示数据，不会上传截图或进行 OCR 识别。",
+  "scanDemoSampleData": "演示样例数据 · 非 OCR 识别",
+  "tacticalMatrixTitle": "各模式已验证的战术参考",
+  "tacticalJoinerTitle": "集结加入者技能规则",
+  "tacticalCounterTitle": "克制对局依据"
 }

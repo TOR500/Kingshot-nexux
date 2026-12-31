@@ -466,6 +466,9 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .scanner-steps li::before { content: counter(scanner-step) " · "; color: var(--accent); font-weight: 800; }
 .scanner-step-title { margin: 18px 0 8px; font-size: 15px; }
 .scanner-guide { margin: 8px 0; }
+.scan-demo-action { margin: 8px 0 16px; padding: 12px; border: 1px solid rgba(245,158,11,.28); border-radius: 12px; background: linear-gradient(135deg, rgba(245,158,11,.08), rgba(56,189,248,.05)); }
+.scan-demo-button { width: 100%; min-height: 48px; color: var(--accent); border-color: rgba(245,158,11,.45); }
+.scan-demo-note { margin: 7px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .scanner-guide summary, .scanner-editor summary, .scanner-codex summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .scanner-guide-visual-note { margin: 10px 0; color: var(--muted); font-size: 12px; }
 .scanner-guide-visuals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

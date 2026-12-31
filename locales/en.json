@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Actions use only your verified, non-demo scan. Check off progress; it stays in this browser.",
   "enemyReportPasteLabel": "Paste report text",
   "enemyReportOcrFailed": "Could not read this image. Paste the report text or try another screenshot.",
-  "commanderRoadmap30Day": "Next 30 days"
+  "commanderRoadmap30Day": "Next 30 days",
+  "scanDemoLoad": "⚡ Load Sample Commander Scan",
+  "scanDemoDisclosure": "Instant structured demo data only — no screenshots are uploaded or sent through OCR.",
+  "scanDemoSampleData": "Demo sample data · not OCR",
+  "tacticalMatrixTitle": "Verified tactical references by mode",
+  "tacticalJoinerTitle": "Rally joiner skill rule",
+  "tacticalCounterTitle": "Counter-matchup evidence"
 }

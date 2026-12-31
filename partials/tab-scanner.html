@@ -31,6 +31,10 @@
         <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
+      <div class="scan-demo-action">
+        <button type="button" class="btn-sm scan-demo-button" id="scanDemoLoad" onclick="tryDemoScannerFlow()" data-i18n="scanDemoLoad"></button>
+        <p class="scan-demo-note" data-i18n="scanDemoDisclosure"></p>
+      </div>
       <section class="scan-coverage" aria-labelledby="scanCoverageTitle">
         <h3 id="scanCoverageTitle" data-i18n="scanCoverageTitle"></h3>
         <ul id="scanCoverageChecklist" class="scan-coverage-list" aria-live="polite"></ul>
@@ -105,7 +109,6 @@
             <figcaption data-i18n="scanMockBackpack"></figcaption>
           </figure>
         </div>
-        <button type="button" class="btn" id="scanGuideTryDemo" onclick="tryDemoScannerFlow()" data-i18n="scanGuideTryDemo"></button>
       </details>
       <details class="ux-advanced scanner-options">
         <summary data-i18n="scanOptionsTitle"></summary>
@@ -126,7 +129,7 @@
       </div>
       <div id="scanGallery" class="scan-gallery"></div>
       <div id="scanSummaryBox" class="res hidden">
-        <strong style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
+        <strong id="scanDetectedFieldsTitle" style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
         <details class="ux-advanced scanner-editor">
           <summary data-i18n="scanHeroDetailsTitle"></summary>
@@ -135,7 +138,7 @@
           <button type="button" class="btn-sm" id="scanAddHero" data-i18n="scanAddHero"></button>
         </details>
         <div id="ocrStatsBlock" class="hidden">
-          <strong class="ocr-stats-title" data-i18n="ocrDetectedStats">Recognized combat stats</strong>
+          <strong id="ocrStatsTitle" class="ocr-stats-title" data-i18n="ocrDetectedStats">Recognized combat stats</strong>
           <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
         </div>
         <p class="scanner-verification-note" data-i18n="scanVerificationNote"></p>

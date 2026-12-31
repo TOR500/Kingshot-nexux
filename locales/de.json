@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "Die Schritte basieren nur auf deinem verifizierten Scan außerhalb des Demo-Modus. Abgehakte Schritte bleiben in diesem Browser gespeichert.",
   "enemyReportPasteLabel": "Berichtstext einfügen",
   "enemyReportOcrFailed": "Dieses Bild konnte nicht gelesen werden. Füge den Berichtstext ein oder versuche einen anderen Screenshot.",
-  "commanderRoadmap30Day": "Nächste 30 Tage"
+  "commanderRoadmap30Day": "Nächste 30 Tage",
+  "scanDemoLoad": "⚡ Beispielscan des Kommandanten laden",
+  "scanDemoDisclosure": "Nur strukturierte Demodaten – es werden keine Screenshots hochgeladen oder per OCR verarbeitet.",
+  "scanDemoSampleData": "Demodaten · kein OCR",
+  "tacticalMatrixTitle": "Verifizierte taktische Referenzen je Modus",
+  "tacticalJoinerTitle": "Fertigkeitsregel für Rallye-Beitretende",
+  "tacticalCounterTitle": "Belege für Konter-Matchups"
 }

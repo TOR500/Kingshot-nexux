@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "تعتمد الخطوات على لقطة موثّقة وغير تجريبية فقط. احفظ تقدمك بعلامة؛ سيبقى في هذا المتصفح.",
   "enemyReportPasteLabel": "الصق نص التقرير",
   "enemyReportOcrFailed": "تعذرت قراءة الصورة. الصق نص التقرير أو جرّب لقطة أخرى.",
-  "commanderRoadmap30Day": "الأيام الثلاثون القادمة"
+  "commanderRoadmap30Day": "الأيام الثلاثون القادمة",
+  "scanDemoLoad": "⚡ تحميل مسح القائد التجريبي",
+  "scanDemoDisclosure": "بيانات تجريبية منظمة فقط — لا يتم رفع لقطات الشاشة أو معالجتها بتقنية OCR.",
+  "scanDemoSampleData": "بيانات تجريبية · ليست OCR",
+  "tacticalMatrixTitle": "المراجع التكتيكية الموثقة حسب الوضع",
+  "tacticalJoinerTitle": "قاعدة مهارة المشاركين في الحشد",
+  "tacticalCounterTitle": "أدلة المواجهات المضادة"
 }

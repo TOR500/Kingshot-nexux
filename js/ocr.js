@@ -997,9 +997,13 @@ function getDetectedFieldLabel(fieldId) {
 function renderDetectedFields() {
   const grid = document.getElementById("detectedFieldsGrid");
   if (!grid) return;
+  const detectedTitle = document.getElementById("scanDetectedFieldsTitle");
+  if (detectedTitle) detectedTitle.textContent = t(detectedIsDemo ? "scanDemoSampleData" : "scanDetectedFields");
   grid.replaceChildren();
   const statsGrid = document.getElementById("ocrStatsGrid");
   const statsBlock = document.getElementById("ocrStatsBlock");
+  const statsTitle = document.getElementById("ocrStatsTitle");
+  if (statsTitle) statsTitle.textContent = t(detectedIsDemo ? "scanDemoSampleData" : "ocrDetectedStats");
   if (statsGrid) {
     statsGrid.replaceChildren();
     Object.entries(detectedStats).forEach(([key, value]) => {
@@ -1340,9 +1344,28 @@ function renderTacticalCodex() {
   if (!target || !codex) return;
   target.replaceChildren();
   const heroesByGeneration = codex.heroes.reduce((groups, hero) => {
-    (groups[hero.generation] ||= []).push(hero.name);
+    const roles = hero.roles.map(role => t({
+      leader: "bearRoleLeader",
+      joiner: "bearRoleJoiner",
+      garrison: "heroMetaGarrison"
+    }[role])).filter(Boolean);
+    (groups[hero.generation] ||= []).push(roles.length ? `${hero.name} (${roles.join(", ")})` : hero.name);
     return groups;
   }, {});
+  const modeLabels = {
+    bear: "marchModeBear",
+    solo: "scanGoalSolo",
+    hybrid: "scanGoalHybrid",
+    arena: "scanGoalArena",
+    garrison: "scanGoalGarrison"
+  };
+  const modeLines = Object.entries(codex.tacticalMatrix.modes).map(([mode, formationKeys]) => {
+    const label = t(modeLabels[mode]);
+    if (!formationKeys.length) return `${label}: ${t("tacticalNoModeReference")}`;
+    if (mode === "garrison") return `${label}: ${t("tacticalGarrisonReferenceNote")}`;
+    const formations = formationKeys.map(key => codex.referenceFormations[key].join("/")).join(" · ");
+    return `${label}: ${formations}`;
+  });
   const blocks = [
     ["tacticalCodexHeroes", Object.entries(heroesByGeneration)
       .map(([generation, heroes]) => `${t("heroGenerationShort")} ${generation}: ${heroes.join(", ")}`).join(" · ")],
@@ -1364,7 +1387,10 @@ function renderTacticalCodex() {
     ["battleFormation", `${t("marchModeBear")} ${codex.referenceFormations.bear.join("/")} · ` +
       `${t("marchModeBearHigh")} ${codex.referenceFormations.bearHigh.join("/")} · ` +
       `${t("scanGoalSolo")} ${codex.referenceFormations.pvp.join("/")} · ` +
-      `${t("scanGoalGarrison")} ${codex.referenceFormations.garrison.join("/")}`]
+      `${t("scanGoalGarrison")} ${codex.referenceFormations.garrison.join("/")}`],
+    ["tacticalMatrixTitle", modeLines.join(" · ")],
+    ["tacticalJoinerTitle", t("advisorJoiners")],
+    ["tacticalCounterTitle", t("enemyReportNoSupportedCounter")]
   ];
   blocks.forEach(([titleKey, value]) => {
     const section = document.createElement("section");
@@ -1427,7 +1453,6 @@ function renderBackpackAllocator(snapshot, goal) {
   }
   if (snapshot.demo) {
     warning("backpackDemoOnly");
-    return;
   }
   if (!goal) {
     warning("backpackChooseGoal");
@@ -1687,7 +1712,7 @@ function renderTacticalReadiness() {
   }
   if (snapshot.demo) {
     result.textContent = t("tacticalDemoReadiness");
-    renderBackpackAllocator(snapshot, "");
+    renderBackpackAllocator(snapshot, goal);
     window.refreshUnifiedEvent?.();
     window.refreshTacticalAdvisor?.();
     return;
@@ -1808,19 +1833,51 @@ function updateTacticalFormationSnapshot() {
   window.refreshV15Tools?.();
 }
 
-function loadTacticalDemoSnapshot(demoFields) {
-  detectedData = Object.fromEntries(Object.entries(demoFields || {}).filter(([key]) => DETECTED_FIELD_KEYS.has(key))
-    .map(([key, value]) => [key, key === "audTier" ? String(value) : Number(value)]));
-  detectedStats = {};
-  detectedHeroes = [];
+function loadTacticalDemoSnapshot(sample = {}) {
+  if (isOcrRunning) return false;
+  scanQueue.forEach(item => item?.url && URL.revokeObjectURL(item.url));
+  scanQueue = [];
+  const gallery = document.getElementById("scanGallery");
+  const input = document.getElementById("multiImgInput");
+  const progress = document.getElementById("ocrProgressWrap");
+  if (gallery) gallery.replaceChildren();
+  if (input) input.value = "";
+  if (progress) progress.classList.add("hidden");
+  hideOcrRetryButton();
+
+  const fields = sample.fields && typeof sample.fields === "object" ? sample.fields : sample;
+  detectedData = Object.fromEntries(Object.entries(fields || {}).filter(([key, value]) => {
+    if (!DETECTED_FIELD_KEYS.has(key)) return false;
+    if (key === "audTier") return /^T(?:8|9|10|11)$/.test(String(value));
+    if (STRING_DETECTED_KEYS.has(key)) return window.KINGSHOT_CODEX?.chiefGearRanks.includes(value);
+    return Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 1e12;
+  }).map(([key, value]) => [key, key === "audTier" || STRING_DETECTED_KEYS.has(key) ? String(value) : Number(value)]));
+  const suppliedStats = sample.stats && typeof sample.stats === "object" ? sample.stats : detectedData;
+  detectedStats = Object.fromEntries(Object.entries(suppliedStats).filter(([key, value]) =>
+    Object.hasOwn(COMBAT_STAT_LABELS, key) && Number.isFinite(Number(value)) && Number(value) >= 0)
+    .map(([key, value]) => [key, Number(value)]));
+  detectedHeroes = Array.isArray(sample.heroes) ? sample.heroes.slice(0, 30).map(hero => ({
+    name: typeof hero.name === "string" ? hero.name.trim().slice(0, 40) : "",
+    stars: /^[1-5]$/.test(String(hero.stars || "")) ? String(hero.stars) : "",
+    gear: /^\d{1,3}$/.test(String(hero.gear || "")) ? String(hero.gear) : "",
+    weapon: /^(?:[0-9]|10)$/.test(String(hero.weapon || "")) ? String(hero.weapon) : ""
+  })) : [];
   detectedIsDemo = true;
+  detectedConfidence = {};
+  detectedHeroConfidence = {};
+  correctedDetectedFields.clear();
+  correctedHeroFields.clear();
+  renderScanGallery();
+  renderScanCoverage();
   const summary = document.getElementById("scanSummaryBox");
   if (summary) summary.classList.remove("hidden");
   renderDetectedFields();
   renderHeroFields();
+  document.getElementById("rawOcrOutput")?.replaceChildren();
   persistTacticalSnapshot(true);
   renderTacticalReadiness();
   window.refreshV15Tools?.();
+  return true;
 }
 
 function refreshTacticalScanner() {
@@ -2070,6 +2127,8 @@ function initializeTacticalScanner() {
   if (snapshot) {
     detectedData = snapshot.fields;
     detectedHeroes = snapshot.heroes;
+    detectedStats = Object.fromEntries(Object.entries(snapshot.fields).filter(([key, value]) =>
+      Object.hasOwn(COMBAT_STAT_LABELS, key) && Number.isFinite(value)));
     detectedIsDemo = snapshot.demo;
     const summary = document.getElementById("scanSummaryBox");
     if (summary) summary.classList.remove("hidden");
@@ -2088,4 +2147,5 @@ window.resetTacticalScanner = resetTacticalScanner;
 window.loadTacticalDemoSnapshot = loadTacticalDemoSnapshot;
 window.setTacticalGoal = setTacticalGoal;
 window.readTacticalSnapshot = readTacticalSnapshot;
+window.isTacticalOcrRunning = () => isOcrRunning;
 

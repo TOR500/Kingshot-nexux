@@ -1271,5 +1271,11 @@
   "commanderRoadmapHint": "検証済みの非デモスキャンのみを使用します。完了状況はこのブラウザーに保存されます。",
   "enemyReportPasteLabel": "レポートテキストを貼り付け",
   "enemyReportOcrFailed": "画像を読み取れませんでした。レポートテキストを貼り付けるか、別の画像をお試しください。",
-  "commanderRoadmap30Day": "今後30日間"
+  "commanderRoadmap30Day": "今後30日間",
+  "scanDemoLoad": "⚡ サンプル司令官スキャンを読み込む",
+  "scanDemoDisclosure": "構造化されたデモデータのみを使用します。スクリーンショットのアップロードやOCR処理は行いません。",
+  "scanDemoSampleData": "デモサンプルデータ · OCRではありません",
+  "tacticalMatrixTitle": "モード別の検証済み戦術基準",
+  "tacticalJoinerTitle": "集結参加者のスキルルール",
+  "tacticalCounterTitle": "カウンター相性の根拠"
 }

@@ -16,11 +16,7 @@
     "CavalryAttack", "CavalryDefense", "CavalryHealth", "CavalryLethality",
     "ArcherAttack", "ArcherDefense", "ArcherHealth", "ArcherLethality"
   ];
-  const formationReferences = {
-    bear: { modes: ["bear"], ratio: [10, 10, 80] },
-    solo: { modes: ["pvp"], ratio: [50, 20, 30] },
-    garrison: { modes: ["def"], ratio: [60, 20, 20] }
-  };
+  const formationReferences = root.KINGSHOT_CODEX?.tacticalMatrix?.readiness || {};
 
   function getMode(snapshot) {
     const selected = document.getElementById("wargameCombatMode")?.value ||
@@ -95,10 +91,36 @@
     if (snapshot?.goal && modeSelect && modeSelect.value !== snapshot.goal) modeSelect.value = snapshot.goal;
     target.replaceChildren();
     const brief = getBrief();
-    if (!brief.verified || brief.demo) {
+    if (!brief.verified) {
       const note = document.createElement("p");
-      note.textContent = translate(brief.demo ? "tacticalDemoReadiness" : "tacticalNoVerifiedSnapshot");
+      note.textContent = translate("tacticalNoVerifiedSnapshot");
       target.append(note);
+      return;
+    }
+    if (brief.demo) {
+      const note = document.createElement("p");
+      note.textContent = translate("tacticalDemoReadiness");
+      target.append(note);
+      const list = document.createElement("ul");
+      list.className = "tactical-squad-heroes";
+      brief.snapshot.heroes.slice(0, 5).forEach(hero => {
+        const item = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = hero.name;
+        const details = document.createElement("small");
+        const roles = root.KINGSHOT_CODEX?.heroes.find(entry =>
+          entry.name.toLocaleLowerCase() === hero.name.toLocaleLowerCase())?.roles || [];
+        details.textContent = [
+          hero.stars && `${hero.stars}★`,
+          hero.gear && `${translate("scanHeroGear")}: ${hero.gear}`,
+          hero.weapon && `${translate("scanHeroWeapon")}: ${hero.weapon}`,
+          roles.map(role => translate(role === "garrison" ? "heroMetaGarrison" :
+            role === "leader" ? "bearRoleLeader" : "bearRoleJoiner")).join(" · ")
+        ].filter(Boolean).join(" · ");
+        item.append(name, details);
+        list.append(item);
+      });
+      target.append(list);
       return;
     }
     if (!brief.mode) {
