@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Éléments vérifiés sur les contres",
   "scanRadarNoMode": "Non sélectionné",
   "scanRadarPillarChiefGear": "Équipement du chef",
-  "scanRadarPillarCharms": "Talismans"
+  "scanRadarPillarCharms": "Talismans",
+  "ocrStatTeamDefense": "Défense de l’équipe",
+  "ocrStatTeamLethality": "Létalité de l’équipe",
+  "ocrStatTrainingCapacity": "Capacité maximale d’entraînement",
+  "ocrStatMarchSpeed": "Bonus de vitesse de marche"
 }

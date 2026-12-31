@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "カウンター相性の根拠",
   "scanRadarNoMode": "未選択",
   "scanRadarPillarChiefGear": "市長装備",
-  "scanRadarPillarCharms": "チャーム"
+  "scanRadarPillarCharms": "チャーム",
+  "ocrStatTeamDefense": "部隊防御力",
+  "ocrStatTeamLethality": "部隊殺傷力",
+  "ocrStatTrainingCapacity": "最大訓練数",
+  "ocrStatMarchSpeed": "行軍速度上昇"
 }

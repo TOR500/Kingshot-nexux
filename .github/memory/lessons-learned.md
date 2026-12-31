@@ -30,3 +30,5 @@
 - Klucze radaru używane przez różne moduły muszą istnieć we wszystkich locale; etykiety wyposażenia i talizmanów można zachować spójne z `scanMockChiefGear` i `scanMockCharms`.
 - Makiety tekstu OCR powinny zawierać rzeczywiste podziały wierszy; po przeglądzie wszystkich języków testy z angielskimi asercjami muszą jawnie przywrócić `en`.
 - Test przechwytujący `site-config.js` przez Playwright musi blokować Service Workera, aby konfiguracja nie została pobrana z cache zamiast z trasy testowej.
+- Timeout `Promise.race` nie anuluje inicjalizacji workera OCR; po anulowaniu późno utworzony worker trzeba zakończyć, aby nie nadpisał aktywnej sesji ani nie pozostał w pamięci.
+- Podgląd taktyczny szkicu OCR musi pozostać oznaczony jako niezweryfikowany; eksporty i zapis profilu nadal korzystają wyłącznie z jawnie potwierdzonego snapshotu.

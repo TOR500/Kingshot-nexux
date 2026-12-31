@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "克制对局依据",
   "scanRadarNoMode": "未选择",
   "scanRadarPillarChiefGear": "首领装备",
-  "scanRadarPillarCharms": "护身符"
+  "scanRadarPillarCharms": "护身符",
+  "ocrStatTeamDefense": "队伍防御",
+  "ocrStatTeamLethality": "队伍杀伤力",
+  "ocrStatTrainingCapacity": "最大训练数量",
+  "ocrStatMarchSpeed": "行军速度加成"
 }

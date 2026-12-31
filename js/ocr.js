@@ -8,6 +8,8 @@ let detectedHeroes = [];
 let detectedConfidence = {};
 let detectedHeroConfidence = {};
 let detectedIsDemo = false;
+let scannerHasDraft = false;
+let rosterSelections = new Set();
 let correctedDetectedFields = new Set();
 let correctedHeroFields = new Set();
 let ocrRerunRequested = false;
@@ -58,13 +60,17 @@ const COMBAT_STAT_LABELS = {
   AvailableMarches: "ocrStatAvailableMarches",
   HealingSpeed: "ocrStatHealingSpeed",
   TrainingSpeed: "ocrStatTrainingSpeed",
-  TeamAttack: "ocrStatTeamAttack"
+  TeamAttack: "ocrStatTeamAttack",
+  TeamDefense: "ocrStatTeamDefense",
+  TeamLethality: "ocrStatTeamLethality",
+  TrainingCapacity: "ocrStatTrainingCapacity",
+  MarchSpeed: "ocrStatMarchSpeed"
 };
 const STRING_DETECTED_KEYS = new Set([
   "audTier", "chiefGearSlot1", "chiefGearSlot2", "chiefGearSlot3",
   "chiefGearSlot4", "chiefGearSlot5", "chiefGearSlot6"
 ]);
-const OCR_TIMEOUT_MS = 15000;
+const OCR_TIMEOUT_MS = 7000;
 const OCR_IMAGE_TIMEOUT_MS = 30000;
 const OCR_SCRIPT_URLS = [
   "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
@@ -83,6 +89,7 @@ const OCR_CORE_PATHS = [
 const OCR_LANG_PATHS = ["https://tessdata.projectnaptha.com/4.0.0_best_int/"];
 let ocrWorker = null;
 let ocrWorkerLanguage = "";
+let ocrWorkerGeneration = 0;
 let ocrRetryBtn = null;
 let isOcrRunning = false;
 let ocrCurrentIndex = 0;
@@ -204,7 +211,9 @@ async function initOcrWorker() {
   const language = document.getElementById("ocrLanguage")?.value === "pol" ? "eng+pol" : "eng";
   if (ocrWorker && ocrWorkerLanguage === language) return ocrWorker;
   if (ocrWorker) await resetOcrWorker();
+  const generation = ocrWorkerGeneration;
   await loadOcrEngineFallback();
+  if (generation !== ocrWorkerGeneration) throw new Error("OCR_CANCELLED");
 
   const attempts = [];
   OCR_WORKER_PATHS.forEach(workerPath => {
@@ -218,12 +227,19 @@ async function initOcrWorker() {
 
   let lastError = null;
   for (const options of attempts) {
+    if (generation !== ocrWorkerGeneration) throw new Error("OCR_CANCELLED");
     try {
       const workerPromise = Tesseract.createWorker(language, 1, {
         ...options,
         logger: message => {
           if (message && message.status === "recognizing text") updateOcrProgress(message.progress);
         }
+      }).then(worker => {
+        if (generation !== ocrWorkerGeneration) {
+          Promise.resolve(worker.terminate?.()).catch(() => {});
+          throw new Error("OCR_CANCELLED");
+        }
+        return worker;
       });
       ocrWorker = await withTimeout(workerPromise, OCR_IMAGE_TIMEOUT_MS, "WORKER_TIMEOUT");
       ocrWorkerLanguage = language;
@@ -244,18 +260,15 @@ async function initOcrWorker() {
 }
 
 async function resetOcrWorker() {
-  if (!ocrWorker || typeof ocrWorker.terminate !== "function") {
-    ocrWorker = null;
-    ocrWorkerLanguage = "";
-    return;
-  }
+  ocrWorkerGeneration++;
+  const worker = ocrWorker;
+  ocrWorker = null;
+  ocrWorkerLanguage = "";
+  if (!worker || typeof worker.terminate !== "function") return;
   try {
-    await ocrWorker.terminate();
+    await worker.terminate();
   } catch (error) {
     console.warn("OCR worker reset error:", error);
-  } finally {
-    ocrWorker = null;
-    ocrWorkerLanguage = "";
   }
 }
 
@@ -406,6 +419,21 @@ function renderScanGallery() {
     const img = document.createElement("img");
     img.src = item.url;
     img.alt = item.name;
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "scan-thumb-preview";
+    preview.appendChild(img);
+    preview.addEventListener("click", () => {
+      const dialog = document.getElementById("scanPreview");
+      if (!dialog) return;
+      const image = document.createElement("img");
+      image.src = item.url;
+      image.alt = item.name;
+      dialog.querySelector(".dialog-content").appendChild(image);
+      dialog.addEventListener("close", () => image.remove(), { once: true });
+      dialog.setAttribute("aria-label", item.name);
+      dialog.showModal();
+    });
 
     const title = document.createElement("div");
     title.style.cssText = "font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
@@ -421,15 +449,16 @@ function renderScanGallery() {
     }
 
     const delBtn = document.createElement("button");
-    delBtn.className = "btn-sm danger";
-    delBtn.style.cssText = "width:100%;margin-top:5px;padding:3px";
-    delBtn.textContent = t("scanDelete");
+    delBtn.type = "button";
+    delBtn.className = "btn-sm danger scan-thumb-remove";
+    delBtn.setAttribute("aria-label", `${t("scanDelete")}: ${item.name}`);
+    delBtn.textContent = "✕";
     delBtn.disabled = isOcrRunning;
     delBtn.addEventListener("click", () => {
       removeScanImage(idx);
     });
 
-    div.appendChild(img);
+    div.appendChild(preview);
     div.appendChild(title);
     div.appendChild(status);
     div.appendChild(delBtn);
@@ -439,11 +468,14 @@ function renderScanGallery() {
 
 function removeScanImage(index) {
   if (isOcrRunning || !scanQueue[index]) return;
+  document.getElementById("scanPreview")?.close();
   URL.revokeObjectURL(scanQueue[index].url);
   scanQueue.splice(index, 1);
   detectedData = {};
   detectedStats = {};
   detectedHeroes = [];
+  scannerHasDraft = false;
+  rosterSelections.clear();
   detectedIsDemo = false;
   detectedConfidence = {};
   detectedHeroConfidence = {};
@@ -451,6 +483,7 @@ function removeScanImage(index) {
   correctedHeroFields.clear();
   renderScanGallery();
   renderScanCoverage();
+  renderHeroRoster();
   document.getElementById("scanSummaryBox")?.classList.add("hidden");
   if (scanQueue.length) {
     runMultiOCR();
@@ -528,13 +561,29 @@ function renderOcrConfidence(target, value, edited = false) {
 }
 
 function refreshScannerDraftPreview() {
+  scannerHasDraft = true;
   const goal = document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "";
-  const snapshot = { fields: detectedData, heroes: detectedHeroes, demo: detectedIsDemo };
+  const snapshot = getTacticalPreview();
   renderBackpackAllocator(snapshot, goal);
   renderAccountBottleneckRadar(snapshot, goal);
+  window.refreshTacticalAdvisor?.();
+}
+
+function getTacticalPreview() {
+  if (!scannerHasDraft || detectedIsDemo) return readTacticalSnapshot();
+  const saved = readTacticalSnapshot();
+  return {
+    verified: false, draft: true, demo: false,
+    fields: { ...detectedData },
+    heroes: detectedHeroes.map(hero => ({ ...hero })),
+    goal: document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "",
+    marchMode: saved?.marchMode || "",
+    customFormation: saved?.customFormation || null
+  };
 }
 
 function clearScanQueue() {
+  document.getElementById("scanPreview")?.close();
   scanQueue.forEach(item => {
     if (item && item.url) URL.revokeObjectURL(item.url);
   });
@@ -542,6 +591,8 @@ function clearScanQueue() {
   detectedData = {};
   detectedStats = {};
   detectedHeroes = [];
+  scannerHasDraft = false;
+  rosterSelections.clear();
   detectedIsDemo = false;
   detectedConfidence = {};
   detectedHeroConfidence = {};
@@ -556,6 +607,7 @@ function clearScanQueue() {
   if (progress) progress.classList.add("hidden");
   if (input) input.value = "";
   hideOcrRetryButton();
+  renderHeroRoster();
   renderScanCoverage();
   resetOcrWorker();
   renderTacticalReadiness();
@@ -586,16 +638,17 @@ async function runMultiOCR() {
     pctTxt.textContent = "5%";
 
     try {
-      await withTimeout(initOcrWorker(), OCR_IMAGE_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
+      await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
     } catch (e) {
-      await resetOcrWorker();
-      showOcrErrorWithRetry(tf("scanTimeout", { time: "30s" }));
+      void resetOcrWorker();
+      showOcrErrorWithRetry(t("scanConnectionFailed"));
+      document.getElementById("manualProfileEditor")?.classList.remove("hidden");
       return;
     }
 
     detectedData = {};
     detectedStats = {};
-    detectedHeroes = [];
+    detectedHeroes = detectedHeroes.filter(hero => rosterSelections.has(hero.name));
     detectedIsDemo = false;
     detectedConfidence = {};
     detectedHeroConfidence = {};
@@ -689,6 +742,7 @@ async function runMultiOCR() {
     if (rawOutput) rawOutput.textContent = fullRawText;
     renderDetectedFields();
     renderHeroFields();
+    renderHeroRoster();
     renderScanCoverage();
     const summary = document.getElementById("scanSummaryBox");
     if (summary) summary.classList.remove("hidden");
@@ -715,12 +769,15 @@ async function runMultiOCR() {
 
 function extractNumPattern(text, patterns) {
   for (let i = 0; i < patterns.length; i++) {
-    const spacedPattern = patterns[i].replaceAll("(\\d[\\d,.]*)", "(\\d[\\d\\s,.]*)");
+    const spacedPattern = patterns[i].replaceAll("(\\d[\\d,.]*)", "(\\d(?:[\\d\\s,.]*\\d)?)([KMB]\\b)?");
     const rx = new RegExp(spacedPattern, "i");
     const m = text.match(rx);
     if (m && m[1]) {
-      const clean = parseInt(m[1].replace(/[^0-9]/g, ""), 10);
-      if (!isNaN(clean)) return clean;
+      const raw = m[1].replace(/\s/g, "");
+      const decimal = m[2] && /^[0-9]+[.,][0-9]{1,2}$/.test(raw);
+      const number = decimal ? Number(raw.replace(",", ".")) : Number(raw.replace(/[.,]/g, ""));
+      const clean = Math.round(number * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2]?.toUpperCase()] || 1));
+      if (Number.isFinite(clean)) return clean;
     }
   }
   return null;
@@ -800,14 +857,18 @@ function parseKingshotScreenshot(raw, item) {
     CavalryDefense: ["cavalry defense", "cavalry defence", "defense cavalry", "obrona kawalerii"],
     CavalryHealth: ["cavalry health", "cavalry hp", "zdrowie kawalerii"],
     CavalryLethality: ["cavalry lethality", "lethality cavalry", "zabojczosc kawalerii"],
-    ArcherAttack: ["archer attack", "archer atk", "archer +attack", "atak lucznikow"],
-    ArcherDefense: ["archer defense", "archer defence", "archer +defense", "obrona lucznikow"],
-    ArcherHealth: ["archer health", "archer hp", "zdrowie lucznikow"],
-    ArcherLethality: ["archer lethality", "lethality archer", "zabojczosc lucznikow"],
+    ArcherAttack: ["archer attack", "archer atk", "archer +attack", "marksman attack", "atak lucznikow"],
+    ArcherDefense: ["archer defense", "archer defence", "archer +defense", "marksman defense", "marksman defence", "obrona lucznikow"],
+    ArcherHealth: ["archer health", "archer hp", "marksman health", "zdrowie lucznikow"],
+    ArcherLethality: ["archer lethality", "lethality archer", "marksman lethality", "zabojczosc lucznikow"],
     AvailableMarches: ["available troop deployments", "available marches", "marches available", "available dispatches", "dostepne wyslanie oddzialow"],
     HealingSpeed: ["healing speed", "healing speed bonus", "predkosc leczenia"],
     TrainingSpeed: ["training speed", "troop training speed", "predkosc szkolenia"],
-    TeamAttack: ["team attack", "troop attack", "attack team", "atak druzyny"]
+    TeamAttack: ["team attack", "squad attack", "troop attack", "attack team", "atak druzyny"],
+    TeamDefense: ["team defense", "team defence", "squad defense", "squad defence", "obrona druzyny"],
+    TeamLethality: ["team lethality", "squad lethality", "zabojczosc druzyny"],
+    TrainingCapacity: ["max. training capacity", "max training capacity", "maximum training capacity", "maks. liczba szkolen", "maks liczba szkolen"],
+    MarchSpeed: ["march speed", "march speed boost", "przyspieszenie marszu"]
   };
   detectedStats = { ...detectedStats, ...extractLabeledStats(normalized, statLabels) };
   Object.entries(detectedStats).forEach(([key, value]) => {
@@ -834,8 +895,9 @@ function parseKingshotScreenshot(raw, item) {
   // 1. Governor Charms / Governor Gear
   if (low.includes("charm") || low.includes("chief gear") || low.includes("klejnot") || low.includes("talizman") ||
       low.includes("governor") || low.includes("guide") || low.includes("design") ||
-      low.includes("satin") || low.includes("sekret") || low.includes("alloy") ||
-      low.includes("polish") || low.includes("widget")) {
+      low.includes("satin") || low.includes("satyna") || low.includes("sekret") || low.includes("alloy") ||
+      low.includes("polish") || low.includes("polerski") || low.includes("stop") ||
+      low.includes("projekt") || low.includes("przewodnik") || low.includes("widget")) {
     item.type = t("scanTypeGovernor");
     const charmTroops = [
       ["inf", "(?:infantry|piechot\\w*)"],
@@ -850,13 +912,13 @@ function parseKingshotScreenshot(raw, item) {
       }
     });
     const guides = extractNumPattern(normalized, ["charm\\s*guide[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "guide[s]?[^0-9]{0,10}(\\d[\\d,.]*)", "przewodnik[iow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const designs = extractNumPattern(normalized, ["charm\\s*designs?[^0-9]{0,15}(\\d[\\d,.]*)", "\\bdesigns\\b[^0-9]{0,10}(\\d[\\d,.]*)", "projekt[yow]*[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const designs = extractNumPattern(normalized, ["charm\\s*designs?[^0-9]{0,15}(\\d[\\d,.]*)", "\\bdesigns\\b[^0-9]{0,10}(\\d[\\d,.]*)", "projekt[yow]*\\b(?!\\s+konstrukcyjne)[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const satin = extractNumPattern(normalized, ["satin[^0-9]{0,15}(\\d[\\d,.]*)", "satyna[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const threads = extractNumPattern(normalized, ["thread[s]?[^0-9]{0,15}(\\d[\\d,.]*)", "gilded[^0-9]{0,15}(\\d[\\d,.]*)", "nici[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const vision = extractNumPattern(normalized, ["vision[^0-9]{0,15}(\\d[\\d,.]*)", "artisan[^0-9]{0,15}(\\d[\\d,.]*)", "wizja[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const alloy = extractNumPattern(normalized, ["alloy[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const polish = extractNumPattern(normalized, ["polish[^0-9]{0,15}(\\d[\\d,.]*)"]);
-    const designPlans = extractNumPattern(normalized, ["design\\s*plans?[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const alloy = extractNumPattern(normalized, ["alloy[^0-9]{0,15}(\\d[\\d,.]*)", "\\bstop\\b[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const polish = extractNumPattern(normalized, ["polish[^0-9]{0,15}(\\d[\\d,.]*)", "plyn\\s+polerski[^0-9]{0,15}(\\d[\\d,.]*)"]);
+    const designPlans = extractNumPattern(normalized, ["design\\s*plans?[^0-9]{0,15}(\\d[\\d,.]*)", "projekty?\\s+konstrukcyjne[^0-9]{0,15}(\\d[\\d,.]*)"]);
     const widgets = extractNumPattern(normalized, ["widgets?[^0-9]{0,15}(\\d[\\d,.]*)"]);
     if (guides !== null) detectedData.cGuides = guides;
     if (designs !== null) detectedData.cDesigns = designs;
@@ -1020,7 +1082,7 @@ function renderDetectedFields() {
       label.textContent = t(COMBAT_STAT_LABELS[key] || key);
       const stat = document.createElement("strong");
       stat.textContent = value.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
-        (key === "AvailableMarches" ? "" : "%");
+        (["AvailableMarches", "TrainingCapacity"].includes(key) ? "" : "%");
       line.append(label, stat);
       statsGrid.appendChild(line);
     });
@@ -1082,7 +1144,9 @@ function renderDetectedFields() {
         if (inp.value === "" || !Number.isFinite(parsedValue) || parsedValue < 0) delete detectedStats[k];
         else detectedStats[k] = parsedValue;
         const stat = statsGrid?.querySelector(`[data-stat-key="${k}"] strong`);
-        if (stat) stat.textContent = parsedValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%";
+        if (stat) stat.textContent = Number.isFinite(parsedValue) && inp.value !== "" ?
+          parsedValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
+            (["AvailableMarches", "TrainingCapacity"].includes(k) ? "" : "%") : "—";
       }
       renderOcrConfidence(confidence, detectedConfidence[k], true);
       refreshScannerDraftPreview();
@@ -1327,6 +1391,7 @@ function renderHeroFields() {
         if (type === "number" && value !== "" &&
             (!Number.isInteger(Number(value)) || Number(value) < Number(input.min) || Number(value) > Number(input.max))) return;
         detectedHeroes[index][key] = value;
+        if (key === "name") renderHeroRoster();
         const confidenceKey = `${detectedHeroes[index].name}:${key}`;
         correctedHeroFields.add(confidenceKey);
         renderOcrConfidence(confidence, detectedHeroConfidence[detectedHeroes[index].name]?.[key], true);
@@ -1344,6 +1409,87 @@ function renderHeroFields() {
   });
 }
 
+function renderHeroRoster() {
+  const target = document.getElementById("scanHeroRoster");
+  const details = document.getElementById("scanRosterDetails");
+  if (!target || !details || !window.KINGSHOT_CODEX) return;
+  target.replaceChildren();
+  details.replaceChildren();
+  window.KINGSHOT_CODEX.heroes.forEach(entry => {
+    const hero = detectedHeroes.find(item => item.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase());
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-sm";
+    button.textContent = entry.name;
+    button.setAttribute("aria-pressed", String(Boolean(hero)));
+    button.addEventListener("click", () => {
+      if (detectedIsDemo) {
+        detectedData = {};
+        detectedStats = {};
+        detectedHeroes = [{ name: entry.name, stars: "", gear: "", weapon: "" }];
+        rosterSelections.clear();
+        rosterSelections.add(entry.name);
+      } else if (hero) {
+        detectedHeroes = detectedHeroes.filter(item => item !== hero);
+        rosterSelections.delete(entry.name);
+      } else {
+        if (detectedHeroes.filter(item => item.name).length >= 30) return;
+        const empty = detectedHeroes.find(item => !item.name);
+        const selected = { name: entry.name, stars: "", gear: "", weapon: "" };
+        if (empty) Object.assign(empty, selected);
+        else detectedHeroes.push(selected);
+        rosterSelections.add(entry.name);
+      }
+      detectedIsDemo = false;
+      document.getElementById("scanSummaryBox")?.classList.remove("hidden");
+      renderDetectedFields();
+      renderHeroFields();
+      renderHeroRoster();
+      refreshScannerDraftPreview();
+    });
+    target.appendChild(button);
+    if (!hero) return;
+    const row = document.createElement("div");
+    row.className = "scan-roster-row";
+    const name = document.createElement("strong");
+    name.textContent = entry.name;
+    row.appendChild(name);
+    [["stars", "scanHeroStars", window.KINGSHOT_CODEX.heroStarTiers],
+      ["weapon", "scanHeroWeapon", window.KINGSHOT_CODEX.exclusiveWeaponLevels]].forEach(([key, labelKey, values]) => {
+      const wrapper = document.createElement("div");
+      const label = document.createElement("label");
+      const select = document.createElement("select");
+      select.id = `roster-${entry.name}-${key}`;
+      select.dataset.profileExclude = "true";
+      label.htmlFor = select.id;
+      label.textContent = t(labelKey);
+      select.setAttribute("aria-label", `${entry.name} · ${t(labelKey)}`);
+      const empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "—";
+      select.appendChild(empty);
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = String(value);
+        option.textContent = key === "stars" ? `${value}★` : `+${value}`;
+        select.appendChild(option);
+      });
+      select.value = hero[key];
+      select.addEventListener("change", () => {
+        hero[key] = select.value;
+        rosterSelections.add(entry.name);
+        correctedHeroFields.add(`${entry.name}:${key}`);
+        detectedIsDemo = false;
+        renderHeroFields();
+        refreshScannerDraftPreview();
+      });
+      wrapper.append(label, select);
+      row.appendChild(wrapper);
+    });
+    details.appendChild(row);
+  });
+}
+
 function renderTacticalCodex() {
   const target = document.getElementById("tacticalCodexContent");
   const codex = window.KINGSHOT_CODEX;
@@ -1355,7 +1501,9 @@ function renderTacticalCodex() {
       joiner: "bearRoleJoiner",
       garrison: "heroMetaGarrison"
     }[role])).filter(Boolean);
-    (groups[hero.generation] ||= []).push(roles.length ? `${hero.name} (${roles.join(", ")})` : hero.name);
+    if (hero.generation != null) {
+      (groups[hero.generation] ||= []).push(roles.length ? `${hero.name} (${roles.join(", ")})` : hero.name);
+    }
     return groups;
   }, {});
   const modeLabels = {
@@ -1459,6 +1607,11 @@ function renderBackpackAllocator(snapshot, goal) {
   }
   if (snapshot.demo) {
     warning("backpackDemoOnly");
+  }
+  if (snapshot.draft) {
+    const item = document.createElement("li");
+    item.textContent = t("scanVerificationNote");
+    mistakes.appendChild(item);
   }
   if (!goal) {
     warning("backpackChooseGoal");
@@ -1803,7 +1956,9 @@ function applyVerifiedSnapshot() {
   applyDetectedData();
   const stored = persistTacticalSnapshot();
   if (!stored) showToast(t("stateSaveError"), "error");
+  else scannerHasDraft = false;
   renderTacticalReadiness();
+  if (scannerHasDraft) refreshScannerDraftPreview();
   window.refreshV15Tools?.();
 }
 
@@ -1824,6 +1979,7 @@ function setTacticalGoal(goal) {
   const modeSelect = document.getElementById("wargameCombatMode");
   if (modeSelect) modeSelect.value = goal;
   renderTacticalReadiness();
+  if (scannerHasDraft) refreshScannerDraftPreview();
   window.refreshV15Tools?.();
 }
 
@@ -1869,6 +2025,8 @@ function loadTacticalDemoSnapshot(sample = {}) {
     weapon: /^(?:[0-9]|10)$/.test(String(hero.weapon || "")) ? String(hero.weapon) : ""
   })) : [];
   detectedIsDemo = true;
+  scannerHasDraft = false;
+  rosterSelections.clear();
   detectedConfidence = {};
   detectedHeroConfidence = {};
   correctedDetectedFields.clear();
@@ -1879,6 +2037,7 @@ function loadTacticalDemoSnapshot(sample = {}) {
   if (summary) summary.classList.remove("hidden");
   renderDetectedFields();
   renderHeroFields();
+  renderHeroRoster();
   document.getElementById("rawOcrOutput")?.replaceChildren();
   persistTacticalSnapshot(true);
   renderTacticalReadiness();
@@ -1892,8 +2051,10 @@ function refreshTacticalScanner() {
     renderDetectedFields();
     renderHeroFields();
   }
+  renderHeroRoster();
   renderTacticalCodex();
   renderTacticalReadiness();
+  if (scannerHasDraft) refreshScannerDraftPreview();
   renderAccountProgressDelta();
 }
 
@@ -2144,6 +2305,7 @@ function initializeTacticalScanner() {
   }
   renderAccountProgressDelta();
   renderTacticalCodex();
+  renderHeroRoster();
   renderTacticalReadiness();
 }
 
@@ -2153,5 +2315,6 @@ window.resetTacticalScanner = resetTacticalScanner;
 window.loadTacticalDemoSnapshot = loadTacticalDemoSnapshot;
 window.setTacticalGoal = setTacticalGoal;
 window.readTacticalSnapshot = readTacticalSnapshot;
+window.getTacticalPreview = getTacticalPreview;
 window.isTacticalOcrRunning = () => isOcrRunning;
 

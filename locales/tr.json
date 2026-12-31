@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Karşı eşleşme kanıtları",
   "scanRadarNoMode": "Seçilmedi",
   "scanRadarPillarChiefGear": "Şef Teçhizatı",
-  "scanRadarPillarCharms": "Tılsımlar"
+  "scanRadarPillarCharms": "Tılsımlar",
+  "ocrStatTeamDefense": "Takım savunması",
+  "ocrStatTeamLethality": "Takım ölümcüllüğü",
+  "ocrStatTrainingCapacity": "Azami eğitim kapasitesi",
+  "ocrStatMarchSpeed": "Yürüyüş hızı bonusu"
 }

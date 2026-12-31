@@ -17,7 +17,10 @@
     ["Margot", 4, null, null, []],
     ["Vivian", 5, null, null, []],
     ["Thrud", 5, null, null, []],
-    ["Long Fei", 5, null, null, []]
+    ["Long Fei", 5, null, null, []],
+    ["Saul", null, null, null, []],
+    ["Helga", null, null, null, []],
+    ["Amadeus", null, null, null, []]
   ].map(([name, generation, troop, rarity, roles]) =>
     Object.freeze({ name, generation, troop, rarity, roles: Object.freeze(roles) }));
 

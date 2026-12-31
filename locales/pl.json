@@ -1280,5 +1280,9 @@
   "tacticalCounterTitle": "Potwierdzone dane o kontrach",
   "scanRadarNoMode": "Nie wybrano",
   "scanRadarPillarChiefGear": "Ekwipunek Szefa",
-  "scanRadarPillarCharms": "Talizmany"
+  "scanRadarPillarCharms": "Talizmany",
+  "ocrStatTeamDefense": "Obrona drużyny",
+  "ocrStatTeamLethality": "Zabójczość drużyny",
+  "ocrStatTrainingCapacity": "Maks. liczba szkoleń",
+  "ocrStatMarchSpeed": "Przyspieszenie marszu"
 }

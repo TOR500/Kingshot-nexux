@@ -27,7 +27,7 @@
 
   function buildSquad(snapshot, mode) {
     const codex = root.KINGSHOT_CODEX;
-    if (!snapshot?.verified || snapshot.demo || !codex) return [];
+    if ((!snapshot?.verified && !snapshot?.draft) || snapshot.demo || !codex) return [];
     const seen = new Set();
     const roster = snapshot.heroes.filter(hero => {
       const name = String(hero.name || "").trim();
@@ -53,8 +53,7 @@
     }));
   }
 
-  function getBrief() {
-    const snapshot = root.readTacticalSnapshot?.();
+  function getBrief(snapshot = root.readTacticalSnapshot?.()) {
     const mode = getMode(snapshot);
     const heroes = buildSquad(snapshot, mode);
     const priorities = [...(document.querySelectorAll("#backpackPriorityList li") || [])]
@@ -79,23 +78,30 @@
       priorities,
       firstReview,
       demo: snapshot?.demo === true,
-      verified: snapshot?.verified === true
+      verified: snapshot?.verified === true,
+      draft: snapshot?.draft === true
     };
   }
 
   function renderSquad() {
     const target = document.getElementById("tacticalSquadRecommendation");
     if (!target) return;
-    const snapshot = root.readTacticalSnapshot?.();
+    const snapshot = root.getTacticalPreview?.() || root.readTacticalSnapshot?.();
     const modeSelect = document.getElementById("wargameCombatMode");
     if (snapshot?.goal && modeSelect && modeSelect.value !== snapshot.goal) modeSelect.value = snapshot.goal;
     target.replaceChildren();
-    const brief = getBrief();
-    if (!brief.verified) {
+    const brief = getBrief(snapshot);
+    if (!brief.verified && !brief.draft) {
       const note = document.createElement("p");
       note.textContent = translate("tacticalNoVerifiedSnapshot");
       target.append(note);
       return;
+    }
+    if (brief.draft) {
+      const note = document.createElement("p");
+      note.className = "tactical-squad-caution";
+      note.textContent = translate("scanVerificationNote");
+      target.append(note);
     }
     if (brief.demo) {
       const note = document.createElement("p");
@@ -191,14 +197,19 @@
     const target = document.getElementById("combatReadinessSummary");
     if (!target) return;
     target.replaceChildren();
-    const snapshot = root.readTacticalSnapshot?.();
-    if (!snapshot?.verified) {
+    const snapshot = root.getTacticalPreview?.() || root.readTacticalSnapshot?.();
+    if (!snapshot?.verified && !snapshot?.draft) {
       target.textContent = translate("combatReadinessMissing");
       return;
     }
     if (snapshot.demo) {
       target.textContent = translate("combatReadinessDemo");
       return;
+    }
+    if (snapshot.draft) {
+      const warning = document.createElement("p");
+      warning.textContent = translate("scanVerificationNote");
+      target.append(warning);
     }
     const rosterCount = buildSquad(snapshot, "bear").length;
     const statsCount = combatStatKeys.filter(key =>
@@ -233,11 +244,11 @@
     const heroSelect = document.getElementById("tacticalWhatIfHero");
     const result = document.getElementById("tacticalWhatIfResult");
     if (!rootElement || !heroSelect || !result) return;
-    const snapshot = root.readTacticalSnapshot?.();
+    const snapshot = root.getTacticalPreview?.() || root.readTacticalSnapshot?.();
     const previous = heroSelect.value;
     heroSelect.replaceChildren();
     result.textContent = "";
-    if (!snapshot?.verified) {
+    if (!snapshot?.verified && !snapshot?.draft) {
       result.textContent = translate("apexWhatIfNoSnapshot");
       return;
     }
@@ -261,8 +272,9 @@
     if (button && button.dataset.whatIfBound !== "true") {
       button.dataset.whatIfBound = "true";
       button.addEventListener("click", () => {
-        const liveSnapshot = root.readTacticalSnapshot?.();
-        if (!liveSnapshot?.verified || liveSnapshot.demo) {
+        button.dataset.whatIfActive = "true";
+        const liveSnapshot = root.getTacticalPreview?.() || root.readTacticalSnapshot?.();
+        if ((!liveSnapshot?.verified && !liveSnapshot?.draft) || liveSnapshot.demo) {
           renderWhatIf();
           return;
         }
@@ -287,11 +299,25 @@
         const readiness = document.createElement("p");
         readiness.textContent = translate("apexWhatIfReadinessImpact");
         const priorities = document.createElement("p");
-        const currentPriority = getBrief().priorities[0] || translate("backpackNoAffordableTarget");
+        const currentPriority = getBrief(liveSnapshot).priorities[0] || translate("backpackNoAffordableTarget");
         priorities.textContent = format("apexWhatIfPriorityImpact", { priority: currentPriority });
-        result.replaceChildren(output, readiness, priorities);
+        result.replaceChildren();
+        if (liveSnapshot.draft) {
+          const warning = document.createElement("p");
+          warning.textContent = translate("scanVerificationNote");
+          result.append(warning);
+        }
+        result.append(output, readiness, priorities);
+      });
+      heroSelect.addEventListener("change", () => {
+        if (button.dataset.whatIfActive === "true") button.click();
+      });
+      document.getElementById("tacticalWhatIfChange")?.addEventListener("change", () => {
+        if (button.dataset.whatIfActive === "true") button.click();
       });
     }
+    if (button?.dataset.whatIfActive === "true") button.click();
+    else if (snapshot.draft) result.textContent = translate("scanVerificationNote");
   }
 
   function getFormation(mode) {
@@ -302,9 +328,9 @@
     return "";
   }
 
-  function makeAnswer(kind, question) {
-    const brief = getBrief();
-    if (!brief.verified) return translate("v17AnswerNoSnapshot");
+  function makeAnswer(kind, question, snapshot = root.readTacticalSnapshot?.()) {
+    const brief = getBrief(snapshot);
+    if (!brief.verified && !brief.draft) return translate("v17AnswerNoSnapshot");
     if (brief.demo) return translate("v17AnswerDemo");
     const normalized = String(question || "").toLocaleLowerCase().normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
@@ -312,7 +338,11 @@
       /(bear|trap|niedzwied)/.test(normalized) ? "bear" :
         /(solo|pvp|arena)/.test(normalized) ? "solo" : "");
     const mode = intent === "bear" ? "bear" : intent === "solo" ? "solo" : brief.mode;
-    const parts = [translate("v17AnswerSupported"), `${translate("scanStepGoal")}: ${translate(modeLabels[mode] || "backpackUnknown")}`];
+    const parts = [
+      ...(brief.draft ? [translate("scanVerificationNote")] : []),
+      translate("v17AnswerSupported"),
+      `${translate("scanStepGoal")}: ${translate(modeLabels[mode] || "backpackUnknown")}`
+    ];
     const formation = getFormation(mode);
     if (formation) parts.push(`${translate("battleFormation")}: ${formation}`);
     if (intent === "spend") {
@@ -338,7 +368,7 @@
       solo: "v17QuestionSolo",
       spend: "v17QuestionSpend"
     }[kind] || "v17QuestionBear");
-    output.textContent = makeAnswer(kind, input?.value || "");
+    output.textContent = makeAnswer(kind, input?.value || "", root.getTacticalPreview?.());
     return true;
   }
 
@@ -346,7 +376,7 @@
     event?.preventDefault();
     const input = document.getElementById("wargameQuestion");
     const output = document.getElementById("wargameAnswer");
-    if (output) output.textContent = makeAnswer("", input?.value || "");
+    if (output) output.textContent = makeAnswer("", input?.value || "", root.getTacticalPreview?.());
     return false;
   }
 
@@ -375,7 +405,7 @@
     const answer = document.getElementById("wargameAnswer");
     if (answer?.textContent) {
       const input = document.getElementById("wargameQuestion");
-      answer.textContent = makeAnswer("", input?.value || "");
+      answer.textContent = makeAnswer("", input?.value || "", root.getTacticalPreview?.());
     }
     root.refreshCommanderCard?.();
   }
