@@ -662,25 +662,14 @@ function rallySyncOrderText(data) {
   return `⚔️ ${t(RALLY_SYNC_MODE_LABELS[data.mode])} · ${t("battleFormation")}: ${data.ratio.join("/")} · ${data.heroes.join(", ")}`;
 }
 
-async function copyRallySyncOrder(discord = false) {
+async function copyRallySyncOrder() {
   const data = currentRallySyncData();
   if (!data) {
     showToast(t("rallySyncInvalid"), "error");
     return;
   }
-  let text = rallySyncOrderText(data);
-  if (discord) {
-    const brief = window.TacticalAdvisor?.getBrief?.();
-    const lines = [
-      `${t("scanStepGoal")}: ${t(RALLY_SYNC_MODE_LABELS[data.mode])}`,
-      `${t("battleFormation")}: ${data.ratio.join("/")}`,
-      `${t("v17SquadTitle")}: ${data.heroes.join(", ")}`,
-      `${t("v17TopPriorities")}: ${brief?.verified && !brief.demo ?
-        (brief.priorities.join(" | ") || t("backpackNoAffordableTarget")) : t("v17AnswerNoSnapshot")}`
-    ];
-    text = lines.join("\n");
-  }
-  if (Array.from(text).length > 240 && !discord) {
+  const text = rallySyncOrderText(data);
+  if (Array.from(text).length > 240) {
     showToast(t("rallySyncInvalid"), "error");
     return;
   }

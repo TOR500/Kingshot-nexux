@@ -929,7 +929,7 @@
 
   function shareText() {
     const { root, snapshot, demo } = buildBriefing({ demo: demoVisible });
-    const tacticalLines = window.TacticalAdvisor?.getDiscordLines() || [];
+    const tacticalLines = window.TacticalAdvisor?.getTacticalReportLines() || [];
     if (demo) return [
       window.SITE_CONFIG?.brand || "TITAN NEXUS",
       root.innerText || root.textContent || "",
