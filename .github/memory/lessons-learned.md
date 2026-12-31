@@ -32,3 +32,4 @@
 - Test przechwytujący `site-config.js` przez Playwright musi blokować Service Workera, aby konfiguracja nie została pobrana z cache zamiast z trasy testowej.
 - Timeout `Promise.race` nie anuluje inicjalizacji workera OCR; po anulowaniu późno utworzony worker trzeba zakończyć, aby nie nadpisał aktywnej sesji ani nie pozostał w pamięci.
 - Podgląd taktyczny szkicu OCR musi pozostać oznaczony jako niezweryfikowany; eksporty i zapis profilu nadal korzystają wyłącznie z jawnie potwierdzonego snapshotu.
+- W sesjach agenta nie uruchamiaj lokalnie `npx playwright`; Playwright uruchamia GitHub Actions po commicie. Lokalne sprawdzenia ogranicz do `node scripts/validate-game-math.js`, `node scripts/audit-ux-clarity.js` i `node scripts/i18n-sync.js --check`.

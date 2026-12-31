@@ -141,6 +141,58 @@ test("OCR recognizes Polish and English tactical stat labels and decimal separat
   expect(result.english.cDesigns).toBeUndefined();
 });
 
+test("OCR recognizes Latin-script combat labels and preserves mixed numeric formats", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(() => {
+    detectedData = {};
+    detectedStats = {};
+    [
+      "Infanterie Angriff 362,2%",
+      "Attaque Infanterie 363.3%",
+      "Caballería Ataque 364,4%",
+      "Defesa Cavalaria 365.5%",
+      "Salute Fanteria 366,6%",
+      "Piyade Sağlık 367.7%",
+      "Serangan Kavaleri 368,8%"
+    ].forEach(line => parseKingshotScreenshot(line, {}));
+    return {
+      stats: { ...detectedData },
+      tokens: extractOcrNumericTokens("362,2% 1.25K 2,5M ３,５B ٣٦٢,٢%")
+        .map(token => ({ raw: token.raw, value: token.value, percent: token.percent }))
+    };
+  });
+  expect(result.stats).toMatchObject({
+    InfantryAttack: 363.3,
+    CavalryAttack: 368.8,
+    CavalryDefense: 365.5,
+    InfantryHealth: 367.7
+  });
+  expect(result.tokens.map(token => token.value)).toEqual([362.2, 1250, 2500000, 3500000000, 362.2]);
+  expect(result.tokens[0].percent).toBe(true);
+});
+
+test("unlabelled screenshot number chips assign values without bypassing review", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  await page.evaluate(() => {
+    detectedData = {};
+    detectedStats = {};
+    scannerHasDraft = false;
+    scanQueue = [{
+      name: "combat.png",
+      url: "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+      showNumericTokens: true,
+      numericTokens: extractOcrNumericTokens("362,2%")
+    }];
+    renderScanGallery();
+  });
+  await page.locator("#scanGallery .scan-fallback-values select").selectOption("InfantryAttack");
+  await page.locator("#scanGallery .scan-value-chip").click();
+  expect(await page.evaluate(() => detectedData.InfantryAttack)).toBe(362.2);
+  expect(await page.evaluate(() => scannerHasDraft)).toBe(true);
+  await expect(page.locator("#scanSummaryBox")).toBeVisible();
+  await expect(page.locator("#scanGallery .scan-value-chip")).toBeDisabled();
+});
+
 test("roster edits immediately update draft squad and what-if without saving unverified data", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   await page.locator('[data-tactical-mode="solo"]').click();
