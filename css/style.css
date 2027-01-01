@@ -301,7 +301,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   #tab-scanner input, #tab-scanner textarea, #tab-scanner select, #tab-scanner button {
     scroll-margin-block: 24px calc(220px + env(safe-area-inset-bottom));
   }
-  .scanner-thumb-actions { margin-top: 16px; }
+  .scanner-thumb-actions { margin-top: 16px; pointer-events: none; }
   .scanner-thumb-actions button { flex-basis: 90px; font-size: 12px; pointer-events: auto; }
 }
 .scan-bottleneck > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
