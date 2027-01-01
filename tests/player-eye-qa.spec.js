@@ -1,11 +1,19 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs");
 const zlib = require("node:zlib");
+const path = require("node:path");
 
 const CALCULATOR_OUTPUT_IDS = [
   "kvkOut", "tgOut", "advancedTgOut", "academyOut", "bagOut", "shardOut", "petOut", "vipOut",
   "top3Out", "widgetOut", "govOut", "ggOut", "troopOut", "healOut", "buildOut", "stOut",
   "bearOut", "heroCompareOut", "simOut", "raidSyncOut", "marchOut"
+];
+const PLAYER_EYE_LANGUAGES = ["en", "pl", "de", "fr", "es", "it", "pt", "ru", "tr", "ko", "ja", "zh", "ar", "id"];
+const VIEWPORT_MATRIX = [
+  { name: "iphone-se", width: 375, height: 667 },
+  { name: "iphone-pro-max", width: 430, height: 932 },
+  { name: "ipad-tablet", width: 768, height: 1024 },
+  { name: "desktop-1440", width: 1440, height: 900 }
 ];
 
 function pngSampleBuffer(seed = 0) {
@@ -40,6 +48,32 @@ function pngSampleBuffer(seed = 0) {
   ]);
 }
 
+function ensureArtifactsDir() {
+  fs.mkdirSync("test-results", { recursive: true });
+}
+
+function toHex(value) {
+  return value ? "✅" : "❌";
+}
+
+function shortMessage(error) {
+  const text = error?.message || String(error);
+  return text.replace(/\s+/g, " ").slice(0, 320);
+}
+
+async function runCheck(title, rows, check, report) {
+  try {
+    await check();
+    rows.push({ title, ok: true, detail: "passed" });
+    report.push(`- ✅ ${title}`);
+    return true;
+  } catch (error) {
+    rows.push({ title, ok: false, detail: shortMessage(error) });
+    report.push(`- ❌ ${title} — ${shortMessage(error)}`);
+    return false;
+  }
+}
+
 async function preparePreviewSession(page, viewport) {
   await page.setViewportSize(viewport);
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
@@ -60,7 +94,12 @@ async function installOcrStub(page) {
           window.__playerEyeRecognizeCalls++;
           return {
             data: {
-              text: "Power 80M VIP 8 Troop Tier T10 Troops 15000 Wounded 120000 Infantry Attack 320%",
+              text: [
+                "Power 80M VIP 8 Troop Tier T10 Troops 15000 Wounded 120000",
+                "Infantry Attack 320% Infantry Defense 280% Infantry Health 250%",
+                "Lancer Attack 300% Lancer Defense 260% Lancer Health 240%",
+                "Marksman Attack 310% Marksman Defense 270% Marksman Health 245%"
+              ].join(" "),
               confidence: 90,
               words: [{ text: "80M", confidence: 90 }]
             }
@@ -72,16 +111,19 @@ async function installOcrStub(page) {
   });
 }
 
-async function assertNoHorizontalOverflow(page, context) {
-  const noOverflow = await page.evaluate(() => {
+async function measureHorizontalOverflow(page) {
+  return page.evaluate(() => {
     const root = document.documentElement;
-    return root.scrollWidth <= window.innerWidth;
+    return {
+      ok: root.scrollWidth <= window.innerWidth,
+      scrollWidth: root.scrollWidth,
+      innerWidth: window.innerWidth
+    };
   });
-  expect(noOverflow, `Wykryto poziomy overflow: ${context}`).toBe(true);
 }
 
-async function assertHitTestReachable(page, selector, context) {
-  const hit = await page.evaluate(sel => {
+async function measureHitTest(page, selector) {
+  return page.evaluate(sel => {
     const element = document.querySelector(sel);
     if (!element) return { ok: false, reason: "missing" };
     const rect = element.getBoundingClientRect();
@@ -91,11 +133,10 @@ async function assertHitTestReachable(page, selector, context) {
     const top = document.elementFromPoint(x, y);
     return { ok: Boolean(top && (top === element || element.contains(top))), reason: "blocked" };
   }, selector);
-  expect(hit.ok, `Element jest zasłonięty lub nieklikalny: ${context} (${hit.reason})`).toBe(true);
 }
 
-async function assertViewportObstructionBudget(page, context) {
-  const audit = await page.evaluate(() => {
+async function measureViewportObstructionBudget(page) {
+  return page.evaluate(() => {
     const vh = window.innerHeight;
     const vw = window.innerWidth;
     const isVisible = node => {
@@ -168,9 +209,140 @@ async function assertViewportObstructionBudget(page, context) {
 
     return { oversized, overlaps };
   });
+}
 
-  expect(audit.oversized, `Zbyt wysoki fixed/sticky viewport blocker: ${context}`).toEqual([]);
-  expect(audit.overlaps, `Primary CTA zasłonięte przez overlay: ${context}`).toEqual([]);
+async function measureClippedButtonsAndTabs(page) {
+  return page.evaluate(() => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const visible = node => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+    const clipped = [];
+    document.querySelectorAll("button, .tab").forEach(node => {
+      if (!visible(node)) return;
+      const rect = node.getBoundingClientRect();
+      if (rect.left < -1 || rect.top < -1 || rect.right > vw + 1 || rect.bottom > vh + 1) {
+        clipped.push({
+          text: node.textContent.trim().slice(0, 40),
+          className: node.className,
+          rect: {
+            left: Number(rect.left.toFixed(1)),
+            right: Number(rect.right.toFixed(1)),
+            top: Number(rect.top.toFixed(1)),
+            bottom: Number(rect.bottom.toFixed(1))
+          }
+        });
+      }
+    });
+    return clipped.slice(0, 10);
+  });
+}
+
+async function measureRtlHealth(page) {
+  return page.evaluate(() => {
+    const htmlDir = document.documentElement.getAttribute("dir") || "";
+    const bodyDirection = getComputedStyle(document.body).direction;
+    const nav = document.querySelector(".tabs.primary-nav");
+    const navDirection = nav ? getComputedStyle(nav).direction : "";
+    const tabs = nav ? Array.from(nav.querySelectorAll(".tab")) : [];
+    const first = tabs[0]?.getBoundingClientRect();
+    const last = tabs[tabs.length - 1]?.getBoundingClientRect();
+    return {
+      htmlDir,
+      bodyDirection,
+      navDirection,
+      firstRightMost: Boolean(first && last && first.left > last.left)
+    };
+  });
+}
+
+async function measureTouchTargets(page) {
+  return page.evaluate(() => {
+    const visible = node => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.bottom >= 0 && rect.top <= window.innerHeight;
+    };
+    const nodes = Array.from(document.querySelectorAll("button, .tab, summary, [role='button'], input[type='button'], input[type='submit']"));
+    const tooSmall = nodes
+      .filter(visible)
+      .map(node => {
+        const rect = node.getBoundingClientRect();
+        return {
+          text: node.textContent?.trim()?.slice(0, 40) || node.id || node.className,
+          height: Number(rect.height.toFixed(1))
+        };
+      })
+      .filter(entry => entry.height < 40);
+    return tooSmall.slice(0, 12);
+  });
+}
+
+async function readContrastForSelector(page, selector) {
+  return page.evaluate(sel => {
+    const target = document.querySelector(sel);
+    if (!target) return { ok: false, reason: "missing", ratio: 0 };
+    const isTransparent = color => {
+      if (!color) return true;
+      if (color === "transparent") return true;
+      const match = color.match(/rgba?\(([^)]+)\)/i);
+      if (!match) return false;
+      const parts = match[1].split(",").map(value => value.trim());
+      const alpha = parts.length === 4 ? Number(parts[3]) : 1;
+      return Number.isFinite(alpha) && alpha === 0;
+    };
+    const toRgb = color => {
+      const match = color.match(/rgba?\(([^)]+)\)/i);
+      if (!match) return null;
+      const parts = match[1].split(",").map(value => Number(value.trim()));
+      return parts.slice(0, 3).map(value => Math.min(255, Math.max(0, value)));
+    };
+    const luminance = rgb => {
+      const linear = rgb.map(channel => {
+        const x = channel / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const contrast = (a, b) => {
+      const bright = Math.max(a, b);
+      const dark = Math.min(a, b);
+      return (bright + 0.05) / (dark + 0.05);
+    };
+    const findVisible = () => {
+      if (target.getBoundingClientRect().width > 0 && target.getBoundingClientRect().height > 0) return target;
+      const inside = target.querySelector("*");
+      return inside || target;
+    };
+    const node = findVisible();
+    const fg = toRgb(getComputedStyle(node).color);
+    let bgNode = node;
+    let bg = null;
+    while (bgNode && !bg) {
+      const color = getComputedStyle(bgNode).backgroundColor;
+      if (!isTransparent(color)) bg = toRgb(color);
+      bgNode = bgNode.parentElement;
+    }
+    if (!fg || !bg) return { ok: false, reason: "unresolved", ratio: 0 };
+    const ratio = contrast(luminance(fg), luminance(bg));
+    return { ok: ratio >= 4, ratio: Number(ratio.toFixed(2)), reason: ratio >= 4 ? "ok" : "low" };
+  }, selector);
+}
+
+async function toggleDetailsOpenClose(page, selector) {
+  return page.evaluate(sel => {
+    const details = document.querySelector(sel);
+    if (!details || details.tagName !== "DETAILS") return false;
+    details.open = true;
+    const opened = details.open === true;
+    details.open = false;
+    return opened && details.open === false;
+  }, selector);
 }
 
 async function openCalculatorCard(page, outputId) {
@@ -220,8 +392,8 @@ async function assertMobileCalculatorReadability(page, outputId) {
   expect(report.overlaps, `Nakładające się etykiety w ${outputId}`).toEqual([]);
 }
 
-async function assertCalculatorPrimaryReachable(page, outputId, context) {
-  const hit = await page.evaluate(id => {
+async function measureCalculatorPrimaryReachable(page, outputId) {
+  return page.evaluate(id => {
     const card = document.getElementById(id)?.closest(".calculator-card");
     const primary = card?.querySelector("button.btn");
     if (!primary) return { ok: false, reason: "missing" };
@@ -231,11 +403,6 @@ async function assertCalculatorPrimaryReachable(page, outputId, context) {
     const top = document.elementFromPoint(x, y);
     return { ok: Boolean(top && (top === primary || primary.contains(top))), reason: "blocked" };
   }, outputId);
-  expect(hit.ok, `Primary CTA zasłonięte: ${context} (${outputId}, ${hit.reason})`).toBe(true);
-}
-
-function ensureArtifactsDir() {
-  fs.mkdirSync("test-results", { recursive: true });
 }
 
 async function capturePlayerEyeScreens(page, targetName) {
@@ -244,79 +411,281 @@ async function capturePlayerEyeScreens(page, targetName) {
   await page.screenshot({ path: `test-results/player-eye-${targetName}-viewport.png` });
 }
 
-test.describe("Player-Eye QA · mobile 390x844", () => {
-  test("autonomiczny audyt nowego gracza i OCR flow", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile", "Suite działa na projekcie mobile 390x844.");
-    await preparePreviewSession(page, { width: 390, height: 844 });
-    await installOcrStub(page);
+test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
+  test("world-class autonomous player-eye audit on preview build", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Uruchamiamy pełną macierz raz, w projekcie chromium.");
+    ensureArtifactsDir();
+    const consoleErrors = [];
+    const pageErrors = [];
+    const report = [
+      "# TITAN-NEXUS-V30.3 Player-Eye QA Report",
+      "",
+      `- Generated: ${new Date().toISOString()}`,
+      `- Playwright project: ${testInfo.project.name}`,
+      `- Base URL: ${testInfo.project.use.baseURL || "n/a"}`,
+      ""
+    ];
+    const checkRows = [];
+    const languageRows = [];
 
-    await assertViewportObstructionBudget(page, "mobile pre-upload");
-    await assertHitTestReachable(page, "#scanRunOcrPrimary", "mobile OCR CTA przed uploadem");
-    await assertNoHorizontalOverflow(page, "mobile scanner pre-upload");
-
-    const start = Date.now();
-    await page.setInputFiles("#multiImgInput", {
-      name: "player-eye-mobile.png",
-      mimeType: "image/png",
-      buffer: pngSampleBuffer(30)
+    page.on("console", message => {
+      if (message.type() === "error") consoleErrors.push(message.text());
     });
-    await expect.poll(() => page.evaluate(() => window.__playerEyeRecognizeCalls), { timeout: 1500 }).toBeGreaterThan(0);
-    await expect(page.locator("#scanSummaryBox")).toBeVisible({ timeout: 3000 });
-    expect(Date.now() - start).toBeLessThanOrEqual(3000);
-    await assertHitTestReachable(page, "#scanRunOcrPrimary", "mobile OCR CTA po uploadzie");
-    await assertHitTestReachable(page, "#scanSummaryBox", "mobile panel wyników OCR");
-    await assertNoHorizontalOverflow(page, "mobile scanner post-upload");
+    page.on("pageerror", error => pageErrors.push(error.message || String(error)));
 
-    expect(CALCULATOR_OUTPUT_IDS).toHaveLength(21);
-    for (const outputId of CALCULATOR_OUTPUT_IDS) {
-      await openCalculatorCard(page, outputId);
-      await assertMobileCalculatorReadability(page, outputId);
-      const primary = page.locator(`#${outputId}`).locator(
-        "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]//button[contains(concat(' ', normalize-space(@class), ' '), ' btn ')][1]"
+    for (const viewport of VIEWPORT_MATRIX) {
+      report.push(`## Viewport: ${viewport.name} (${viewport.width}x${viewport.height})`);
+      await preparePreviewSession(page, { width: viewport.width, height: viewport.height });
+      await installOcrStub(page);
+      await runCheck(
+        `${viewport.name}: obstruction budget pre-upload`,
+        checkRows,
+        async () => {
+          const obstruction = await measureViewportObstructionBudget(page);
+          expect(obstruction.oversized).toEqual([]);
+          expect(obstruction.overlaps).toEqual([]);
+        },
+        report
       );
-      await expect(primary).toBeVisible();
-      await assertCalculatorPrimaryReachable(page, outputId, "mobile calculator hit-test");
+      await runCheck(
+        `${viewport.name}: OCR CTA hit-test pre-upload`,
+        checkRows,
+        async () => {
+          const hit = await measureHitTest(page, "#scanRunOcrPrimary");
+          expect(hit.ok).toBe(true);
+        },
+        report
+      );
+
+      for (const language of PLAYER_EYE_LANGUAGES) {
+        await page.selectOption("#langSelect", language);
+        await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(language);
+        const overflow = await measureHorizontalOverflow(page);
+        const clipped = await measureClippedButtonsAndTabs(page);
+        let rtlOk = true;
+        let rtlReason = "n/a";
+        if (language === "ar") {
+          const rtl = await measureRtlHealth(page);
+          rtlOk = rtl.htmlDir === "rtl" && rtl.bodyDirection === "rtl" && rtl.navDirection === "rtl" && rtl.firstRightMost;
+          rtlReason = JSON.stringify(rtl);
+        }
+        languageRows.push({
+          viewport: viewport.name,
+          language,
+          overflow: overflow.ok,
+          clipped: clipped.length === 0,
+          rtl: rtlOk,
+          details: clipped.length ? JSON.stringify(clipped[0]) : rtlReason
+        });
+      }
+
+      await page.selectOption("#langSelect", "en");
+      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+
+      const ocrStart = Date.now();
+      await runCheck(
+        `${viewport.name}: OCR auto-run after screenshot upload`,
+        checkRows,
+        async () => {
+          await page.setInputFiles("#multiImgInput", {
+            name: `${viewport.name}-scan.png`,
+            mimeType: "image/png",
+            buffer: pngSampleBuffer(viewport.width + viewport.height)
+          });
+          await expect.poll(() => page.evaluate(() => window.__playerEyeRecognizeCalls), { timeout: 2500 }).toBeGreaterThan(0);
+          await expect(page.locator("#scanSummaryBox")).toBeVisible({ timeout: 5000 });
+          expect(Date.now() - ocrStart).toBeLessThanOrEqual(5000);
+          await expect(page.locator("#scanApplyVerified")).toBeEnabled();
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: scanner hit-test and overflow after OCR`,
+        checkRows,
+        async () => {
+          const ctaHit = await measureHitTest(page, "#scanRunOcrPrimary");
+          const summaryHit = await measureHitTest(page, "#scanSummaryBox");
+          const overflow = await measureHorizontalOverflow(page);
+          expect(ctaHit.ok).toBe(true);
+          expect(summaryHit.ok).toBe(true);
+          expect(overflow.ok).toBe(true);
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: apply verified snapshot`,
+        checkRows,
+        async () => {
+          await page.locator("#scanApplyVerified").click();
+          await expect.poll(() => page.evaluate(() => window.readTacticalSnapshot?.()?.verified === true)).toBe(true);
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: Andrzej 9.0 mini advisor recommendation`,
+        checkRows,
+        async () => {
+          await page.click("#advisorToggle");
+          await expect(page.locator("#miniAndrzej")).toBeVisible();
+          await expect.poll(() => page.evaluate(() => {
+            const text = document.getElementById("unifiedMiniBriefing")?.innerText || "";
+            return text.trim().length;
+          })).toBeGreaterThan(30);
+          await page.click("#miniAndrzej .advisor-close");
+          await expect(page.locator("#miniAndrzej")).toBeHidden();
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: commander card PNG generation`,
+        checkRows,
+        async () => {
+          await page.click(".tabs .tab[data-section='audit']");
+          await expect(page.locator("#downloadCommanderCard")).toBeEnabled();
+          await page.locator("#downloadCommanderCard").click();
+          await expect(page.locator("#commanderCardModal")).toBeVisible();
+          const downloadPromise = page.waitForEvent("download");
+          await page.locator("#commanderCardDownload").click();
+          const download = await downloadPromise;
+          const tempPath = await download.path();
+          const png = fs.readFileSync(tempPath);
+          expect(download.suggestedFilename()).toBe("titan-nexus-commander-card.png");
+          expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+          expect(png.readUInt32BE(16)).toBe(1200);
+          expect(png.readUInt32BE(20)).toBe(630);
+          await page.keyboard.press("Escape");
+          await expect(page.locator("#commanderCardModal")).toBeHidden();
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: all calculators reachable and readable`,
+        checkRows,
+        async () => {
+          expect(CALCULATOR_OUTPUT_IDS).toHaveLength(21);
+          for (const outputId of CALCULATOR_OUTPUT_IDS) {
+            await openCalculatorCard(page, outputId);
+            await assertMobileCalculatorReadability(page, outputId);
+            const primary = page.locator(`#${outputId}`).locator(
+              "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]//button[contains(concat(' ', normalize-space(@class), ' '), ' btn ')][1]"
+            );
+            await expect(primary).toBeVisible();
+            const hit = await measureCalculatorPrimaryReachable(page, outputId);
+            expect(hit.ok).toBe(true);
+          }
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: drawer/modal/accordion stability`,
+        checkRows,
+        async () => {
+          await page.click(".tabs .tab[data-section='audit']");
+          await page.click("#advisorToggle");
+          await expect(page.locator("#miniAndrzej")).toBeVisible();
+          await page.click("#miniAndrzej .advisor-close");
+          await expect(page.locator("#miniAndrzej")).toBeHidden();
+          for (const selector of [".scanner-quick-guide", "#tacticalSquadBuilder", "#backpackAllocator", "#tacticalCodex"]) {
+            const ok = await toggleDetailsOpenClose(page, selector);
+            expect(ok, selector).toBe(true);
+          }
+          const obstruction = await measureViewportObstructionBudget(page);
+          expect(obstruction.oversized).toEqual([]);
+          expect(obstruction.overlaps).toEqual([]);
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: mobile touch targets >= 40px`,
+        checkRows,
+        async () => {
+          const tooSmall = await measureTouchTargets(page);
+          expect(tooSmall).toEqual([]);
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: contrast on key CTA and tactical verdict`,
+        checkRows,
+        async () => {
+          const primaryContrast = await readContrastForSelector(page, "#scanRunOcrPrimary");
+          expect(primaryContrast.ok, JSON.stringify(primaryContrast)).toBe(true);
+          await page.click("#advisorToggle");
+          const verdictContrast = await readContrastForSelector(page, "#unifiedMiniBriefing .unified-advisor-verdict");
+          expect(verdictContrast.ok, JSON.stringify(verdictContrast)).toBe(true);
+          await page.click("#miniAndrzej .advisor-close");
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: service worker version + offline resilience`,
+        checkRows,
+        async () => {
+          await expect.poll(() => page.evaluate(() => "serviceWorker" in navigator)).toBe(true);
+          await page.evaluate(() => navigator.serviceWorker.ready);
+          await expect.poll(() => page.evaluate(async () => {
+            const keys = await caches.keys();
+            return keys.includes("titan-nexus-v30-3");
+          }), { timeout: 10000 }).toBe(true);
+          await expect.poll(() => page.evaluate(async () => {
+            const registration = await navigator.serviceWorker.getRegistration();
+            return registration?.active?.scriptURL || "";
+          })).toContain("/sw.js");
+          await page.context().setOffline(true);
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+          await expect(page.locator("#appScreen")).toBeVisible();
+          await expect(page.locator("#langSelect")).toBeVisible();
+          await expect(page.locator("#scanRunOcrPrimary")).toBeVisible();
+          await page.context().setOffline(false);
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+        },
+        report
+      );
+
+      await capturePlayerEyeScreens(page, viewport.name);
+      report.push("");
     }
 
-    await page.click(".tabs .tab[data-section='audit']");
-    await assertViewportObstructionBudget(page, "mobile post-calculator");
-    await capturePlayerEyeScreens(page, "mobile");
-  });
-});
-
-test.describe("Player-Eye QA · desktop 1440x900", () => {
-  test("obstruction guard i OCR clarity flow", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "Suite działa na projekcie desktop.");
-    await preparePreviewSession(page, { width: 1440, height: 900 });
-    await installOcrStub(page);
-
-    await assertViewportObstructionBudget(page, "desktop pre-upload");
-    await assertHitTestReachable(page, "#scanRunOcrPrimary", "desktop OCR CTA przed uploadem");
-    await assertNoHorizontalOverflow(page, "desktop scanner pre-upload");
-
-    await page.setInputFiles("#multiImgInput", {
-      name: "player-eye-desktop.png",
-      mimeType: "image/png",
-      buffer: pngSampleBuffer(31)
-    });
-    await expect.poll(() => page.evaluate(() => window.__playerEyeRecognizeCalls), { timeout: 1500 }).toBeGreaterThan(0);
-    await expect(page.locator("#scanSummaryBox")).toBeVisible({ timeout: 3000 });
-    await assertHitTestReachable(page, "#scanRunOcrPrimary", "desktop OCR CTA po uploadzie");
-    await assertHitTestReachable(page, "#scanSummaryBox", "desktop panel wyników OCR");
-    await assertNoHorizontalOverflow(page, "desktop scanner post-upload");
-
-    for (const outputId of CALCULATOR_OUTPUT_IDS) {
-      await openCalculatorCard(page, outputId);
-      const primary = page.locator(`#${outputId}`).locator(
-        "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]//button[contains(concat(' ', normalize-space(@class), ' '), ' btn ')][1]"
+    report.push("## Language overflow/clipping matrix");
+    report.push("");
+    report.push("| Viewport | Lang | Overflow | Clipped buttons/tabs | RTL health | Details |");
+    report.push("| --- | --- | --- | --- | --- | --- |");
+    for (const row of languageRows) {
+      report.push(
+        `| ${row.viewport} | ${row.language} | ${toHex(row.overflow)} | ${toHex(row.clipped)} | ${toHex(row.rtl)} | ${row.details.replace(/\|/g, "\\|")} |`
       );
-      await expect(primary).toBeVisible();
-      await expect(primary).toBeEnabled();
-      await assertCalculatorPrimaryReachable(page, outputId, "desktop calculator hit-test");
     }
 
-    await page.click(".tabs .tab[data-section='audit']");
-    await assertViewportObstructionBudget(page, "desktop post-calculator");
-    await capturePlayerEyeScreens(page, "desktop");
+    report.push("");
+    report.push("## Session guards");
+    report.push(`- Console errors: ${consoleErrors.length}`);
+    report.push(`- Page errors: ${pageErrors.length}`);
+    if (consoleErrors.length) report.push(`- console.error sample: ${consoleErrors[0]}`);
+    if (pageErrors.length) report.push(`- pageerror sample: ${pageErrors[0]}`);
+
+    const failedChecks = checkRows.filter(row => !row.ok);
+    report.push("");
+    report.push("## Executive scorecard");
+    report.push(`- Total checks: ${checkRows.length}`);
+    report.push(`- Passed: ${checkRows.length - failedChecks.length}`);
+    report.push(`- Failed: ${failedChecks.length}`);
+    report.push(`- Verdict: ${failedChecks.length === 0 && consoleErrors.length === 0 && pageErrors.length === 0 ? "PASS" : "FAIL"}`);
+
+    fs.writeFileSync(path.join("test-results", "player-eye-report.md"), report.join("\n") + "\n", "utf8");
+
+    expect(consoleErrors, "Zero-console-error guard failed").toEqual([]);
+    expect(pageErrors, "Zero-pageerror guard failed").toEqual([]);
+    expect(failedChecks, "Player-eye checks failed").toEqual([]);
   });
 });

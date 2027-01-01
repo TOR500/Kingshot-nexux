@@ -44,6 +44,7 @@ Rejestr selektorów i modeli kalkulatorów jest w `.github/memory/calculator-spe
 - Wyniki przedstawiaj czytelnie, prostym językiem i z wyraźnym wyróżnieniem podsumowania.
 - Przy każdej zmianie UI lub kalkulatora stosuj automatycznie standardy i zakres audytu `.github/agents/product-designer.md` (Product Designer & Market Benchmark Critic), bez wymagania dodatkowych wskazówek od użytkownika.
 - **Player-Eye UX Critic (reguła stała):** przed zakończeniem każdego zadania UI/UX wykonaj audyt z perspektywy nowego gracza mobilnego: zero blokujących sticky/fixed overlayów, natychmiastowy feedback OCR po dodaniu zrzutu, krystalicznie jasny przepływ 3 kroków i brak wizualnego clutteru.
+- **TITAN-NEXUS-V30.3 (reguła permanentna):** każda przyszła zmiana musi być audytowana oczami gracza „first-time mobile” (zasada 3 sekund), z zerową tolerancją dla clutteru, blockerów viewportu oraz opóźnionego feedbacku OCR.
 
 ## Twarde zasady jasności i kalkulatorów
 
