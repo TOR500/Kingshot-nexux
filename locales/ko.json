@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "이 스냅샷 사이에 비교할 수 있는 기록 항목이 없습니다.",
   "scanSafeCrop": "휴대전화 시스템 표시줄 무시",
   "scanSafeCropHint": "스크린샷 가장자리에 게임 수치가 있으면 끄세요.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "스크린샷 스캔 (OCR)"
 }

@@ -58,7 +58,9 @@
         <span data-i18n="scanSafeCrop"></span>
       </label>
       <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
+      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
       <div id="scanGallery" class="scan-gallery"></div>
+      <button type="button" class="btn scanner-ocr-primary" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
       <p id="scanSmartHint" class="scan-smart-hint" role="status" aria-live="polite"></p>
       <section class="scan-roster scanner-roster" aria-labelledby="scanRosterTitle">
         <h3 id="scanRosterTitle" data-i18n="scanHeroDetailsTitle"></h3>
@@ -249,7 +251,7 @@
         <p data-i18n="tacticalCodexHint"></p>
         <div id="tacticalCodexContent"></div>
       </details>
-      <div class="scanner-thumb-actions">
+      <div class="scanner-thumb-actions scanner-thumb-zone">
         <button type="button" class="btn-sm" id="scanThumbUpload" onclick="document.getElementById('multiImgInput').click()" data-i18n="scanDropInstruction"></button>
         <button type="button" class="btn" id="scanApplyVerified" data-i18n="scanApplyVerified" disabled></button>
         <button type="button" class="btn-sm" onclick="downloadCommanderCard()" data-i18n="commanderPng"></button>

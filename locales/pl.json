@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "W tych migawkach nie ma zapisanych pól, które można porównać.",
   "scanSafeCrop": "Pomiń paski systemowe telefonu",
   "scanSafeCropHint": "Wyłącz, jeśli wartości z gry znajdują się przy krawędziach zrzutu.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "Skanuj zrzuty ekranu (OCR)"
 }

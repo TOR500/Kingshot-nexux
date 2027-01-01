@@ -1231,6 +1231,10 @@ test("scanner queue removes one screenshot and refreshes the missing-screen chec
     { name: "backpack.png", mimeType: "image/png", buffer: pngSampleBuffer(2) }
   ]);
   await expect(page.locator("#scanSummaryBox")).toBeVisible();
+  const scan = page.getByRole("button", { name: await page.evaluate(() => t("scanRunOcrPrimary")), exact: true });
+  await expect(scan).toBeEnabled();
+  await scan.focus();
+  await expect(scan).toBeFocused();
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='profile']")).toHaveClass(/is-present/);
   await expect(page.locator("#scanCoverageChecklist [data-scan-category='backpack']")).toHaveClass(/is-present/);
   await expect(page.locator("#scanSmartHint")).toContainText(await page.evaluate(() => t("scanMockCombat")));
@@ -1368,12 +1372,20 @@ test("scanner snapshot vault saves verified profiles, loads review data, and com
   await page.locator("#scanVaultName").fill("Main Build");
   const save = page.locator("#scanVaultSave");
   if (page.viewportSize().width <= 768) {
-    await expect(page.locator(".scanner-thumb-actions")).toHaveCSS("position", "static");
-    await expect(page.locator(".scanner-thumb-actions")).toHaveCSS("pointer-events", "none");
+    await expect(page.locator(".scanner-thumb-zone")).toHaveCSS("position", "static");
     await expect(page.locator("#scanThumbUpload")).toHaveCSS("pointer-events", "auto");
     await expect.poll(() => page.locator(".container").evaluate(node =>
       parseFloat(getComputedStyle(node).paddingBottom))).toBeGreaterThanOrEqual(240);
   }
+  const gallery = page.locator("#scanGallery");
+  const scan = page.getByRole("button", { name: await page.evaluate(() => t("scanRunOcrPrimary")), exact: true });
+  await expect(scan).toHaveAttribute("id", "scanRunOcrPrimary");
+  await expect(scan).toBeVisible();
+  await expect(scan).toHaveAccessibleName(await page.evaluate(() => t("scanRunOcrPrimary")));
+  expect(await gallery.evaluate(node => node.nextElementSibling?.id)).toBe("scanRunOcrPrimary");
+  const galleryBox = await gallery.boundingBox();
+  const scanBox = await scan.boundingBox();
+  expect(scanBox.y).toBeGreaterThanOrEqual(galleryBox.y + galleryBox.height);
   await save.scrollIntoViewIfNeeded();
   expect(await save.evaluate(node => {
     const rect = node.getBoundingClientRect();

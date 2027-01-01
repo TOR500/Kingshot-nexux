@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "No recorded fields can be compared between these snapshots.",
   "scanSafeCrop": "Ignore phone system bars",
   "scanSafeCropHint": "Turn off if the screenshot has game values at its edges.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "Scan Screenshots (OCR)"
 }

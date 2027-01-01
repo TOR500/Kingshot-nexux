@@ -288,6 +288,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 #unifiedBriefing, #unifiedMiniBriefing { min-height: 360px; }
 .scanner-thumb-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; min-height: 68px; }
 .scanner-thumb-actions button { min-width: 44px; min-height: 44px; flex: 1 1 140px; white-space: normal; overflow-wrap: anywhere; }
+.scanner-ocr-primary { margin-top: 10px; min-height: 52px; font-size: 15px; }
 .context-advisor { min-height: 280px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
 .context-advisor h3 { margin: 0 0 12px; color: var(--accent); }
 .context-advisor select { min-width: 44px; min-height: 44px; }
@@ -300,20 +301,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   #tab-scanner input, #tab-scanner textarea, #tab-scanner select, #tab-scanner button {
     scroll-margin-block: 24px calc(220px + env(safe-area-inset-bottom));
   }
-  .scanner-thumb-actions {
-    position: sticky;
-    bottom: calc(80px + env(safe-area-inset-bottom));
-    z-index: 990;
-    padding: 12px;
-    padding-inline-end: 76px;
-    margin-top: 16px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--bg);
-    box-shadow: 0 -8px 24px #0005;
-    pointer-events: none;
-  }
-  #tab-scanner:has(#scannerSnapshotVault[open]) .scanner-thumb-actions { position: static; }
+  .scanner-thumb-actions { margin-top: 16px; pointer-events: none; }
   .scanner-thumb-actions button { flex-basis: 90px; font-size: 12px; pointer-events: auto; }
 }
 .scan-bottleneck > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }

@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "В этих снимках нет сохранённых полей для сравнения.",
   "scanSafeCrop": "Не учитывать системные панели телефона",
   "scanSafeCropHint": "Отключите, если игровые значения находятся у краёв снимка экрана.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "Сканировать скриншоты (OCR)"
 }
