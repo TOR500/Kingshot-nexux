@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "これらのスナップショットに比較可能な記録項目はありません。",
   "scanSafeCrop": "スマートフォンのシステムバーを除外",
   "scanSafeCropHint": "スクリーンショットの端にゲームの数値がある場合はオフにしてください。",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "スクリーンショットをスキャン（OCR）"
 }

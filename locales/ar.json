@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "لا توجد حقول مسجلة يمكن مقارنتها بين هاتين اللقطتين.",
   "scanSafeCrop": "تجاهل أشرطة نظام الهاتف",
   "scanSafeCropHint": "أوقف هذا الخيار إذا كانت قيم اللعبة عند حواف لقطة الشاشة.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "فحص لقطات الشاشة (OCR)"
 }

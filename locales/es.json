@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "No hay campos registrados que se puedan comparar entre estas instantáneas.",
   "scanSafeCrop": "Ignorar las barras del sistema del teléfono",
   "scanSafeCropHint": "Desactívalo si hay valores del juego en los bordes de la captura.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "Escanear capturas (OCR)"
 }

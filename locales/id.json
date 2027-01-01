@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "Tidak ada kolom tercatat yang dapat dibandingkan antara kedua cuplikan ini.",
   "scanSafeCrop": "Abaikan bilah sistem ponsel",
   "scanSafeCropHint": "Matikan jika nilai permainan berada di tepi tangkapan layar.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "Pindai tangkapan layar (OCR)"
 }

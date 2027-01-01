@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "这些快照中没有可比较的已记录字段。",
   "scanSafeCrop": "忽略手机系统栏",
   "scanSafeCropHint": "如果截图边缘有游戏数值，请关闭此选项。",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "扫描截图（OCR）"
 }

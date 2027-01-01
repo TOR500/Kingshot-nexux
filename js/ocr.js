@@ -621,6 +621,7 @@ async function handleMultiFiles(fileList) {
   if (input) input.value = "";
   if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
   if (duplicates) showToast(tf("scanDuplicateIgnored", { count: duplicates }), "info");
+  updateScannerApplyState();
   if (added) runMultiOCR();
 }
 
@@ -758,6 +759,7 @@ function removeScanImage(index) {
   } else {
     document.getElementById("scanSummaryBox")?.classList.add("hidden");
     renderTacticalReadiness();
+    updateScannerApplyState();
   }
 }
 
@@ -1137,6 +1139,8 @@ function updateScannerApplyState() {
   if (apply) apply.disabled = isOcrRunning ||
     (!Object.keys(detectedData).some(key => DETECTED_FIELD_KEYS.has(key)) &&
       !detectedHeroes.some(hero => hero.name || hero.stars || hero.gear || hero.weapon));
+  const rerun = document.getElementById("scanRunOcrPrimary");
+  if (rerun) rerun.disabled = isOcrRunning || scanQueue.length === 0;
 }
 
 function captureScannerCorrections() {
@@ -1235,6 +1239,7 @@ function clearScanQueue() {
   renderStatFocus();
   resetOcrWorker();
   renderTacticalReadiness();
+  updateScannerApplyState();
 }
 
 async function runMultiOCR() {
@@ -1260,6 +1265,7 @@ async function runMultiOCR() {
   isOcrRunning = true;
   document.querySelector(".scan-reset")?.setAttribute("disabled", "true");
   document.getElementById("scanApplyVerified")?.setAttribute("disabled", "true");
+  updateScannerApplyState();
   try {
     progWrap.classList.remove("hidden");
     hideOcrRetryButton();
@@ -2993,6 +2999,10 @@ function initializeTacticalScanner() {
     });
   window.refreshRallyJoinerSkillLabels?.();
   document.getElementById("scanApplyVerified")?.addEventListener("click", applyVerifiedSnapshot);
+  document.getElementById("scanRunOcrPrimary")?.addEventListener("click", () => {
+    preserveOcrCorrections = true;
+    void runMultiOCR();
+  });
   document.getElementById("scanAddHero")?.addEventListener("click", () => {
     if (detectedHeroes.length >= 30) return;
     detectedHeroes.push({ name: "", stars: "", gear: "", weapon: "" });
@@ -3024,6 +3034,7 @@ function initializeTacticalScanner() {
   renderHeroRoster();
   renderStatFocus();
   renderTacticalReadiness();
+  updateScannerApplyState();
 }
 
 window.initializeTacticalScanner = initializeTacticalScanner;

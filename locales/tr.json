@@ -1345,5 +1345,6 @@
   "unifiedContextDeltaMissing": "Bu anlık görüntüler arasında karşılaştırılabilir kayıtlı alan yok.",
   "scanSafeCrop": "Telefonun sistem çubuklarını yok say",
   "scanSafeCropHint": "Ekran görüntüsünün kenarlarında oyun değerleri varsa kapat.",
-  "unifiedContextTitle": "Andrzej 9.0"
+  "unifiedContextTitle": "Andrzej 9.0",
+  "scanRunOcrPrimary": "Ekran görüntülerini tara (OCR)"
 }
