@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+require("./player-eye-qa.spec.js");
 
 async function signIn(page) {
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
