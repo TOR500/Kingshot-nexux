@@ -1190,6 +1190,16 @@ function refreshScannerDraftPreview() {
   window.refreshTacticalAdvisor?.();
 }
 
+function revealScannerResultPanel() {
+  const summary = document.getElementById("scanSummaryBox");
+  if (!summary) return;
+  summary.classList.remove("hidden");
+  const rect = summary.getBoundingClientRect();
+  if (rect.top < 0 || rect.bottom > window.innerHeight) {
+    summary.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
+  }
+}
+
 function getTacticalPreview() {
   if (!scannerHasDraft || detectedIsDemo) return readTacticalSnapshot();
   const saved = readTacticalSnapshot();
@@ -1381,8 +1391,7 @@ async function runMultiOCR() {
     renderHeroFields();
     renderHeroRoster();
     renderScanCoverage();
-    const summary = document.getElementById("scanSummaryBox");
-    if (summary) summary.classList.remove("hidden");
+    revealScannerResultPanel();
     renderTacticalReadiness();
     refreshScannerDraftPreview();
     if (Object.keys(detectedData).filter(key => DETECTED_FIELD_KEYS.has(key)).length === 0 &&
