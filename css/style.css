@@ -212,7 +212,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .result-shortage-ok { color: var(--ok); }
 .result-shortage-miss { color: var(--err); }
 .info-box { background: var(--card-2); padding: 11px 13px; border-radius: 11px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
-.badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; background: rgba(245,176,65,0.16); color: #ffd58a; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; background: rgba(245,176,65,0.2); color: #ffe09f; border: 1px solid rgba(245,176,65,.4); font-variant-numeric: tabular-nums; }
 .badge.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
 .badge.info { background: rgba(56,189,248,0.2); color: #a5e5ff; }
 .badge.red { background: rgba(244,63,94,0.2); color: #fda4af; }
@@ -234,6 +234,10 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .login-err { color: var(--err); font-size: 13px; margin-top: 8px; text-align: center; font-weight: 600; }
 .drop-zone { border: 1px dashed rgba(56,189,248,.6); border-radius: 16px; padding: 22px 16px; text-align: center; background: linear-gradient(135deg, rgba(56,189,248,.08), rgba(245,158,11,.05)); cursor: pointer; margin-bottom: 12px; transition: background .2s, border-color .2s; }
 .drop-zone:hover, .drop-zone.dragover { background: rgba(245,158,11,0.15); border-color: var(--ok); }
+.scan-drop-icon { font-size: 28px; margin-bottom: 6px; }
+.scan-drop-title { color: var(--accent); font-size: 14px; }
+.scan-drop-subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.scanner-flow-lead { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .scan-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
 .scan-roster { margin: 12px 0; }
 .scan-roster h3 { margin: 0 0 6px; }
@@ -281,14 +285,21 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .ocr-confidence[data-confidence-state="low"] { color: #ffd17a; }
 .ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ocr-corrections button { min-width: 44px; min-height: 44px; }
-#scanGallery { min-height: 160px; height: 240px; overflow-y: auto; align-content: start; }
-.scanner-result-slot { min-height: 320px; height: clamp(320px, 50vh, 480px); overflow-y: auto; margin-top: 12px; }
+#scanGallery { min-height: 128px; height: clamp(180px, 32vh, 280px); overflow-y: auto; align-content: start; }
+.scanner-result-slot { min-height: 240px; height: clamp(240px, 42vh, 460px); overflow-y: auto; margin-top: 12px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 10px; background: rgba(9,13,22,.35); }
 .scanner-result-slot #scanSummaryBox { margin-top: 0; }
 #tacticalReadiness, #primaryBattleOrder { min-height: 96px; }
 #unifiedBriefing, #unifiedMiniBriefing { min-height: 360px; }
 .scanner-thumb-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; min-height: 68px; }
 .scanner-thumb-actions button { min-width: 44px; min-height: 44px; flex: 1 1 140px; white-space: normal; overflow-wrap: anywhere; }
 .scanner-ocr-primary { margin-top: 10px; min-height: 52px; font-size: 15px; }
+.scanner-core-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.scanner-progress-wrap { margin-top: 12px; }
+.scanner-progress-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--info); gap: 8px; }
+.scan-detected-title { display: block; margin-bottom: 8px; color: var(--ok); }
+.scan-raw-details { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.scan-raw-summary { color: var(--info); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.scan-raw-output { margin-top: 6px; max-height: 160px; overflow-y: auto; white-space: pre-wrap; padding: 10px; border-radius: 8px; background: var(--card); }
 .context-advisor { min-height: 280px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
 .context-advisor h3 { margin: 0 0 12px; color: var(--accent); }
 .context-advisor select { min-width: 44px; min-height: 44px; }
@@ -296,13 +307,13 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 #ocrSafeCrop { width: 44px; height: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; }
 @media (max-width: 768px) {
   html { overflow-x: hidden; }
-  .container { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+  .container { padding-bottom: calc(208px + env(safe-area-inset-bottom)); }
   button, select, .tab, .subtab { min-width: 44px; min-height: 44px; }
   #tab-scanner input, #tab-scanner textarea, #tab-scanner select, #tab-scanner button {
     scroll-margin-block: 24px calc(220px + env(safe-area-inset-bottom));
   }
-  .scanner-thumb-actions { margin-top: 16px; pointer-events: none; }
-  .scanner-thumb-actions button { flex-basis: 90px; font-size: 12px; pointer-events: auto; }
+  .scanner-thumb-actions { margin-top: 16px; }
+  .scanner-thumb-actions button { flex-basis: 90px; font-size: 12px; }
 }
 .scan-bottleneck > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .scan-radar-grid { display: grid; gap: 8px; }
@@ -517,7 +528,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .tab.tactical-has-inline-icon .tactical-icon { display: inline-flex; width: 17px; height: 17px; margin: 0 auto 3px; }
 
 .scanner-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; margin: 12px 0; list-style: none; counter-reset: scanner-step; }
-.scanner-steps li { min-width: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); color: var(--text); font-size: 12px; line-height: 1.4; counter-increment: scanner-step; }
+.scanner-steps li { min-width: 0; min-height: 56px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); color: var(--text); font-size: 12px; line-height: 1.4; display: flex; align-items: center; counter-increment: scanner-step; }
 .scanner-steps li::before { content: counter(scanner-step) " · "; color: var(--accent); font-weight: 800; }
 .scanner-step-title { margin: 18px 0 8px; font-size: 15px; }
 .scanner-guide { margin: 8px 0; }

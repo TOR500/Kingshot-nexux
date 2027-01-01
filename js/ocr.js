@@ -622,7 +622,11 @@ async function handleMultiFiles(fileList) {
   if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
   if (duplicates) showToast(tf("scanDuplicateIgnored", { count: duplicates }), "info");
   updateScannerApplyState();
-  if (added) runMultiOCR();
+  if (added) {
+    const smartHint = document.getElementById("scanSmartHint");
+    if (smartHint) smartHint.textContent = t("scanConnecting");
+    runMultiOCR();
+  }
 }
 
 function renderScanGallery() {

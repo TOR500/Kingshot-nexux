@@ -16,7 +16,7 @@
           <button type="button" class="btn" onclick="loadDemoProfile()" data-i18n="demoProfileLoad">Load Demo Profile</button>
         </div>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:0" data-i18n="scanDescription">
+      <p class="scanner-flow-lead" data-i18n="scanDescription">
         Wybierz z galerii zrzuty ekranu z ekwipunkiem Szefa, bohaterami lub plecakiem. Dane zostaną rozpoznane i użyte do uzupełnienia kalkulatorów oraz audytu.
       </p>
       <ol class="scanner-steps">
@@ -48,9 +48,9 @@
         </div>
       </details>
       <label id="dropZone" class="drop-zone" for="multiImgInput" tabindex="0">
-        <div style="font-size:28px;margin-bottom:6px">🖼️ ➕ 📄</div>
-        <strong style="color:var(--accent);font-size:14px" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
-        <div style="font-size:12px;color:var(--muted);margin-top:4px" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
+        <div class="scan-drop-icon">🖼️ ➕ 📄</div>
+        <strong class="scan-drop-title" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
+        <div class="scan-drop-subtitle" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
       <label class="scanner-crop-preference" for="ocrSafeCrop">
@@ -204,10 +204,12 @@
           <option value="chi_sim">简体中文</option>
         </select>
       </details>
-      <button type="button" id="manualProfileShortcut" class="btn-sm" onclick="openManualProfile()" data-i18n="manualProfileAction">Enter values manually</button>
-      <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
-      <div id="ocrProgressWrap" class="hidden" style="margin-top:12px">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--info)">
+      <div class="scanner-core-actions">
+        <button type="button" id="manualProfileShortcut" class="btn-sm" onclick="openManualProfile()" data-i18n="manualProfileAction">Enter values manually</button>
+        <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
+      </div>
+      <div id="ocrProgressWrap" class="hidden scanner-progress-wrap">
+        <div class="scanner-progress-head">
           <span id="ocrStatusText" data-i18n="ocrInitializing" role="status" aria-live="polite">Inicjalizacja OCR...</span>
           <span id="ocrPctText">0%</span>
         </div>
@@ -215,7 +217,7 @@
       </div>
       <div class="scanner-result-slot">
       <div id="scanSummaryBox" class="res hidden">
-        <strong id="scanDetectedFieldsTitle" style="color:var(--ok);display:block;margin-bottom:8px" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
+        <strong id="scanDetectedFieldsTitle" class="scan-detected-title" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
         <div id="detectedFieldsGrid" class="grid3"></div>
         <details class="ux-advanced scanner-editor">
           <summary data-i18n="scanHeroDetailsTitle"></summary>
@@ -228,9 +230,9 @@
           <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
         </div>
         <p class="scanner-verification-note" data-i18n="scanVerificationNote"></p>
-        <details style="margin-top:10px;font-size:12px;color:var(--muted)">
-          <summary style="cursor:pointer;color:var(--info)" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
-          <pre id="rawOcrOutput" style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;margin-top:6px;max-height:160px;overflow-y:auto"></pre>
+        <details class="scan-raw-details">
+          <summary class="scan-raw-summary" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
+          <pre id="rawOcrOutput" class="scan-raw-output"></pre>
         </details>
       </div>
       </div>

@@ -76,6 +76,20 @@ async function runCheck(title, rows, check, report) {
 
 async function preparePreviewSession(page, viewport) {
   await page.setViewportSize(viewport);
+  await page.addInitScript(() => {
+    window.__playerEyeCLS = 0;
+    if ("PerformanceObserver" in window) {
+      try {
+        const observer = new PerformanceObserver(entries => {
+          for (const entry of entries.getEntries()) {
+            if (!entry.hadRecentInput) window.__playerEyeCLS += entry.value || 0;
+          }
+        });
+        observer.observe({ type: "layout-shift", buffered: true });
+        window.__playerEyeCLSObserver = observer;
+      } catch (_) {}
+    }
+  });
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
   await page.goto("/?preview=1", { waitUntil: "domcontentloaded" });
   await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
@@ -411,14 +425,120 @@ async function capturePlayerEyeScreens(page, targetName) {
   await page.screenshot({ path: `test-results/player-eye-${targetName}-viewport.png` });
 }
 
-test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
+async function setSlow3G(page, enabled) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  if (enabled) {
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 400,
+      downloadThroughput: 50 * 1024,
+      uploadThroughput: 20 * 1024,
+      connectionType: "cellular3g"
+    });
+    return;
+  }
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+    connectionType: "none"
+  });
+}
+
+async function measureLabelInputCollisions(page) {
+  return page.evaluate(() => {
+    const visible = node => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+    const labels = [...document.querySelectorAll("label")].filter(visible);
+    const controls = [...document.querySelectorAll("input, select, textarea")].filter(visible);
+    const collisions = [];
+    for (const label of labels) {
+      const own = label.getAttribute("for") ? document.getElementById(label.getAttribute("for")) : label.querySelector("input, select, textarea");
+      const l = label.getBoundingClientRect();
+      for (const control of controls) {
+        if (control === own || label.contains(control)) continue;
+        const c = control.getBoundingClientRect();
+        const width = Math.min(l.right, c.right) - Math.max(l.left, c.left);
+        const height = Math.min(l.bottom, c.bottom) - Math.max(l.top, c.top);
+        if (width > 1 && height > 1) {
+          collisions.push({
+            label: (label.textContent || "").trim().slice(0, 40),
+            control: control.id || control.name || control.className || control.tagName
+          });
+          if (collisions.length >= 10) return collisions;
+        }
+      }
+    }
+    return collisions;
+  });
+}
+
+async function fuzzCalculatorForInvalidTokens(page, outputId) {
+  return page.evaluate(id => {
+    const card = document.getElementById(id)?.closest(".calculator-card");
+    const output = document.getElementById(id);
+    if (!card || !output) return { ok: false, reason: "missing-card" };
+    const controls = [...card.querySelectorAll("input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])")];
+    const calculate = [...card.querySelectorAll("button[onclick], button.btn")]
+      .find(button => /\b(?:calc|run|compare)\w*\s*\(/i.test(button.getAttribute("onclick") || "") ||
+        button.classList.contains("btn"));
+    if (!calculate) return { ok: false, reason: "missing-calc-button" };
+    const snapshots = controls.map(control => ({
+      control,
+      value: control.value,
+      checked: "checked" in control ? control.checked : undefined
+    }));
+    const cases = ["", "0", "-1", "999999999"];
+    let bad = "";
+    for (const testValue of cases) {
+      controls.forEach(control => {
+        if (control.tagName === "SELECT") {
+          const option = [...control.options].find(item => item.value !== "") || control.options[0];
+          if (option) control.value = option.value;
+          control.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+        const type = (control.getAttribute("type") || "").toLowerCase();
+        if (type === "checkbox" || type === "radio") {
+          control.checked = testValue !== "";
+          control.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+        control.value = testValue;
+        control.dispatchEvent(new Event("input", { bubbles: true }));
+        control.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      calculate.click();
+      const text = output.innerText || output.textContent || "";
+      if (/\b(?:NaN|Infinity|undefined)\b|∞/i.test(text)) {
+        bad = text.slice(0, 240);
+        break;
+      }
+    }
+    snapshots.forEach(({ control, value, checked }) => {
+      control.value = value;
+      if (checked !== undefined) control.checked = checked;
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    return { ok: !bad, bad };
+  }, outputId);
+}
+
+test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
   test("world-class autonomous player-eye audit on preview build", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Uruchamiamy pełną macierz raz, w projekcie chromium.");
     ensureArtifactsDir();
     const consoleErrors = [];
     const pageErrors = [];
     const report = [
-      "# TITAN-NEXUS-V30.3 Player-Eye QA Report",
+      "# TITAN-NEXUS-V30.4 Player-Eye QA Report",
       "",
       `- Generated: ${new Date().toISOString()}`,
       `- Playwright project: ${testInfo.project.name}`,
@@ -501,6 +621,28 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
       );
 
       await runCheck(
+        `${viewport.name}: slow-3G multi-screenshot stress`,
+        checkRows,
+        async () => {
+          const beforeCalls = await page.evaluate(() => window.__playerEyeRecognizeCalls || 0);
+          await setSlow3G(page, true);
+          try {
+            await page.setInputFiles("#multiImgInput", [
+              { name: `${viewport.name}-stress-a.png`, mimeType: "image/png", buffer: pngSampleBuffer(viewport.width) },
+              { name: `${viewport.name}-stress-b.png`, mimeType: "image/png", buffer: pngSampleBuffer(viewport.height) },
+              { name: `${viewport.name}-stress-c.png`, mimeType: "image/png", buffer: pngSampleBuffer(viewport.width + viewport.height + 13) }
+            ]);
+            await expect.poll(() => page.locator("#scanGallery .scan-thumb").count(), { timeout: 8000 }).toBeGreaterThan(2);
+            await expect.poll(() => page.evaluate(() => window.__playerEyeRecognizeCalls || 0), { timeout: 10000 }).toBeGreaterThan(beforeCalls);
+            await expect(page.locator("#scanSummaryBox")).toBeVisible();
+          } finally {
+            await setSlow3G(page, false);
+          }
+        },
+        report
+      );
+
+      await runCheck(
         `${viewport.name}: scanner hit-test and overflow after OCR`,
         checkRows,
         async () => {
@@ -571,6 +713,8 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
           for (const outputId of CALCULATOR_OUTPUT_IDS) {
             await openCalculatorCard(page, outputId);
             await assertMobileCalculatorReadability(page, outputId);
+            const fuzz = await fuzzCalculatorForInvalidTokens(page, outputId);
+            expect(fuzz.ok, `${outputId} fuzz leak: ${fuzz.bad || fuzz.reason}`).toBe(true);
             const primary = page.locator(`#${outputId}`).locator(
               "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]//button[contains(concat(' ', normalize-space(@class), ' '), ' btn ')][1]"
             );
@@ -581,6 +725,28 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
         },
         report
       );
+
+      await runCheck(
+        `${viewport.name}: CLS <= 0.05`,
+        checkRows,
+        async () => {
+          const cls = await page.evaluate(() => Number(window.__playerEyeCLS || 0));
+          expect(cls).toBeLessThanOrEqual(0.05);
+        },
+        report
+      );
+
+      if (viewport.width === 375) {
+        await runCheck(
+          `${viewport.name}: input/label collision guard`,
+          checkRows,
+          async () => {
+            const collisions = await measureLabelInputCollisions(page);
+            expect(collisions).toEqual([]);
+          },
+          report
+        );
+      }
 
       await runCheck(
         `${viewport.name}: drawer/modal/accordion stability`,
@@ -634,7 +800,7 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
           await page.evaluate(() => navigator.serviceWorker.ready);
           await expect.poll(() => page.evaluate(async () => {
             const keys = await caches.keys();
-            return keys.includes("titan-nexus-v30-3");
+            return keys.includes("titan-nexus-v30-4");
           }), { timeout: 10000 }).toBe(true);
           await expect.poll(() => page.evaluate(async () => {
             const registration = await navigator.serviceWorker.getRegistration();
@@ -649,6 +815,45 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.3 MAX-PRO+++++", () => {
           await page.context().setOffline(false);
           await page.reload({ waitUntil: "domcontentloaded" });
           await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+        },
+        report
+      );
+
+      await runCheck(
+        `${viewport.name}: SEO/OpenGraph/manifest guard`,
+        checkRows,
+        async () => {
+          const seo = await page.evaluate(() => {
+            const content = selector => document.querySelector(selector)?.getAttribute("content") || "";
+            const href = selector => document.querySelector(selector)?.getAttribute("href") || "";
+            const manifestHref = href("link[rel='manifest']");
+            return {
+              title: document.title || "",
+              description: content("meta[name='description']"),
+              ogTitle: content("meta[property='og:title']"),
+              ogDescription: content("meta[property='og:description']"),
+              canonical: href("link[rel='canonical']"),
+              manifestHref
+            };
+          });
+          expect(seo.title.length).toBeGreaterThan(10);
+          expect(seo.description.length).toBeGreaterThan(20);
+          expect(seo.ogTitle.length).toBeGreaterThan(10);
+          expect(seo.ogDescription.length).toBeGreaterThan(20);
+          expect(seo.canonical.startsWith("https://")).toBe(true);
+          expect(seo.manifestHref).toBeTruthy();
+          const manifest = await page.evaluate(async () => {
+            const href = document.querySelector("link[rel='manifest']")?.getAttribute("href");
+            if (!href) return null;
+            const response = await fetch(href, { cache: "no-store" });
+            if (!response.ok) return null;
+            return response.json();
+          });
+          expect(manifest?.name).toBeTruthy();
+          expect(manifest?.short_name).toBeTruthy();
+          expect(manifest?.start_url).toBeTruthy();
+          expect(manifest?.display).toBe("standalone");
+          expect(Array.isArray(manifest?.icons) && manifest.icons.length > 0).toBe(true);
         },
         report
       );

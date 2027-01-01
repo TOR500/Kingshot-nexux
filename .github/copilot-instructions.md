@@ -45,6 +45,8 @@ Rejestr selektorów i modeli kalkulatorów jest w `.github/memory/calculator-spe
 - Przy każdej zmianie UI lub kalkulatora stosuj automatycznie standardy i zakres audytu `.github/agents/product-designer.md` (Product Designer & Market Benchmark Critic), bez wymagania dodatkowych wskazówek od użytkownika.
 - **Player-Eye UX Critic (reguła stała):** przed zakończeniem każdego zadania UI/UX wykonaj audyt z perspektywy nowego gracza mobilnego: zero blokujących sticky/fixed overlayów, natychmiastowy feedback OCR po dodaniu zrzutu, krystalicznie jasny przepływ 3 kroków i brak wizualnego clutteru.
 - **TITAN-NEXUS-V30.3 (reguła permanentna):** każda przyszła zmiana musi być audytowana oczami gracza „first-time mobile” (zasada 3 sekund), z zerową tolerancją dla clutteru, blockerów viewportu oraz opóźnionego feedbacku OCR.
+- **TITAN-NEXUS-V30.4 OMEGA Player-Eye (reguła permanentna):** każdy audyt UX musi obejmować macierz 4 urządzeń (375×667, 430×932, 768×1024, 1440×900), 14 języków z kontrolą RTL (ar), limit CLS `<= 0.05`, brak poziomego overflow (`scrollWidth <= innerWidth`), brak clippingu zakładek/przycisków, cele dotykowe `>= 40px` i brak fixed/sticky blockerów przekraczających `12%` viewportu.
+- **V30.4 Scanner & QA stress (reguła stała):** scanner musi zachować natychmiastowy feedback po uploadzie, przejść stress multi-screenshot na wolnym 3G, wygenerować wynik Mini-Andrzej i poprawny eksport PNG Karty Dowódcy (1200×630), a PWA musi przejść scenariusz offline. Audyt ma działać na `?preview=1` w istniejącym `npx playwright test` CI.
 
 ## Twarde zasady jasności i kalkulatorów
 
