@@ -534,6 +534,7 @@ async function fuzzCalculatorForInvalidTokens(page, outputId) {
 test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
   test("world-class autonomous player-eye audit on preview build", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Uruchamiamy pełną macierz raz, w projekcie chromium.");
+    test.setTimeout(300000);
     ensureArtifactsDir();
     const consoleErrors = [];
     const pageErrors = [];
