@@ -583,10 +583,10 @@ async function handleMultiFiles(fileList) {
   let duplicates = 0;
   let added = false;
   const warnings = [];
-  const staged = files.map(file => ({
+  const staged = files.map((file, index) => ({
     file,
     url: URL.createObjectURL(file),
-    name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + 1) + ".png"),
+    name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + index + 1) + ".png"),
     type: t("scanConnecting"),
     screenType: "",
     screenTypes: [],
@@ -599,9 +599,7 @@ async function handleMultiFiles(fileList) {
   renderScanCoverage();
   const smartHint = document.getElementById("scanSmartHint");
   if (smartHint) smartHint.textContent = t("scanConnecting");
-  document.getElementById("scanSummaryBox")?.classList.add("hidden");
   updateScannerApplyState();
-  renderScanGallery();
   const input = document.getElementById("multiImgInput");
   if (input) input.value = "";
 
