@@ -290,8 +290,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ocr-corrections button { min-width: 44px; min-height: 44px; }
 #scanGallery { min-height: 120px; height: clamp(160px, 26vh, 240px); overflow-y: auto; align-content: start; }
-.scanner-result-slot { min-height: 0; height: 0; overflow: hidden; margin: 0; border: 0; border-radius: 10px; padding: 0; background: transparent; }
-.scanner-result-slot:has(#scanSummaryBox:not(.hidden)) { min-height: 180px; height: clamp(180px, 30vh, 320px); overflow-y: auto; margin-top: 8px; border: 1px solid rgba(255,255,255,.07); padding: 10px; background: rgba(9,13,22,.35); }
+.scanner-result-slot { min-height: clamp(120px, 22vh, 200px); height: clamp(120px, 22vh, 200px); overflow-y: auto; margin-top: 8px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 10px; background: rgba(9,13,22,.2); }
 .scanner-result-slot #scanSummaryBox { max-height: 100%; overflow-y: auto; margin-top: 0; }
 #tacticalReadiness, #primaryBattleOrder { min-height: 96px; }
 #unifiedBriefing, #unifiedMiniBriefing { min-height: 360px; }

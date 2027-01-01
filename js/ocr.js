@@ -609,30 +609,32 @@ async function handleMultiFiles(fileList) {
     await Promise.all(Array.from({ length: Math.min(3, staged.length) }, async () => {
       while (nextIndex < staged.length) {
         const item = staged[nextIndex++];
-        let fingerprint = "";
+        let warning = "";
         try {
-          fingerprint = await fingerprintImage(item.file);
-        } catch (_) {}
+          warning = await prevalidateImageForOCR(item.file);
+        } catch (_) {
+          warning = "ocrLowResolution";
+        }
+        if (generation !== scanQueueGeneration) continue;
+        let fingerprint = "";
+        if (warning !== "ocrLowResolution") {
+          try {
+            fingerprint = await fingerprintImage(item.file);
+          } catch (_) {}
+        }
+        if (generation !== scanQueueGeneration) continue;
         if (fingerprint && (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint))) {
           duplicates++;
           rejected.add(item);
           continue;
         }
         if (fingerprint) scanPendingFingerprints.add(fingerprint);
-        let warning = "";
-        try {
-          warning = await prevalidateImageForOCR(item.file);
-        } catch (_) {
-          warning = "ocrLowResolution";
-        } finally {
-          if (fingerprint) scanPendingFingerprints.delete(fingerprint);
-        }
-        if (generation !== scanQueueGeneration) continue;
         item.fingerprint = fingerprint;
         item.type = warning ? `${t("scanTypeReady")} · ${t(warning)}` : t("scanTypeReady");
         item.validationState = "ready";
         if (warning) warnings.push(t(warning));
         if (fingerprint) scanFingerprints.add(fingerprint);
+        if (fingerprint) scanPendingFingerprints.delete(fingerprint);
         added = true;
       }
     }));
@@ -647,6 +649,9 @@ async function handleMultiFiles(fileList) {
     if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
     if (duplicates) showToast(tf("scanDuplicateIgnored", { count: duplicates }), "info");
   } finally {
+    staged.forEach(item => {
+      if (item.fingerprint) scanPendingFingerprints.delete(item.fingerprint);
+    });
     pendingImageBatches = Math.max(0, pendingImageBatches - 1);
     updateScannerApplyState();
   }
