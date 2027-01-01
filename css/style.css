@@ -285,7 +285,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .ocr-confidence[data-confidence-state="low"] { color: #ffd17a; }
 .ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ocr-corrections button { min-width: 44px; min-height: 44px; }
-#scanGallery { min-height: 128px; height: clamp(180px, 32vh, 280px); overflow-y: auto; align-content: start; }
+#scanGallery { min-height: 160px; height: clamp(200px, 32vh, 280px); overflow-y: auto; align-content: start; }
 .scanner-result-slot { min-height: 240px; height: clamp(240px, 42vh, 460px); overflow-y: auto; margin-top: 12px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 10px; background: rgba(9,13,22,.35); }
 .scanner-result-slot #scanSummaryBox { margin-top: 0; }
 #tacticalReadiness, #primaryBattleOrder { min-height: 96px; }
@@ -307,7 +307,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 #ocrSafeCrop { width: 44px; height: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; }
 @media (max-width: 768px) {
   html { overflow-x: hidden; }
-  .container { padding-bottom: calc(208px + env(safe-area-inset-bottom)); }
+  .container { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
   button, select, .tab, .subtab { min-width: 44px; min-height: 44px; }
   #tab-scanner input, #tab-scanner textarea, #tab-scanner select, #tab-scanner button {
     scroll-margin-block: 24px calc(220px + env(safe-area-inset-bottom));
