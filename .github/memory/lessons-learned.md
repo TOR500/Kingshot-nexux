@@ -42,3 +42,4 @@
 - Dolna akcja zastosowania skanera musi blokować pusty szkic i aktywne OCR, ale dopuszczać również szkic zawierający tylko dane bohatera.
 - Mobilny pasek skanera nie może zmieniać położenia przy utracie fokusu pola: przesunięcie między `pointerdown` i `pointerup` może anulować kliknięcie przycisku skarbca.
 - Lista priorytetów plecaka może pokazywać szkic OCR; podczas szkicu nie wolno kopiować jej jako części zweryfikowanego rozkazu taktycznego.
+- Każdy finisz zadania UI/UX musi przejść audyt „Player-Eye UX Critic”: brak fixed/sticky blockerów zasłaniających ekran, natychmiastowy start OCR po uploadzie, czytelny 3-krokowy flow i brak clutteru na mobile.
