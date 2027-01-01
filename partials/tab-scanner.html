@@ -25,6 +25,62 @@
         <li data-i18n="scanStepReadiness"></li>
       </ol>
       <h3 class="scanner-step-title" data-i18n="scanStepScreenshots"></h3>
+      <label id="dropZone" class="drop-zone" for="multiImgInput" tabindex="0">
+        <div class="scan-drop-icon">🖼️ ➕ 📄</div>
+        <strong class="scan-drop-title" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
+        <div class="scan-drop-subtitle" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
+        <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
+      </label>
+      <button type="button" class="btn scanner-ocr-primary" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
+      <p id="scanSmartHint" class="scan-smart-hint" role="status" aria-live="polite"></p>
+      <div class="scanner-progress-slot">
+        <div id="ocrProgressWrap" class="hidden scanner-progress-wrap">
+          <div class="scanner-progress-head">
+            <span id="ocrStatusText" data-i18n="ocrInitializing" role="status" aria-live="polite">Inicjalizacja OCR...</span>
+            <span id="ocrPctText">0%</span>
+          </div>
+          <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
+        </div>
+      </div>
+      <div class="scanner-result-slot">
+        <div id="scanSummaryBox" class="res hidden">
+          <strong id="scanDetectedFieldsTitle" class="scan-detected-title" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
+          <div id="detectedFieldsGrid" class="grid3"></div>
+          <details class="ux-advanced scanner-editor">
+            <summary data-i18n="scanHeroDetailsTitle"></summary>
+            <p data-i18n="scanHeroDetailsHint"></p>
+            <div id="detectedHeroFields" class="scanner-hero-fields"></div>
+            <button type="button" class="btn-sm" id="scanAddHero" data-i18n="scanAddHero"></button>
+          </details>
+          <div id="ocrStatsBlock" class="hidden">
+            <strong id="ocrStatsTitle" class="ocr-stats-title" data-i18n="ocrDetectedStats">Recognized combat stats</strong>
+            <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
+          </div>
+          <p class="scanner-verification-note" data-i18n="scanVerificationNote"></p>
+          <details class="scan-raw-details">
+            <summary class="scan-raw-summary" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
+            <pre id="rawOcrOutput" class="scan-raw-output"></pre>
+          </details>
+        </div>
+      </div>
+      <label class="scanner-crop-preference" for="ocrSafeCrop">
+        <input id="ocrSafeCrop" type="checkbox" checked data-profile-exclude="true" aria-describedby="ocrSafeCropHint">
+        <span data-i18n="scanSafeCrop"></span>
+      </label>
+      <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
+      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
+      <div id="scanGallery" class="scan-gallery"></div>
+      <section class="scan-roster scanner-roster" aria-labelledby="scanRosterTitle">
+        <h3 id="scanRosterTitle" data-i18n="scanHeroDetailsTitle"></h3>
+        <p data-i18n="scanVerificationNote"></p>
+        <div id="scanHeroRoster" class="scan-hero-roster"></div>
+        <div id="scanRosterDetails" class="scan-roster-details"></div>
+      </section>
+      <dialog id="scanPreview" class="app-dialog scan-preview">
+        <div class="dialog-content">
+          <button type="button" class="btn-sm" data-i18n="dialogClose" onclick="document.getElementById('scanPreview').close()"></button>
+        </div>
+      </dialog>
       <details class="ux-advanced scanner-quick-guide">
         <summary data-i18n="scanGuideTitle"></summary>
         <div class="scanner-guide-frames">
@@ -47,32 +103,6 @@
           </details>
         </div>
       </details>
-      <label id="dropZone" class="drop-zone" for="multiImgInput" tabindex="0">
-        <div class="scan-drop-icon">🖼️ ➕ 📄</div>
-        <strong class="scan-drop-title" data-i18n="scanDropInstruction">Wybierz jeden lub więcej zrzutów ekranu</strong>
-        <div class="scan-drop-subtitle" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
-        <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
-      </label>
-      <label class="scanner-crop-preference" for="ocrSafeCrop">
-        <input id="ocrSafeCrop" type="checkbox" checked data-profile-exclude="true" aria-describedby="ocrSafeCropHint">
-        <span data-i18n="scanSafeCrop"></span>
-      </label>
-      <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
-      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
-      <div id="scanGallery" class="scan-gallery"></div>
-      <button type="button" class="btn scanner-ocr-primary" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
-      <p id="scanSmartHint" class="scan-smart-hint" role="status" aria-live="polite"></p>
-      <section class="scan-roster scanner-roster" aria-labelledby="scanRosterTitle">
-        <h3 id="scanRosterTitle" data-i18n="scanHeroDetailsTitle"></h3>
-        <p data-i18n="scanVerificationNote"></p>
-        <div id="scanHeroRoster" class="scan-hero-roster"></div>
-        <div id="scanRosterDetails" class="scan-roster-details"></div>
-      </section>
-      <dialog id="scanPreview" class="app-dialog scan-preview">
-        <div class="dialog-content">
-          <button type="button" class="btn-sm" data-i18n="dialogClose" onclick="document.getElementById('scanPreview').close()"></button>
-        </div>
-      </dialog>
       <div class="scan-demo-action">
         <button type="button" class="btn-sm scan-demo-button" id="scanDemoLoad" onclick="tryDemoScannerFlow()" data-i18n="scanDemoLoad"></button>
         <p class="scan-demo-note" data-i18n="scanDemoDisclosure"></p>
@@ -207,34 +237,6 @@
       <div class="scanner-core-actions">
         <button type="button" id="manualProfileShortcut" class="btn-sm" onclick="openManualProfile()" data-i18n="manualProfileAction">Enter values manually</button>
         <button class="btn-sm scan-reset" type="button" onclick="clearScanQueue()" data-i18n="scanClear">Wyczyść</button>
-      </div>
-      <div id="ocrProgressWrap" class="hidden scanner-progress-wrap">
-        <div class="scanner-progress-head">
-          <span id="ocrStatusText" data-i18n="ocrInitializing" role="status" aria-live="polite">Inicjalizacja OCR...</span>
-          <span id="ocrPctText">0%</span>
-        </div>
-        <div class="progress-bar"><div id="ocrProgressFill" class="progress-fill"></div></div>
-      </div>
-      <div class="scanner-result-slot">
-      <div id="scanSummaryBox" class="res hidden">
-        <strong id="scanDetectedFieldsTitle" class="scan-detected-title" data-i18n="scanDetectedFields">📊 Rozpoznane wartości</strong>
-        <div id="detectedFieldsGrid" class="grid3"></div>
-        <details class="ux-advanced scanner-editor">
-          <summary data-i18n="scanHeroDetailsTitle"></summary>
-          <p data-i18n="scanHeroDetailsHint"></p>
-          <div id="detectedHeroFields" class="scanner-hero-fields"></div>
-          <button type="button" class="btn-sm" id="scanAddHero" data-i18n="scanAddHero"></button>
-        </details>
-        <div id="ocrStatsBlock" class="hidden">
-          <strong id="ocrStatsTitle" class="ocr-stats-title" data-i18n="ocrDetectedStats">Recognized combat stats</strong>
-          <div id="ocrStatsGrid" class="ocr-stats-grid"></div>
-        </div>
-        <p class="scanner-verification-note" data-i18n="scanVerificationNote"></p>
-        <details class="scan-raw-details">
-          <summary class="scan-raw-summary" data-i18n="scanRawText">Pokaż surowy tekst odczytany ze zdjęć (OCR Debug)</summary>
-          <pre id="rawOcrOutput" class="scan-raw-output"></pre>
-        </details>
-      </div>
       </div>
       <details id="tacticalSquadBuilder" class="ux-advanced scanner-tactical-step tactical-squad-builder">
         <summary id="tacticalSquadTitle" class="scanner-step-title" data-i18n="v17SquadTitle"></summary>

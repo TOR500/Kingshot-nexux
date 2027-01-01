@@ -5,6 +5,7 @@ let scanQueue = [];
 let scanQueueGeneration = 0;
 const scanFingerprints = new Set();
 const scanPendingFingerprints = new Set();
+let pendingImageBatches = 0;
 let detectedData = {};
 let detectedStats = {};
 let detectedHeroes = [];
@@ -576,57 +577,83 @@ document.addEventListener("paste", e => {
 
 async function handleMultiFiles(fileList) {
   const generation = scanQueueGeneration;
-  let added = false;
+  const files = Array.from(fileList).filter(file => file && file.type.startsWith("image/"));
+  if (!files.length) return;
+  pendingImageBatches++;
   let duplicates = 0;
+  let added = false;
   const warnings = [];
-  for (const file of Array.from(fileList)) {
-    if (!file || !file.type.startsWith("image/")) continue;
-    let fingerprint = "";
-    try {
-      fingerprint = await fingerprintImage(file);
-    } catch (_) {}
-    if (fingerprint && (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint))) {
-      duplicates++;
-      continue;
-    }
-    if (fingerprint) scanPendingFingerprints.add(fingerprint);
-    let warning = "";
-    try {
-      warning = await prevalidateImageForOCR(file);
-    } catch (error) {
-      warning = "ocrLowResolution";
-    } finally {
-      if (fingerprint) scanPendingFingerprints.delete(fingerprint);
-    }
-    if (generation !== scanQueueGeneration) continue;
-    if (warning) warnings.push(t(warning));
-    const url = URL.createObjectURL(file);
-    scanQueue.push({
-      file: file,
-      url: url,
-      name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + 1) + ".png"),
-      type: warning ? `${t("scanTypeReady")} · ${t(warning)}` : t("scanTypeReady"),
-      screenType: "",
-      screenTypes: [],
-      confidence: null,
-      fingerprint
-    });
-    if (fingerprint) scanFingerprints.add(fingerprint);
-    added = true;
-  }
+  const staged = files.map(file => ({
+    file,
+    url: URL.createObjectURL(file),
+    name: file.name || (t("scanImageNamePrefix") + "_" + (scanQueue.length + 1) + ".png"),
+    type: t("scanConnecting"),
+    screenType: "",
+    screenTypes: [],
+    confidence: null,
+    fingerprint: "",
+    validationState: "pending"
+  }));
+  scanQueue.push(...staged);
   renderScanGallery();
   renderScanCoverage();
-  if (added) document.getElementById("scanSummaryBox")?.classList.add("hidden");
+  const smartHint = document.getElementById("scanSmartHint");
+  if (smartHint) smartHint.textContent = t("scanConnecting");
+  document.getElementById("scanSummaryBox")?.classList.add("hidden");
+  updateScannerApplyState();
+  renderScanGallery();
   const input = document.getElementById("multiImgInput");
   if (input) input.value = "";
-  if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
-  if (duplicates) showToast(tf("scanDuplicateIgnored", { count: duplicates }), "info");
-  updateScannerApplyState();
-  if (added) {
-    const smartHint = document.getElementById("scanSmartHint");
-    if (smartHint) smartHint.textContent = t("scanConnecting");
-    runMultiOCR();
+
+  let nextIndex = 0;
+  const rejected = new Set();
+  try {
+    await Promise.all(Array.from({ length: Math.min(3, staged.length) }, async () => {
+      while (nextIndex < staged.length) {
+        const item = staged[nextIndex++];
+        let fingerprint = "";
+        try {
+          fingerprint = await fingerprintImage(item.file);
+        } catch (_) {}
+        if (fingerprint && (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint))) {
+          duplicates++;
+          rejected.add(item);
+          continue;
+        }
+        if (fingerprint) scanPendingFingerprints.add(fingerprint);
+        let warning = "";
+        try {
+          warning = await prevalidateImageForOCR(item.file);
+        } catch (_) {
+          warning = "ocrLowResolution";
+        } finally {
+          if (fingerprint) scanPendingFingerprints.delete(fingerprint);
+        }
+        if (generation !== scanQueueGeneration) continue;
+        item.fingerprint = fingerprint;
+        item.type = warning ? `${t("scanTypeReady")} · ${t(warning)}` : t("scanTypeReady");
+        item.validationState = "ready";
+        if (warning) warnings.push(t(warning));
+        if (fingerprint) scanFingerprints.add(fingerprint);
+        added = true;
+      }
+    }));
+    if (generation !== scanQueueGeneration) return;
+    if (rejected.size) {
+      scanQueue = scanQueue.filter(item => !rejected.has(item));
+      rejected.forEach(item => URL.revokeObjectURL(item.url));
+    }
+    if (added) document.getElementById("scanSummaryBox")?.classList.add("hidden");
+    renderScanGallery();
+    renderScanCoverage();
+    if (warnings.length) showToast([...new Set(warnings)].join(" "), "error");
+    if (duplicates) showToast(tf("scanDuplicateIgnored", { count: duplicates }), "info");
+  } finally {
+    pendingImageBatches = Math.max(0, pendingImageBatches - 1);
+    updateScannerApplyState();
   }
+  if (!added && smartHint) smartHint.textContent = "";
+  if (added) runMultiOCR();
 }
 
 function renderScanGallery() {
@@ -662,7 +689,7 @@ function renderScanGallery() {
 
     const status = document.createElement("div");
     status.style.cssText = "color:var(--info);margin-top:2px";
-    status.textContent = item.screenTypes?.length ?
+    status.textContent = item.validationState === "pending" ? item.type : item.screenTypes?.length ?
       item.screenTypes.map(id => t(SCREENSHOT_CATEGORIES.find(([category]) => category === id)?.[1] || "scanTypeReady")).join(" · ") :
       item.type;
     if (Number.isFinite(item.confidence)) {
@@ -674,7 +701,7 @@ function renderScanGallery() {
     delBtn.className = "btn-sm danger scan-thumb-remove";
     delBtn.setAttribute("aria-label", `${t("scanDelete")}: ${item.name}`);
     delBtn.textContent = "✕";
-    delBtn.disabled = isOcrRunning;
+    delBtn.disabled = isOcrRunning || pendingImageBatches > 0;
     delBtn.addEventListener("click", () => {
       removeScanImage(idx);
     });
@@ -738,7 +765,7 @@ function renderScanGallery() {
 }
 
 function removeScanImage(index) {
-  if (isOcrRunning || !scanQueue[index]) return;
+  if (isOcrRunning || pendingImageBatches > 0 || !scanQueue[index]) return;
   document.getElementById("scanPreview")?.close();
   if (scanQueue[index].fingerprint) scanFingerprints.delete(scanQueue[index].fingerprint);
   URL.revokeObjectURL(scanQueue[index].url);
@@ -1144,7 +1171,7 @@ function updateScannerApplyState() {
     (!Object.keys(detectedData).some(key => DETECTED_FIELD_KEYS.has(key)) &&
       !detectedHeroes.some(hero => hero.name || hero.stars || hero.gear || hero.weapon));
   const rerun = document.getElementById("scanRunOcrPrimary");
-  if (rerun) rerun.disabled = isOcrRunning || scanQueue.length === 0;
+  if (rerun) rerun.disabled = isOcrRunning || pendingImageBatches > 0 || scanQueue.length === 0;
 }
 
 function captureScannerCorrections() {
@@ -1261,7 +1288,12 @@ async function runMultiOCR() {
     ocrRerunRequested = true;
     return;
   }
-  if (scanQueue.length === 0) {
+  if (pendingImageBatches > 0) {
+    ocrRerunRequested = true;
+    return;
+  }
+  const ocrQueue = scanQueue.filter(item => item.validationState === "ready");
+  if (ocrQueue.length === 0) {
     showToast(t("scanNoImages"), "error");
     return;
   }
@@ -1277,6 +1309,7 @@ async function runMultiOCR() {
   )].map(control => ({ control, disabled: control.disabled })) : [];
   lockedControls.forEach(({ control }) => { control.disabled = true; });
   isOcrRunning = true;
+  ocrRerunRequested = false;
   document.querySelector(".scan-reset")?.setAttribute("disabled", "true");
   document.getElementById("scanApplyVerified")?.setAttribute("disabled", "true");
   updateScannerApplyState();
@@ -1312,10 +1345,10 @@ async function runMultiOCR() {
     renderScanGallery();
     renderScanCoverage();
     let fullRawText = "";
-    ocrCurrentTotal = scanQueue.length;
+    ocrCurrentTotal = ocrQueue.length;
 
-    for (let i = 0; i < scanQueue.length; i++) {
-      const item = scanQueue[i];
+    for (let i = 0; i < ocrQueue.length; i++) {
+      const item = ocrQueue[i];
       ocrCurrentIndex = i;
       updateOcrProgress(0);
       statusTxt.textContent = tf("scanProcessing", {
@@ -1329,9 +1362,9 @@ async function runMultiOCR() {
           return ocrWorker.recognize(processedImg);
         })();
         const result = await withTimeout(recognizePromise, OCR_IMAGE_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
-        const overall = Math.round(((i + 1) / scanQueue.length) * 100);
+        const overall = Math.round(((i + 1) / ocrCurrentTotal) * 100);
         progFill.style.width = overall + "%";
-        pctTxt.textContent = (i + 1) + "/" + scanQueue.length + " · " + overall + "%";
+        pctTxt.textContent = (i + 1) + "/" + ocrCurrentTotal + " · " + overall + "%";
         const txt = (result && result.data && result.data.text) ? result.data.text : "";
         fullRawText += "=== " + t("scanCaptureHeader") + " #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
         const before = { ...detectedData };
@@ -1378,9 +1411,9 @@ async function runMultiOCR() {
         }
         item.type = t("scanReadError");
         fullRawText += "=== " + t("scanErrorHeader") + " #" + (i + 1) + ": " + err.message + " ===\n";
-        const overall = Math.round(((i + 1) / scanQueue.length) * 100);
+        const overall = Math.round(((i + 1) / ocrCurrentTotal) * 100);
         progFill.style.width = overall + "%";
-        pctTxt.textContent = (i + 1) + "/" + scanQueue.length + " · " + overall + "%";
+        pctTxt.textContent = (i + 1) + "/" + ocrCurrentTotal + " · " + overall + "%";
       }
     }
 
