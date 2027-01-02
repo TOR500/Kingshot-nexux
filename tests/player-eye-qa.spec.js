@@ -375,7 +375,19 @@ async function openCalculatorCard(page, outputId) {
     const card = document.getElementById(id)?.closest(".calculator-card");
     if (card) quickSearchNavigate(card);
   }, outputId);
-  await expect(page.locator(`#${outputId}`)).toBeVisible();
+  const output = page.locator(`#${outputId}`);
+  if (!(await output.isVisible())) {
+    const card = output.locator(
+      "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]"
+    );
+    for (const button of await card.locator("button[onclick]").all()) {
+      if (/\b(?:calc|run|compare)\w*\s*\(/i.test(await button.getAttribute("onclick") || "")) {
+        await button.click();
+        break;
+      }
+    }
+  }
+  await expect(output).toBeVisible();
 }
 
 async function assertMobileCalculatorReadability(page, outputId) {
@@ -411,7 +423,6 @@ async function assertMobileCalculatorReadability(page, outputId) {
     }
     return { missing: false, smallButtons, overlaps };
   }, outputId);
-
   expect(report.missing, `Brak karty kalkulatora ${outputId}`).toBe(false);
   expect(report.smallButtons, `Przycisk CTA < 40px w ${outputId}`).toEqual([]);
   expect(report.overlaps, `Nakładające się etykiety w ${outputId}`).toEqual([]);
@@ -420,7 +431,12 @@ async function assertMobileCalculatorReadability(page, outputId) {
 async function measureCalculatorPrimaryReachable(page, outputId) {
   return page.evaluate(id => {
     const card = document.getElementById(id)?.closest(".calculator-card");
-    const primary = card?.querySelector("button.btn");
+    const primary = [...(card?.querySelectorAll("button.btn") || [])].find(button =>
+      button.getClientRects().length && getComputedStyle(button).visibility !== "hidden"
+    ) ||
+      [...(card?.querySelectorAll("select[onchange], input[oninput], input[onchange]") || [])].find(control =>
+        control.getClientRects().length && getComputedStyle(control).visibility !== "hidden"
+      );
     if (!primary) return { ok: false, reason: "missing" };
     const rect = primary.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
@@ -499,7 +515,10 @@ async function fuzzCalculatorForInvalidTokens(page, outputId) {
     const calculate = [...card.querySelectorAll("button[onclick], button.btn")]
       .find(button => /\b(?:calc|run|compare)\w*\s*\(/i.test(button.getAttribute("onclick") || "") ||
         button.classList.contains("btn"));
-    if (!calculate) return { ok: false, reason: "missing-calc-button" };
+    const autoCalculate = controls.some(control =>
+      /\b(?:calc|run|compare)\w*\s*\(/i.test(`${control.getAttribute("oninput") || ""} ${control.getAttribute("onchange") || ""}`)
+    );
+    if (!calculate && !autoCalculate) return { ok: false, reason: "missing-calc-button" };
     const snapshots = controls.map(control => ({
       control,
       value: control.value,
@@ -525,7 +544,7 @@ async function fuzzCalculatorForInvalidTokens(page, outputId) {
         control.dispatchEvent(new Event("input", { bubbles: true }));
         control.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      calculate.click();
+      calculate?.click();
       const text = output.innerText || output.textContent || "";
       if (/\b(?:NaN|Infinity|undefined)\b|∞/i.test(text)) {
         bad = text.slice(0, 240);
@@ -727,12 +746,16 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
             await assertMobileCalculatorReadability(page, outputId);
             const fuzz = await fuzzCalculatorForInvalidTokens(page, outputId);
             expect(fuzz.ok, `${outputId} fuzz leak: ${fuzz.bad || fuzz.reason}`).toBe(true);
-            const primary = page.locator(`#${outputId}`).locator(
-              "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]//button[contains(concat(' ', normalize-space(@class), ' '), ' btn ')][1]"
+            const card = page.locator(`#${outputId}`).locator(
+              "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]"
             );
+            const buttons = card.locator("button.btn:visible");
+            const primary = await buttons.count()
+              ? buttons.first()
+              : card.locator("select[onchange]:visible, input[oninput]:visible, input[onchange]:visible").first();
             await expect(primary).toBeVisible();
             const hit = await measureCalculatorPrimaryReachable(page, outputId);
-            expect(hit.ok).toBe(true);
+            expect(hit.ok, `${outputId} primary control hit-test: ${hit.reason}`).toBe(true);
           }
         },
         report

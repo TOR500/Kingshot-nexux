@@ -7,18 +7,6 @@
         </div>
         <span id="profileModeBadge" class="badge info" data-i18n="profileModeEmpty">No player profile</span>
       </div>
-      <div id="profileWelcome" class="profile-welcome">
-        <div>
-          <h3 data-i18n="emptyProfileTitle">Start with your own account data</h3>
-          <p data-i18n="emptyProfileBody">Upload screenshots or enter a few values to see a real audit. Nothing is prefilled as your profile.</p>
-        </div>
-        <div class="welcome-actions">
-          <button type="button" class="btn" onclick="loadDemoProfile()" data-i18n="demoProfileLoad">Load Demo Profile</button>
-        </div>
-      </div>
-      <p class="scanner-flow-lead" data-i18n="scanDescription">
-        Wybierz z galerii zrzuty ekranu z ekwipunkiem Szefa, bohaterami lub plecakiem. Dane zostaną rozpoznane i użyte do uzupełnienia kalkulatorów oraz audytu.
-      </p>
       <ol class="scanner-steps">
         <li data-i18n="scanStepScreenshots"></li>
         <li data-i18n="scanStepGoal"></li>
@@ -31,15 +19,27 @@
         <div class="scan-drop-subtitle" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
+      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
+      <div id="scanGallery" class="scan-gallery"></div>
+      <button type="button" class="btn scanner-ocr-primary scanner-gallery-action" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
       <label class="scanner-crop-preference" for="ocrSafeCrop">
         <input id="ocrSafeCrop" type="checkbox" checked data-profile-exclude="true" aria-describedby="ocrSafeCropHint">
         <span data-i18n="scanSafeCrop"></span>
       </label>
       <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
-      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
-      <div id="scanGallery" class="scan-gallery"></div>
-      <button type="button" class="btn scanner-ocr-primary scanner-gallery-action" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
       <p id="scanSmartHint" class="scan-smart-hint" role="status" aria-live="polite"></p>
+      <div id="profileWelcome" class="profile-welcome">
+        <div>
+          <h3 data-i18n="emptyProfileTitle">Start with your own account data</h3>
+          <p data-i18n="emptyProfileBody">Upload screenshots or enter a few values to see a real audit. Nothing is prefilled as your profile.</p>
+        </div>
+        <div class="welcome-actions">
+          <button type="button" class="btn" onclick="loadDemoProfile()" data-i18n="demoProfileLoad">Load Demo Profile</button>
+        </div>
+      </div>
+      <p class="scanner-flow-lead" data-i18n="scanDescription">
+        Wybierz z galerii zrzuty ekranu z ekwipunkiem Szefa, bohaterami lub plecakiem. Dane zostaną rozpoznane i użyte do uzupełnienia kalkulatorów oraz audytu.
+      </p>
       <div class="scanner-progress-slot">
         <div id="ocrProgressWrap" class="hidden scanner-progress-wrap">
           <div class="scanner-progress-head">

@@ -1,4 +1,4 @@
-const ASSET_VERSION = "30.4.5";
+const ASSET_VERSION = "30.4.8";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -1008,6 +1008,18 @@ function openTab(tabId, btn) {
   updateAdvisorTopics();
   updateBattleStatus();
   if (tabId === "audit" && typeof runFullAudit === "function" && currentProfileMode !== "empty") runFullAudit();
+  if (tabId === "audit") {
+    requestAnimationFrame(() => {
+      const action = document.getElementById("scanApplyVerified");
+      const navigation = document.querySelector(".tabs.primary-nav");
+      const actionRect = action?.getBoundingClientRect();
+      const navigationRect = navigation?.getBoundingClientRect();
+      if (!actionRect || !navigationRect || !actionRect.height || !navigationRect.height) return;
+      if (actionRect.bottom > navigationRect.top && actionRect.top < navigationRect.bottom) {
+        window.scrollBy({ top: actionRect.bottom - navigationRect.top + 16, behavior: "auto" });
+      }
+    });
+  }
 }
 
 function openSubTab(subId, btn) {
