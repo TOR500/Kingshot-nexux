@@ -82,7 +82,18 @@ async function preparePreviewSession(page, viewport) {
       try {
         const observer = new PerformanceObserver(entries => {
           for (const entry of entries.getEntries()) {
-            if (!entry.hadRecentInput) window.__playerEyeCLS += entry.value || 0;
+            if (!entry.hadRecentInput) {
+              window.__playerEyeCLS += entry.value || 0;
+              window.__playerEyeShiftSamples ??= [];
+              window.__playerEyeShiftSamples.push({
+                value: entry.value || 0,
+                sources: (entry.sources || []).map(source => ({
+                  node: source.node?.id || source.node?.className || source.node?.tagName,
+                  previous: source.previousRect,
+                  current: source.currentRect
+                }))
+              });
+            }
           }
         });
         observer.observe({ type: "layout-shift", buffered: true });
@@ -732,6 +743,7 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
         checkRows,
         async () => {
           const cls = await page.evaluate(() => Number(window.__playerEyeCLS || 0));
+          console.log(`${viewport.name} CLS diagnostic`, await page.evaluate(() => window.__playerEyeShiftSamples || []));
           expect(cls).toBeLessThanOrEqual(0.05);
         },
         report
