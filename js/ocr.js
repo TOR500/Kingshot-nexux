@@ -1825,7 +1825,13 @@ function upsertDetectedHero(name, patch, confidence = 55) {
 
 async function enrichVisualDetections(item, rawText = "") {
   if (!item?.file || !(item.screenTypes || []).length) return;
-  const needsChiefVisual = item.screenTypes.includes("chiefGear") || item.screenTypes.includes("charms");
+  const normalizeHeading = text => String(text).normalize("NFD").replace(/\p{Diacritic}/gu, "")
+    .replace(/[łŁ]/g, "l").trim().toLowerCase();
+  const profileHeadings = ["chief profile", "commander profile", normalizeHeading(t("scanMockProfile"))];
+  const hasProfileHeading = String(rawText).split(/\r?\n/).some(line =>
+    profileHeadings.includes(normalizeHeading(line)));
+  const needsChiefVisual = hasProfileHeading && !item.screenTypes.includes("combat") &&
+    (item.screenTypes.includes("chiefGear") || item.screenTypes.includes("charms"));
   const needsHeroVisual = item.screenTypes.includes("heroes");
   if (!needsChiefVisual && !needsHeroVisual) return;
   try {
