@@ -292,6 +292,8 @@ details:not([open]) > :not(summary) :is(.btn-sm, .subtab, .day-btn, .eye-btn) { 
 .stat-focus-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
 .stat-focus-item span { color: var(--muted); }
 .ocr-confidence { display: block; min-height: 1.4em; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.scan-detected-field { display: flex; flex-direction: column; min-height: 0; }
+.scan-detected-field .ocr-provenance { min-height: 1.4em; }
 .ocr-confidence[data-confidence-state="high"] { color: #6ee7b7; }
 .ocr-confidence[data-confidence-state="low"] { color: #ffd17a; }
 .ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
@@ -588,8 +590,8 @@ details:not([open]) > :not(summary) :is(.btn-sm, .subtab, .day-btn, .eye-btn) { 
 .enemy-report-comparator input[type="file"] { min-height: 48px; }
 .enemy-report-comparator textarea { min-height: 96px; resize: vertical; }
 .enemy-report-comparator > .btn { min-height: 48px; margin-top: 10px; }
-.enemy-report-result { display: grid; gap: 8px; margin-top: 12px; }
-.enemy-report-result:empty { display: none; }
+.enemy-report-result { display: grid; gap: 8px; margin-top: 12px; min-height: 0; }
+.enemy-report-result:empty { display: grid; }
 .enemy-report-result p, .enemy-report-result ul { margin: 0; overflow-wrap: anywhere; }
 .enemy-report-stat-row { padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-variant-numeric: tabular-nums; }
 .commander-roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -856,6 +858,20 @@ html.prelaunch-locked .prelaunch-screen {
   .wargame-advisor,
   .unified-advisor-verdict { contain: layout style; }
   #tab-scanner > .card { min-height: 960px; }
+  .scanner-result-slot,
+  #scanSummaryBox,
+  #detectedFieldsGrid,
+  #unifiedMiniBriefing,
+  #tacticalWhatIfResult,
+  #rallySyncPreview,
+  #rallyJoinerSkillCheck,
+  #enemyReportResult { contain: layout style; overflow-anchor: none; }
+  #detectedFieldsGrid { grid-auto-rows: minmax(164px, auto); align-items: start; }
+  .scan-detected-field { min-height: 164px; }
+  .scan-detected-field .ocr-corrections { min-height: 44px; align-items: center; }
+  #tacticalWhatIfResult { min-height: 84px; }
+  #rallySyncPreview, #rallyJoinerSkillCheck, #enemyReportResult { min-height: 64px; }
+  #enemyReportResult:empty::before { content: ""; min-height: 64px; }
   .profile-welcome { min-height: 96px; }
   .hero-meta-card { min-height: 176px; }
   .context-advisor { min-height: 320px; }

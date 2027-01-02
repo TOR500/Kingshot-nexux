@@ -1929,6 +1929,7 @@ function renderDetectedFields() {
   }
   keys.forEach(k => {
     const box = document.createElement("div");
+    box.className = "scan-detected-field";
     const lbl = document.createElement("label");
     const inputId = `detected-${k}`;
     const provenance = detectedProvenance[k];
@@ -1991,12 +1992,10 @@ function renderDetectedFields() {
     box.appendChild(lbl);
     box.appendChild(inp);
     box.appendChild(confidence);
-    if (provenanceText) {
-      const source = document.createElement("small");
-      source.className = "ocr-confidence";
-      source.textContent = provenanceText;
-      box.appendChild(source);
-    }
+    const source = document.createElement("small");
+    source.className = "ocr-confidence ocr-provenance";
+    source.textContent = provenanceText || "\u00a0";
+    box.appendChild(source);
     if (inp.type === "number" && Number.isFinite(detectedConfidence[k]) && detectedConfidence[k] < 80) {
       const corrections = document.createElement("div");
       corrections.className = "ocr-corrections";
