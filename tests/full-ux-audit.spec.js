@@ -309,7 +309,10 @@ test("scanner footer and reserved regions remain usable at mobile and desktop wi
     await expect(safeCrop).toBeVisible();
     await expect(safeCrop.locator("xpath=ancestor::details")).toHaveCount(0);
     await expect(safeCrop).toBeChecked();
-    await safeCrop.uncheck();
+    const cropBox = await safeCrop.boundingBox();
+    expect(cropBox.width).toBeGreaterThanOrEqual(44);
+    expect(cropBox.height).toBeGreaterThanOrEqual(44);
+    await safeCrop.click({ position: { x: 2, y: 2 } });
     await expect(safeCrop).not.toBeChecked();
     await safeCrop.check();
     await page.evaluate(() => {

@@ -321,7 +321,14 @@ details:not([open]) > :not(summary) :is(.btn-sm, .subtab, .day-btn, .eye-btn) { 
 .context-advisor h3 { margin: 0 0 12px; color: var(--accent); }
 .context-advisor select { min-width: 44px; min-height: 44px; }
 .scanner-crop-preference { display: flex; align-items: center; gap: 8px; min-height: 44px; direction: ltr; }
-#ocrSafeCrop { width: 20px; height: 20px; min-height: 20px; flex: 0 0 20px; margin: 0; accent-color: var(--accent); }
+#ocrSafeCrop { appearance: none; -webkit-appearance: none; position: relative; width: 44px; height: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+#ocrSafeCrop::before { content: ""; position: absolute; inset: 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); }
+#ocrSafeCrop:checked::before { border-color: var(--accent); background: var(--accent); }
+#ocrSafeCrop:checked::after { content: ""; position: absolute; left: 19px; top: 15px; width: 6px; height: 11px; border: solid #07111d; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@media (forced-colors: active) {
+  #ocrSafeCrop { appearance: auto; -webkit-appearance: auto; }
+  #ocrSafeCrop::before, #ocrSafeCrop::after { content: none; }
+}
 @media (max-width: 768px) {
   html { overflow-x: hidden; }
   .container { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
