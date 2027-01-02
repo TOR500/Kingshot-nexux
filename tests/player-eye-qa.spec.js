@@ -371,15 +371,26 @@ async function toggleDetailsOpenClose(page, selector) {
 }
 
 async function openCalculatorCard(page, outputId) {
-  await page.evaluate(id => {
-    const card = document.getElementById(id)?.closest(".calculator-card");
-    if (card) quickSearchNavigate(card);
-  }, outputId);
   const output = page.locator(`#${outputId}`);
+  const card = output.locator(
+    "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]"
+  );
+  const section = output.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' sec ')][1]");
+  const tabId = await section.getAttribute("data-tab");
+  await page.locator(`.tabs.primary-nav .tab[data-section="${tabId}"]`).click();
+  const nestedPanel = card.locator(
+    "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' evsub ') or contains(concat(' ', normalize-space(@class), ' '), ' subsec ')][1]"
+  );
+  if (await nestedPanel.count()) {
+    const nestedId = await nestedPanel.getAttribute("id");
+    const nestedNav = nestedId.startsWith("ev-")
+      ? page.locator(`#tab-events .subtab[onclick*="${nestedId}"]`)
+      : page.locator(`#tab-optimizer .subtab[onclick*="${nestedId}"]`);
+    await nestedNav.click();
+  }
+  await card.scrollIntoViewIfNeeded();
+  await card.evaluate(node => quickSearchNavigate(node));
   if (!(await output.isVisible())) {
-    const card = output.locator(
-      "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' calculator-card ')][1]"
-    );
     for (const button of await card.locator("button[onclick]").all()) {
       if (/\b(?:calc|run|compare)\w*\s*\(/i.test(await button.getAttribute("onclick") || "")) {
         await button.click();
@@ -783,7 +794,7 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
         checkRows,
         async () => {
           const cls = await page.evaluate(() => Number(window.__playerEyeCLS || 0));
-          console.log(`${viewport.name} CLS diagnostic`, await page.evaluate(() => window.__playerEyeShiftSamples || []));
+          console.log(`${viewport.name} CLS diagnostic ${JSON.stringify(await page.evaluate(() => window.__playerEyeShiftSamples || []))}`);
           expect(cls).toBeLessThanOrEqual(0.05);
         },
         report

@@ -464,6 +464,9 @@ details:not([open]) > :not(summary) { display: none !important; }
 .command-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .command-heading { direction: ltr; }
 .command-heading h2 { margin: 4px 0 12px; }
+@media (min-width: 769px) {
+  #profileModeBadge { flex: 0 0 180px; width: 180px; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; }
+}
 .eyebrow { color: var(--info); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
 .profile-welcome { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; margin: 8px 0 14px; border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(120deg, rgba(56,189,248,.09), rgba(168,85,247,.08)); }
 .profile-welcome { padding: 8px 12px; margin: 4px 0 8px; }
