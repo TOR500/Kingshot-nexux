@@ -44,4 +44,5 @@
 - Lista priorytetów plecaka może pokazywać szkic OCR; podczas szkicu nie wolno kopiować jej jako części zweryfikowanego rozkazu taktycznego.
 - Każdy finisz zadania UI/UX musi przejść audyt „Player-Eye UX Critic”: brak fixed/sticky blockerów zasłaniających ekran, natychmiastowy start OCR po uploadzie, czytelny 3-krokowy flow i brak clutteru na mobile.
 - Audyt Player-Eye V30.4 powinien raportować CLS (`<= 0.05`) i kolizje label/input dla szerokości 375 px obok kontroli overflow oraz clippingu elementów interaktywnych.
+- Mobilne `.top-controls` muszą móc się kurczyć i zawijać: sztywny, jednowierszowy flex powoduje poziomy overflow nagłówka przy szerokości 375 px.
 - Stress test skanera na wolnym 3G powinien obejmować jednoczesny upload wielu zrzutów i potwierdzenie automatycznego OCR bez blokowania przepływu `Scanner → Andrzej → Commander Card`.
