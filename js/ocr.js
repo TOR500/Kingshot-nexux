@@ -617,11 +617,9 @@ async function handleMultiFiles(fileList) {
         }
         if (generation !== scanQueueGeneration) continue;
         let fingerprint = "";
-        if (warning !== "ocrLowResolution") {
-          try {
-            fingerprint = await fingerprintImage(item.file);
-          } catch (_) {}
-        }
+        try {
+          fingerprint = await fingerprintImage(item.file);
+        } catch (_) {}
         if (generation !== scanQueueGeneration) continue;
         if (fingerprint && (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint))) {
           duplicates++;
