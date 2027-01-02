@@ -11,6 +11,7 @@
 - Roster bohaterów skanera musi pozostać bezpośrednio widoczny i klikalny, bez zamkniętego nadrzędnego `details`; audyt sprawdza jego obsługę bez otwierania akordeonu.
 - Odświeżanie tłumaczeń uruchamiane po zapisie stanu nie może zastępować pól akademii: zachowuj węzły wejściowe i fokus podczas aktualizacji etykiet.
 - Wersjonowanie jest rozdzielone: `ASSET_VERSION` w `js/app.js` obejmuje locale/partiale/moduły, bezpośrednie zasoby mają query version w `index.html`, a Service Worker ma osobny `CACHE_NAME` w `sw.js`.
+- Service Worker usuwa query string z klucza cache zasobów, więc przy zmianie CSS trzeba podbić zarówno wersję w `index.html`, jak i `CACHE_NAME`, aby zainstalowana aplikacja nie użyła starego stylu.
 - Dialog Karty Dowódcy jest dołączony do `document.body`; reset profilu musi usuwać również jego Canvas i tekst dostępności.
 - Rozdziel rozdzielczość eksportu Canvas od wymiarów podglądu CSS: mobilne skalowanie nie może obniżać jakości pobieranego PNG.
 - Karta panoramiczna renderuje podgląd 2400×1260, ale eksport i udostępnianie wymagają próbkowania do PNG 1200×630.

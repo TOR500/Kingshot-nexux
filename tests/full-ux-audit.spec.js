@@ -104,6 +104,36 @@ test("OCR matches whole hero names and rejects out-of-range equipment levels", a
   expect(result.preserved).toEqual(result.heroes[0]);
 });
 
+test("OCR visual chief slots require a profile screen", async ({ page }) => {
+  await prepareAndLogin(page, { freshProfile: true });
+  const result = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 390;
+    canvas.height = 844;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ddaa22";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    const item = { file: blob, name: "screen.png" };
+    const scan = async text => {
+      detectedData = {};
+      detectedConfidence = {};
+      parseKingshotScreenshot(text, item);
+      await enrichVisualDetections(item, text);
+      return { ...detectedData };
+    };
+    return {
+      overview: await scan("Bonus Overview\nChief Gear\nCavalry Defense 478.8%"),
+      mention: await scan("Power 80M Chief Gear Slot 1 Gold"),
+      profile: await scan("Chief Profile\nChief Gear")
+    };
+  });
+  expect(result.overview.CavalryDefense).toBe(478.8);
+  expect(result.overview.ch_cav_6).toBeUndefined();
+  expect(result.mention.ch_cav_6).toBeUndefined();
+  expect(result.profile.ch_cav_6).toBeDefined();
+});
+
 test("OCR parses abbreviated backpack quantities without changing decimal combat stats", async ({ page }) => {
   await prepareAndLogin(page, { freshProfile: true });
   const result = await page.evaluate(() => {
@@ -309,7 +339,10 @@ test("scanner footer and reserved regions remain usable at mobile and desktop wi
     await expect(safeCrop).toBeVisible();
     await expect(safeCrop.locator("xpath=ancestor::details")).toHaveCount(0);
     await expect(safeCrop).toBeChecked();
-    await safeCrop.uncheck();
+    const cropBox = await safeCrop.boundingBox();
+    expect(cropBox.width).toBeGreaterThanOrEqual(44);
+    expect(cropBox.height).toBeGreaterThanOrEqual(44);
+    await safeCrop.click({ position: { x: 2, y: 2 } });
     await expect(safeCrop).not.toBeChecked();
     await safeCrop.check();
     await page.evaluate(() => {
