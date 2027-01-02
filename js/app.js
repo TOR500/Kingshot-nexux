@@ -1,4 +1,4 @@
-const ASSET_VERSION = "30.2";
+const ASSET_VERSION = "30.4.9";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -78,6 +78,7 @@ function normalizeQuickSearch(value) {
 }
 
 function quickSearchNavigate(target) {
+  const calculatorCard = target.closest(".calculator-card");
   const section = target.closest(".sec");
   if (section) openTab(section.dataset.tab);
   const eventSub = target.closest(".evsub");
@@ -87,8 +88,26 @@ function quickSearchNavigate(target) {
   for (let ancestor = target; ancestor; ancestor = ancestor.parentElement) {
     if (ancestor.tagName === "DETAILS") ancestor.open = true;
   }
-  document.getElementById("quickSearchDialog").close();
+  const quickSearchDialog = document.getElementById("quickSearchDialog");
+  if (quickSearchDialog?.open) quickSearchDialog.close();
   target.scrollIntoView({ block: "center", behavior: "auto" });
+  const primaryAction = calculatorCard && (
+    [...calculatorCard.querySelectorAll("button.btn")].find(button =>
+      button.getClientRects().length && getComputedStyle(button).visibility !== "hidden"
+    ) ||
+    [...calculatorCard.querySelectorAll("input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])")].find(control =>
+      control.getClientRects().length && getComputedStyle(control).visibility !== "hidden"
+    )
+  );
+  if (primaryAction) {
+    const rect = primaryAction.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hitTarget = document.elementFromPoint(x, y);
+    const reachable = rect.top >= 0 && rect.bottom <= innerHeight &&
+      hitTarget && (hitTarget === primaryAction || primaryAction.contains(hitTarget));
+    if (!reachable) primaryAction.scrollIntoView({ block: "center", behavior: "auto" });
+  }
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
 }
@@ -1008,6 +1027,18 @@ function openTab(tabId, btn) {
   updateAdvisorTopics();
   updateBattleStatus();
   if (tabId === "audit" && typeof runFullAudit === "function" && currentProfileMode !== "empty") runFullAudit();
+  if (tabId === "audit") {
+    requestAnimationFrame(() => {
+      const action = document.getElementById("scanApplyVerified");
+      const navigation = document.querySelector(".tabs.primary-nav");
+      const actionRect = action?.getBoundingClientRect();
+      const navigationRect = navigation?.getBoundingClientRect();
+      if (!actionRect || !navigationRect || !actionRect.height || !navigationRect.height) return;
+      if (actionRect.bottom > navigationRect.top && actionRect.top < navigationRect.bottom) {
+        window.scrollBy({ top: actionRect.bottom - navigationRect.top + 16, behavior: "auto" });
+      }
+    });
+  }
 }
 
 function openSubTab(subId, btn) {

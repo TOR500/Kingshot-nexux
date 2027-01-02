@@ -278,6 +278,11 @@ async function main() {
         return [...new Set(issues)];
       });
       if (errors.length) throw new Error(`${viewport.width}x${viewport.height}: ${errors.join("; ")}`);
+      if (!live) {
+        const screenshotDir = path.join(__dirname, "..", "test-results", "visual-critic");
+        fs.mkdirSync(screenshotDir, { recursive: true });
+        await page.screenshot({ path: path.join(screenshotDir, `ui-${viewport.width}x${viewport.height}.png`) });
+      }
       console.log(`${viewport.width}x${viewport.height}: overflow and result contrast/legibility OK`);
       await page.close();
     }
