@@ -76,6 +76,9 @@ async function runCheck(title, rows, check, report) {
 
 async function preparePreviewSession(page, viewport) {
   await page.setViewportSize(viewport);
+  const throttleTabletLoad = viewport.width >= 768 && viewport.width <= 1024;
+  const cdpSession = throttleTabletLoad ? await page.context().newCDPSession(page) : null;
+  if (cdpSession) await cdpSession.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.addInitScript(() => {
     if (window.__playerEyeCLSObserver) return;
     window.__playerEyeCLS = 0;
@@ -83,18 +86,42 @@ async function preparePreviewSession(page, viewport) {
       try {
         const observer = new PerformanceObserver(entries => {
           for (const entry of entries.getEntries()) {
-            if (!entry.hadRecentInput) {
-              window.__playerEyeCLS += entry.value || 0;
-              window.__playerEyeShiftSamples ??= [];
-              window.__playerEyeShiftSamples.push({
-                value: entry.value || 0,
-                sources: (entry.sources || []).map(source => ({
-                  node: source.node?.id || source.node?.className || source.node?.tagName,
+            if (entry.hadRecentInput === true) continue;
+            window.__playerEyeCLS += entry.value || 0;
+            window.__playerEyeShiftSamples ??= [];
+            window.__playerEyeShiftSamples.push({
+              value: entry.value || 0,
+              sources: (entry.sources || []).map(source => {
+                const node = source.node;
+                if (!(node instanceof Element)) return null;
+                const selector = [];
+                let current = node;
+                while (current) {
+                  let part = current.localName;
+                  if (current.id) {
+                    part += `#${CSS.escape(current.id)}`;
+                    selector.unshift(part);
+                    break;
+                  }
+                  if (current.classList.length) {
+                    part += `.${Array.from(current.classList).slice(0, 2).map(name => CSS.escape(name)).join(".")}`;
+                  }
+                  const siblings = Array.from(current.parentElement?.children || [])
+                    .filter(sibling => sibling.localName === current.localName);
+                  if (siblings.length > 1) part += `:nth-of-type(${siblings.indexOf(current) + 1})`;
+                  selector.unshift(part);
+                  current = current.parentElement;
+                }
+                return {
+                  selector: selector.join(" > "),
+                  tag: node.localName,
+                  id: node.id,
+                  className: node.getAttribute("class") || "",
                   previous: source.previousRect,
                   current: source.currentRect
-                }))
-              });
-            }
+                };
+              }).filter(Boolean)
+            });
           }
         });
         observer.observe({ type: "layout-shift", buffered: true });
@@ -103,8 +130,15 @@ async function preparePreviewSession(page, viewport) {
     }
   });
   await page.addInitScript(() => localStorage.setItem("doa_onboarding_complete_v1", "1"));
-  await page.goto("/?preview=1", { waitUntil: "domcontentloaded" });
-  await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  try {
+    await page.goto("/?preview=1", { waitUntil: "domcontentloaded" });
+    await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+  } finally {
+    if (cdpSession) {
+      await cdpSession.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await cdpSession.detach();
+    }
+  }
   await expect(page.locator("#prelaunchScreen")).toBeHidden();
   await page.evaluate(() => document.getElementById("onboardingDialog")?.close());
   await page.selectOption("#langSelect", "en");
@@ -795,7 +829,9 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
         checkRows,
         async () => {
           const cls = await page.evaluate(() => Number(window.__playerEyeCLS || 0));
-          console.log(`${viewport.name} CLS diagnostic ${JSON.stringify(await page.evaluate(() => window.__playerEyeShiftSamples || []))}`);
+          if (cls > 0.05) {
+            console.error(`${viewport.name} CLS exceeded 0.05; shifting element sources: ${JSON.stringify(await page.evaluate(() => window.__playerEyeShiftSamples || []))}`);
+          }
           expect(cls).toBeLessThanOrEqual(0.05);
         },
         report

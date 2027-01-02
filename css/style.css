@@ -847,3 +847,21 @@ html.prelaunch-locked .prelaunch-screen {
 .prelaunch-card select { min-height: 44px; max-width: 100%; }
 .prelaunch-card button { display: block; margin: 8px auto 0; }
 .prelaunch-card button[hidden] { display: none; }
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  #tab-scanner > .card,
+  .profile-welcome,
+  .hero-meta-card,
+  .context-advisor,
+  .wargame-advisor,
+  .unified-advisor-verdict { contain: layout style; }
+  #tab-scanner > .card { min-height: 960px; }
+  .profile-welcome { min-height: 96px; }
+  .hero-meta-card { min-height: 176px; }
+  .context-advisor { min-height: 320px; }
+  .wargame-advisor, .unified-advisor-verdict { min-height: 128px; }
+  #profileModeBadge { display: flex; flex: 0 0 180px; width: 180px; height: 44px; align-items: center; justify-content: center; text-align: center; }
+  #resetCountdown { width: 132px; height: 44px; justify-content: center; }
+  .badge { min-width: 48px; min-height: 26px; }
+  .scan-thumb img { width: 100%; height: 100px; }
+}
