@@ -530,9 +530,47 @@ function updateRallySyncPreview() {
   }
   const draft = window.getTacticalPreview?.();
   const names = draft?.draft ? draft.heroes.filter(hero => hero.name).map(hero => hero.name).slice(0, 3) : data.heroes;
+  const quality = evaluateRallyQuality(data.mode, window.readTacticalSnapshot?.());
   preview.textContent = `${t(RALLY_SYNC_MODE_LABELS[data.mode])} · ${t("battleFormation")}: ${data.ratio.join("/")}` +
     `${names.length ? ` · ${names.join(", ")}` : ""}` +
-    (draft?.draft ? `\n${t("scanVerificationNote")}` : "");
+    (draft?.draft ? `\n${t("scanVerificationNote")}` : "") +
+    `\n${quality.ok ? t("rallyQualityReady") : quality.issues.join(" · ")}`;
+}
+
+function evaluateRallyQuality(mode, snapshot) {
+  const issues = [];
+  const joiners = [1, 2, 3, 4].map(index => ({
+    name: readText("rallyJoiner" + index),
+    skill: getEl("rallyJoinerSkill" + index)?.value || ""
+  })).filter(item => item.name);
+  if (joiners.length < 4) issues.push(t("rallyQualityNeedFourJoiners"));
+  if (joiners.some(item => !item.skill || item.skill === "none")) issues.push(t("rallyQualityMissingSkill"));
+  const grouped = joiners
+    .map(item => item.skill)
+    .filter(skill => skill && skill !== "other" && skill !== "none")
+    .reduce((map, skill) => map.set(skill, (map.get(skill) || 0) + 1), new Map());
+  if ([...grouped.values()].some(count => count > 2)) issues.push(t("rallyQualityConflictingSkills"));
+  const fields = snapshot?.fields || {};
+  const thresholds = mode === "garrison" ?
+    [{ key: "InfantryDefense", value: 250 }, { key: "InfantryHealth", value: 250 }, { key: "CavalryDefense", value: 220 }] :
+    [{ key: "ArcherAttack", value: 250 }, { key: "ArcherLethality", value: 250 }, { key: "CavalryAttack", value: 220 }];
+  const weak = thresholds.filter(({ key, value }) =>
+    !Number.isFinite(fields[key]) || Number(fields[key]) < value);
+  if (weak.length) {
+    const labels = weak.map(({ key }) => {
+      const map = {
+        InfantryDefense: "ocrStatInfantryDefense",
+        InfantryHealth: "ocrStatInfantryHealth",
+        CavalryDefense: "ocrStatCavalryDefense",
+        ArcherAttack: "ocrStatArcherAttack",
+        ArcherLethality: "ocrStatArcherLethality",
+        CavalryAttack: "ocrStatCavalryAttack"
+      };
+      return t(map[key] || key);
+    }).join(", ");
+    issues.push(tf("rallyQualityWeakStats", { stats: labels }));
+  }
+  return { ok: issues.length === 0, issues };
 }
 
 function refreshRallySync(force = false) {
@@ -559,6 +597,13 @@ function refreshRallySync(force = false) {
     rallySyncSignature = signature;
   }
   updateRallySyncPreview();
+  const status = getEl("rallySyncStatus");
+  if (status) {
+    const quality = evaluateRallyQuality(mode, snapshot);
+    status.textContent = quality.ok ? t("rallyQualityReady") : quality.issues.join(" · ");
+    status.classList.remove("hidden");
+    status.classList.toggle("danger", !quality.ok);
+  }
 }
 
 function validateRallySyncPayload(value) {

@@ -1346,5 +1346,11 @@
   "scanSafeCrop": "忽略手机系统栏",
   "scanSafeCropHint": "如果截图边缘有游戏数值，请关闭此选项。",
   "unifiedContextTitle": "Andrzej 9.0",
-  "scanRunOcrPrimary": "扫描截图（OCR）"
+  "scanRunOcrPrimary": "扫描截图（OCR）",
+  "apexWhatIfReadinessNumeric": "Estimated readiness: {before}% → {after}% (Δ {delta} pp) · estimated power gain: +{power}.",
+  "rallyQualityNeedFourJoiners": "Add four named joiners before launching the rally order.",
+  "rallyQualityMissingSkill": "Each joiner should have a first-slot expedition buff selected.",
+  "rallyQualityConflictingSkills": "Too many duplicated first-slot buff types; rebalance joiners before launch.",
+  "rallyQualityWeakStats": "Weak stat coverage for this mode: {stats}.",
+  "rallyQualityReady": "Rally quality gate: 4 joiners and stat thresholds look ready."
 }

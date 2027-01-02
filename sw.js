@@ -1,4 +1,4 @@
-const CACHE_NAME = "titan-nexus-v30-4";
+const CACHE_NAME = "titan-nexus-v31";
 const LANGUAGES = ["en", "pl", "de", "fr", "es", "pt", "it", "ru", "tr", "ar", "id", "ko", "ja", "zh"];
 const APP_ASSETS = [
   "./",

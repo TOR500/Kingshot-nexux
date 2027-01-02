@@ -260,6 +260,17 @@
       });
       section.append(note);
     }
+    const counterPlan = window.getLatestEnemyReportContext?.()?.plan;
+    if (counterPlan) {
+      const counter = document.createElement("p");
+      const troopMap = {
+        infantry: "gearInfantry",
+        cavalry: "gearCavalry",
+        archer: "gearArchers"
+      };
+      counter.textContent = `${translate("tacticalCounterTitle")}: ${translate(troopMap[counterPlan.dominantTroop] || counterPlan.dominantTroop)} ${counterPlan.dominantRatio.toFixed(1)}% · ${translate("battleFormation")}: ${counterPlan.formation.join("/")}`;
+      section.append(counter);
+    }
     if (comparison) {
       const summary = document.createElement("p");
       summary.dataset.unifiedDelta = "true";

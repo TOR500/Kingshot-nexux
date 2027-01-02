@@ -1346,5 +1346,11 @@
   "scanSafeCrop": "Abaikan bilah sistem ponsel",
   "scanSafeCropHint": "Matikan jika nilai permainan berada di tepi tangkapan layar.",
   "unifiedContextTitle": "Andrzej 9.0",
-  "scanRunOcrPrimary": "Pindai tangkapan layar (OCR)"
+  "scanRunOcrPrimary": "Pindai tangkapan layar (OCR)",
+  "apexWhatIfReadinessNumeric": "Estimated readiness: {before}% → {after}% (Δ {delta} pp) · estimated power gain: +{power}.",
+  "rallyQualityNeedFourJoiners": "Add four named joiners before launching the rally order.",
+  "rallyQualityMissingSkill": "Each joiner should have a first-slot expedition buff selected.",
+  "rallyQualityConflictingSkills": "Too many duplicated first-slot buff types; rebalance joiners before launch.",
+  "rallyQualityWeakStats": "Weak stat coverage for this mode: {stats}.",
+  "rallyQualityReady": "Rally quality gate: 4 joiners and stat thresholds look ready."
 }

@@ -335,6 +335,10 @@
     return "";
   }
 
+  function getEnemyCounterPlan() {
+    return root.getLatestEnemyReportContext?.()?.plan || null;
+  }
+
   function makeAnswer(kind, question, snapshot = root.readTacticalSnapshot?.()) {
     const brief = getBrief(snapshot);
     if (!brief.verified && !brief.draft) return translate("v17AnswerNoSnapshot");
@@ -401,6 +405,31 @@
       `${translate("v17TopPriorities")}: ${brief.priorities.length ?
         brief.priorities.join(" | ") : translate("backpackNoAffordableTarget")}`
     ];
+    const counterPlan = getEnemyCounterPlan();
+    if (counterPlan) {
+      const troopLabels = {
+        infantry: translate("gearInfantry"),
+        cavalry: translate("gearCavalry"),
+        archer: translate("gearArchers")
+      };
+      lines.push(`${translate("tacticalCounterTitle")}: ${troopLabels[counterPlan.dominantTroop] || counterPlan.dominantTroop} ${counterPlan.dominantRatio.toFixed(1)}%`);
+      lines.push(`${translate("battleFormation")}: ${counterPlan.formation.join("/")}`);
+      lines.push(`${translate("scanDetectedFields")}: ${counterPlan.statPriority.map(key => translate({
+        InfantryAttack: "ocrStatInfantryAttack",
+        InfantryDefense: "ocrStatInfantryDefense",
+        InfantryHealth: "ocrStatInfantryHealth",
+        InfantryLethality: "ocrStatInfantryLethality",
+        CavalryAttack: "ocrStatCavalryAttack",
+        CavalryDefense: "ocrStatCavalryDefense",
+        CavalryHealth: "ocrStatCavalryHealth",
+        CavalryLethality: "ocrStatCavalryLethality",
+        ArcherAttack: "ocrStatArcherAttack",
+        ArcherDefense: "ocrStatArcherDefense",
+        ArcherHealth: "ocrStatArcherHealth",
+        ArcherLethality: "ocrStatArcherLethality"
+      }[key] || key)).join(" → ")}`);
+      if (counterPlan.recommendedHeroes?.length) lines.push(`${translate("v17SquadTitle")}: ${counterPlan.recommendedHeroes.join(", ")}`);
+    }
     if (brief.demo) lines.unshift(translate("v17AnswerDemo"));
     else lines.push(translate("v17AnswerNoOptimum"));
     return lines;
