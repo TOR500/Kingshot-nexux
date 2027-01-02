@@ -290,6 +290,7 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
 .ocr-corrections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ocr-corrections button { min-width: 44px; min-height: 44px; }
 #scanGallery { min-height: 160px; height: clamp(160px, 26vh, 240px); overflow-y: auto; align-content: start; }
+#scanGallery:empty { min-height: 0; height: 0; margin-top: 0; overflow: hidden; }
 .scan-gallery > .scan-thumb { flex: 0 0 auto; }
 .scanner-result-slot { min-height: clamp(120px, 22vh, 200px); height: clamp(120px, 22vh, 200px); overflow-y: auto; margin-top: 8px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 10px; background: rgba(9,13,22,.2); }
 .scanner-result-slot #scanSummaryBox { max-height: 100%; overflow-y: auto; margin-top: 0; }
@@ -496,6 +497,10 @@ textarea { min-height: 76px; resize: vertical; font-size: 13px; }
   label { font-size: 13px; }
   input, select, textarea, .btn { font-size: 16px; }
   .grid2, .grid3, .grid4, .grid6 { grid-template-columns: 1fr; gap: 8px; }
+  .calculator-card .grid2, .calculator-card .grid3,
+  .calculator-card .grid4, .calculator-card .grid6 { grid-template-columns: minmax(0, 1fr); }
+  .calculator-card .grid2 > div, .calculator-card .grid3 > div,
+  .calculator-card .grid4 > div, .calculator-card .grid6 > div { min-width: 0; }
   #auditDashboard .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .subtabs { gap: 8px; }
   .subtab { font-size: 12.5px; padding: 9px 10px; }

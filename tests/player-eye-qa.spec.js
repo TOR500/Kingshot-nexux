@@ -39,7 +39,7 @@ function pngSampleBuffer(seed = 0) {
   header.writeUInt32BE(1, 4);
   header[8] = 8;
   header[9] = 6;
-  const rgba = [seed & 255, (seed * 37) & 255, (seed * 71) & 255, 255];
+  const rgba = [(seed >>> 16) & 255, (seed >>> 8) & 255, seed & 255, 255];
   return Buffer.concat([
     Buffer.from("89504e470d0a1a0a", "hex"),
     chunk("IHDR", header),

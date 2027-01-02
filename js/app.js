@@ -1,4 +1,4 @@
-const ASSET_VERSION = "30.4.4";
+const ASSET_VERSION = "30.4.5";
 const localeCache = new Map();
 let activeLangPack = {};
 const PLAYER_VIEW_KEY = "doa_player_view_v1";
@@ -978,7 +978,10 @@ async function showApp() {
   await setLang(currentLang);
   window.refreshRallySync?.();
   renderCalculatorShortcuts();
+  appScreen.style.visibility = "hidden";
   appScreen.classList.remove("hidden");
+  reserveStableSectionHeight(appScreen);
+  appScreen.style.visibility = "";
   setPlayerView(localStorage.getItem(PLAYER_VIEW_KEY), false);
   ["stateSaveBtn", "stateExportBtn", "stateImportBtn", "stateResetBtn"].forEach(id => {
     const control = document.getElementById(id);
@@ -993,6 +996,30 @@ async function showApp() {
       openOnboarding();
     }
   }
+}
+
+function reserveStableSectionHeight(appScreen) {
+  const sections = [...appScreen.querySelectorAll(":scope > .sec")];
+  let maxHeight = 0;
+  sections.forEach(section => {
+    const wasHidden = section.classList.contains("hidden");
+    section.classList.remove("hidden");
+    const panels = [...section.querySelectorAll(".evsub, .subsec")];
+    if (panels.length) {
+      panels.forEach(panel => {
+        const panelWasHidden = panel.classList.contains("hidden");
+        panel.classList.remove("hidden");
+        maxHeight = Math.max(maxHeight, section.scrollHeight);
+        if (panelWasHidden) panel.classList.add("hidden");
+      });
+    } else {
+      maxHeight = Math.max(maxHeight, section.scrollHeight);
+    }
+    if (wasHidden) section.classList.add("hidden");
+  });
+  sections.forEach(section => {
+    section.style.minHeight = `${maxHeight}px`;
+  });
 }
 
 function openTab(tabId, btn) {
