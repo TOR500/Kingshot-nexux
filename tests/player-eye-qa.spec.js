@@ -77,6 +77,7 @@ async function runCheck(title, rows, check, report) {
 async function preparePreviewSession(page, viewport) {
   await page.setViewportSize(viewport);
   await page.addInitScript(() => {
+    if (window.__playerEyeCLSObserver) return;
     window.__playerEyeCLS = 0;
     if ("PerformanceObserver" in window) {
       try {
