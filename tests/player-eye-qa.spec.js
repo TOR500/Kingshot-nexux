@@ -442,7 +442,23 @@ async function measureCalculatorPrimaryReachable(page, outputId) {
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     const top = document.elementFromPoint(x, y);
-    return { ok: Boolean(top && (top === primary || primary.contains(top))), reason: "blocked" };
+    return {
+      ok: Boolean(top && (top === primary || primary.contains(top))),
+      reason: top && (top === primary || primary.contains(top)) ? "reachable" :
+        !top ? "outside-viewport-or-clipped" : "covered-by-another-element",
+      primary: {
+        tag: primary.tagName,
+        id: primary.id,
+        text: primary.textContent?.trim().slice(0, 80) || "",
+        rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+      },
+      hitTarget: top ? {
+        tag: top.tagName,
+        id: top.id,
+        className: typeof top.className === "string" ? top.className : ""
+      } : null,
+      viewport: { width: innerWidth, height: innerHeight }
+    };
   }, outputId);
 }
 
@@ -755,7 +771,8 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
               : card.locator("select[onchange]:visible, input[oninput]:visible, input[onchange]:visible").first();
             await expect(primary).toBeVisible();
             const hit = await measureCalculatorPrimaryReachable(page, outputId);
-            expect(hit.ok, `${outputId} primary control hit-test: ${hit.reason}`).toBe(true);
+            const calculatorTitle = (await card.locator(":scope > h2, :scope > h3").first().textContent())?.trim() || "Untitled calculator";
+            expect(hit.ok, `${outputId} — ${calculatorTitle}: hit-test ${hit.reason}; ${JSON.stringify(hit)}`).toBe(true);
           }
         },
         report
