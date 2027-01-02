@@ -62,7 +62,7 @@
   });
 
   const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) canonical.setAttribute("href", pageUrl.href);
+  if (canonical) canonical.setAttribute("href", preview ? productionUrl || pageUrl.href : pageUrl.href);
 
   document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => {
     const alternate = new URL(appUrl);
@@ -77,7 +77,7 @@
     ogUrl.setAttribute("property", "og:url");
     document.head.appendChild(ogUrl);
   }
-  ogUrl.setAttribute("content", pageUrl.href);
+  ogUrl.setAttribute("content", preview ? productionUrl || pageUrl.href : pageUrl.href);
 
   let ogImage = document.querySelector('meta[property="og:image"]');
   if (!ogImage) {

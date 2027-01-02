@@ -31,7 +31,14 @@
         <div class="scan-drop-subtitle" data-i18n="scanDropMultiple">Możesz dodać kilka zdjęć jednocześnie</div>
         <input type="file" id="multiImgInput" accept="image/*" multiple class="hidden" onchange="handleMultiFiles(this.files)">
       </label>
-      <button type="button" class="btn scanner-ocr-primary" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
+      <label class="scanner-crop-preference" for="ocrSafeCrop">
+        <input id="ocrSafeCrop" type="checkbox" checked data-profile-exclude="true" aria-describedby="ocrSafeCropHint">
+        <span data-i18n="scanSafeCrop"></span>
+      </label>
+      <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
+      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
+      <div id="scanGallery" class="scan-gallery"></div>
+      <button type="button" class="btn scanner-ocr-primary scanner-gallery-action" id="scanRunOcrPrimary" data-i18n="scanRunOcrPrimary"></button>
       <p id="scanSmartHint" class="scan-smart-hint" role="status" aria-live="polite"></p>
       <div class="scanner-progress-slot">
         <div id="ocrProgressWrap" class="hidden scanner-progress-wrap">
@@ -63,13 +70,6 @@
           </details>
         </div>
       </div>
-      <label class="scanner-crop-preference" for="ocrSafeCrop">
-        <input id="ocrSafeCrop" type="checkbox" checked data-profile-exclude="true" aria-describedby="ocrSafeCropHint">
-        <span data-i18n="scanSafeCrop"></span>
-      </label>
-      <p id="ocrSafeCropHint" class="scan-smart-hint" data-i18n="scanSafeCropHint"></p>
-      <h3 class="scanner-step-title" data-i18n="scanCoverageTitle"></h3>
-      <div id="scanGallery" class="scan-gallery"></div>
       <section class="scan-roster scanner-roster" aria-labelledby="scanRosterTitle">
         <h3 id="scanRosterTitle" data-i18n="scanHeroDetailsTitle"></h3>
         <p data-i18n="scanVerificationNote"></p>
