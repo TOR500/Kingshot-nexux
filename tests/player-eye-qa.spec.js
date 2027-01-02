@@ -76,8 +76,8 @@ async function runCheck(title, rows, check, report) {
 
 async function preparePreviewSession(page, viewport) {
   await page.setViewportSize(viewport);
-  const throttleTabletLoad = viewport.width >= 768 && viewport.width <= 1024;
-  const cdpSession = throttleTabletLoad ? await page.context().newCDPSession(page) : null;
+  const throttleLoad = (viewport.width >= 768 && viewport.width <= 1024) || viewport.width === 1440;
+  const cdpSession = throttleLoad ? await page.context().newCDPSession(page) : null;
   if (cdpSession) await cdpSession.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.addInitScript(() => {
     if (window.__playerEyeCLSObserver) return;
@@ -133,6 +133,15 @@ async function preparePreviewSession(page, viewport) {
   try {
     await page.goto("/?preview=1", { waitUntil: "domcontentloaded" });
     await expect.poll(() => page.evaluate(() => window.__appReady === true)).toBe(true);
+    if (viewport.width === 1440) {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const { cls, samples } = await page.evaluate(() => ({
+        cls: Number(window.__playerEyeCLS || 0),
+        samples: window.__playerEyeShiftSamples || []
+      }));
+      console.log(`desktop-1440 initial CLS under 4x CPU: ${cls}`);
+      expect(cls, `Desktop initial layout shifts: ${JSON.stringify(samples)}`).toBeLessThanOrEqual(0.05);
+    }
   } finally {
     if (cdpSession) {
       await cdpSession.send("Emulation.setCPUThrottlingRate", { rate: 1 });
@@ -829,6 +838,7 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
         checkRows,
         async () => {
           const cls = await page.evaluate(() => Number(window.__playerEyeCLS || 0));
+          console.log(`${viewport.name} CLS: ${cls}`);
           if (cls > 0.05) {
             console.error(`${viewport.name} CLS exceeded 0.05; shifting element sources: ${JSON.stringify(await page.evaluate(() => window.__playerEyeShiftSamples || []))}`);
           }
