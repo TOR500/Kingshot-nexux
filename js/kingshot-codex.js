@@ -70,7 +70,35 @@
         "ArcherAttack", "ArcherDefense", "ArcherHealth", "ArcherLethality"
       ]),
       troopRatioOrder: Object.freeze(["infantry", "cavalry", "archer"]),
-      counterMatchups: Object.freeze([])
+      counterMatchups: Object.freeze([
+        Object.freeze({
+          id: "counter-infantry-heavy",
+          dominantTroop: "infantry",
+          ratioThreshold: 40,
+          counterTroop: "cavalry",
+          formation: Object.freeze([35, 45, 20]),
+          statPriority: Object.freeze(["CavalryAttack", "CavalryLethality", "CavalryHealth"]),
+          heroRoles: Object.freeze(["joiner", "leader"])
+        }),
+        Object.freeze({
+          id: "counter-cavalry-heavy",
+          dominantTroop: "cavalry",
+          ratioThreshold: 40,
+          counterTroop: "archer",
+          formation: Object.freeze([20, 35, 45]),
+          statPriority: Object.freeze(["ArcherAttack", "ArcherLethality", "ArcherHealth"]),
+          heroRoles: Object.freeze(["joiner", "leader"])
+        }),
+        Object.freeze({
+          id: "counter-archer-heavy",
+          dominantTroop: "archer",
+          ratioThreshold: 40,
+          counterTroop: "infantry",
+          formation: Object.freeze([45, 20, 35]),
+          statPriority: Object.freeze(["InfantryDefense", "InfantryHealth", "InfantryAttack"]),
+          heroRoles: Object.freeze(["garrison", "leader"])
+        })
+      ])
     }),
     eventPhaseReserveCandidates: Object.freeze({
       day2: Object.freeze([Object.freeze({ label: "pointsMythic", field: "shOwned" })]),

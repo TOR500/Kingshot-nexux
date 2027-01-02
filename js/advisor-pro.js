@@ -86,6 +86,15 @@
       aliases: ["joiner", "joiners", "rally joiners", "join a rally", "dołączający", "rajd"]
     },
     {
+      id: "enemy-report",
+      answer: "enemyReportHint",
+      title: "enemyReportTitle",
+      tab: "audit",
+      target: "enemyReportComparator",
+      link: "advisorProOpenOcr",
+      aliases: ["enemy report", "scout report", "counter", "enemy comparator", "raport wroga", "raport zwiadu"]
+    },
+    {
       id: "ocr",
       answer: "scanDescription",
       title: "scanTitle",

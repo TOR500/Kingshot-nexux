@@ -5,12 +5,15 @@ let scanQueue = [];
 let scanQueueGeneration = 0;
 const scanFingerprints = new Set();
 const scanPendingFingerprints = new Set();
+const scanPerceptualHashes = new Set();
+const scanPendingPerceptualHashes = new Set();
 let pendingImageBatches = 0;
 let detectedData = {};
 let detectedStats = {};
 let detectedHeroes = [];
 let detectedConfidence = {};
 let detectedHeroConfidence = {};
+let detectedProvenance = {};
 let detectedIsDemo = false;
 let scannerHasDraft = false;
 let rosterSelections = new Set();
@@ -105,6 +108,10 @@ let isOcrRunning = false;
 let preserveOcrCorrections = false;
 let ocrCurrentIndex = 0;
 let ocrCurrentTotal = 0;
+const OCR_PHASH_SIZE = 8;
+const OCR_PHASH_NEAR_DUPLICATE_DISTANCE = 2;
+const OCR_FIELD_CONFIDENCE_FALLBACK = 35;
+let latestEnemyReportContext = null;
 
 function getOcrText(key) {
   return t(key);
@@ -152,17 +159,17 @@ function extractOcrNumericTokens(text) {
 }
 
 const LATIN_STAT_TERMS = {
-  infantry: ["infantry", "piechoty", "infanterie", "infantería", "infanteria", "fanteria", "piyade", "infanteri"],
-  cavalry: ["cavalry", "kawalerii", "kavallerie", "cavalerie", "caballería", "caballeria", "cavalaria", "cavalleria", "süvari", "suvari", "kavaleri"],
-  marksman: ["archer", "marksman", "łuczników", "lucznikow", "schützen", "schutzen", "tireur d'élite", "tirador", "atirador", "tiratore", "nişancı", "nisanci", "penembak"],
-  attack: ["attack", "atk", "atak", "angriff", "attaque", "ataque", "attacco", "saldırı", "saldiri", "serangan"],
-  defense: ["defense", "defence", "obrona", "verteidigung", "défense", "defensa", "defesa", "difesa", "savunma", "pertahanan"],
-  health: ["health", "hp", "zdrowie", "gesundheit", "santé", "salud", "saúde", "salute", "sağlık", "saglik", "kesehatan"],
-  lethality: ["lethality", "zabójczość", "zabojczosc", "letalität", "letalitat", "tödlichkeit", "todlichkeit", "létalité", "letalidad", "letalidade", "letalità", "ölümcüllük", "mematikan"],
-  squad: ["team", "squad", "drużyny", "druzyny", "trupp", "escouade", "escuadrón", "escuadron", "esquadrão", "esquadrao", "squadra", "takım", "takim", "pasukan"],
-  healing: ["healing", "leczenia", "heilung", "soin", "curación", "curacion", "cura", "guarigione", "iyileştirme", "iyilestirme", "penyembuhan"],
-  training: ["training", "szkolenia", "ausbildung", "entraînement", "entrainement", "entrenamiento", "treinamento", "addestramento", "eğitim", "egitim", "pelatihan"],
-  march: ["march", "marszu", "marsch", "marche", "marcha", "marcia", "yürüyüş", "yuruyus", "pawai"]
+  infantry: ["infantry", "piechoty", "infanterie", "infantería", "infanteria", "fanteria", "piyade", "infanteri", "пехота", "пехоты", "步兵", "보병", "歩兵", "مشاة"],
+  cavalry: ["cavalry", "kawalerii", "kavallerie", "cavalerie", "caballería", "caballeria", "cavalaria", "cavalleria", "süvari", "suvari", "kavaleri", "кавалерия", "кавалерии", "骑兵", "기병", "騎兵", "فرسان"],
+  marksman: ["archer", "marksman", "łuczników", "lucznikow", "schützen", "schutzen", "tireur d'élite", "tirador", "atirador", "tiratore", "nişancı", "nisanci", "penembak", "лучники", "лучник", "弓兵", "궁병", "弓兵", "رامي", "رماة"],
+  attack: ["attack", "atk", "atak", "angriff", "attaque", "ataque", "attacco", "saldırı", "saldiri", "serangan", "атака", "урон", "攻击", "공격", "攻撃", "هجوم", "الهجوم"],
+  defense: ["defense", "defence", "obrona", "verteidigung", "défense", "defensa", "defesa", "difesa", "savunma", "pertahanan", "защита", "оборона", "防御", "방어", "防御", "دفاع", "الدفاع"],
+  health: ["health", "hp", "zdrowie", "gesundheit", "santé", "salud", "saúde", "salute", "sağlık", "saglik", "kesehatan", "здоровье", "живучесть", "生命", "생명", "体力", "الصحة", "حياة"],
+  lethality: ["lethality", "zabójczość", "zabojczosc", "letalität", "letalitat", "tödlichkeit", "todlichkeit", "létalité", "letalidad", "letalidade", "letalità", "ölümcüllük", "mematikan", "смертоносность", "летальность", "致命", "치명", "致命性", "فتك", "الفتك"],
+  squad: ["team", "squad", "drużyny", "druzyny", "trupp", "escouade", "escuadrón", "escuadron", "esquadrão", "esquadrao", "squadra", "takım", "takim", "pasukan", "отряд", "команда", "部队", "팀", "部隊", "فريق", "الفرقة"],
+  healing: ["healing", "leczenia", "heilung", "soin", "curación", "curacion", "cura", "guarigione", "iyileştirme", "iyilestirme", "penyembuhan", "лечение", "исцеление", "治疗", "치유", "治療", "شفاء", "العلاج"],
+  training: ["training", "szkolenia", "ausbildung", "entraînement", "entrainement", "entrenamiento", "treinamento", "addestramento", "eğitim", "egitim", "pelatihan", "обучение", "тренировка", "训练", "훈련", "訓練", "تدريب", "التدريب"],
+  march: ["march", "marszu", "marsch", "marche", "marcha", "marcia", "yürüyüş", "yuruyus", "pawai", "марш", "поход", "行军", "행군", "行軍", "مسير", "المسير"]
 };
 
 function buildLatinStatAliases() {
@@ -535,6 +542,90 @@ async function fingerprintImage(file) {
   const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
+
+function hammingDistance(hexA, hexB) {
+  if (!hexA || !hexB || hexA.length !== hexB.length) return Number.POSITIVE_INFINITY;
+  const nibbleBits = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4];
+  let distance = 0;
+  for (let index = 0; index < hexA.length; index++) {
+    const a = Number.parseInt(hexA[index], 16);
+    const b = Number.parseInt(hexB[index], 16);
+    if (!Number.isInteger(a) || !Number.isInteger(b)) return Number.POSITIVE_INFINITY;
+    distance += nibbleBits[a ^ b];
+  }
+  return distance;
+}
+
+async function perceptualHashImage(file) {
+  const image = await loadImageFromBlob(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = OCR_PHASH_SIZE;
+  canvas.height = OCR_PHASH_SIZE;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return "";
+  ctx.drawImage(image, 0, 0, OCR_PHASH_SIZE, OCR_PHASH_SIZE);
+  const pixels = ctx.getImageData(0, 0, OCR_PHASH_SIZE, OCR_PHASH_SIZE).data;
+  const grayscale = [];
+  for (let index = 0; index < pixels.length; index += 4) {
+    grayscale.push(0.299 * pixels[index] + 0.587 * pixels[index + 1] + 0.114 * pixels[index + 2]);
+  }
+  const average = grayscale.reduce((sum, value) => sum + value, 0) / grayscale.length;
+  let bits = "";
+  grayscale.forEach(value => { bits += value >= average ? "1" : "0"; });
+  let hex = "";
+  for (let index = 0; index < bits.length; index += 4) {
+    hex += Number.parseInt(bits.slice(index, index + 4), 2).toString(16);
+  }
+  return `${hex}:${image.width}:${image.height}`;
+}
+
+function isNearDuplicatePerceptualHash(hash) {
+  if (!hash) return false;
+  const [candidateHash, candidateWidthRaw, candidateHeightRaw] = String(hash).split(":");
+  const candidateWidth = Number(candidateWidthRaw);
+  const candidateHeight = Number(candidateHeightRaw);
+  if (!Number.isFinite(candidateWidth) || !Number.isFinite(candidateHeight)) return false;
+  if (candidateWidth < 360 || candidateHeight < 240) return false;
+  const known = [...scanPerceptualHashes, ...scanPendingPerceptualHashes];
+  return known.some(existing => {
+    const [existingHash, existingWidthRaw, existingHeightRaw] = String(existing).split(":");
+    const existingWidth = Number(existingWidthRaw);
+    const existingHeight = Number(existingHeightRaw);
+    if (!existingHash || !candidateHash ||
+        !Number.isFinite(existingWidth) || !Number.isFinite(existingHeight) ||
+        !Number.isFinite(candidateWidth) || !Number.isFinite(candidateHeight)) return false;
+    const widthDelta = Math.abs(existingWidth - candidateWidth) / Math.max(1, existingWidth);
+    const heightDelta = Math.abs(existingHeight - candidateHeight) / Math.max(1, existingHeight);
+    if (widthDelta > 0.15 || heightDelta > 0.15) return false;
+    return hammingDistance(existingHash, candidateHash) <= OCR_PHASH_NEAR_DUPLICATE_DISTANCE;
+  });
+}
+
+function updateFieldProvenance(field, sourceImageName, rawToken, confidence) {
+  detectedProvenance[field] = {
+    sourceImageName: sourceImageName || "",
+    rawToken: rawToken || "",
+    confidence: Number.isFinite(confidence) ? Math.max(0, Math.min(100, Math.round(confidence))) : null
+  };
+}
+
+function resolveDetectedFieldMerge(field, candidateValue, candidateMeta = {}) {
+  if (!DETECTED_FIELD_KEYS.has(field)) return;
+  const existingValue = detectedData[field];
+  const existingConfidence = Number.isFinite(detectedConfidence[field]) ?
+    detectedConfidence[field] : null;
+  const candidateConfidence = Number.isFinite(candidateMeta.confidence) ?
+    candidateMeta.confidence : OCR_FIELD_CONFIDENCE_FALLBACK;
+  const hasExisting = existingValue !== undefined && existingValue !== null && existingValue !== "";
+  const editedByUser = correctedDetectedFields.has(field);
+  const shouldKeepExisting = editedByUser ||
+    (hasExisting && Number.isFinite(existingConfidence) && existingConfidence > candidateConfidence);
+  if (shouldKeepExisting) return;
+  detectedData[field] = candidateValue;
+  if (Object.hasOwn(COMBAT_STAT_LABELS, field)) detectedStats[field] = candidateValue;
+  detectedConfidence[field] = Number.isFinite(candidateMeta.confidence) ? Math.round(candidateMeta.confidence) : null;
+  updateFieldProvenance(field, candidateMeta.sourceImageName, candidateMeta.rawToken, candidateMeta.confidence);
+}
 const dropZone = document.getElementById("dropZone");
 if (dropZone) {
   dropZone.addEventListener("dragover", e => {
@@ -592,6 +683,7 @@ async function handleMultiFiles(fileList) {
     screenTypes: [],
     confidence: null,
     fingerprint: "",
+    perceptualHash: "",
     validationState: "pending"
   }));
   scanQueue.push(...staged);
@@ -617,22 +709,33 @@ async function handleMultiFiles(fileList) {
         }
         if (generation !== scanQueueGeneration) continue;
         let fingerprint = "";
+        let perceptualHash = "";
         try {
           fingerprint = await fingerprintImage(item.file);
         } catch (_) {}
+        try {
+          perceptualHash = await perceptualHashImage(item.file);
+        } catch (_) {}
         if (generation !== scanQueueGeneration) continue;
-        if (fingerprint && (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint))) {
+        const duplicateBySha = fingerprint &&
+          (scanFingerprints.has(fingerprint) || scanPendingFingerprints.has(fingerprint));
+        const duplicateByPerceptual = isNearDuplicatePerceptualHash(perceptualHash);
+        if (duplicateBySha || duplicateByPerceptual) {
           duplicates++;
           rejected.add(item);
           continue;
         }
         if (fingerprint) scanPendingFingerprints.add(fingerprint);
+        if (perceptualHash) scanPendingPerceptualHashes.add(perceptualHash);
         item.fingerprint = fingerprint;
+        item.perceptualHash = perceptualHash;
         item.type = warning ? `${t("scanTypeReady")} · ${t(warning)}` : t("scanTypeReady");
         item.validationState = "ready";
         if (warning) warnings.push(t(warning));
         if (fingerprint) scanFingerprints.add(fingerprint);
         if (fingerprint) scanPendingFingerprints.delete(fingerprint);
+        if (perceptualHash) scanPerceptualHashes.add(perceptualHash);
+        if (perceptualHash) scanPendingPerceptualHashes.delete(perceptualHash);
         added = true;
       }
     }));
@@ -649,6 +752,7 @@ async function handleMultiFiles(fileList) {
   } finally {
     staged.forEach(item => {
       if (item.fingerprint) scanPendingFingerprints.delete(item.fingerprint);
+      if (item.perceptualHash) scanPendingPerceptualHashes.delete(item.perceptualHash);
     });
     pendingImageBatches = Math.max(0, pendingImageBatches - 1);
     updateScannerApplyState();
@@ -769,6 +873,7 @@ function removeScanImage(index) {
   if (isOcrRunning || pendingImageBatches > 0 || !scanQueue[index]) return;
   document.getElementById("scanPreview")?.close();
   if (scanQueue[index].fingerprint) scanFingerprints.delete(scanQueue[index].fingerprint);
+  if (scanQueue[index].perceptualHash) scanPerceptualHashes.delete(scanQueue[index].perceptualHash);
   URL.revokeObjectURL(scanQueue[index].url);
   scanQueue.splice(index, 1);
   detectedData = {};
@@ -779,6 +884,7 @@ function removeScanImage(index) {
   detectedIsDemo = false;
   detectedConfidence = {};
   detectedHeroConfidence = {};
+  detectedProvenance = {};
   correctedDetectedFields.clear();
   correctedHeroFields.clear();
   renderScanGallery();
@@ -1255,9 +1361,12 @@ function clearScanQueue() {
   scanQueue = [];
   scanFingerprints.clear();
   scanPendingFingerprints.clear();
+  scanPerceptualHashes.clear();
+  scanPendingPerceptualHashes.clear();
   detectedData = {};
   detectedStats = {};
   detectedHeroes = [];
+  detectedProvenance = {};
   scannerHasDraft = false;
   rosterSelections.clear();
   detectedIsDemo = false;
@@ -1336,6 +1445,7 @@ async function runMultiOCR() {
     detectedIsDemo = false;
     detectedConfidence = {};
     detectedHeroConfidence = {};
+    detectedProvenance = {};
     correctedDetectedFields.clear();
     correctedHeroFields.clear();
     scanQueue.forEach(item => {
@@ -1380,14 +1490,21 @@ async function runMultiOCR() {
         const changedKeys = Object.keys(detectedData).filter(key =>
           before[key] !== detectedData[key] || !Object.prototype.hasOwnProperty.call(detectedConfidence, key));
         changedKeys.forEach(key => {
-          const valueDigits = String(detectedData[key]).replace(/\D/g, "");
+          const nextValue = detectedData[key];
+          const valueDigits = String(nextValue).replace(/\D/g, "");
           const exactWords = valueDigits ? words.filter(word =>
             String(word.text || "").replace(/\D/g, "") === valueDigits) : [];
           const exactConfidence = exactWords.map(word => Number(word.confidence))
             .filter(value => Number.isFinite(value) && value >= 0 && value <= 100);
-          detectedConfidence[key] = exactConfidence.length ?
-            Math.round(exactConfidence.reduce((sum, value) => sum + value, 0) / exactConfidence.length) :
-            null;
+          const averagedConfidence = exactConfidence.length ?
+            exactConfidence.reduce((sum, value) => sum + value, 0) / exactConfidence.length :
+            (Number.isFinite(item.confidence) ? Number(item.confidence) : OCR_FIELD_CONFIDENCE_FALLBACK);
+          const rawToken = exactWords[0]?.text ? String(exactWords[0].text).trim() : "";
+          resolveDetectedFieldMerge(key, nextValue, {
+            confidence: averagedConfidence,
+            sourceImageName: item.name,
+            rawToken
+          });
         });
         detectedHeroes.forEach(hero => {
           if (!hero.name) return;
@@ -1814,8 +1931,13 @@ function renderDetectedFields() {
     const box = document.createElement("div");
     const lbl = document.createElement("label");
     const inputId = `detected-${k}`;
+    const provenance = detectedProvenance[k];
+    const provenanceText = provenance?.sourceImageName ?
+      `${provenance.sourceImageName}${provenance.rawToken ? ` · ${provenance.rawToken}` : ""}${Number.isFinite(provenance.confidence) ? ` · ${tf("scanConfidenceLabel", { confidence: provenance.confidence })}` : ""}` :
+      "";
     lbl.htmlFor = inputId;
     lbl.textContent = getDetectedFieldLabel(k) + ":";
+    if (provenanceText) lbl.title = provenanceText;
     let inp;
     const profileInput = document.getElementById(k);
     if (k.startsWith("chiefGearSlot") && profileInput instanceof HTMLSelectElement) {
@@ -1843,6 +1965,7 @@ function renderDetectedFields() {
     inp.id = inputId;
     inp.dataset.profileExclude = "true";
     inp.value = detectedData[k];
+    if (provenanceText) inp.title = provenanceText;
     const confidence = document.createElement("small");
     confidence.className = "ocr-confidence";
     confidence.dataset.confidenceFor = k;
@@ -1861,12 +1984,19 @@ function renderDetectedFields() {
           parsedValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) +
             (["AvailableMarches", "TrainingCapacity"].includes(k) ? "" : "%") : "—";
       }
+      updateFieldProvenance(k, provenance?.sourceImageName || "", "", null);
       renderOcrConfidence(confidence, detectedConfidence[k], true);
       refreshScannerDraftPreview();
     });
     box.appendChild(lbl);
     box.appendChild(inp);
     box.appendChild(confidence);
+    if (provenanceText) {
+      const source = document.createElement("small");
+      source.className = "ocr-confidence";
+      source.textContent = provenanceText;
+      box.appendChild(source);
+    }
     if (inp.type === "number" && Number.isFinite(detectedConfidence[k]) && detectedConfidence[k] < 80) {
       const corrections = document.createElement("div");
       corrections.className = "ocr-corrections";
@@ -1946,6 +2076,14 @@ function normalizeTacticalSnapshot(snapshot) {
   const customFormation = Array.isArray(snapshot.customFormation) && snapshot.customFormation.length === 3 &&
     snapshot.customFormation.every(value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1000) ?
     snapshot.customFormation : null;
+  const provenance = Object.fromEntries(Object.entries(snapshot.provenance || {}).filter(([key, value]) => {
+    if (!DETECTED_FIELD_KEYS.has(key) || !value || typeof value !== "object") return false;
+    const sourceImageName = typeof value.sourceImageName === "string" ? value.sourceImageName.slice(0, 120) : "";
+    const rawToken = typeof value.rawToken === "string" ? value.rawToken.slice(0, 120) : "";
+    const confidence = Number.isFinite(value.confidence) ? Math.max(0, Math.min(100, Math.round(value.confidence))) : null;
+    snapshot.provenance[key] = { sourceImageName, rawToken, confidence };
+    return true;
+  }).map(([key]) => [key, snapshot.provenance[key]]));
   return {
     version: 1,
     verified: true,
@@ -1953,6 +2091,7 @@ function normalizeTacticalSnapshot(snapshot) {
     savedAt: typeof snapshot.savedAt === "string" ? snapshot.savedAt : "",
     fields,
     heroes,
+    provenance,
     marchMode,
     customFormation,
     goal: ["bear", "solo", "hybrid", "arena", "garrison"].includes(snapshot.goal) ? snapshot.goal : ""
@@ -1995,6 +2134,7 @@ function persistTacticalSnapshot(demo = false) {
       ["custInf", "custCav", "custArc"].map(id => Number(document.getElementById(id)?.value)) : null,
     goal: document.querySelector("[data-tactical-mode][aria-pressed='true']")?.dataset.tacticalMode || "",
     fields,
+    provenance: { ...detectedProvenance },
     heroes
   };
   try {
@@ -2743,6 +2883,8 @@ function loadTacticalDemoSnapshot(sample = {}) {
   scanQueue = [];
   scanFingerprints.clear();
   scanPendingFingerprints.clear();
+  scanPerceptualHashes.clear();
+  scanPendingPerceptualHashes.clear();
   const gallery = document.getElementById("scanGallery");
   const input = document.getElementById("multiImgInput");
   const progress = document.getElementById("ocrProgressWrap");
@@ -2882,6 +3024,40 @@ function parseEnemyReport(raw) {
   return { stats, heroes, ratios };
 }
 
+function getDominantTroopRatio(ratios = {}) {
+  const entries = Object.entries(ratios).filter(([, value]) => Number.isFinite(value));
+  if (!entries.length) return null;
+  entries.sort((left, right) => right[1] - left[1]);
+  return { troop: entries[0][0], value: entries[0][1] };
+}
+
+function buildEnemyCounterPlan(report, snapshot, codex) {
+  if (!report || !snapshot || !codex?.enemyReport?.counterMatchups?.length) return null;
+  const dominant = getDominantTroopRatio(report.ratios);
+  if (!dominant) return null;
+  const matchup = codex.enemyReport.counterMatchups.find(item =>
+    item.dominantTroop === dominant.troop && dominant.value >= item.ratioThreshold);
+  if (!matchup) return null;
+  const roster = (snapshot.heroes || []).filter(hero => hero?.name).map(hero => {
+    const codexHero = (codex.heroes || []).find(entry =>
+      entry.name.toLocaleLowerCase() === hero.name.toLocaleLowerCase());
+    return { ...hero, codexHero };
+  });
+  const recommendedHeroes = roster
+    .filter(hero => hero.codexHero &&
+      hero.codexHero.troop === matchup.counterTroop &&
+      matchup.heroRoles.some(role => hero.codexHero.roles.includes(role)))
+    .slice(0, 3)
+    .map(hero => hero.name);
+  return {
+    dominantTroop: dominant.troop,
+    dominantRatio: dominant.value,
+    formation: matchup.formation,
+    statPriority: matchup.statPriority,
+    recommendedHeroes
+  };
+}
+
 function getSavedFormation(snapshot, codex) {
   if (snapshot.marchMode === "custom" && snapshot.customFormation) return snapshot.customFormation;
   const formationKey = {
@@ -2911,6 +3087,12 @@ function renderEnemyReportComparison() {
   }
   const snapshot = window.readTacticalSnapshot?.();
   const hasPlayer = snapshot?.verified === true && snapshot.demo !== true;
+  latestEnemyReportContext = {
+    report,
+    hasPlayer,
+    plan: hasPlayer ? buildEnemyCounterPlan(report, snapshot, codex) : null,
+    updatedAt: new Date().toISOString()
+  };
   const addParagraph = text => {
     const paragraph = document.createElement("p");
     paragraph.textContent = text;
@@ -2935,6 +3117,8 @@ function renderEnemyReportComparison() {
   });
   if (report.heroes.length) {
     addParagraph(tf("enemyReportEnemyHeroes", { heroes: report.heroes.join(", ") }));
+    detectedProvenance = {};
+    detectedProvenance = {};
   }
   const playerHeroes = hasPlayer ? snapshot.heroes.map(hero => hero.name).filter(Boolean) : [];
   if (playerHeroes.length) {
@@ -2950,7 +3134,22 @@ function renderEnemyReportComparison() {
       t("accountProgressNotRecorded");
     addParagraph(tf("enemyReportRatio", { enemy: enemyRatio, player: playerRatio }));
   }
-  if (codex.enemyReport.counterMatchups.length === 0) addParagraph(t("enemyReportNoSupportedCounter"));
+  const counterPlan = latestEnemyReportContext.plan;
+  if (counterPlan) {
+    const troopLabels = {
+      infantry: t("gearInfantry"),
+      cavalry: t("gearCavalry"),
+      archer: t("gearArchers")
+    };
+    addParagraph(`${t("tacticalCounterTitle")}: ${troopLabels[counterPlan.dominantTroop] || counterPlan.dominantTroop} ${counterPlan.dominantRatio.toFixed(1)}%`);
+    addParagraph(`${t("battleFormation")}: ${counterPlan.formation.join("/")}`);
+    addParagraph(`${t("scanDetectedFields")}: ${counterPlan.statPriority.map(key => t(COMBAT_STAT_LABELS[key] || key)).join(" → ")}`);
+    if (counterPlan.recommendedHeroes.length) {
+      addParagraph(`${t("v17SquadTitle")}: ${counterPlan.recommendedHeroes.join(", ")}`);
+    }
+  } else {
+    addParagraph(t("enemyReportNoSupportedCounter"));
+  }
 }
 
 async function runEnemyReport(imageFile) {
@@ -3066,6 +3265,7 @@ function initializeTacticalScanner() {
   const snapshot = readTacticalSnapshot();
   if (snapshot) {
     detectedData = snapshot.fields;
+    detectedProvenance = snapshot.provenance || {};
     detectedHeroes = snapshot.heroes;
     detectedStats = Object.fromEntries(Object.entries(snapshot.fields).filter(([key, value]) =>
       Object.hasOwn(COMBAT_STAT_LABELS, key) && Number.isFinite(value)));
@@ -3091,5 +3291,6 @@ window.loadTacticalDemoSnapshot = loadTacticalDemoSnapshot;
 window.setTacticalGoal = setTacticalGoal;
 window.readTacticalSnapshot = readTacticalSnapshot;
 window.getTacticalPreview = getTacticalPreview;
+window.getLatestEnemyReportContext = () => latestEnemyReportContext;
 window.isTacticalOcrRunning = () => isOcrRunning;
 

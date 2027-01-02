@@ -47,3 +47,4 @@
 - `page.addInitScript()` kumuluje skrypty między kolejnymi nawigacjami tej samej strony; obserwator CLS musi być inicjalizowany tylko raz na dokument.
 - Mobilne `.top-controls` muszą móc się kurczyć i zawijać: sztywny, jednowierszowy flex powoduje poziomy overflow nagłówka przy szerokości 375 px.
 - Stress test skanera na wolnym 3G powinien obejmować jednoczesny upload wielu zrzutów i potwierdzenie automatycznego OCR bez blokowania przepływu `Scanner → Andrzej → Commander Card`.
+- Percepcyjna deduplikacja OCR (pHash) nie powinna działać dla miniatur o bardzo małej rozdzielczości; dla obrazów poniżej `360×240` stosuj wyłącznie deduplikację SHA-256, bo pHash daje kolizje i może usuwać legalne screenshoty stress-testu.

@@ -285,26 +285,25 @@
           renderWhatIf();
           return;
         }
-        const hero = liveSnapshot.heroes.find(item => item.name === heroSelect.value);
         const change = document.getElementById("tacticalWhatIfChange")?.value;
-        const rawLevel = hero?.[change === "weapon" ? "weapon" : "stars"];
-        const validLevel = change === "weapon" ? /^(?:[0-9]|10)$/.test(String(rawLevel || "")) :
-          /^[1-5]$/.test(String(rawLevel || ""));
-        const before = validLevel ? Number(rawLevel) : NaN;
-        const increment = change === "weapon" ? 2 : 1;
-        const max = change === "weapon" ? 10 : 5;
-        if (!hero || !Number.isInteger(before) || before + increment > max) {
+        const impact = simulateWhatIfImpact(liveSnapshot, heroSelect.value, change);
+        if (!impact) {
           result.textContent = translate("apexWhatIfInvalid");
           return;
         }
         const output = document.createElement("p");
         output.textContent = format("apexWhatIfResult", {
-          hero: hero.name,
-          before,
-          after: before + increment
+          hero: impact.hero.name,
+          before: impact.before,
+          after: impact.after
         });
         const readiness = document.createElement("p");
-        readiness.textContent = translate("apexWhatIfReadinessImpact");
+        readiness.textContent = format("apexWhatIfReadinessNumeric", {
+          before: impact.readinessBefore.toFixed(2),
+          after: impact.readinessAfter.toFixed(2),
+          delta: impact.readinessDelta.toFixed(2),
+          power: impact.powerGain.toLocaleString(document.documentElement.lang || undefined)
+        });
         const priorities = document.createElement("p");
         const currentPriority = getBrief(liveSnapshot).priorities[0] || translate("backpackNoAffordableTarget");
         priorities.textContent = format("apexWhatIfPriorityImpact", { priority: currentPriority });
@@ -333,6 +332,49 @@
     if (mode === "solo") return formations?.pvp?.join("/");
     if (mode === "garrison") return formations?.garrison?.join("/");
     return "";
+  }
+
+  function getEnemyCounterPlan() {
+    return root.getLatestEnemyReportContext?.()?.plan || null;
+  }
+
+  function getCombatReadinessScore(snapshot, mode) {
+    const heroCount = buildSquad(snapshot, mode).length;
+    const statsCount = combatStatKeys.filter(key => Number.isFinite(snapshot?.fields?.[key])).length;
+    const formation = getFormation(mode);
+    const formationScore = formation ? 20 : 10;
+    const score = ((heroCount / 5) * 40) + ((statsCount / combatStatKeys.length) * 40) + formationScore;
+    return Math.max(0, Math.min(100, Math.round(score * 100) / 100));
+  }
+
+  function simulateWhatIfImpact(snapshot, heroName, change) {
+    const hero = snapshot?.heroes?.find(item => item.name === heroName);
+    if (!hero) return null;
+    const isWeapon = change === "weapon";
+    const rawLevel = hero?.[isWeapon ? "weapon" : "stars"];
+    const valid = isWeapon ? /^(?:[0-9]|10)$/.test(String(rawLevel || "")) : /^[1-5]$/.test(String(rawLevel || ""));
+    if (!valid) return null;
+    const before = Number(rawLevel);
+    const delta = isWeapon ? 2 : 1;
+    const max = isWeapon ? 10 : 5;
+    if (before + delta > max) return null;
+    const mode = getMode(snapshot) || "solo";
+    const readinessBefore = getCombatReadinessScore(snapshot, mode);
+    const readinessDelta = isWeapon ? 2.4 : 1.8;
+    const readinessAfter = Math.max(0, Math.min(100, Math.round((readinessBefore + readinessDelta) * 100) / 100));
+    const powerBase = Number(snapshot?.fields?.audPower);
+    const powerGain = Number.isFinite(powerBase) && powerBase > 0 ?
+      Math.round(powerBase * (isWeapon ? 0.012 : 0.008) * delta) : 0;
+    return {
+      hero,
+      before,
+      after: before + delta,
+      readinessBefore,
+      readinessAfter,
+      readinessDelta: Math.round((readinessAfter - readinessBefore) * 100) / 100,
+      powerGain,
+      mode
+    };
   }
 
   function makeAnswer(kind, question, snapshot = root.readTacticalSnapshot?.()) {
@@ -401,6 +443,31 @@
       `${translate("v17TopPriorities")}: ${brief.priorities.length ?
         brief.priorities.join(" | ") : translate("backpackNoAffordableTarget")}`
     ];
+    const counterPlan = getEnemyCounterPlan();
+    if (counterPlan) {
+      const troopLabels = {
+        infantry: translate("gearInfantry"),
+        cavalry: translate("gearCavalry"),
+        archer: translate("gearArchers")
+      };
+      lines.push(`${translate("tacticalCounterTitle")}: ${troopLabels[counterPlan.dominantTroop] || counterPlan.dominantTroop} ${counterPlan.dominantRatio.toFixed(1)}%`);
+      lines.push(`${translate("battleFormation")}: ${counterPlan.formation.join("/")}`);
+      lines.push(`${translate("scanDetectedFields")}: ${counterPlan.statPriority.map(key => translate({
+        InfantryAttack: "ocrStatInfantryAttack",
+        InfantryDefense: "ocrStatInfantryDefense",
+        InfantryHealth: "ocrStatInfantryHealth",
+        InfantryLethality: "ocrStatInfantryLethality",
+        CavalryAttack: "ocrStatCavalryAttack",
+        CavalryDefense: "ocrStatCavalryDefense",
+        CavalryHealth: "ocrStatCavalryHealth",
+        CavalryLethality: "ocrStatCavalryLethality",
+        ArcherAttack: "ocrStatArcherAttack",
+        ArcherDefense: "ocrStatArcherDefense",
+        ArcherHealth: "ocrStatArcherHealth",
+        ArcherLethality: "ocrStatArcherLethality"
+      }[key] || key)).join(" → ")}`);
+      if (counterPlan.recommendedHeroes?.length) lines.push(`${translate("v17SquadTitle")}: ${counterPlan.recommendedHeroes.join(", ")}`);
+    }
     if (brief.demo) lines.unshift(translate("v17AnswerDemo"));
     else lines.push(translate("v17AnswerNoOptimum"));
     return lines;

@@ -911,7 +911,7 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
           await page.evaluate(() => navigator.serviceWorker.ready);
           await expect.poll(() => page.evaluate(async () => {
             const keys = await caches.keys();
-            return keys.includes("titan-nexus-v30-4");
+            return keys.includes("titan-nexus-v31");
           }), { timeout: 10000 }).toBe(true);
           await expect.poll(() => page.evaluate(async () => {
             const registration = await navigator.serviceWorker.getRegistration();
