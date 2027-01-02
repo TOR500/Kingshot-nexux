@@ -99,7 +99,10 @@ const OCR_CORE_PATHS = [
   "https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js",
   "https://unpkg.com/tesseract.js-core@5/tesseract-core.wasm.js"
 ];
-const OCR_LANG_PATHS = ["https://tessdata.projectnaptha.com/4.0.0_best_int/"];
+const OCR_LANG_PATHS = [
+  "https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast/",
+  "https://tessdata.projectnaptha.com/4.0.0_fast/"
+];
 let ocrWorker = null;
 let ocrWorkerLanguage = "";
 let ocrWorkerGeneration = 0;
@@ -111,10 +114,44 @@ let ocrCurrentTotal = 0;
 const OCR_PHASH_SIZE = 8;
 const OCR_PHASH_NEAR_DUPLICATE_DISTANCE = 2;
 const OCR_FIELD_CONFIDENCE_FALLBACK = 35;
+const OCR_DIAGNOSTIC_MAX_LENGTH = 96;
 let latestEnemyReportContext = null;
+
+const CHIEF_PROFILE_SLOTS = [
+  { slot: 1, troop: "cav", side: "left", cx: 0.24, cy: 0.24 },
+  { slot: 2, troop: "cav", side: "right", cx: 0.76, cy: 0.24 },
+  { slot: 3, troop: "inf", side: "left", cx: 0.24, cy: 0.45 },
+  { slot: 4, troop: "inf", side: "right", cx: 0.76, cy: 0.45 },
+  { slot: 5, troop: "arc", side: "left", cx: 0.24, cy: 0.66 },
+  { slot: 6, troop: "arc", side: "right", cx: 0.76, cy: 0.66 }
+];
 
 function getOcrText(key) {
   return t(key);
+}
+
+function getOcrLanguageSelection(value) {
+  const selected = String(value || "eng").toLowerCase();
+  if (selected === "eng") return "eng";
+  const parts = selected.split("+").filter(Boolean);
+  const normalized = [...new Set(["eng", ...parts.filter(part => part !== "eng")])];
+  return normalized.join("+");
+}
+
+function toOcrDiagnostic(error, stageHint = "worker") {
+  const message = (error && (error.message || error.code)) ? String(error.message || error.code) : String(error || "unknown");
+  const normalized = message.replace(/\s+/g, " ").trim();
+  let stage = stageHint;
+  if (/script|cdn|network|load/i.test(normalized)) stage = "script";
+  if (/worker|terminate/i.test(normalized)) stage = "worker";
+  if (/wasm/i.test(normalized)) stage = "wasm";
+  if (/lang|traineddata|language/i.test(normalized)) stage = "lang";
+  const compact = normalized.slice(0, OCR_DIAGNOSTIC_MAX_LENGTH);
+  return `${stage}:${compact || "unknown"}`;
+}
+
+function withOcrDiagnostic(baseMessage, error, stageHint) {
+  return `${baseMessage} [${toOcrDiagnostic(error, stageHint)}]`;
 }
 
 function normalizeOcrDigits(value) {
@@ -289,6 +326,7 @@ function ensureOcrRetryButton() {
   if (!wrap) return null;
   const btn = document.createElement("button");
   btn.type = "button";
+  btn.id = "scanRetryBtn";
   btn.className = "btn-sm danger hidden";
   btn.style.marginTop = "8px";
   btn.textContent = getOcrText("scanRetry");
@@ -347,7 +385,7 @@ async function loadOcrEngineFallback() {
 
 async function initOcrWorker() {
   const selectedLanguage = document.getElementById("ocrLanguage")?.value || "eng";
-  const language = selectedLanguage === "pol" ? "eng+pol" : selectedLanguage;
+  const language = getOcrLanguageSelection(selectedLanguage);
   if (ocrWorker && ocrWorkerLanguage === language) return ocrWorker;
   if (ocrWorker) await resetOcrWorker();
   const generation = ocrWorkerGeneration;
@@ -1434,7 +1472,7 @@ async function runMultiOCR() {
       await withTimeout(initOcrWorker(), OCR_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
     } catch (e) {
       void resetOcrWorker();
-      showOcrErrorWithRetry(t("scanConnectionFailed"));
+      showOcrErrorWithRetry(withOcrDiagnostic(t("scanConnectionFailed"), e, "worker"));
       document.getElementById("manualProfileEditor")?.classList.remove("hidden");
       return;
     }
@@ -1480,6 +1518,7 @@ async function runMultiOCR() {
         fullRawText += "=== " + t("scanCaptureHeader") + " #" + (i + 1) + " (" + item.name + ") ===\n" + txt + "\n\n";
         const before = { ...detectedData };
         parseKingshotScreenshot(txt, item);
+        await enrichVisualDetections(item, txt);
         const words = Array.isArray(result?.data?.words) ? result.data.words : [];
         const confidenceValues = words.map(word => Number(word.confidence))
           .filter(value => Number.isFinite(value) && value >= 0 && value <= 100);
@@ -1524,7 +1563,7 @@ async function runMultiOCR() {
       } catch (err) {
         if (err && err.message && err.message.includes("TIMEOUT")) {
           await resetOcrWorker();
-          showOcrErrorWithRetry(tf("scanTimeout", { time: "30s" }));
+          showOcrErrorWithRetry(withOcrDiagnostic(tf("scanTimeout", { time: "30s" }), err, "worker"));
           return;
         }
         item.type = t("scanReadError");
@@ -1651,6 +1690,221 @@ function collectDetectedHeroes(raw) {
   });
 }
 
+function clampRect(rect, width, height) {
+  const x = Math.max(0, Math.min(width - 1, Math.round(rect.x)));
+  const y = Math.max(0, Math.min(height - 1, Math.round(rect.y)));
+  const w = Math.max(1, Math.min(width - x, Math.round(rect.w)));
+  const h = Math.max(1, Math.min(height - y, Math.round(rect.h)));
+  return { x, y, w, h };
+}
+
+function averageRgbInRect(ctx, rect) {
+  const { x, y, w, h } = rect;
+  const data = ctx.getImageData(x, y, w, h).data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let count = 0;
+  for (let index = 0; index < data.length; index += 4) {
+    r += data[index];
+    g += data[index + 1];
+    b += data[index + 2];
+    count++;
+  }
+  if (!count) return { r: 0, g: 0, b: 0, luma: 0, saturation: 0, hue: 0 };
+  r /= count;
+  g /= count;
+  b /= count;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  const saturation = max ? (delta / max) * 100 : 0;
+  let hue = 0;
+  if (delta > 0) {
+    if (max === r) hue = ((g - b) / delta) % 6;
+    else if (max === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+  return { r, g, b, luma, saturation, hue };
+}
+
+function classifyColorTier(avg) {
+  const { r, g, b, hue, saturation, luma } = avg;
+  if (saturation < 10 && luma < 48) return null;
+  if (r > 140 && g < 95 && b < 95) return { rank: "red", charmLevel: 21, confidence: 80 };
+  if (hue >= 20 && hue <= 55 && r > 130 && g > 85) return { rank: "gold", charmLevel: 17, confidence: 75 };
+  if (hue >= 255 && hue <= 325 && saturation > 18) return { rank: "purple", charmLevel: 13, confidence: 70 };
+  if (hue >= 180 && hue <= 248 && saturation > 18) return { rank: "blue", charmLevel: 9, confidence: 65 };
+  if (hue >= 70 && hue <= 170 && saturation > 12) return { rank: "green", charmLevel: 5, confidence: 60 };
+  if (r > g && r > b && luma > 105) return { rank: "gold", charmLevel: 16, confidence: 52 };
+  return null;
+}
+
+function estimateSlotStars(ctx, rect) {
+  const starRect = clampRect({
+    x: rect.x + rect.w * 0.16,
+    y: rect.y + rect.h * 0.78,
+    w: rect.w * 0.68,
+    h: rect.h * 0.2
+  }, ctx.canvas.width, ctx.canvas.height);
+  const segmentWidth = Math.max(1, Math.floor(starRect.w / 3));
+  let stars = 0;
+  for (let index = 0; index < 3; index++) {
+    const sampleRect = clampRect({
+      x: starRect.x + index * segmentWidth,
+      y: starRect.y,
+      w: segmentWidth,
+      h: starRect.h
+    }, ctx.canvas.width, ctx.canvas.height);
+    const avg = averageRgbInRect(ctx, sampleRect);
+    if (avg.r > 150 && avg.g > 110 && avg.b < 120 && avg.saturation > 18) stars++;
+  }
+  return stars;
+}
+
+function mapRankWithStars(rank, stars) {
+  if (!rank) return "";
+  if ((rank === "purple" || rank === "gold") && stars > 0) {
+    return `${rank}${Math.min(3, stars)}`;
+  }
+  return rank;
+}
+
+function detectHeroStarsFromCanvas(ctx) {
+  const band = clampRect({
+    x: ctx.canvas.width * 0.2,
+    y: ctx.canvas.height * 0.62,
+    w: ctx.canvas.width * 0.6,
+    h: ctx.canvas.height * 0.12
+  }, ctx.canvas.width, ctx.canvas.height);
+  const segmentWidth = Math.max(1, Math.floor(band.w / 5));
+  let stars = 0;
+  for (let index = 0; index < 5; index++) {
+    const rect = clampRect({
+      x: band.x + index * segmentWidth,
+      y: band.y,
+      w: segmentWidth,
+      h: band.h
+    }, ctx.canvas.width, ctx.canvas.height);
+    const data = ctx.getImageData(rect.x, rect.y, rect.w, rect.h).data;
+    let goldPixels = 0;
+    let total = 0;
+    for (let p = 0; p < data.length; p += 4) {
+      const r = data[p];
+      const g = data[p + 1];
+      const b = data[p + 2];
+      if (r > 160 && g > 115 && b < 125 && r > g && g > b) goldPixels++;
+      total++;
+    }
+    if (total && goldPixels / total > 0.08) stars++;
+  }
+  return Math.max(0, Math.min(5, stars));
+}
+
+function upsertDetectedHero(name, patch, confidence = 55) {
+  if (!name) return;
+  let hero = detectedHeroes.find(entry => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (!hero) {
+    hero = detectedHeroes.find(entry => !entry.name);
+    if (!hero) {
+      hero = { name: "", stars: "", gear: "", weapon: "" };
+      detectedHeroes.push(hero);
+    }
+    hero.name = name;
+  }
+  ["stars", "gear", "weapon"].forEach(key => {
+    if (!patch[key] || correctedHeroFields.has(`${hero.name}:${key}`)) return;
+    hero[key] = String(patch[key]);
+    detectedHeroConfidence[hero.name] ||= {};
+    detectedHeroConfidence[hero.name][key] = confidence;
+  });
+}
+
+async function enrichVisualDetections(item, rawText = "") {
+  if (!item?.file || !(item.screenTypes || []).length) return;
+  const needsChiefVisual = item.screenTypes.includes("chiefGear") || item.screenTypes.includes("charms");
+  const needsHeroVisual = item.screenTypes.includes("heroes");
+  if (!needsChiefVisual && !needsHeroVisual) return;
+  try {
+    const image = await loadImageFromBlob(item.file);
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(image, 0, 0);
+
+    if (needsChiefVisual) {
+      CHIEF_PROFILE_SLOTS.forEach(slot => {
+        const rect = clampRect({
+          x: (slot.cx - 0.095) * canvas.width,
+          y: (slot.cy - 0.085) * canvas.height,
+          w: 0.19 * canvas.width,
+          h: 0.17 * canvas.height
+        }, canvas.width, canvas.height);
+        const avg = averageRgbInRect(ctx, rect);
+        const tier = classifyColorTier(avg);
+        const stars = estimateSlotStars(ctx, rect);
+        const rank = mapRankWithStars(tier?.rank, stars);
+        if (rank) {
+          resolveDetectedFieldMerge(`chiefGearSlot${slot.slot}`, rank, {
+            confidence: Math.min(92, (tier?.confidence || 55) + stars * 6),
+            sourceImageName: item.name,
+            rawToken: `visual:slot-${slot.slot}`
+          });
+        }
+        const socketBase = slot.side === "left" ? 1 : 4;
+        for (let socket = 0; socket < 3; socket++) {
+          const charmRect = clampRect({
+            x: rect.x + rect.w * (0.18 + socket * 0.24),
+            y: rect.y + rect.h * 0.92,
+            w: rect.w * 0.18,
+            h: rect.h * 0.12
+          }, canvas.width, canvas.height);
+          const charmTier = classifyColorTier(averageRgbInRect(ctx, charmRect));
+          if (!charmTier) continue;
+          const field = `ch_${slot.troop}_${socketBase + socket}`;
+          resolveDetectedFieldMerge(field, charmTier.charmLevel, {
+            confidence: Math.min(90, charmTier.confidence + 8),
+            sourceImageName: item.name,
+            rawToken: `visual:${slot.troop}-${socketBase + socket}`
+          });
+        }
+      });
+    }
+
+    if (needsHeroVisual) {
+      const codexHeroes = window.KINGSHOT_CODEX?.heroes || [];
+      const normalizedRaw = String(rawText).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+      const heroName = codexHeroes.find(hero => normalizedRaw.includes(hero.name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()))?.name || "";
+      const stars = detectHeroStarsFromCanvas(ctx);
+      if (heroName && stars >= 1) upsertDetectedHero(heroName, { stars: String(stars) }, 62);
+      item.heroScreenData = {
+        name: heroName,
+        season: (rawText.match(/\bS([1-6])\b/i)?.[1] || ""),
+        power: extractDecimalPattern(normalizeOcrLabelText(rawText), [
+          "(?:hero\\s+power|power|moc)[^0-9]{0,20}(\\d[\\d,.]*)\\s*([KMB])?"
+        ]),
+        level: extractNumPattern(normalizeOcrLabelText(rawText), [
+          "(?:level|poziom)[^0-9]{0,12}(\\d{1,3})"
+        ]),
+        escorts: extractNumPattern(normalizeOcrLabelText(rawText), [
+          "(?:escorts?|eskorty)[^0-9]{0,16}(\\d[\\d,.]*)"
+        ]),
+        troopCapacity: extractNumPattern(normalizeOcrLabelText(rawText), [
+          "(?:troop\\s*capacity|liczebnosc\\s*oddzialow)[^0-9]{0,16}(\\d[\\d,.]*)"
+        ]),
+        stars
+      };
+    }
+  } catch {
+    /* Visual OCR enrichment is best-effort only. */
+  }
+}
+
 function parseKingshotScreenshot(raw, item) {
   const dataBefore = { ...detectedData };
   const txt = raw.split("\n").join(" ");
@@ -1669,12 +1923,15 @@ function parseKingshotScreenshot(raw, item) {
     ArcherDefense: ["archer defense", "archer defence", "archer +defense", "marksman defense", "marksman defence", "obrona lucznikow"],
     ArcherHealth: ["archer health", "archer hp", "marksman health", "zdrowie lucznikow"],
     ArcherLethality: ["archer lethality", "lethality archer", "marksman lethality", "zabojczosc lucznikow"],
-    AvailableMarches: ["available troop deployments", "available marches", "marches available", "available dispatches", "dostepne wyslanie oddzialow"],
+    AvailableMarches: [
+      "available troop deployments", "available marches", "marches available", "available dispatches",
+      "dostepne wyslanie oddzialow", "dostepne wyslania oddzialow", "dostepne wysylania oddzialow"
+    ],
     HealingSpeed: ["healing speed", "healing speed bonus", "predkosc leczenia"],
     TrainingSpeed: ["training speed", "troop training speed", "predkosc szkolenia"],
-    TeamAttack: ["team attack", "squad attack", "troop attack", "attack team", "atak druzyny"],
-    TeamDefense: ["team defense", "team defence", "squad defense", "squad defence", "obrona druzyny"],
-    TeamLethality: ["team lethality", "squad lethality", "zabojczosc druzyny"],
+    TeamAttack: ["team attack", "squad attack", "troop attack", "attack team", "atak druzyny", "atak zespolu"],
+    TeamDefense: ["team defense", "team defence", "squad defense", "squad defence", "obrona druzyny", "obrona zespolu"],
+    TeamLethality: ["team lethality", "squad lethality", "zabojczosc druzyny", "zabojczosc zespolu"],
     TrainingCapacity: ["max. training capacity", "max training capacity", "maximum training capacity", "maks. liczba szkolen", "maks liczba szkolen"],
     MarchSpeed: ["march speed", "march speed boost", "przyspieszenie marszu"]
   };
@@ -1971,7 +2228,7 @@ function renderDetectedFields() {
     confidence.className = "ocr-confidence";
     confidence.dataset.confidenceFor = k;
     renderOcrConfidence(confidence, detectedConfidence[k], correctedDetectedFields.has(k));
-    inp.addEventListener("input", () => {
+    const handleDetectedFieldInput = () => {
       correctedDetectedFields.add(k);
       const parsedValue = Number(inp.value);
       if (STRING_DETECTED_KEYS.has(k)) detectedData[k] = inp.value.trim();
@@ -1988,7 +2245,9 @@ function renderDetectedFields() {
       updateFieldProvenance(k, provenance?.sourceImageName || "", "", null);
       renderOcrConfidence(confidence, detectedConfidence[k], true);
       refreshScannerDraftPreview();
-    });
+    };
+    inp.addEventListener("input", handleDetectedFieldInput);
+    if (inp.tagName === "SELECT") inp.addEventListener("change", handleDetectedFieldInput);
     box.appendChild(lbl);
     box.appendChild(inp);
     box.appendChild(confidence);
@@ -2013,6 +2272,28 @@ function renderDetectedFields() {
           if (!Number.isFinite(value) || next < Number(inp.min) || next > Number(inp.max)) return;
           inp.value = String(next);
           inp.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        corrections.appendChild(button);
+      });
+      box.appendChild(corrections);
+    } else if (inp.tagName === "SELECT" && /^chiefGearSlot[1-6]$/.test(k) &&
+      Number.isFinite(detectedConfidence[k]) && detectedConfidence[k] < 80) {
+      const corrections = document.createElement("div");
+      corrections.className = "ocr-corrections";
+      [-1, 1].forEach(delta => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn-sm";
+        button.textContent = delta > 0 ? "+1" : "−1";
+        button.setAttribute("aria-label", `${button.textContent} · ${getDetectedFieldLabel(k)}`);
+        button.addEventListener("click", () => {
+          const options = Array.from(inp.options).filter(option => option.value);
+          if (!options.length) return;
+          const currentIndex = options.findIndex(option => option.value === inp.value);
+          const safeIndex = currentIndex < 0 ? 0 : currentIndex;
+          const nextIndex = Math.max(0, Math.min(options.length - 1, safeIndex + delta));
+          inp.value = options[nextIndex].value;
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
         });
         corrections.appendChild(button);
       });
@@ -3169,6 +3450,7 @@ async function runEnemyReport(imageFile) {
       return;
     }
     isOcrRunning = true;
+    let enemyOcrStage = "worker";
     if (button) button.disabled = true;
     if (output) {
       output.textContent = t("scanConnecting");
@@ -3177,13 +3459,16 @@ async function runEnemyReport(imageFile) {
     try {
       const warning = await prevalidateImageForOCR(file);
       if (warning) showToast(t(warning), "error");
+      enemyOcrStage = "worker";
       const worker = await withTimeout(initOcrWorker(), OCR_IMAGE_TIMEOUT_MS, "OCR_INIT_TIMEOUT");
+      enemyOcrStage = "wasm";
       const processedImage = await preprocessImageForOCR(file, { safeCrop: false });
+      enemyOcrStage = "lang";
       const result = await withTimeout(worker.recognize(processedImage), OCR_IMAGE_TIMEOUT_MS, "OCR_RECOGNIZE_TIMEOUT");
       raw = String(result?.data?.text || "").slice(0, 20000);
       if (textInput) textInput.value = raw;
-    } catch (_) {
-      if (output) output.textContent = t("enemyReportOcrFailed");
+    } catch (error) {
+      if (output) output.textContent = withOcrDiagnostic(t("enemyReportOcrFailed"), error, enemyOcrStage);
       await resetOcrWorker();
       return;
     } finally {

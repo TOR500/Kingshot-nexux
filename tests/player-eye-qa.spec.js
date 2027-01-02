@@ -571,9 +571,53 @@ async function measureLabelInputCollisions(page) {
           });
           if (collisions.length >= 10) return collisions;
         }
+
       }
     }
     return collisions;
+  });
+}
+
+async function measureAdvisorProgressOverlap(page) {
+  return page.evaluate(() => {
+    const toggle = document.querySelector(".advisor-toggle");
+    const progressWrap = document.getElementById("ocrProgressWrap");
+    if (!toggle || !progressWrap) return { ok: true, reason: "missing-elements", overlaps: [] };
+    const isVisible = node => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+    if (!isVisible(toggle) || !isVisible(progressWrap)) return { ok: true, reason: "hidden", overlaps: [] };
+    const ensureRetry = () => {
+      let button = document.getElementById("scanRetryBtn");
+      if (!button) {
+        button = document.createElement("button");
+        button.id = "scanRetryBtn";
+        button.type = "button";
+        button.className = "btn-sm";
+        button.textContent = "Retry";
+        progressWrap.appendChild(button);
+      }
+      button.classList.remove("hidden");
+      return button;
+    };
+    ensureRetry();
+    const toggleRect = toggle.getBoundingClientRect();
+    const overlaps = [...progressWrap.querySelectorAll("button")]
+      .filter(isVisible)
+      .map(button => {
+        const rect = button.getBoundingClientRect();
+        const width = Math.min(toggleRect.right, rect.right) - Math.max(toggleRect.left, rect.left);
+        const height = Math.min(toggleRect.bottom, rect.bottom) - Math.max(toggleRect.top, rect.top);
+        return {
+          target: button.id || button.className || button.tagName,
+          overlap: width > 0 && height > 0
+        };
+      })
+      .filter(entry => entry.overlap);
+    return { ok: overlaps.length === 0, reason: "computed", overlaps };
   });
 }
 
@@ -758,6 +802,18 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
         report
       );
 
+      if (viewport.width <= 430) {
+        await runCheck(
+          `${viewport.name}: advisor toggle does not overlap OCR progress actions`,
+          checkRows,
+          async () => {
+            const overlap = await measureAdvisorProgressOverlap(page);
+            expect(overlap.ok, JSON.stringify(overlap)).toBe(true);
+          },
+          report
+        );
+      }
+
       await runCheck(
         `${viewport.name}: apply verified snapshot`,
         checkRows,
@@ -911,7 +967,7 @@ test.describe("Player-Eye QA · TITAN-NEXUS-V30.4 OMEGA ULTRA-GOD-TIER", () => {
           await page.evaluate(() => navigator.serviceWorker.ready);
           await expect.poll(() => page.evaluate(async () => {
             const keys = await caches.keys();
-            return keys.includes("titan-nexus-v31-1");
+            return keys.includes("titan-nexus-v31-2");
           }), { timeout: 10000 }).toBe(true);
           await expect.poll(() => page.evaluate(async () => {
             const registration = await navigator.serviceWorker.getRegistration();
